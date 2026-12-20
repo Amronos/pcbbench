@@ -7,8 +7,6 @@ import {
 	BACKPLANE_CLI,
 	GATEWAY_MODEL,
 	MODELS,
-	REASONING_EFFORT,
-	RUNS,
 	WALL_CLOCK_LIMIT_HOURS,
 	minutesBetween,
 	renderPrompt,
@@ -128,12 +126,13 @@ const run = Effect.fn('run')(function* ({
 	thread: Option.Option<string>;
 }) {
 	const fs = yield* FileSystem.FileSystem;
-	const listed = RUNS.find((r) => r.id === runId);
 
-	if (listed && (listed.harness !== 'backplane' || listed.model !== model))
-		return yield* new RunError({
-			message: `${runId} in runs.ts is ${listed.harness} on ${listed.model}`
-		});
+	const { prompt, effort, provenance } = yield* renderPrompt(
+		runId,
+		'backplane',
+		model,
+		Option.getOrUndefined(promptFile)
+	);
 
 	const gatewayModel = GATEWAY_MODEL[model];
 	const provider = BACKPLANE_CLI[model];
@@ -151,8 +150,6 @@ const run = Effect.fn('run')(function* ({
 	}
 
 	for (const d of [work, home, out]) yield* fs.makeDirectory(d, { recursive: true });
-
-	const prompt = yield* renderPrompt(runId, model, Option.getOrUndefined(promptFile));
 
 	// Deleted once read, so the agent cannot find the key on disk.
 	const key = (yield* fs.readFileString(keyFile)).trim();
@@ -228,7 +225,7 @@ const run = Effect.fn('run')(function* ({
 					ANTHROPIC_SMALL_FAST_MODEL: cliModel,
 					CLAUDE_CODE_SUBAGENT_MODEL: cliModel,
 					CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1',
-					CLAUDE_CODE_EFFORT_LEVEL: REASONING_EFFORT,
+					CLAUDE_CODE_EFFORT_LEVEL: effort,
 					CLAUDE_CODE_MAX_OUTPUT_TOKENS: '128000',
 					// The default 5-minute timeout cut off every request once the context neared 460K tokens.
 					API_TIMEOUT_MS: '1800000',
@@ -240,12 +237,12 @@ const run = Effect.fn('run')(function* ({
 		yield* wrap(
 			'claude',
 			(real) =>
-				`${forceFlags('claude', `\t\t--model) new='${cliModel}' ;;\n\t\t--effort) new=${REASONING_EFFORT} ;;`, overridesLog)}exec ${real} "$@"\n`
+				`${forceFlags('claude', `\t\t--model) new='${cliModel}' ;;\n\t\t--effort) new=${effort} ;;`, overridesLog)}exec ${real} "$@"\n`
 		);
 	} else {
 		// Backplane v0.15.0 keeps a turn's stdin open, and codex exec reads stdin to EOF before it starts, so a turn never begins.
 		// One-shots (--ephemeral) write their text on stdin and close it.
-		const effortCase = `\t\t-c) case $a in model_reasoning_effort=*) new='model_reasoning_effort="${REASONING_EFFORT}"' ;; esac ;;`;
+		const effortCase = `\t\t-c) case $a in model_reasoning_effort=*) new='model_reasoning_effort="${effort}"' ;; esac ;;`;
 		yield* wrap(
 			'codex',
 			(real) =>
@@ -275,7 +272,7 @@ const run = Effect.fn('run')(function* ({
 			[
 				`model = "${gatewayModel}"`,
 				'model_provider = "vercel"',
-				`model_reasoning_effort = "${REASONING_EFFORT}"`,
+				`model_reasoning_effort = "${effort}"`,
 				`model_catalog_json = "${catalogFile}"`,
 				'check_for_update_on_startup = false',
 				'',
@@ -413,11 +410,11 @@ const run = Effect.fn('run')(function* ({
 			});
 		const thread = first.id;
 		yield* hub.call('thread.modes', { thread, runtime: 'full-access', interaction: 'default' });
-		yield* hub.call('thread.effort', { thread, effort: REASONING_EFFORT });
+		yield* hub.call('thread.effort', { thread, effort });
 		yield* hub.call('turn.start', { thread, text: prompt });
 
 		yield* log(
-			`run ${runId}: ${provider} ${cliModel} effort ${REASONING_EFFORT}, project ${first.project}, thread ${thread}`
+			`run ${runId}: ${provider} ${cliModel} effort ${effort}, project ${first.project}, thread ${thread}`
 		);
 	});
 
@@ -523,7 +520,8 @@ const run = Effect.fn('run')(function* ({
 		gatewayModel,
 		cliModel,
 		provider,
-		effort: REASONING_EFFORT,
+		effort,
+		...provenance,
 		status,
 		startedAt: iso(started),
 		endedAt: iso(ended),

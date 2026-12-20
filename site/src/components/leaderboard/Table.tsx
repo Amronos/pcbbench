@@ -146,6 +146,7 @@ export default function Table({
 									<span class={styles.meta}>
 										<span class={styles.maker}>{maker(row.model)}, </span>
 										{row.reasoning} reasoning
+										{onlyRun && `, attempt ${onlyRun.entry.attempt}`}
 									</span>
 									<span class={`${styles.meta} ${styles.harnessInline}`}>
 										{harnessName(row.harness)}
@@ -164,15 +165,14 @@ export default function Table({
 							</tr>,
 							...(open
 								? row.runs.map((run) => {
-										const repeats = row.runs.filter((other) => other.entry.task === run.entry.task);
+										const { entry } = run;
 
 										return (
-											<tr key={run.entry.runId} class={styles.subRow}>
+											<tr key={entry.runId} class={styles.subRow}>
 												<td class={styles.rank} />
 												<th scope="row" class={styles.who}>
-													<a href={`/runs/${run.entry.runId}`}>
-														{taskName(run.entry.task)}
-														{repeats.length > 1 && `, run ${repeats.indexOf(run) + 1}`}
+													<a href={`/runs/${entry.runId}`}>
+														{taskName(entry.task)}, attempt {entry.attempt}
 													</a>
 												</th>
 												<td class={styles.harnessCol} />
@@ -182,7 +182,7 @@ export default function Table({
 												{showTasks && <td />}
 												{METRIC_KEYS.map((key) => (
 													<td key={key} class={metricClass(key)}>
-														{METRICS[key].format(run.entry[key])}
+														{METRICS[key].format(entry[key])}
 													</td>
 												))}
 											</tr>

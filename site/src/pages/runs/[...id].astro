@@ -27,7 +27,10 @@ if (!task) throw new Error(`${run.id} has no task ${run.task}`);
 
 const previous = task.runs[run.rank - 2];
 const next = task.runs[run.rank];
-const title = `${run.model.name} in ${run.harness.name}`;
+
+const title = (item: Run) =>
+	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
+
 const { oneBoard, fiveBoards } = metrics.boardCost;
 
 const facts = [
@@ -41,7 +44,7 @@ const facts = [
 ---
 
 <Base
-	title={`${title} · PCBBench`}
+	title={`${title(run)} · PCBBench`}
 	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${metrics.score.total} of 100, rank ${run.rank} of ${task.runs.length}.`}
 >
 	<article class="page run">
@@ -55,7 +58,7 @@ const facts = [
 					<span class="in">in {run.harness.name}</span>
 				</h1>
 				<p class="about">
-					{run.model.maker}'s {run.model.name} on {run.reasoning} reasoning, in{' '}
+					Attempt {run.attempt}: {run.model.maker}'s {run.model.name} on {run.effort} reasoning, in{' '}
 					<a href={run.harness.url}>{run.harness.about}</a>.
 				</p>
 			</div>
@@ -150,6 +153,7 @@ const facts = [
 				<li><a href={run.files.bom}>BOM</a></li>
 				<li><a href={run.files.placement}>Placement file</a></li>
 				<li><a href={run.files.fabZip}>Gerber and drill zip</a></li>
+				<li><a href={run.files.info}>info.json</a></li>
 				<li><a href={run.files.metrics}>metrics.json</a></li>
 			</ul>
 			<details class="readme">
@@ -163,9 +167,7 @@ const facts = [
 				previous && (
 					<a href={`/runs/${previous.id}`} rel="prev">
 						<span class="dir">Rank {previous.rank}</span>
-						<span>
-							{previous.model.name} in {previous.harness.name}
-						</span>
+						<span>{title(previous)}</span>
 					</a>
 				)
 			}
@@ -173,9 +175,7 @@ const facts = [
 				next && (
 					<a href={`/runs/${next.id}`} rel="next" class="next">
 						<span class="dir">Rank {next.rank}</span>
-						<span>
-							{next.model.name} in {next.harness.name}
-						</span>
+						<span>{title(next)}</span>
 					</a>
 				)
 			}
