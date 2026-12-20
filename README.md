@@ -9,7 +9,7 @@ See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.ve
 
 ## The task
 
-The one task so far is `rp2350-devboard`. Its prompt is [bench/tasks/rp2350-devboard/prompt.md](bench/tasks/rp2350-devboard/prompt.md).
+The results below cover [rp2350-devboard](bench/tasks/rp2350-devboard/prompt.md). The [regulator revision pilot](bench/tasks/regulator-revision/README.md) tests edits to a routed board separately.
 
 ## Results
 
