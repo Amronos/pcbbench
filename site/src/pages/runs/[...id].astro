@@ -111,7 +111,7 @@ const facts = [
 			<ScoreBreakdown run={run} />
 		</section>
 
-		<section class="section">
+		<section class="section" id="gates">
 			<h2>Gates</h2>
 			<p class="lede">
 				A board that fails a gate loses {GATE_PENALTY} points. The gates are the three checks below, every
@@ -120,7 +120,7 @@ const facts = [
 			<Gates run={run} />
 		</section>
 
-		<section class="section">
+		<section class="section" id="review">
 			<GroupHeading run={run} group="designReview" />
 			<Review run={run} />
 		</section>
@@ -135,7 +135,7 @@ const facts = [
 			<LayoutChecks run={run} />
 		</section>
 
-		<section class="section">
+		<section class="section" id="order">
 			<GroupHeading run={run} group="orderable" />
 			<Ordering run={run} />
 		</section>

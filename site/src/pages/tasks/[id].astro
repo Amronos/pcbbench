@@ -1,6 +1,7 @@
 ---
 import Leaderboard from '../../components/leaderboard/Leaderboard';
 import Lineup from '../../components/Lineup.astro';
+import Qualification from '../../components/Qualification.astro';
 import Base from '../../layouts/Base.astro';
 import { leaderboard } from '../../data/leaderboard';
 import { tasks, textOnlyMarkdown, type Task } from '../../data/runs';
@@ -23,6 +24,11 @@ const data = {
 		<p class="crumb"><a href="/tasks">Tasks</a></p>
 		<h1>{task.name}</h1>
 		<p class="lede">{task.summary}</p>
+	</section>
+
+	{task.id === 'rp2350-devboard' && <Qualification />}
+	<section class="page section" id="scores">
+		<h2>Weighted scores</h2>
 		<Leaderboard client:load data={data} />
 	</section>
 
@@ -32,7 +38,7 @@ const data = {
 		<Lineup runs={task.runs} />
 	</section>
 
-	<section class="page section">
+	<section class="page section" id="brief">
 		<h2>The prompt</h2>
 		<p class="lede">Every run got this prompt, with its own model and reasoning effort filled in.</p>
 		<div class="prompt prose" set:html={textOnlyMarkdown(task.prompt)} />

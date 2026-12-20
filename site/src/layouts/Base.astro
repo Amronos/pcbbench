@@ -31,7 +31,8 @@ const ogImage = new URL('/og.png', Astro.site);
 		<header class="page masthead">
 			<a class="wordmark" href="/">PCBBench</a>
 			<nav aria-label="Site">
-				<a href="/">Leaderboard</a>
+				<a href="/#qualification">Results</a>
+				<a href="/#scores">Scores</a>
 				<a href="/tasks">Tasks</a>
 				<a href="/method">Method</a>
 				<a href={GITHUB}>GitHub</a>
@@ -68,7 +69,8 @@ const ogImage = new URL('/og.png', Astro.site);
 
 	nav {
 		display: flex;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem);
 		font-size: var(--step--1);
 	}
 
