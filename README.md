@@ -9,7 +9,7 @@ See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.ve
 
 ## The task
 
-The one task so far is `rp2350-devboard`. Its prompt is [bench/tasks/rp2350-devboard/prompt.md](bench/tasks/rp2350-devboard/prompt.md).
+The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md). To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
 
 ## Results
 
