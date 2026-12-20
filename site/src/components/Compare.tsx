@@ -49,17 +49,20 @@ export default function Compare({ boards }: { boards: Board[] }) {
 			<div class={styles.pair}>
 				{pair.map((board, index) => (
 					<section key={index} class={styles.board}>
-						<select
-							aria-label={`Board ${index + 1}`}
-							value={board.id}
-							onChange={(event) => choose(index, event.currentTarget.value)}
-						>
-							{boards.map((item) => (
-								<option key={item.id} value={item.id} disabled={item.id === pair[1 - index].id}>
-									{item.name}
-								</option>
-							))}
-						</select>
+						<label class={styles.picker}>
+							<span aria-hidden="true">{board.name}</span>
+							<select
+								aria-label={`Board ${index + 1}`}
+								value={board.id}
+								onChange={(event) => choose(index, event.currentTarget.value)}
+							>
+								{boards.map((item) => (
+									<option key={item.id} value={item.id} disabled={item.id === pair[1 - index].id}>
+										{item.name}
+									</option>
+								))}
+							</select>
+						</label>
 						<a class={styles.stage} href={board.images[view]}>
 							<img
 								src={board.images[view]}

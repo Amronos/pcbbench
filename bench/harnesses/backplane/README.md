@@ -12,7 +12,9 @@ ssh ubuntu@<ip> 'umask 077; cat > ~/.pcbbench-key' < <file with the run's API ke
 ssh ubuntu@<ip> 'tmux new -d "~/.bun/bin/bun ~/pcbbench/bench/harnesses/backplane/run.ts --run-id <run-id> --model <model> --key-file ~/.pcbbench-key"'
 ```
 
-The driver deletes the key file once read. It starts a hub on an empty `~/pcbbench-hub`, turns Backplane's ordering and price estimates off, opens `~/pcbbench-run` as the project, sends the run's rendered `bench/tasks/<task>/prompt.md` (or `--prompt <file>` for smoke tests) to one thread at the run's configured effort and waits until every thread has been idle for 3 minutes, or until `WALL_CLOCK_LIMIT_HOURS`. Then it stops the hub. The driver answers the agent's questions with "decide yourself" and accepts every approval.
+The driver reads and deletes the key file. It starts a hub in an empty `~/pcbbench-hub`, disables ordering and price estimates, and opens `~/pcbbench-run` as the project.
+
+The driver sends the rendered `bench/tasks/<task>/prompt.md` to one thread at the run's configured effort. Use `--prompt <file>` for smoke tests. The driver answers questions with "decide yourself" and accepts every approval. It stops the hub when all threads have been idle for 3 minutes or the run reaches `WALL_CLOCK_LIMIT_HOURS`.
 
 Collect `~/pcbbench-run` and `~/pcbbench-logs/<run-id>/`:
 

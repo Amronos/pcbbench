@@ -42,9 +42,12 @@ test('collection accepts old results but requires matching provenance for repeat
 	};
 
 	const result = { ...legacy, runId: repeat.id, attempt: 2, promptSha256: 'a'.repeat(64) };
-	const matches = Schema.is(resultIdentity(repeat));
+	const matches = Schema.is(resultIdentity(repeat, {}));
+	const original = Schema.is(resultIdentity(first, {}));
 
-	expect(Schema.is(resultIdentity(first))(legacy)).toBe(true);
+	expect(original(legacy)).toBe(true);
+	expect(original({ ...legacy, attempt: 1 })).toBe(false);
+	expect(original({ ...legacy, promptSha256: result.promptSha256 })).toBe(false);
 	expect(matches(result)).toBe(true);
 	expect(matches({ ...result, attempt: 1 })).toBe(false);
 	expect(matches({ ...result, reasoning: 'high' })).toBe(false);

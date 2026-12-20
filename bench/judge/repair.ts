@@ -1,13 +1,13 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
-import { Console, Effect, FileSystem, Schema } from 'effect';
+import { Console, Effect, Schema } from 'effect';
 import { Argument, Command } from 'effect/cli';
-import { ReviewJson, type Review } from './review.ts';
+import { Review } from './review.ts';
 
 const Index = Schema.Int.check(Schema.isGreaterThan(0));
 const Amount = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
 const Evidence = Schema.String.check(Schema.isPattern(/\S/));
 
-export const Adjudication = Schema.Struct({
+const Adjudication = Schema.Struct({
 	minutes: Amount,
 	costUsd: Amount,
 	decisions: Schema.Array(
@@ -59,21 +59,12 @@ if (import.meta.main)
 	Command.make(
 		'compare-repairs',
 		{
-			before: Argument.String('before'),
-			after: Argument.String('after'),
-			record: Argument.String('record')
+			before: Argument.FileSchema('before', Review, { format: 'json' }),
+			after: Argument.FileSchema('after', Review, { format: 'json' }),
+			record: Argument.FileSchema('record', Adjudication, { format: 'json' })
 		},
 		Effect.fn(function* ({ before, after, record }) {
-			const fs = yield* FileSystem.FileSystem;
-			const review = Schema.decodeEffect(ReviewJson);
-
-			const result = compareReviews(
-				yield* review(yield* fs.readFileString(before)),
-				yield* review(yield* fs.readFileString(after)),
-				yield* Schema.decodeEffect(Schema.fromJsonString(Adjudication))(
-					yield* fs.readFileString(record)
-				)
-			);
+			const result = compareReviews(before, after, record);
 
 			yield* Console.log(JSON.stringify(result, null, 2));
 

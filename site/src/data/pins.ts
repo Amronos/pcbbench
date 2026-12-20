@@ -9,7 +9,6 @@ import {
 	terminals,
 	type Point
 } from '@pcbbench/bench/placement';
-import { z } from 'astro/zod';
 import type { Run } from './runs';
 
 const xy = ({ x, y }: Point) => ({ x, y });
@@ -18,14 +17,14 @@ const outline = (pad: { outline: Point[] }) =>
 	`M${pad.outline.map(({ x, y }) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ')}Z`;
 
 export async function pinMap(run: Run) {
-	const dir = resolve('../runs', run.id);
-	const info = await readFile(resolve(dir, 'info.json'), 'utf8');
-	const { board } = z.object({ board: z.string() }).parse(JSON.parse(info));
-	const parts = parseFootprints(await readFile(resolve(dir, 'output', board), 'utf8'));
-	const mcus = parts.filter((part) => part.value === 'RP2350A');
 	const { pins, maxMm } = run.metrics.design.decoupling;
 
-	if (mcus.length !== 1 || !pins.length) return null;
+	if (!pins.length) return null;
+
+	const parts = parseFootprints(await readFile(resolve('..', run.boardPath), 'utf8'));
+	const mcus = parts.filter((part) => part.value === 'RP2350A');
+
+	if (mcus.length !== 1) return null;
 
 	const [mcu] = mcus;
 

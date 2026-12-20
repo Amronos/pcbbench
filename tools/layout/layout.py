@@ -67,11 +67,15 @@ def pad_signature(pad, angle):
     return repr((pad[1:4], x, y, (rotation - angle) % 360, fields))
 
 
+def property_value(fp, name):
+    [value] = [p[2] for p in children(fp, "property") if p[1] == name]
+    return value
+
+
 def parts(board):
     result = {}
     for fp in children(board, "footprint"):
-        properties = children(fp, "property")
-        [ref] = [p[2] for p in properties if p[1] == "Reference"]
+        ref = property_value(fp, "Reference")
         if ref in result:
             raise ValueError(f"Duplicate reference: {ref}")
         result[ref] = fp
@@ -81,10 +85,9 @@ def parts(board):
 def pattern(fp):
     angle = pose(fp)[2]
     pads = Counter(pad_signature(p, angle) for p in children(fp, "pad"))
-    [value] = [p[2] for p in children(fp, "property") if p[1] == "Value"]
     editable = {"property", "pad", "at", "uuid", "locked", "layer", "fp_text"}
     fixed = [item for item in fp[2:] if str(item[0]) not in editable]
-    return fp[1], value, pads, fixed
+    return fp[1], property_value(fp, "Value"), pads, fixed
 
 
 def fixed_checks(start, board):
@@ -110,9 +113,10 @@ def fixed_checks(start, board):
             issues.append(f"{ref}: footprint, value or pads changed")
         if one(fp, "layer") != ["F.Cu"]:
             issues.append(f"{ref}: not on top")
-        if children(original, "locked") and pose(original) != pose(fp):
+        placement = pose(fp)
+        if children(original, "locked") and pose(original) != placement:
             issues.append(f"{ref}: moved anchor")
-        x, y, _ = pose(fp)
+        x, y, _ = placement
         if not (0 <= x <= width and 0 <= y <= height):
             issues.append(f"{ref}: origin outside outline")
     return issues

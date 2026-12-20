@@ -54,26 +54,29 @@ function unionMs(intervals: Interval[]) {
 	return total;
 }
 
-// Only attribute an exit code to a single direct command, never a shell pipeline or script body.
+const probeFlags = new Set([
+	'-h',
+	'--help',
+	'--version',
+	'--capabilities',
+	'--list-groups',
+	'--preview',
+	'--undo',
+	'--impedance-declare-only'
+]);
+
+// A shell chain's exit code doesn't tell us which command succeeded.
 function routingEvidence(cmd: string) {
 	if (/[;&|<>`$()#\n\\'"*?]/.test(cmd)) return;
 	const words = cmd.trim().split(/\s+/);
 	const executable = words[0].split('/').at(-1);
 
 	if (executable === 'kicad-route') {
-		if (
-			words.length === 1 ||
-			words.some((word) =>
-				/^(?:-h|--(?:help|version|capabilities|list-groups|preview|undo|impedance-declare-only))$/.test(
-					word
-				)
-			)
-		)
-			return 'kicadRouteOther';
+		const board = words.some((word) => word.endsWith('.kicad_pcb'));
 
-		if (words.some((word) => word.endsWith('.kicad_pcb'))) return 'kicadRouteBoardCommand';
-
-		return 'kicadRouteOther';
+		return board && !words.some((word) => probeFlags.has(word))
+			? 'kicadRouteBoardCommand'
+			: 'kicadRouteOther';
 	}
 
 	const script = /^(?:python[\d.]*|bun|node|bash|sh)$/.test(executable ?? '') ? words[1] : words[0];
@@ -167,7 +170,12 @@ export function summarize(lines: Iterable<string>, runId?: string) {
 	for (const call of calls.values()) {
 		const { name, start, end, output, evidence } = call;
 		const stats = tools.get(name) ?? counts();
-		const final = output?.running && output.sessionId ? exits.get(output.sessionId) : output;
+
+		const final =
+			name === 'exec_cmd' && output?.running && output.sessionId
+				? exits.get(output.sessionId)
+				: output;
+
 		const status = outcome(call, final);
 		tools.set(name, stats);
 

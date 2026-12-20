@@ -1,23 +1,16 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
-import { Console, Effect, FileSystem, Schema } from 'effect';
+import { Console, Effect } from 'effect';
 import { Argument, Command } from 'effect/cli';
 import { Report, Requirements, verifyPower } from './verify.ts';
 
 Command.make(
 	'check-power',
-	{ loads: Argument.String('loads'), report: Argument.String('report') },
+	{
+		loads: Argument.FileSchema('loads', Requirements, { format: 'json' }),
+		report: Argument.FileSchema('report', Report, { format: 'json' })
+	},
 	Effect.fn(function* ({ loads, report }) {
-		const fs = yield* FileSystem.FileSystem;
-
-		const requirements = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Requirements))(
-			yield* fs.readFileString(loads)
-		);
-
-		const result = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Report))(
-			yield* fs.readFileString(report)
-		);
-
-		const verdict = verifyPower(requirements, result);
+		const verdict = verifyPower(loads, report);
 
 		yield* Console.log(JSON.stringify(verdict));
 

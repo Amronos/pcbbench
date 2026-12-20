@@ -1,30 +1,18 @@
 import { Schema } from 'effect';
-import { ModelId, ReasoningEffort, registerRuns, run, TaskId } from '../runs.ts';
+import { registerRuns, run, RunConfig } from '../runs.ts';
 
 const Measurement = Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)));
 
-const fields = {
-	task: TaskId,
-	harness: Schema.Literals(['backplane', 'codex-desktop', 'codex-desktop-texttocad', 'sprocket']),
-	model: ModelId,
-	machine: Schema.Literals(['mac', 'linux']),
-	effort: ReasoningEffort,
-	attempt: Schema.Int.check(Schema.isGreaterThan(0)),
-	costUsd: Measurement,
-	minutes: Measurement
-};
-
 const Unsuccessful = Schema.Struct({
-	...fields,
+	...RunConfig.fields,
+	costUsd: Measurement,
+	minutes: Measurement,
 	outcome: Schema.Literals(['timeout', 'crash', 'incomplete'])
 });
 
-export const Attempt = Schema.Union([
-	Schema.Struct({ ...fields, outcome: Schema.Literals(['pass', 'blocked', 'unknown']) }),
-	Unsuccessful
-]);
-
-export type Attempt = typeof Attempt.Type;
+export type Attempt = Omit<typeof Unsuccessful.Type, 'outcome'> & {
+	outcome: typeof Unsuccessful.Type.outcome | 'pass' | 'blocked' | 'unknown';
+};
 
 export const decodeUnsuccessful = Schema.decodeUnknownSync(Schema.Array(Unsuccessful), {
 	onExcessProperty: 'error'
@@ -43,11 +31,11 @@ function summarize(attempts: readonly Attempt[]) {
 	}
 
 	const times = attempts.flatMap(({ minutes }) => minutes ?? []).sort((a, b) => a - b);
-	const middle = Math.floor(times.length / 2);
+	const middle = (times.length - 1) / 2;
 
 	const medianMinutes =
-		times.length && times.length === attempts.length
-			? (times[middle] + times[Math.floor((times.length - 1) / 2)]) / 2
+		times.length > 0 && times.length === attempts.length
+			? (times[Math.floor(middle)] + times[Math.ceil(middle)]) / 2
 			: null;
 
 	return {
@@ -66,13 +54,13 @@ function configuration({ task, harness, model, machine, effort }: Attempt) {
 }
 
 export function reliability(records: readonly Attempt[]) {
-	const attempts = records.map((record) => {
-		const { task, harness, model, machine, outcome, costUsd, minutes } = record;
+	const attempts = registerRuns(
+		records.map((record) => {
+			const { task, harness, model, machine, outcome, costUsd, minutes } = record;
 
-		return { ...run(task, harness, model, machine, record), outcome, costUsd, minutes };
-	});
-
-	registerRuns(attempts);
+			return { ...run(task, harness, model, machine, record), outcome, costUsd, minutes };
+		})
+	);
 
 	const groups = Map.groupBy(attempts, (record) => JSON.stringify(configuration(record)));
 

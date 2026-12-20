@@ -116,6 +116,53 @@ table {
 	border-collapse: collapse;
 }
 
+.results {
+	overflow: auto;
+	max-block-size: 75vh;
+	font-size: var(--step--1);
+}
+
+.results table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.results th,
+.results td {
+	padding: 0.7rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.results thead {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.results th:first-child {
+	position: sticky;
+	left: 0;
+	min-width: min(16rem, 42vw);
+	max-width: 42vw;
+	text-align: left;
+	border-right: 1px solid var(--rule);
+	overflow-wrap: anywhere;
+}
+
+.results th {
+	background: var(--canvas);
+}
+
+.results thead th {
+	background: var(--raised);
+	font-weight: bold;
+}
+
+.results td {
+	white-space: nowrap;
+}
+
 .page {
 	max-width: 80rem;
 	margin-inline: auto;

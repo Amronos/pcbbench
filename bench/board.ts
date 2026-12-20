@@ -1,5 +1,6 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
 import { arc, boundingBox, frame } from './geometry.ts';
+import { RunFiles } from './runs.ts';
 
 // The child lists of an s-expression, found by matching parentheses outside quoted strings.
 function children(expr: string, head: string) {
@@ -223,15 +224,7 @@ export const RENDERS = {
 
 export const RENDER_SIZE = ['--quality', 'high', '--width', '1600', '--height', '1200'];
 
-const RunInfo = Schema.fromJsonString(
-	Schema.Struct({
-		board: Schema.String,
-		bom: Schema.String,
-		placement: Schema.String,
-		fabZip: Schema.String,
-		versions: Schema.Struct({ kicad: Schema.String })
-	})
-);
+const RunInfo = Schema.fromJsonString(RunFiles);
 
 export const readRunInfo = Effect.fn('readRunInfo')(function* (runId: string) {
 	const text = yield* (yield* FileSystem.FileSystem).readFileString(

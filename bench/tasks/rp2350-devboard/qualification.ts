@@ -32,7 +32,7 @@ type Evidence = {
 
 export function qualify(
 	{ features, gates, erc, drc, needsFixes }: Evidence,
-	findings: ReadonlyArray<{ severity: 'minor' | 'major' | 'fatal' }>
+	findings: ReadonlyArray<{ severity: 'minor' | 'major' | 'fatal' }> | undefined
 ) {
 	const incomplete =
 		[...FEATURE_LABELS.keys()].some((name) => features[name]?.status !== 'found') ||
@@ -40,8 +40,8 @@ export function qualify(
 
 	const failed = Object.values(gates).some((gate) => !gate.pass);
 	const { fabNotes, board, assembly, bomLines } = needsFixes;
-	const major = findings.filter((item) => item.severity === 'major').length;
-	const fatal = findings.filter((item) => item.severity === 'fatal').length;
+	const major = findings?.filter((item) => item.severity === 'major').length ?? 0;
+	const fatal = findings?.filter((item) => item.severity === 'fatal').length ?? 0;
 
 	const checks = {
 		gates: failed ? 'fail' : incomplete ? 'unknown' : 'pass',
@@ -49,7 +49,7 @@ export function qualify(
 		order: [fabNotes, board, assembly, bomLines.needingFixes].some((list) => list.length)
 			? 'fail'
 			: 'pass',
-		review: fatal || major ? 'fail' : 'pass'
+		review: !findings ? 'unknown' : fatal || major ? 'fail' : 'pass'
 	} as const;
 
 	const results = Object.values(checks);
