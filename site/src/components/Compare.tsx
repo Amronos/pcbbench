@@ -1,26 +1,21 @@
-import { useState } from 'preact/hooks';
-import { hours, mm, usd } from '../data/format';
+import { useEffect, useState } from 'preact/hooks';
+import { hours, mm, points, usd } from '../data/format';
 import type { Board } from '../data/qualification';
 import styles from './Compare.module.css';
 
 export default function Compare({ boards }: { boards: Board[] }) {
-	const [pair, setPair] = useState(() => {
-		for (const board of boards) {
-			const match = boards.find(
-				(other) =>
-					other.model === board.model &&
-					other.effort === board.effort &&
-					other.harness !== board.harness
-			);
-
-			if (match) return [board, match];
-		}
-
-		return boards.slice(0, 2);
-	});
-
+	const [pair, setPair] = useState(() => boards.slice(0, 2));
 	const [view, setView] = useState('3D');
 	const views = Object.keys(pair[0].images).filter((name) => pair[1].images[name]);
+
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const left = boards.find((board) => board.id === params.get('left')) ?? boards[0];
+		const others = boards.filter((board) => board !== left);
+		const right = others.find((board) => board.id === params.get('right')) ?? others[0];
+
+		setPair([left, right]);
+	}, [boards]);
 
 	function choose(index: number, id: string) {
 		const next = boards.find((board) => board.id === id);
@@ -28,7 +23,11 @@ export default function Compare({ boards }: { boards: Board[] }) {
 		if (!next) return;
 
 		if (!next.images[view]) setView('3D');
-		setPair(pair.map((board, i) => (i === index ? next : board)));
+		const selected = pair.with(index, next);
+		const params = new URLSearchParams({ left: selected[0].id, right: selected[1].id });
+
+		setPair(selected);
+		window.history.replaceState(window.history.state, '', `?${params}`);
 	}
 
 	return (
@@ -44,12 +43,16 @@ export default function Compare({ boards }: { boards: Board[] }) {
 						{name}
 					</button>
 				))}
-				<a href="#qualification">All {boards.length} results</a>
+				<a href="/">All {boards.length} scores</a>
 			</div>
 			<div class={styles.pair}>
 				{pair.map((board, index) => (
 					<section key={index} class={styles.board}>
 						<label class={styles.picker}>
+							<strong aria-label={`Official score ${points(board.score)} out of 100`}>
+								{points(board.score)}
+								<small> / 100</small>
+							</strong>
 							<span aria-hidden="true">{board.name}</span>
 							<select
 								aria-label={`Board ${index + 1}`}

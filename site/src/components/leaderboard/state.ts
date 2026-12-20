@@ -1,5 +1,5 @@
 import type { LeaderboardData } from '../../data/leaderboard';
-import { hours, tokens, usd } from '../../data/format';
+import { hours, usd } from '../../data/format';
 import { isOfficialMix, type Weights } from './score';
 
 export const METRICS = {
@@ -12,16 +12,6 @@ export const METRICS = {
 		label: 'Time',
 		title: 'Wall-clock time of the run',
 		format: hours
-	},
-	tokens: {
-		label: 'Tokens',
-		title: 'Input, cached and output tokens, including subagents',
-		format: tokens
-	},
-	boardUsd: {
-		label: 'Board price',
-		title: 'Price of one assembled board when ordering 5 from PCBWay, without shipping',
-		format: usd
 	}
 } satisfies Record<string, Metric>;
 
@@ -33,12 +23,7 @@ type Metric = {
 
 export type MetricKey = keyof typeof METRICS;
 
-export const METRIC_KEYS = [
-	'costUsd',
-	'minutes',
-	'tokens',
-	'boardUsd'
-] as const satisfies ReadonlyArray<MetricKey>;
+export const METRIC_KEYS = ['costUsd', 'minutes'] as const satisfies ReadonlyArray<MetricKey>;
 
 export const SORT_KEYS = ['score', 'model', 'harness', 'tasks', ...METRIC_KEYS] as const;
 
@@ -75,6 +60,14 @@ const known = (values: ReadonlyArray<string>, ids: ReadonlyArray<string>) =>
 
 export const MAX_WEIGHT = 50;
 
+export const CIRCUIT_FIRST = {
+	designReview: 15,
+	circuitChecks: 35,
+	layoutChecks: 25,
+	orderable: 20,
+	partsData: 5
+};
+
 function parseWeights(value: string | null, count: number) {
 	const weights = (value ?? '').split('-').map(Number);
 
@@ -82,7 +75,7 @@ function parseWeights(value: string | null, count: number) {
 		(weight) => Number.isInteger(weight) && weight >= 0 && weight <= MAX_WEIGHT
 	);
 
-	return valid && weights.length === count ? weights : null;
+	return valid && weights.length === count && weights.some(Boolean) ? weights : null;
 }
 
 export function lookup(data: LeaderboardData) {
@@ -91,7 +84,6 @@ export function lookup(data: LeaderboardData) {
 	return {
 		harness: (id: string) => data.harnesses.find((harness) => harness.id === id)?.name ?? id,
 		model: (id: string) => findModel(id)?.name ?? id,
-		maker: (id: string) => findModel(id)?.maker,
 		task: (id: string) => data.tasks.find((task) => task.id === id)?.name ?? id
 	};
 }

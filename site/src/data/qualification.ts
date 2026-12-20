@@ -3,7 +3,7 @@ import { runs, type Run } from './runs';
 
 export const submissions = runs
 	.filter((run) => run.task === 'rp2350-devboard')
-	.toSorted((a, b) => a.id.localeCompare(b.id))
+	.toSorted((a, b) => b.metrics.score.total - a.metrics.score.total)
 	.map((run) => ({
 		run,
 		name: `${run.model.name} in ${run.harness.name} · ${run.effort} #${run.attempt}`,
@@ -37,9 +37,7 @@ export const boards = submissions.map(({ run, name }) => {
 	return {
 		id: run.id,
 		name,
-		model: run.model.id,
-		harness: run.harness.id,
-		effort: run.effort,
+		score: metrics.score.total,
 		images: Object.fromEntries([
 			['3D', renders.iso.src],
 			['Top', renders.top.image.src],

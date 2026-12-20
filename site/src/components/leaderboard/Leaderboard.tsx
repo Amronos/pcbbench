@@ -10,6 +10,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	const [state, setState] = useState(() => defaultState(data));
 	const [loaded, setLoaded] = useState(false);
 	const [copied, setCopied] = useState(false);
+	const [panel, setPanel] = useState<'filters' | 'weights' | null>(null);
 	const update = (change: Partial<State>) => setState((current) => ({ ...current, ...change }));
 	const officialWeights = defaultState(data).weights;
 	const manyTasks = data.tasks.length > 1;
@@ -47,6 +48,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	const rows = configRows(shown, data, state.weights);
 	const officialRanks = ranks(configRows(shown, data, officialWeights));
 	const mixChanged = !isOfficialMix(state.weights, data.groups);
+	const filterCount = state.models.length + state.harnesses.length;
 
 	const toggle = (list: ReadonlyArray<string>, id: string) =>
 		list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
@@ -79,37 +81,61 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 						</select>
 					</label>
 				)}
-				<button type="button" class={styles.copy} onClick={copyLink}>
+				<button
+					type="button"
+					aria-expanded={panel === 'filters'}
+					onClick={() => setPanel(panel === 'filters' ? null : 'filters')}
+				>
+					Filters{filterCount > 0 && ` (${filterCount})`}
+				</button>
+				<button
+					type="button"
+					aria-expanded={panel === 'weights'}
+					onClick={() => setPanel(panel === 'weights' ? null : 'weights')}
+				>
+					{mixChanged ? 'Custom weights' : 'Score weights'}
+				</button>
+				{(filterCount > 0 || mixChanged) && (
+					<button type="button" onClick={() => setState(defaultState(data))}>
+						Reset
+					</button>
+				)}
+				<button type="button" onClick={copyLink}>
 					{copied ? 'Link copied' : 'Copy link'}
 				</button>
+				<a href="/compare">Compare boards →</a>
 			</div>
 
-			<div class={styles.filters}>
-				{harnesses.length > 1 && (
-					<Chips
-						label="Harness"
-						options={harnesses}
-						selected={state.harnesses}
-						onToggle={(id) => update({ harnesses: toggle(state.harnesses, id) })}
-					/>
-				)}
-				{models.length > 1 && (
-					<Chips
-						label="Model"
-						options={models}
-						selected={state.models}
-						onToggle={(id) => update({ models: toggle(state.models, id) })}
-					/>
-				)}
-			</div>
+			{panel === 'filters' && (
+				<div class={styles.filters}>
+					{harnesses.length > 1 && (
+						<Chips
+							label="Harness"
+							options={harnesses}
+							selected={state.harnesses}
+							onToggle={(id) => update({ harnesses: toggle(state.harnesses, id) })}
+						/>
+					)}
+					{models.length > 1 && (
+						<Chips
+							label="Model"
+							options={models}
+							selected={state.models}
+							onToggle={(id) => update({ models: toggle(state.models, id) })}
+						/>
+					)}
+				</div>
+			)}
 
-			<Mix
-				groups={data.groups}
-				weights={state.weights}
-				changed={mixChanged}
-				onChange={(weights) => update({ weights })}
-				onReset={() => update({ weights: officialWeights })}
-			/>
+			{panel === 'weights' && (
+				<Mix
+					groups={data.groups}
+					weights={state.weights}
+					changed={mixChanged}
+					onChange={(weights) => update({ weights })}
+					onReset={() => update({ weights: officialWeights })}
+				/>
+			)}
 
 			{rows.length === 0 && <p class={styles.empty}>No runs match these filters.</p>}
 			{rows.length > 0 && (

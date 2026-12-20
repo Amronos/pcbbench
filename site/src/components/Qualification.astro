@@ -1,5 +1,5 @@
 ---
-import { hours, usd } from '../data/format';
+import { points } from '../data/format';
 import { submissions } from '../data/qualification';
 
 const passed = submissions.filter(({ status }) => status === 'pass').length;
@@ -31,9 +31,8 @@ function reviewLabel(fatal: number, major: number) {
 			<thead>
 				<tr>
 					<th scope="col">Submission</th>
+					<th scope="col">Score / 100</th>
 					{columns.map(([, label]) => <th scope="col">{label}</th>)}
-					<th scope="col">AI cost</th>
-					<th scope="col">Time</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -43,6 +42,7 @@ function reviewLabel(fatal: number, major: number) {
 							<th scope="row">
 								<a href={`/runs/${run.id}`}>{name}</a>
 							</th>
+							<td><strong>{points(run.metrics.score.total)}</strong></td>
 							{columns.map(([anchor]) => (
 								<td class={checks[anchor]}>
 									<a href={`/runs/${run.id}#${anchor}`}>
@@ -52,8 +52,6 @@ function reviewLabel(fatal: number, major: number) {
 									</a>
 								</td>
 							))}
-							<td>{usd(run.metrics.costUsd)}</td>
-							<td>{hours(run.metrics.minutes)}</td>
 						</tr>
 					))
 				}

@@ -1,0 +1,13 @@
+---
+import Compare from '../components/Compare';
+import { boards } from '../data/qualification';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Compare boards · PCBBench" description="Compare two RP2350 board designs, scores and copper layers side by side.">
+	<section class="page section">
+		<h1>Compare boards</h1>
+		<p class="lede">Choose two RP2350 submissions. Select a layer to inspect both boards, or open an image at full size.</p>
+		<Compare client:load boards={boards} />
+	</section>
+</Base>

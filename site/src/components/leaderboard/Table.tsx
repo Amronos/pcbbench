@@ -3,14 +3,7 @@ import { points } from '../../data/format';
 import type { LeaderboardData } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import type { ConfigRow, ScoredRun } from './score';
-import {
-	METRIC_KEYS,
-	METRICS,
-	descendingFirst,
-	lookup,
-	type MetricKey,
-	type SortKey
-} from './state';
+import { METRIC_KEYS, METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 type Props = {
 	data: LeaderboardData;
@@ -24,11 +17,6 @@ type Props = {
 	showTasks: boolean;
 };
 
-const LOW_PRIORITY: ReadonlyArray<MetricKey> = ['minutes', 'tokens'];
-
-const metricClass = (key: MetricKey) =>
-	[styles.num, LOW_PRIORITY.includes(key) && styles.lowPriority].filter(Boolean).join(' ');
-
 export default function Table({
 	data,
 	rows,
@@ -40,7 +28,8 @@ export default function Table({
 	showTasks
 }: Props) {
 	const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-	const { harness: harnessName, model: modelName, maker, task: taskName } = lookup(data);
+	const { harness: harnessName, model: modelName, task: taskName } = lookup(data);
+	const efforts = new Set(data.entries.map((entry) => entry.reasoning));
 
 	const compare = (a: ConfigRow, b: ConfigRow) => {
 		if (sort === 'model') return modelName(a.model).localeCompare(modelName(b.model));
@@ -93,14 +82,14 @@ export default function Table({
 				<thead>
 					<tr>
 						<th scope="col" class={styles.rank}>
-							<span class="visually-hidden">Rank</span>
+							#
 						</th>
 						{header('model', 'Model')}
 						{header('harness', 'Harness', styles.harnessCol)}
-						{header('score', 'Score', styles.scoreCol)}
+						{header('score', officialRanks ? 'Custom / 100' : 'Score / 100', styles.scoreCol)}
 						{showTasks && header('tasks', 'Tasks', styles.num, 'Tasks this config ran')}
 						{METRIC_KEYS.map((key) =>
-							header(key, METRICS[key].label, metricClass(key), METRICS[key].title)
+							header(key, METRICS[key].label, styles.num, METRICS[key].title)
 						)}
 					</tr>
 				</thead>
@@ -112,7 +101,7 @@ export default function Table({
 						const open = expanded.has(row.key);
 
 						return [
-							<tr key={row.key} class={styles.row}>
+							<tr key={row.key} class={styles.row} data-leader={rank === 1}>
 								<td class={styles.rank}>
 									{rank}
 									{move !== 0 && (
@@ -128,7 +117,12 @@ export default function Table({
 								<th scope="row" class={styles.who}>
 									{onlyRun ? (
 										<a class={styles.modelName} href={`/runs/${onlyRun.entry.runId}`}>
+											<img src={onlyRun.entry.thumbnail} alt="" width="72" height="48" />
 											{modelName(row.model)}
+											<span class="visually-hidden">
+												{' '}
+												in {harnessName(row.harness)}, board report
+											</span>
 										</a>
 									) : (
 										<button
@@ -143,11 +137,7 @@ export default function Table({
 											</span>
 										</button>
 									)}
-									<span class={styles.meta}>
-										<span class={styles.maker}>{maker(row.model)}, </span>
-										{row.reasoning} reasoning
-										{onlyRun && `, attempt ${onlyRun.entry.attempt}`}
-									</span>
+									{efforts.size > 1 && <span class={styles.meta}>{row.reasoning} reasoning</span>}
 									<span class={`${styles.meta} ${styles.harnessInline}`}>
 										{harnessName(row.harness)}
 									</span>
@@ -158,7 +148,7 @@ export default function Table({
 								</td>
 								{showTasks && <td class={styles.num}>{row.tasks}</td>}
 								{METRIC_KEYS.map((key) => (
-									<td key={key} class={metricClass(key)}>
+									<td key={key} class={styles.num}>
 										{METRICS[key].format(row[key])}
 									</td>
 								))}
@@ -181,7 +171,7 @@ export default function Table({
 												</td>
 												{showTasks && <td />}
 												{METRIC_KEYS.map((key) => (
-													<td key={key} class={metricClass(key)}>
+													<td key={key} class={styles.num}>
 														{METRICS[key].format(entry[key])}
 													</td>
 												))}
@@ -196,7 +186,9 @@ export default function Table({
 			<p class={styles.columnsNote}>
 				{rows.some((row) => row.runs.length > 1) &&
 					"A row with several runs shows the mean over tasks of each task's mean. "}
-				Board price is for one assembled board when ordering 5 from PCBWay, without shipping.
+				{rows.every((row) => row.runs.length === 1) && 'One submission per configuration. '}
+				{efforts.size === 1 && `All runs used ${rows[0].reasoning} reasoning. `}
+				<a href="/method#score">How scoring works</a>
 			</p>
 		</div>
 	);
@@ -219,21 +211,9 @@ function ScoreBar({ data, scored: { parts, raw, score }, runs }: BarProps) {
 
 	return (
 		<span class={styles.score}>
-			<span class={styles.scoreNum}>{points(score)}</span>
+			<span class={styles.scoreNum}>{score.toFixed(1)}</span>
 			<span class={styles.bar} role="img" aria-label={label} title={label}>
-				{data.groups.map((group, index) => (
-					<span
-						key={group.id}
-						class={styles.segment}
-						style={{
-							width: `${parts[index].toFixed(2)}%`,
-							background: `var(--${group.id})`
-						}}
-					/>
-				))}
-				{penalty > 0 && (
-					<span class={styles.penalty} style={{ left: `${score}%`, width: `${penalty}%` }} />
-				)}
+				<span class={styles.segment} style={{ width: `${score}%` }} />
 			</span>
 			<GateNote data={data} runs={runs} />
 		</span>
@@ -249,8 +229,8 @@ function GateNote({ data, runs }: { data: LeaderboardData; runs: ReadonlyArray<S
 
 	return (
 		<span class={styles.gate}>
-			−{data.gatePenalty}
-			{runs.length > 1 && ` on ${failed.length} of ${runs.length} runs`}, gate failed: {gates}
+			−{data.gatePenalty} {gates}
+			{runs.length > 1 && ` on ${failed.length} of ${runs.length} runs`}
 		</span>
 	);
 }

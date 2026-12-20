@@ -1,50 +1,62 @@
 ---
-import Compare from '../components/Compare';
-import Qualification from '../components/Qualification.astro';
-import Reliability from '../components/Reliability.astro';
 import Leaderboard from '../components/leaderboard/Leaderboard';
 import { lastUpdated, leaderboard } from '../data/leaderboard';
-import { boards } from '../data/qualification';
+import { submissions } from '../data/qualification';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base
-	title="PCBBench · AI-designed boards under review"
-	description="Compare AI-designed RP2350 boards layer by layer. Inspect the files, circuit checks, manufacturing fixes and design reviews behind each result."
+	title="PCBBench · PCB design leaderboard"
+	description="See how AI agents scored on the same RP2350 board design. Compare KiCad files, engineering reviews, run costs and time."
 >
-	<section class="page intro">
-		<h1>Would you build these boards?</h1>
+	<section class="page" id="scores">
+		<h1>PCB design leaderboard</h1>
 		<p>
-			We gave AI agents the same <a href="/tasks/rp2350-devboard#brief">RP2350 design brief</a>.
-			Compare their KiCad files and see what needs fixing before fabrication. These results cover
-			design reviews and automated checks, not hardware tests.
-		</p>
-		{boards.length >= 2 && <Compare client:load boards={boards} />}
-	</section>
-	<Qualification />
-	<Reliability />
-	<section class="page section" id="scores">
-		<h2>Weighted scores</h2>
-		<p class="lede">
-			Adjust the weights to compare boards. Changing the score does not change the pre-order checks.
-			<a href="/method">Scoring method</a> · Latest run <time datetime={lastUpdated}>{lastUpdated}</time>
+			AI agents designed an <a href="/tasks/rp2350-devboard#brief">RP2350 development board</a> from the same brief.
+			Each score rates the submitted files out of 100.
 		</p>
 		<Leaderboard client:load data={leaderboard} />
+		<aside>
+			<p>
+				{submissions.every(({ status }) => status === 'blocked') && 'Every board needs review before ordering. '}
+				No hardware has been tested.
+			</p>
+			<a href="/tasks/rp2350-devboard#qualification">Pre-order checks</a>
+			<a href="/tasks/rp2350-devboard#reliability">Attempt history</a>
+			<span>Latest run <time datetime={lastUpdated}>{lastUpdated}</time></span>
+		</aside>
 	</section>
 </Base>
 
 <style>
-	.intro {
-		padding-top: clamp(1rem, 3vw, 2.5rem);
+	section {
+		padding-top: clamp(0.5rem, 2vw, 1.75rem);
 	}
 
 	h1 {
-		font-size: var(--step-4);
-		margin-bottom: 0.75rem;
+		font-size: clamp(2rem, 4vw, 3.25rem);
 	}
 
-	.intro p {
-		max-width: 82ch;
+	section > p {
+		margin-block: 0.6rem 1.6rem;
+		max-width: none;
 		color: var(--dim);
+	}
+
+	aside {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.2rem;
+		margin-top: 1rem;
+		color: var(--dim);
+		font-size: var(--step--1);
+	}
+
+	aside p {
+		max-width: none;
+	}
+
+	aside span {
+		margin-left: auto;
 	}
 </style>

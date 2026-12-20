@@ -1,5 +1,5 @@
 ---
-import { GATE_PENALTY } from '@pcbbench/bench/scoring';
+import { GATE_PENALTY, GROUPS, groupPoints } from '@pcbbench/bench/scoring';
 import BoardViewer from '../../components/BoardViewer.astro';
 import CircuitChecks from '../../components/CircuitChecks.astro';
 import Gates from '../../components/Gates.astro';
@@ -14,6 +14,7 @@ import Base from '../../layouts/Base.astro';
 import { hours, points, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
+import { GROUP_LABELS } from '../../data/scoring';
 
 export function getStaticPaths() {
 	return runs.map((run) => ({ params: { id: run.id }, props: { run } }));
@@ -23,7 +24,8 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics } = run;
-const placement = run.task === 'rp2350-devboard' ? await pinMap(run) : null;
+const isRp2350 = run.task === 'rp2350-devboard';
+const placement = isRp2350 ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
@@ -35,6 +37,14 @@ const title = (item: Run) =>
 	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
 
 const { oneBoard, fiveBoards } = metrics.boardCost;
+
+const sections = {
+	designReview: 'review',
+	circuitChecks: 'circuit',
+	layoutChecks: 'layout',
+	orderable: 'order',
+	partsData: 'parts'
+};
 
 const facts = [
 	{ label: 'AI cost', value: usd(metrics.costUsd) },
@@ -54,7 +64,8 @@ const facts = [
 		<header class="head">
 			<div>
 				<p class="rank">
-					Rank {run.rank} of {task.runs.length} in <a href={`/tasks/${task.id}`}>{task.name}</a>
+					<a href="/#scores">Leaderboard</a> / <a href={`/tasks/${task.id}#scores`}>{task.name}</a>
+					 / Rank {run.rank} of {task.runs.length}
 				</p>
 				<h1>
 					{run.model.name}{' '}
@@ -64,19 +75,30 @@ const facts = [
 					Attempt {run.attempt}: {run.model.maker}'s {run.model.name} on {run.effort} reasoning, in{' '}
 					<a href={run.harness.url}>{run.harness.about}</a>.
 				</p>
+				{isRp2350 && <a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>}
 			</div>
 			<p class="score">
+				<a href="#score">Official score</a>
 				<span class="big">{points(metrics.score.total)}</span>{' '}
 				<span class="of">of 100</span>
 				{
-					metrics.score.failedGates.length > 0 && (
-						<a class="penalty" href="#score">
-							−{GATE_PENALTY} for a failed gate
-						</a>
+					metrics.score.failedGates.length ? (
+						<a class="fail" href="#gates">Gate penalty: −{GATE_PENALTY}</a>
+					) : (
+						<a href="#gates">No score penalty</a>
 					)
 				}
 			</p>
 		</header>
+
+		<nav class="groups" aria-label="Score by category">
+			{GROUPS.map((group) => (
+				<a href={`#${sections[group]}`} style={`border-color: var(--${group})`}>
+					{GROUP_LABELS[group]}
+					<span><strong>{points(metrics.score.groups[group])}</strong> of {groupPoints(group)}</span>
+				</a>
+			))}
+		</nav>
 
 		<div class="overview">
 			<BoardViewer run={run} />
@@ -111,7 +133,11 @@ const facts = [
 		</div>
 
 		<section class="section" id="score">
-			<h2>Score</h2>
+			<h2>Score breakdown</h2>
+			<p class="lede">
+				The official score comes from this run's <a href={run.files.metrics}>archived metrics</a>.
+				Changing the weights on the <a href="/#scores">leaderboard</a> does not change it.
+			</p>
 			<ScoreBreakdown run={run} />
 		</section>
 
@@ -124,12 +150,12 @@ const facts = [
 			<Gates run={run} />
 		</section>
 
-		<section class="section" id="review">
+		<section class="section" id={sections.designReview}>
 			<GroupHeading run={run} group="designReview" />
 			<Review run={run} />
 		</section>
 
-		{run.task === 'rp2350-devboard' && (
+		{isRp2350 && (
 			<section class="section" id="power-pins">
 				<h2>Power pin placement</h2>
 				{placement ? <PinInspector client:visible map={placement} /> :
@@ -141,22 +167,22 @@ const facts = [
 			</section>
 		)}
 
-		<section class="section">
+		<section class="section" id={sections.circuitChecks}>
 			<GroupHeading run={run} group="circuitChecks" />
 			<CircuitChecks run={run} />
 		</section>
 
-		<section class="section">
+		<section class="section" id={sections.layoutChecks}>
 			<GroupHeading run={run} group="layoutChecks" />
 			<LayoutChecks run={run} />
 		</section>
 
-		<section class="section" id="order">
+		<section class="section" id={sections.orderable}>
 			<GroupHeading run={run} group="orderable" />
 			<Ordering run={run} />
 		</section>
 
-		<section class="section">
+		<section class="section" id={sections.partsData}>
 			<GroupHeading run={run} group="partsData" />
 			<Parts run={run} />
 		</section>
@@ -252,10 +278,37 @@ const facts = [
 		font-family: var(--font-body);
 	}
 
-	.penalty {
+	.score a {
 		grid-column: 1 / -1;
-		color: var(--fail);
 		font-size: var(--step--1);
+	}
+
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+		gap: 1rem;
+		margin-bottom: 2rem;
+	}
+
+	.groups a {
+		border-top: 2px solid;
+		padding-top: 0.5rem;
+		font-size: var(--step--1);
+		text-decoration: none;
+	}
+
+	.groups a:hover {
+		text-decoration: underline;
+	}
+
+	.groups span {
+		display: block;
+		color: var(--dim);
+	}
+
+	.groups strong {
+		color: var(--ink);
+		font-size: var(--step-1);
 	}
 
 	.overview {

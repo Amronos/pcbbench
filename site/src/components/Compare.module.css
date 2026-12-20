@@ -62,7 +62,19 @@
 	background: var(--raised);
 }
 
+.picker strong {
+	font-size: var(--step-2);
+	color: var(--accent);
+	white-space: nowrap;
+}
+
+.picker small {
+	font-size: var(--step--1);
+	font-weight: normal;
+}
+
 .picker::after {
+	margin-left: auto;
 	content: '▾';
 }
 
@@ -155,8 +167,13 @@
 		padding-inline: 0.45rem;
 	}
 	.picker {
+		display: grid;
+		grid-template-columns: 1fr auto;
 		font-size: var(--step--1);
 		padding-inline: 0.6rem;
+	}
+	.picker strong {
+		grid-column: 1 / -1;
 	}
 	.stage {
 		height: 11rem;

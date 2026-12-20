@@ -34,7 +34,7 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 			<h2>What counts as evidence?</h2>
 			<ol class="steps">
 				<li>
-					We count <a href="/#reliability">attempts</a> separately from submissions. An agent can
+					We count <a href="/tasks/rp2350-devboard#reliability">attempts</a> separately from submissions. An agent can
 					time out or crash before delivering files.
 				</li>
 				<li>
@@ -42,7 +42,7 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 					error leaves a check unresolved.
 				</li>
 				<li>
-					We apply the <a href="/#qualification">RP2350 pre-order checks</a> separately from the
+					We apply the <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> separately from the
 					score. Even a high-scoring board can need fixes before ordering.
 				</li>
 				<li>
@@ -79,12 +79,22 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 			</ol>
 		</section>
 
-		<section class="section">
+		<section class="section" id="score">
 			<h2>Score</h2>
 			<p>
-				Each item earns its points times a fraction from 0 to 1. A board that fails a gate loses{' '}
-				{GATE_PENALTY} points. Differences under about 5 points aren't meaningful. "Change the mix" on
-				the leaderboard reweights the groups.
+				Multiply each item's points by the fraction earned and add the results. Subtract
+				{GATE_PENALTY} points once if any score gate fails, including a fatal AI review finding.
+				The minimum is zero. A high score does not establish that the board works.
+			</p>
+			<p>
+				The <a href="/">leaderboard</a> ranks model, harness and reasoning effort together. Each
+				combination has just one published board. Close scores tell us little about which agent
+				would do better on another attempt. Cost and time do not affect rank.
+			</p>
+			<p>
+				Under "Score weights", try the circuit-first preset. It gives circuit checks 35 points
+				instead of 20, taking five each from AI review, layout and parts data. The gate penalty
+				stays the same. This experiment changes only the leaderboard, never the archived scores.
 			</p>
 			<div class="scroll">
 				<table class="items">

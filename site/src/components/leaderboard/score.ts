@@ -67,8 +67,6 @@ export function configRows(
 			parts: scoring.groups.map((_, index) => meanOverTasks(runs, (run) => run.parts[index])),
 			costUsd: meanOverTasks(runs, (run) => run.entry.costUsd),
 			minutes: meanOverTasks(runs, (run) => run.entry.minutes),
-			tokens: meanOverTasks(runs, (run) => run.entry.tokens),
-			boardUsd: meanOverTasks(runs, (run) => run.entry.boardUsd),
 			tasks: new Set(runs.map((run) => run.entry.task)).size
 		};
 	});
@@ -78,7 +76,7 @@ export type ConfigRow = ReturnType<typeof configRows>[number];
 
 // Scores that print the same to one decimal share a rank.
 export function ranks(rows: ReadonlyArray<ConfigRow>) {
-	const shown = (row: ConfigRow) => Math.round(row.score * 10);
+	const shown = (row: ConfigRow) => row.score.toFixed(1);
 	const ordered = rows.toSorted((a, b) => b.score - a.score);
 
 	return new Map(
