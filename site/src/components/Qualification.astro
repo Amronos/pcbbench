@@ -3,16 +3,19 @@ import { hours, usd } from '../data/format';
 import { submissions } from '../data/qualification';
 
 const passed = submissions.filter(({ status }) => status === 'pass').length;
+
 const columns = [
 	['gates', 'Circuit gates'],
 	['rules', 'ERC / DRC'],
 	['order', 'Ordering'],
 	['review', 'AI review']
 ] as const;
+
 const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
 
 function reviewLabel(fatal: number, major: number) {
 	const counts = [fatal && `${fatal} fatal`, major && `${major} major`];
+
 	return counts.filter(Boolean).join(', ') || labels.pass;
 }
 ---
