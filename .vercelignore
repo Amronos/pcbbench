@@ -6,6 +6,9 @@ site/.astro
 site/dist
 site/src/generated
 
-# The site only reads each run's README from the agent's output.
-runs/*/*/output/*
+# The pin inspector reads board geometry at build time.
+runs/*/*/output/**
+!runs/*/*/output/**/
+!runs/*/*/output/**/*.kicad_pcb
+!runs/*/*/output/*.kicad_pcb
 !runs/*/*/output/README.md
