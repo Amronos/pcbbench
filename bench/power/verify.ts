@@ -44,7 +44,7 @@ export const Report = Schema.Struct({
 	nets: Schema.Array(Net)
 });
 
-function checkRail(net: typeof Net.Type, rail: typeof Rail.Type) {
+function checkLoads(net: typeof Net.Type, rail: typeof Rail.Type) {
 	const issues: string[] = [];
 	const remaining = new Map(Object.entries(rail.loads));
 	let worst = 0;
@@ -85,6 +85,20 @@ function checkRail(net: typeof Net.Type, rail: typeof Rail.Type) {
 		issues.push('inconsistent current totals');
 	}
 
+	return issues;
+}
+
+function checkRail(net: typeof Net.Type, rail: typeof Rail.Type | undefined) {
+	const issues = rail ? checkLoads(net, rail) : ['unexpected or duplicate net'];
+
+	if (!net.complete || net.incomplete.length || net.errors.length) issues.push('incomplete solve');
+
+	for (const via of net.vias) {
+		if (via.over || via.current_a > via.rating_a) {
+			issues.push(`via (${via.at.join(', ')}): ${via.current_a} A over ${via.rating_a} A rating`);
+		}
+	}
+
 	return issues.map((issue) => `${net.net}: ${issue}`);
 }
 
@@ -95,24 +109,8 @@ export function verifyPower(requirements: typeof Requirements.Type, report: type
 	if (!report.complete) issues.push('incomplete report');
 
 	for (const net of report.nets) {
-		const rail = remaining.get(net.net);
-
-		if (!rail) issues.push(`${net.net}: unexpected or duplicate net`);
-		else issues.push(...checkRail(net, rail));
-
+		issues.push(...checkRail(net, remaining.get(net.net)));
 		remaining.delete(net.net);
-
-		if (!net.complete || net.incomplete.length || net.errors.length) {
-			issues.push(`${net.net}: incomplete solve`);
-		}
-
-		for (const via of net.vias) {
-			if (via.over || via.current_a > via.rating_a) {
-				issues.push(
-					`${net.net}: via (${via.at.join(', ')}): ${via.current_a} A over ${via.rating_a} A rating`
-				);
-			}
-		}
 	}
 
 	for (const name of remaining.keys()) issues.push(`${name}: missing net`);

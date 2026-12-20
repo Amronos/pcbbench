@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
+import { decodeRunInfo, MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
 import type { ImageMetadata } from 'astro';
@@ -16,24 +16,6 @@ const REPO_ROOT = new URL('../', pathToFileURL(`${process.cwd()}/`));
 const REPO = 'Amronos/pcbbench';
 
 export const GITHUB = `https://github.com/${REPO}`;
-
-const Info = z.object({
-	runId: z.string(),
-	harness: z.string(),
-	model: z.string(),
-	machine: z.string(),
-	reasoning: z.string(),
-	attempt: z.number().int().positive().optional(),
-	promptSha256: z
-		.string()
-		.regex(/^[a-f0-9]{64}$/)
-		.optional(),
-	versions: z.record(z.string(), z.string()),
-	board: z.string(),
-	bom: z.string(),
-	placement: z.string(),
-	fabZip: z.string()
-});
 
 const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
 
@@ -287,21 +269,7 @@ function judgeNotes(markdown: string) {
 
 async function loadRun(run: (typeof RUNS)[number]) {
 	const dir = `runs/${run.id}`;
-	const info = Info.parse(await readJson(`${dir}/info.json`));
-	const legacy = info.attempt === undefined && info.promptSha256 === undefined;
-
-	if (
-		info.runId !== run.id ||
-		info.harness !== run.harness ||
-		info.model !== run.model ||
-		info.machine !== run.machine ||
-		info.reasoning !== run.effort ||
-		(legacy
-			? run.attempt !== 1 || run.effort !== 'medium'
-			: info.attempt !== run.attempt || info.promptSha256 === undefined)
-	)
-		throw new Error(`${dir}/info.json does not match the run registry`);
-
+	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
 	const { judge } = metrics.review;
 	const harness = HARNESSES[run.harness];
@@ -316,11 +284,12 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		machine: MACHINES[run.machine],
 		effort: run.effort,
 		attempt: run.attempt,
-		promptSha256: info.promptSha256,
+		setup: run,
+		boardPath: `${dir}/output/${info.board}`,
 		versions: info.versions,
 		files: {
 			info: `${GITHUB}/blob/main/${dir}/info.json`,
-			output: `${GITHUB}/tree/main/runs/${run.id}/output`,
+			output: `${GITHUB}/tree/main/${dir}/output`,
 			board: outputUrl(run.id, info.board),
 			bom: outputUrl(run.id, info.bom),
 			placement: outputUrl(run.id, info.placement),

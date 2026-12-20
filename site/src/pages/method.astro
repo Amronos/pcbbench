@@ -25,17 +25,31 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 			<h1>Method</h1>
 			<p class="lede">
 				Each <a href="/tasks">task</a> defines the starting files, prompt and evidence needed for review.
-				Only the RP2350 task has published submissions. Its 100-point score compares design choices within that task.
+				Only the RP2350 task has published submissions. Its 100-point score compares boards within
+				that task.
 			</p>
 		</header>
 
 		<section class="section">
 			<h2>What counts as evidence?</h2>
 			<ol class="steps">
-				<li>Count attempts separately from boards. An agent can time out or crash without delivering files. The published boards alone cannot tell us how often agents finish.</li>
-				<li>Check saved files offline against the task inputs. Missing evidence or a tool error leaves a check unresolved. A successful command alone does not establish a pass.</li>
-				<li>Apply the <a href="/rp2350.json">RP2350 pre-order checks</a> separately from the score. A high score cannot cancel a blocking review finding or an ordering fix.</li>
-				<li>Have an engineer review the design before ordering. Record measurements on assembled boards using the <a href="/tasks/rp2350-devboard#procedure">bring-up procedure</a>. None of the published results establish hardware performance.</li>
+				<li>
+					We count <a href="/#reliability">attempts</a> separately from submissions. An agent can
+					time out or crash before delivering files.
+				</li>
+				<li>
+					We check the saved files offline against the task inputs. Missing evidence or a tool
+					error leaves a check unresolved.
+				</li>
+				<li>
+					We apply the <a href="/#qualification">RP2350 pre-order checks</a> separately from the
+					score. Even a high-scoring board can need fixes before ordering.
+				</li>
+				<li>
+					The published results cover design files only. Have an engineer review the design before
+					ordering, then follow the <a href="/tasks/rp2350-devboard#procedure">bring-up procedure</a>
+					to test the assembled board.
+				</li>
 			</ol>
 		</section>
 		<section class="section">

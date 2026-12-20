@@ -32,6 +32,20 @@ test('prepare renders the RP2350 brief once and leaves a fresh workspace unverif
 	await Effect.runPromise(program.pipe(Effect.scoped, Effect.provide(BunServices.layer)));
 });
 
+test('revision checks distinguish an unchanged project from a missing locked file', async () => {
+	const program = Effect.gen(function* () {
+		const fs = yield* FileSystem.FileSystem;
+		const root = yield* fs.makeTempDirectoryScoped();
+		const options = { id: 'regulator-revision', directory: `${root}/board` };
+		yield* prepare(options);
+		expect(yield* check(options)).toMatchObject({ status: 'unverified', preservation: 'passed' });
+		yield* fs.remove(`${options.directory}/power.kicad_sch`);
+		expect(yield* check(options)).toMatchObject({ status: 'failed', preservation: 'failed' });
+	});
+
+	await Effect.runPromise(program.pipe(Effect.scoped, Effect.provide(BunServices.layer)));
+});
+
 test('layout failures require matching checker evidence, not just exit 1', async () => {
 	const report = JSON.stringify({
 		task: 'iox32',

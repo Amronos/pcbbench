@@ -24,23 +24,28 @@ const data = {
 		<p class="crumb"><a href="/tasks">Tasks</a> / {task.mode} / <code>{task.id}</code></p>
 		<h1>{task.name}</h1>
 		<p class="lede">{task.summary}</p>
-		<p><strong>Starting point.</strong> {task.input}</p>
-		<p><strong>Acceptance.</strong> {task.acceptance}</p>
+		<p><strong>Starting point:</strong> {task.input}</p>
+		<p><strong>How we check the work:</strong> {task.acceptance}</p>
 		<p><a href="#brief">Prompt</a> · <a href="#procedure">Evaluation guide</a></p>
 		{!task.runs.length && <p class="crumb">No published submissions</p>}
 	</section>
 
 	{task.id === 'rp2350-devboard' && <Qualification />}
-	{task.runs.length > 0 && <section class="page section" id="scores">
-		<h2>Weighted scores</h2>
-		<Leaderboard client:load data={data} />
-	</section>}
-
-	{task.runs.length > 0 && <section class="page section">
-		<h2>The boards</h2>
-		<p class="lede">Drawn to scale, in millimetres, ranked by score.</p>
-		<Lineup runs={task.runs} />
-	</section>}
+	{
+		task.runs.length > 0 && (
+			<>
+				<section class="page section" id="scores">
+					<h2>Weighted scores</h2>
+					<Leaderboard client:load data={data} />
+				</section>
+				<section class="page section">
+					<h2>The boards</h2>
+					<p class="lede">Drawn to scale in millimetres and ranked by score.</p>
+					<Lineup runs={task.runs} />
+				</section>
+			</>
+		)
+	}
 
 	<section class="page section" id="brief">
 		<h2>The prompt</h2>
@@ -48,7 +53,7 @@ const data = {
 	</section>
 	<section class="page section" id="procedure">
 		<h2>Evaluation guide</h2>
-		<p class="crumb">For reviewers, separate from the prompt. Paths refer to the repository.</p>
+		<p class="crumb">This guide is separate from the agent's prompt. Paths start at the repository root.</p>
 		<div class="prose" set:html={textOnlyMarkdown(task.instructions)} />
 	</section>
 </Base>
@@ -72,6 +77,15 @@ const data = {
 		padding: 1.25rem 1.5rem;
 		border-radius: 0 4px 4px 0;
 	}
-	p, .prose { max-width: 82ch; overflow-wrap: anywhere; }
-	.prose { min-width: 0; overflow-x: auto; }
+
+	p,
+	.prose {
+		max-width: 82ch;
+		overflow-wrap: anywhere;
+	}
+
+	.prose {
+		min-width: 0;
+		overflow-x: auto;
+	}
 </style>

@@ -24,11 +24,17 @@ To check a fresh box first, run `bun run.ts smoke--<model> <model> smoke.md`, th
 
 ## Offline telemetry
 
-From the repo root, run `nix develop -c bun bench/harnesses/sprocket/telemetry.ts bench/.state/logs/<run-id>` after collection. It reads the thread and run named in `sprocket/result.json`. Pass a single transcript directory containing `parts/*.jsonl` instead to summarize all turns in that thread. Neither mode includes separate subagent threads. The JSON omits command text and outputs.
+After collection, run this from the repo root:
 
-- Each observed tool invocation counts once. `exec_cmd` success requires exit zero, including exits recovered from `poll_cmd`. Other tools report call completion, not task success. Missing outcomes are unknown. Check `skippedLines` and `untimedCalls` for incomplete data.
-- Routing counts cover simple direct commands only. Board arguments, probes such as `--help`, and possible custom scripts named like `router.py` are separate evidence. Shell chains and wrappers can be missed. Neither a script name nor exit zero proves who routed the delivered board.
-- `elapsedMs` is driver wall time. `activeMinutes` is copied only when recorded. `traceSpanMs` spans observed events. `toolInFlightMs` merges overlapping start/end intervals. `pollInFlightMs` is the polling subset, not total waiting time. Gaps cannot establish model thinking time.
+```sh
+nix develop -c bun bench/harnesses/sprocket/telemetry.ts bench/.state/logs/<run-id>
+```
+
+The report covers the run and thread in `sprocket/result.json`. To include every turn in a thread, pass its directory containing `parts/*.jsonl` instead. Both modes omit subagent threads, command text and outputs.
+
+- Each tool call counts once. `exec_cmd` needs exit code 0 to count as successful, even when `poll_cmd` reports the exit. Other tools report call completion. Check `skippedLines` and `untimedCalls` for gaps.
+- Routing counts distinguish direct board commands, probes like `--help` and possible router scripts. Shell chains and wrappers can hide calls. A script name or exit code can't tell you who routed the delivered board.
+- `elapsedMs` measures driver wall time. The driver may also record `activeMinutes`. `traceSpanMs` spans the first and last observed events. `toolInFlightMs` counts overlapping calls once. `pollInFlightMs` counts only polling calls. Gaps don't measure model thinking time.
 
 ## Login
 

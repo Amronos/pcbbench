@@ -1,6 +1,7 @@
 """Stage or check the Aster2350 regulator ECO against the original Git tree."""
 
 import argparse
+import json
 from collections import Counter
 from io import BytesIO
 from pathlib import Path
@@ -15,6 +16,7 @@ PROCESSOR = 'processor.kicad_sch'
 PARTS = {'U4', 'R8', 'R9', 'C18', 'C19'}
 NETS = {'"+3V3"', '"+1V1"', '"GND"', '"CORE_FB"'}
 WINDOW = (132, 139, 142, 145)
+WIRING_WINDOWS = ((110, 60, 165, 105), (60, 194, 210, 210))
 LIBRARY = 'libraries/Aster.kicad_sym'
 
 
@@ -81,10 +83,7 @@ def local_wiring(node):
         points = [child(node, 'at')]
     else:
         return False
-    return bool(points) and any(
-        all(inside(p, box) for p in points)
-        for box in [(110, 60, 165, 105), (60, 194, 210, 210)]
-    )
+    return bool(points) and any(all(inside(p, box) for p in points) for box in WIRING_WINDOWS)
 
 
 def layers(node):
@@ -108,13 +107,15 @@ def check_part(node, ref):
                 raise ValueError(f'{ref} uses unrelated net {net}')
 
 
-def locked(data, board):
+def locked(data, name):
+    board = name == BOARD
+    part_kind = 'footprint' if board else 'symbol'
     items = Counter()
     seen = set()
     for node in parse(data, 'kicad_pcb' if board else 'kicad_sch'):
         kind = node[0]
         label = kind
-        if kind == ('footprint' if board else 'symbol'):
+        if kind == part_kind:
             ref, = [p[2].strip('"') for p in children(node, 'property') if p[1] == '"Reference"']
             if ref in seen:
                 raise ValueError(f'duplicate {ref}')
@@ -156,9 +157,10 @@ def check(directory):
         try:
             candidate = (directory / name).read_bytes()
             if name in {BOARD, PROCESSOR}:
-                before = locked(original, name == BOARD)
-                after = locked(candidate, name == BOARD)
-                for label in sorted({key for key, _ in (before - after) + (after - before)}):
+                before = locked(original, name)
+                after = locked(candidate, name)
+                changes = (before - after) + (after - before)
+                for label in sorted({key for key, _ in changes}):
                     errors.append(f'{name}: changed locked {label}')
             elif name == LIBRARY:
                 if library(candidate) != library(original):
@@ -179,6 +181,5 @@ if __name__ == '__main__':
         stage(args.directory)
     else:
         violations = check(args.directory)
-        if violations:
-            raise SystemExit('\n'.join(violations))
-        print('Preservation passed. Regulator replacement and electrical checks still required.')
+        print(json.dumps(violations))
+        raise SystemExit(1 if violations else 0)

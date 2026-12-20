@@ -9,10 +9,10 @@ import { run as runCommand, type CommandError } from './command.ts';
 import { readBudget, readRunKey, spentUsd } from './gateway.ts';
 import {
 	BACKPLANE_CLI,
-	resultIdentity,
 	kicadFullVersion,
 	minutesBetween,
 	parseVersions,
+	resultIdentity,
 	runArgument,
 	type Run
 } from './runs.ts';
@@ -100,10 +100,7 @@ const codexDesktop: CollectedHarness = {
 		[`${import.meta.dir}/.state/${runId}.driver.log`, 'driver.log']
 	],
 	timing: (logsDir, run) =>
-		readJson(
-			`${logsDir}/codex-desktop/result.json`,
-			Schema.Struct({ ...CodexResult.fields, ...resultIdentity(run).fields })
-		).pipe(
+		readJson(`${logsDir}/codex-desktop/result.json`, resultIdentity(run, CodexResult.fields)).pipe(
 			Effect.map((result) => ({
 				promptSha256: result.promptSha256,
 				startedAt: result.startedAt,
@@ -128,7 +125,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/backplane/summary.json`,
-				Schema.Struct({ ...BackplaneSummary.fields, ...resultIdentity(run).fields })
+				resultIdentity(run, BackplaneSummary.fields)
 			).pipe(
 				Effect.map((summary) => ({
 					promptSha256: summary.promptSha256,
@@ -154,10 +151,7 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 			[`${source}driver.log`, 'driver.log']
 		],
 		timing: (logsDir, run) =>
-			readJson(
-				`${logsDir}/sprocket/result.json`,
-				Schema.Struct({ ...SprocketResult.fields, ...resultIdentity(run).fields })
-			).pipe(
+			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
 				Effect.map((result) => ({
 					promptSha256: result.promptSha256,
 					startedAt: result.startedAt,

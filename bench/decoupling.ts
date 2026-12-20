@@ -4,6 +4,8 @@ import { isGround, isTwoTerminal, rp2350Pin, terminals } from './netlist.ts';
 
 type Pad = Footprint['pads'][number];
 
+type Capacitor = { part: Footprint; supply: Pad; ground: Pad };
+
 const mm = (value: number) => Number(value.toFixed(3));
 const key = ({ x, y }: Point) => `${x},${y}`;
 const contains = (pad: Pad, point: Point) => segmentToPolygon(point, point, pad.outline) < 1e-6;
@@ -11,6 +13,12 @@ const contains = (pad: Pad, point: Point) => segmentToPolygon(point, point, pad.
 // Stay on the pad layer. Only coincident track endpoints form junctions.
 export function trace(pad: Pad, copper: Copper, target?: Pad) {
 	const layer = pad.layers.find((name) => name.endsWith('.Cu'));
+
+	const pin =
+		target?.net === pad.net && layer && target.layers.some((name) => name === layer)
+			? target
+			: null;
+
 	const vias = copper.vias.filter((via) => via.net === pad.net);
 	const viaCenters = new Set(vias.map(key));
 	const edges = new Map<string, { to: Point; length: number }[]>();
@@ -53,16 +61,9 @@ export function trace(pad: Pad, copper: Copper, target?: Pad) {
 
 		if (viaCenters.has(id)) toVia ??= { mm: mm(length), segments, x: point.x, y: point.y };
 
-		if (
-			target?.net === pad.net &&
-			layer &&
-			target.layers.some((name) => name === layer) &&
-			contains(target, point)
-		) {
-			toPin ??= { mm: mm(length), segments };
-		}
+		if (pin && contains(pin, point)) toPin ??= { mm: mm(length), segments };
 
-		if (toVia && (!target || toPin)) break;
+		if (toVia && (!pin || toPin)) break;
 
 		for (const edge of edges.get(id) ?? []) {
 			if (!seen.has(key(edge.to))) {
@@ -86,6 +87,18 @@ export function trace(pad: Pad, copper: Copper, target?: Pad) {
 	};
 }
 
+function describeCapacitor(pin: Pad, { part, supply, ground }: Capacitor, copper: Copper) {
+	return {
+		ref: part.ref,
+		value: part.value,
+		side: part.side,
+		supplyMm: mm(distance(pin, supply)),
+		groundMm: mm(distance(pin, ground)),
+		supply: trace(supply, copper, pin),
+		ground: trace(ground, copper)
+	};
+}
+
 export function diagnose(mcu: Footprint, parts: Footprint[], copper: Copper) {
 	const candidates = parts
 		.filter((part) => isTwoTerminal(part, 'C'))
@@ -100,28 +113,24 @@ export function diagnose(mcu: Footprint, parts: Footprint[], copper: Copper) {
 	const pins = mcu.pads
 		.filter((pin) => /VDD$|^VREG_VIN$/.test(rp2350Pin(pin)))
 		.map((pin) => {
-			const matches = candidates
-				.filter(({ supply }) => supply.net === pin.net)
-				.sort((a, b) => distance(pin, a.supply) - distance(pin, b.supply));
+			let nearest: Capacitor | undefined;
+			let matches = 0;
 
-			const nearest = matches[0];
+			for (const candidate of candidates) {
+				if (candidate.supply.net !== pin.net) continue;
+				matches++;
+
+				if (!nearest || distance(pin, candidate.supply) < distance(pin, nearest.supply)) {
+					nearest = candidate;
+				}
+			}
 
 			return {
 				pad: pin.number,
 				pin: rp2350Pin(pin),
 				net: pin.net,
-				candidates: matches.length,
-				capacitor: nearest
-					? {
-							ref: nearest.part.ref,
-							value: nearest.part.value,
-							side: nearest.part.side,
-							supplyMm: mm(distance(pin, nearest.supply)),
-							groundMm: mm(distance(pin, nearest.ground)),
-							supply: trace(nearest.supply, copper, pin),
-							ground: trace(nearest.ground, copper)
-						}
-					: null
+				candidates: matches,
+				capacitor: nearest ? describeCapacitor(pin, nearest, copper) : null
 			};
 		});
 

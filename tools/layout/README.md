@@ -9,22 +9,20 @@ Compare placement and routing without asking the agent to choose parts or design
 
 ## Run locally
 
-[mgwalkerjr95/ai-pcb-layout-boards](https://github.com/mgwalkerjr95/ai-pcb-layout-boards/tree/afedc4a3609ed79e24eb3a4a68dcc72a877f2152) has no repository license at `afedc4a3609ed79e24eb3a4a68dcc72a877f2152`. Use a local checkout of that revision you have permission to use. Keep kits and derived boards outside this repo. Run from the PCBBench root with KiCad 10 `kicad-cli` on PATH.
+The [pinned revision of mgwalkerjr95/ai-pcb-layout-boards](https://github.com/mgwalkerjr95/ai-pcb-layout-boards/tree/afedc4a3609ed79e24eb3a4a68dcc72a877f2152) has no repository license. Use a local checkout of that revision only if you have permission. Keep kits and derived boards outside this repo. Run from the PCBBench root with KiCad 10 `kicad-cli` on PATH.
 
 ```sh
 src=/absolute/path/to/ai-pcb-layout-boards
 task=buck # or iox32
 work=/absolute/path/to/new-directory
 nix develop -c python3 tools/layout/layout.py prepare "$task" "$src" "$work"
-# Give the agent only $work and the prompt below. After it finishes:
+# After the agent finishes:
 nix develop -c python3 tools/layout/layout.py check "$task" "$src" "$work/$task.kicad_pcb"
 ```
 
-Both commands verify the contents of `<task>/start` against a SHA-256 digest of sorted relative names, each followed by a NUL and the raw SHA-256 of its file. Only the KiCad project, board, rules, schematic, libraries, `design.json` and schematic PDF enter the new directory. Neither command fetches data, launches an agent, or copies or runs upstream judges. Use an isolated workspace without access to the checkout or prior solutions.
+Give the agent only `$work` and the [layout prompt](../../bench/tasks/layout/prompt.md). Isolate it from the checkout and prior solutions.
 
-## Agent prompt
-
-Give both tasks the [same layout prompt](../../bench/tasks/layout/prompt.md).
+Both commands verify the input files in `<task>/start` against a pinned SHA-256 digest. `prepare` copies only the KiCad project, board, rules, schematic, libraries, `design.json` and schematic PDF. Neither command fetches data, launches an agent or runs upstream judges.
 
 ## Interpret the result
 

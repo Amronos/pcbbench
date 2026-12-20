@@ -6,16 +6,24 @@ import { tasks } from '../../data/runs';
 <Base title="Tasks · PCBBench" description="The boards PCBBench asks AI agents to design in KiCad.">
 	<section class="page section">
 		<h1>Tasks</h1>
-		<p class="lede">Design a board from a brief, route a fixed circuit or revise an existing product. Each task has its own starting files and acceptance checks.</p>
+		<p class="lede">
+			Agents design a board from a brief, route a fixed circuit or revise an existing product.
+			Each task has its own starting files and checks.
+		</p>
 		<ul class="tasks">
 			{
 				tasks.map((task) => (
 					<li>
-						<header><strong>{task.mode}</strong><code>{task.id}</code></header>
+						<header>
+							<strong>{task.mode}</strong>
+							<code>{task.id}</code>
+						</header>
 						<h2><a href={`/tasks/${task.id}`}>{task.name}</a></h2>
 						<p>{task.summary}</p>
 						<footer>
-							{task.runs.length ? <a href={`/tasks/${task.id}#scores`}>{task.runs.length} published submissions</a> : 'No published submissions'}
+							{task.runs.length ? (
+								<a href={`/tasks/${task.id}#scores`}>Published submissions: {task.runs.length}</a>
+							) : 'No published submissions'}
 							<a href={`/tasks/${task.id}#procedure`}>Evaluation guide →</a>
 						</footer>
 					</li>
@@ -56,7 +64,8 @@ import { tasks } from '../../data/runs';
 		font-size: var(--step-2);
 	}
 
-	header, footer {
+	header,
+	footer {
 		display: flex;
 		justify-content: space-between;
 		flex-wrap: wrap;
@@ -66,6 +75,11 @@ import { tasks } from '../../data/runs';
 		color: var(--dim);
 	}
 
-	strong { color: var(--silk); }
-	footer { padding-top: 0.5rem; }
+	strong {
+		color: var(--silk);
+	}
+
+	footer {
+		padding-top: 0.5rem;
+	}
 </style>

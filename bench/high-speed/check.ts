@@ -1,18 +1,15 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
-import { Console, Effect, FileSystem, Schema } from 'effect';
+import { Console, Effect } from 'effect';
 import { Argument, Command } from 'effect/cli';
 import { Measurements, verify } from './verify.ts';
 
 Command.make(
 	'check-high-speed',
-	{ task: Argument.Literals('task', ['usb-nvme', 'pd-hub']), file: Argument.String('file') },
-	Effect.fn(function* ({ task, file }) {
-		const fs = yield* FileSystem.FileSystem;
-
-		const report = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Measurements))(
-			yield* fs.readFileString(file)
-		);
-
+	{
+		task: Argument.Literals('task', ['usb-nvme', 'pd-hub']),
+		report: Argument.FileSchema('file', Measurements, { format: 'json' })
+	},
+	Effect.fn(function* ({ task, report }) {
 		const verdict = verify(task, report);
 
 		yield* Console.log(JSON.stringify(verdict));

@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { exec, run } from '../command.ts';
 import { Measurements, verify } from '../high-speed/verify.ts';
 import { ReviewJson } from '../judge/review.ts';
+import { fillPrompt, type Run } from '../runs.ts';
 import { qualify } from '../tasks/rp2350-devboard/qualification.ts';
 import { tasks } from './catalog.ts';
 
@@ -12,8 +13,8 @@ const layout = join(root, 'tools/layout/layout.py');
 const revision = join(root, 'tools/revision/preserve.py');
 
 // A partial clone must not fetch missing baseline objects during git archive.
-const revisionCommand = (args: string[]) =>
-	ChildProcess.make('python3', ['-I', '-B', ...args], {
+const revisionCommand = (action: 'stage' | 'check', directory: string) =>
+	ChildProcess.make('python3', ['-I', '-B', revision, action, directory], {
 		env: { GIT_NO_LAZY_FETCH: '1' },
 		extendEnv: true
 	});
@@ -51,7 +52,7 @@ const workspace = Effect.fn('workspace')(function* ({ id, directory, checkout }:
 });
 
 export const prepare = Effect.fn('prepare')(function* (
-	options: Workspace & { model?: string | undefined; effort?: string | undefined }
+	options: Workspace & { model?: string | undefined; effort?: Run['effort'] | undefined }
 ) {
 	const fs = yield* FileSystem.FileSystem;
 	const { task, directory, kit } = yield* workspace(options);
@@ -73,16 +74,14 @@ export const prepare = Effect.fn('prepare')(function* (
 	if (task.id === 'rp2350-devboard') {
 		if (!options.model)
 			return yield* new SuiteError({ message: 'Supply --model to render the RP2350 prompt.' });
-		const { model, effort = 'medium' } = options;
-		prompt = template.replaceAll('{{MODEL}}', () => model).replaceAll('{{EFFORT}}', effort);
+		prompt = fillPrompt(template, options.model, options.effort);
 	} else if (options.model || options.effort) {
 		return yield* new SuiteError({ message: '--model and --effort only apply to rp2350-devboard' });
 	}
 
 	if (kit)
 		yield* run(ChildProcess.make('python3', ['-B', layout, 'prepare', task.id, kit, directory]));
-	else if (task.id === 'regulator-revision')
-		yield* run(revisionCommand([revision, 'stage', directory]));
+	else if (task.id === 'regulator-revision') yield* run(revisionCommand('stage', directory));
 	else yield* fs.makeDirectory(directory);
 
 	const brief = join(directory, 'prompt.md');
@@ -112,6 +111,8 @@ const Metrics = Schema.fromJsonString(
 	})
 );
 
+const qualificationStatus = { blocked: 'failed', unknown: 'unverified', pass: 'passed' } as const;
+
 const qualification = Effect.fn('qualification')(function* (directory: string) {
 	const fs = yield* FileSystem.FileSystem;
 	const path = join(directory, 'metrics.json');
@@ -130,18 +131,11 @@ const qualification = Effect.fn('qualification')(function* (directory: string) {
 			? yield* Schema.decodeUnknownEffect(ReviewJson)(yield* fs.readFileString(file))
 			: undefined;
 
-	const result = qualify(metrics, findings ?? []);
-
-	const status =
-		result.status === 'blocked'
-			? 'failed'
-			: !findings || result.status === 'unknown'
-				? 'unverified'
-				: 'passed';
+	const { status, checks } = qualify(metrics, findings);
 
 	return {
-		status,
-		checks: { ...result.checks, review: findings ? result.checks.review : 'unknown' },
+		status: qualificationStatus[status],
+		checks,
 		judge: metrics.review?.judge
 	} as const;
 });
@@ -184,14 +178,6 @@ export const layoutResult = Effect.fn('layoutResult')(function* (
 	return { status: report.passed ? 'passed' : 'failed', report } as const;
 });
 
-// preserve.py exits 1 for both violations and Python exceptions. Read the findings directly.
-const preservation = `
-import json, runpy, sys
-from pathlib import Path
-check = runpy.run_path(sys.argv[1])['check']
-print(json.dumps(check(Path(sys.argv[2]))))
-`;
-
 export const check = Effect.fn('check')(function* (
 	options: Workspace & { measurements?: string | undefined }
 ) {
@@ -232,9 +218,14 @@ export const check = Effect.fn('check')(function* (
 	if (task.id === 'rp2350-devboard') return yield* qualification(directory);
 
 	if (task.id === 'regulator-revision') {
-		const output = yield* run(revisionCommand(['-c', preservation, revision, directory]));
+		const { stdout, stderr, exitCode } = yield* exec(revisionCommand('check', directory));
 
-		const violations = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(strings))(output);
+		const violations = yield* Schema.decodeEffect(Schema.fromJsonString(strings))(stdout).pipe(
+			Effect.mapError((error) => new SuiteError({ message: stderr || error.message }))
+		);
+
+		if (exitCode !== (violations.length ? 1 : 0))
+			return yield* new SuiteError({ message: 'Preservation report disagrees with exit code' });
 
 		return {
 			status: violations.length ? 'failed' : 'unverified',

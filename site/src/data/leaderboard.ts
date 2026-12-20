@@ -21,7 +21,7 @@ export const leaderboard = {
 		tokens: run.totalTokens,
 		boardUsd: run.metrics.boardCost.fiveBoards.perBoardUsd
 	})),
-	tasks: tasks.flatMap((task) => (task.runs.length ? [{ id: task.id, name: task.name }] : [])),
+	tasks: tasks.filter((task) => task.runs.length).map(({ id, name }) => ({ id, name })),
 	harnesses: Object.entries(HARNESSES).map(([id, harness]) => ({
 		id,
 		name: harness.name,

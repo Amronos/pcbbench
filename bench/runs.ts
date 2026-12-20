@@ -6,8 +6,6 @@ export const ModelId = Schema.Literals(['opus-5.5', 'gpt-6.1-sol', 'fable-5.2'])
 
 export type ModelId = typeof ModelId.Type;
 
-export type Harness = 'codex-desktop' | 'codex-desktop-texttocad' | 'backplane' | 'sprocket';
-
 export const TaskId = Schema.Literals(['rp2350-devboard']);
 
 export type TaskId = typeof TaskId.Type;
@@ -16,15 +14,23 @@ export const TASKS = TaskId.literals;
 
 export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh']);
 
-export type Run = {
-	id: string;
-	task: TaskId;
-	harness: Harness;
-	model: ModelId;
-	machine: 'mac' | 'linux';
-	effort: typeof ReasoningEffort.Type;
-	attempt: number;
-};
+export const RunConfig = Schema.Struct({
+	task: TaskId,
+	harness: Schema.Literals(['codex-desktop', 'codex-desktop-texttocad', 'backplane', 'sprocket']),
+	model: ModelId,
+	machine: Schema.Literals(['mac', 'linux']),
+	effort: ReasoningEffort,
+	attempt: Schema.Int.check(Schema.isGreaterThan(0))
+});
+
+export type Run = typeof RunConfig.Type & { id: string };
+
+export type Harness = Run['harness'];
+
+const DEFAULT_EFFORT = 'medium';
+
+const isOriginal = (effort: Run['effort'], attempt: number) =>
+	effort === DEFAULT_EFFORT && attempt === 1;
 
 export const GATEWAY_MODEL: Record<ModelId, string> = {
 	'opus-5.5': 'vmc/opus-55',
@@ -57,11 +63,19 @@ class PromptError extends Schema.TaggedError<PromptError>()('PromptError', {
 	message: Schema.String
 }) {}
 
-// A smoke suffix inherits the most specific registered setup, never the first prefix.
+// A repeat's id can start with the original run's entire id.
 export function runSetup(id: string, runs: readonly Run[] = RUNS): Run | undefined {
 	return runs
 		.filter((run) => id === run.id || id.startsWith(`${run.id}--`))
 		.toSorted((a, b) => b.id.length - a.id.length)[0];
+}
+
+export function fillPrompt(
+	template: string,
+	model: string,
+	effort: Run['effort'] = DEFAULT_EFFORT
+) {
+	return template.replaceAll('{{EFFORT}}', effort).replaceAll('{{MODEL}}', () => model);
 }
 
 export const renderPrompt = Effect.fn('renderPrompt')(function* (
@@ -88,8 +102,8 @@ export const renderPrompt = Effect.fn('renderPrompt')(function* (
 
 	const template = yield* (yield* FileSystem.FileSystem).readFileString(path);
 
-	const effort = setup?.effort ?? 'medium';
-	const prompt = template.replaceAll('{{MODEL}}', model).replaceAll('{{EFFORT}}', effort);
+	const effort = setup?.effort ?? DEFAULT_EFFORT;
+	const prompt = fillPrompt(template, model, effort);
 
 	return {
 		prompt,
@@ -121,12 +135,12 @@ export function run(
 	harness: Harness,
 	model: ModelId,
 	machine: Run['machine'],
-	{ effort = 'medium', attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
+	{ effort = DEFAULT_EFFORT, attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
 ): Run {
-	if (!Number.isSafeInteger(attempt) || attempt < 1)
+	if (!Schema.is(RunConfig.fields.attempt)(attempt))
 		throw new RangeError(`Invalid attempt: ${attempt}`);
 
-	const suffix = effort === 'medium' && attempt === 1 ? '' : `--${effort}--${attempt}`;
+	const suffix = isOriginal(effort, attempt) ? '' : `--${effort}--${attempt}`;
 
 	return {
 		id: `${task}/${harness}--${model}${suffix}`,
@@ -139,7 +153,7 @@ export function run(
 	};
 }
 
-export function registerRuns(runs: readonly Run[]) {
+export function registerRuns<R extends Run>(runs: readonly R[]) {
 	const ids = new Set<string>();
 
 	for (const { id } of runs) {
@@ -160,24 +174,64 @@ export const RUNS = registerRuns([
 	run('rp2350-devboard', 'backplane', 'fable-5.2', 'linux')
 ]);
 
-// Backplane records effort in summary.json; the other drivers use reasoning in result.json.
-export function resultIdentity(run: Run) {
-	const legacy = run.effort === 'medium' && run.attempt === 1;
-	const attempt = Schema.Literal(run.attempt);
-	const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
+export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
 
-	return Schema.Struct({
+function withProvenance<Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) {
+	const identity = {
+		...fields,
 		runId: Schema.Literal(run.id),
-		model: Schema.Literal(run.model),
-		...(run.harness === 'backplane'
-			? { effort: Schema.Literal(run.effort) }
-			: {
-					harness: Schema.Literal(run.harness),
-					reasoning: Schema.Literal(run.effort)
-				}),
-		attempt: legacy ? Schema.optional(attempt) : attempt,
-		promptSha256: legacy ? Schema.optional(digest) : digest
+		model: Schema.Literal(run.model)
+	};
+
+	const current = Schema.Struct({
+		...identity,
+		attempt: Schema.Literal(run.attempt),
+		promptSha256: PromptSha256
 	});
+
+	if (!isOriginal(run.effort, run.attempt)) return current;
+
+	// The original drivers wrote neither field. Never accept a partial pair.
+	return Schema.Union([
+		current,
+		Schema.Struct({
+			...identity,
+			attempt: Schema.optionalKey(Schema.Never),
+			promptSha256: Schema.optionalKey(Schema.Never)
+		})
+	]);
+}
+
+const harnessFields = (run: Run) => ({
+	harness: Schema.Literal(run.harness),
+	reasoning: Schema.Literal(run.effort)
+});
+
+export function resultIdentity<Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) {
+	return withProvenance(run, {
+		...fields,
+		...(run.harness === 'backplane' ? { effort: Schema.Literal(run.effort) } : harnessFields(run))
+	});
+}
+
+export const RunFiles = Schema.Struct({
+	board: Schema.String,
+	bom: Schema.String,
+	placement: Schema.String,
+	fabZip: Schema.String,
+	versions: Schema.StructWithRest(Schema.Struct({ kicad: Schema.String }), [
+		Schema.Record(Schema.String, Schema.String)
+	])
+});
+
+export function decodeRunInfo(run: Run, input: string) {
+	const info = withProvenance(run, {
+		...RunFiles.fields,
+		...harnessFields(run),
+		machine: Schema.Literal(run.machine)
+	});
+
+	return Schema.decodeSync(Schema.fromJsonString(info))(input);
 }
 
 export const runIdArgument = Argument.Literals(

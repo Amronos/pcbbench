@@ -19,6 +19,11 @@ test('an incomplete circuit check is unknown unless another check blocks the boa
 });
 
 test('review severity matters even with no ordering fixes', () => {
+	expect(qualify(clean, undefined)).toMatchObject({
+		status: 'unknown',
+		checks: { review: 'unknown' }
+	});
+	expect(qualify(clean, []).status).toBe('pass');
 	expect(qualify(clean, [{ severity: 'minor' }]).status).toBe('pass');
 	expect(qualify(clean, [{ severity: 'major' }]).status).toBe('blocked');
 });
