@@ -28,7 +28,7 @@
             librsvg
             nodejs_26
             prek
-            python3
+            (python3.withPackages (ps: [ ps.sexpdata ]))
             unzip
           ];
 

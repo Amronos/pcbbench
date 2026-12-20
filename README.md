@@ -9,7 +9,7 @@ See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.ve
 
 ## The task
 
-The results below cover [rp2350-devboard](bench/tasks/rp2350-devboard/prompt.md). The [regulator revision pilot](bench/tasks/regulator-revision/README.md) tests edits to a routed board separately.
+The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md).
 
 ## Results
 
@@ -226,6 +226,8 @@ runs/<task>/<harness>--<model>/
 ```
 
 ## Running it
+
+To test edits to an already routed board, follow the [regulator revision pilot](bench/tasks/regulator-revision/README.md).
 
 Run `nix develop`, or use direnv, to get Bun. Then run `bun install`.
 
