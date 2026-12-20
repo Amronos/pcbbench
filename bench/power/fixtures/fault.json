@@ -1,0 +1,68 @@
+{
+	"board": "/tmp/power-probe.kicad_pcb",
+	"loads_file": "loads.json",
+	"via_plating_mm": 0.003,
+	"via_plating_assumed": false,
+	"temp_rise_c": 10.0,
+	"nets": [
+		{
+			"net": "+3V3",
+			"loads": [
+				{
+					"pad": "U1.1",
+					"current_a": 1.0,
+					"drop_mv": 19.0127
+				}
+			],
+			"vias": [
+				{
+					"at": [20.0, 10.0],
+					"size_mm": 0.6,
+					"drill_mm": 0.3,
+					"type": "through",
+					"layers": ["F.Cu", "B.Cu"],
+					"current_a": 1.0,
+					"rating_a": 0.3887,
+					"over": true
+				}
+			],
+			"segments": [
+				{
+					"layer": "F.Cu",
+					"width_mm": 1.0,
+					"start": [10.0, 10.0],
+					"end": [20.0, 10.0],
+					"length_mm": 10.0,
+					"current_a": 1.0,
+					"rating_a": 2.3916,
+					"over": false
+				},
+				{
+					"layer": "B.Cu",
+					"width_mm": 1.0,
+					"start": [20.0, 10.0],
+					"end": [30.0, 10.0],
+					"length_mm": 10.0,
+					"current_a": 1.0,
+					"rating_a": 2.3916,
+					"over": false
+				}
+			],
+			"pours": [],
+			"errors": [],
+			"not_modelled": [],
+			"via_plating_mm": 0.003,
+			"temp_rise_c": 10.0,
+			"resistivity_ohm_m": 1.68e-8,
+			"stated_current_a": 1.0,
+			"via_height_from": "board thickness",
+			"total_current_a": 1.0,
+			"max_drop_mv": 19.0127,
+			"over": 1,
+			"incomplete": [],
+			"complete": true
+		}
+	],
+	"unknown_nets": [],
+	"complete": true
+}
