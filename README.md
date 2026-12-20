@@ -9,7 +9,7 @@ See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.ve
 
 ## The task
 
-The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md). To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
+The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md).
 
 ## Results
 
@@ -136,6 +136,8 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 - `design` in `metrics.json` has the per-pin distances, resistor values, net names and keepout layers.
 
 ### Layout checks
+
+To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
 
 | Run                                                            | Exposed pad vias, of those needed | Thermal points | Grounded USB / QSPI / microSD | Grounding points | Texts at least 0.8 mm | Silkscreen points | Board area (mm²) | Board size points |
 | -------------------------------------------------------------- | --------------------------------- | -------------- | ----------------------------- | ---------------- | --------------------- | ----------------- | ---------------- | ----------------- |
