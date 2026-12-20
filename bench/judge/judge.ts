@@ -7,37 +7,12 @@ import { run } from '../command.ts';
 import { type ModelId, type Run, runArgument, taskDirectory } from '../runs.ts';
 import { buildPackage } from './package.ts';
 import { judgeStateDirectory, writeReasoning } from './reasoning.ts';
+import { Review, ReviewJson } from './review.ts';
 
 const JUDGE: ModelId = 'opus-5.5';
 const LAYERS = ['F.Silkscreen', 'B.Silkscreen', 'F.Mask', 'B.Mask', 'F.Fab', 'B.Fab'];
 const JUDGE_TIMEOUT_HOURS = 4;
 const JUDGE_ATTEMPTS = 3;
-
-const FindingFields = {
-	refs: Schema.Array(Schema.String),
-	nets: Schema.Array(Schema.String),
-	issue: Schema.String,
-	evidence: Schema.String
-};
-
-const Finding = Schema.Union([
-	Schema.Struct({
-		area: Schema.Literals(['layout', 'routing']),
-		severity: Schema.Literals(['minor', 'major', 'fatal']),
-		...FindingFields
-	}),
-	Schema.Struct({
-		area: Schema.Literal('other'),
-		severity: Schema.Literal('fatal'),
-		...FindingFields
-	})
-]);
-
-const Review = Schema.Array(Finding);
-
-type Review = typeof Review.Type;
-
-const ReviewJson = Schema.fromJsonString(Review);
 
 const Json = Schema.fromJsonString(Schema.Unknown);
 
