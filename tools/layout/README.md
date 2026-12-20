@@ -24,7 +24,7 @@ Both commands verify the contents of `<task>/start` against a SHA-256 digest of 
 
 ## Agent prompt
 
-> Finish the layout of the supplied KiCad 10 board. Use only this workspace. Read design.json and the schematic for circuit requirements. Edit only the PCB. Preserve the outline, board setup, footprints, pad assignments, values and locked placements. Keep every footprint on top and inside the board. Place and route all parts, fill zones and verify with KiCad DRC including schematic parity. Resolve warnings as well as errors. Return the PCB and summarize any remaining risks.
+Give both tasks the [same layout prompt](../../bench/tasks/layout/prompt.md).
 
 ## Interpret the result
 
