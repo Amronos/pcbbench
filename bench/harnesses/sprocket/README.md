@@ -22,6 +22,14 @@ Token usage comes from the thread in the Sprocket web UI.
 
 To check a fresh box first, run `bun run.ts smoke--<model> <model> smoke.md`, then empty `~/pcbbench-run`.
 
+## Offline telemetry
+
+From the repo root, run `nix develop -c bun bench/harnesses/sprocket/telemetry.ts bench/.state/logs/<run-id>` after collection. It reads the thread and run named in `sprocket/result.json`. Pass a single transcript directory containing `parts/*.jsonl` instead to summarize all turns in that thread. Neither mode includes separate subagent threads. The JSON omits command text and outputs.
+
+- Each observed tool invocation counts once. `exec_cmd` success requires exit zero, including exits recovered from `poll_cmd`. Other tools report call completion, not task success. Missing outcomes are unknown. Check `skippedLines` and `untimedCalls` for incomplete data.
+- Routing counts cover simple direct commands only. Board arguments, probes such as `--help`, and possible custom scripts named like `router.py` are separate evidence. Shell chains and wrappers can be missed. Neither a script name nor exit zero proves who routed the delivered board.
+- `elapsedMs` is driver wall time. `activeMinutes` is copied only when recorded. `traceSpanMs` spans observed events. `toolInFlightMs` merges overlapping start/end intervals. `pollInFlightMs` is the polling subset, not total waiting time. Gaps cannot establish model thinking time.
+
 ## Login
 
 Each login is one WorkOS refresh-token chain. Every refresh replaces the token, and the old one stops working 30 s later. So one login can serve only one box, and an AMI or a copied credential works for at most one box.

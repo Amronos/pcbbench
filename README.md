@@ -22,10 +22,26 @@ From the repository root, install dependencies once and check the saved evidence
 
 ```sh
 nix develop -c bun install --frozen-lockfile
+nix develop -c bun bench/suite/cli.ts list
+nix develop -c bun bench/suite/cli.ts show usb-nvme
+nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work
 nix develop -c bun run test
 nix develop -c bun bench/judge/calibrate.ts
 nix develop -c bun bench/power/check.ts bench/power/fixtures/loads.json bench/power/fixtures/clean.json
 ```
+
+`prepare` writes the brief and starting files to a new directory outside the repository. For RP2350 supply `--model NAME --effort medium`. Both layout tasks require `--checkout PATH` for preparation and checks. No command above starts an agent.
+
+Use `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY`. For RP2350, supply a saved run directory containing metrics and review files. For layout and revision tasks, supply the returned workspace. For USB-NVMe and PD hub, add `--measurements PATH` for an independent [measurement report](bench/high-speed/README.md). A passing report or preservation check still needs manual review.
+
+| Exit | Meaning                                         |
+| ---- | ----------------------------------------------- |
+| 0    | Passed the scoped automated screen              |
+| 1    | Failed a design check                           |
+| 2    | Tool or input error                             |
+| 3    | Unverified, including outstanding manual checks |
+
+Record [unsuccessful attempts](bench/outcomes/README.md) even without board files. Inspect [Sprocket tool use](bench/harnesses/sprocket/README.md#offline-telemetry) from collected logs. Compare a [bounded repair round](bench/judge/README.md#one-repair-round) separately from the original submission.
 
 The [judge replay](bench/judge/README.md) checks two known defects against saved reviews. It cannot estimate general judge accuracy. The [power check](bench/power/README.md) verifies a solver report against trusted loads. [Decoupling measurements](bench/decoupling.md) describe copper geometry, not electrical performance.
 

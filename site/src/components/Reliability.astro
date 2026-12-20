@@ -1,0 +1,132 @@
+---
+import { HARNESSES, MODELS } from '../data/catalog';
+import { hours, usd } from '../data/format';
+import { tasks } from '../data/runs';
+import { outcomes } from '../data/outcomes';
+
+const { totals, groups } = outcomes;
+
+const columns = [
+	['attempts', 'Attempts'],
+	['pass', 'Passed'],
+	['blocked', 'Blocked'],
+	['unknown', 'Unknown screen'],
+	['timeout', 'Timeouts'],
+	['crash', 'Crashes'],
+	['incomplete', 'Incomplete'],
+	['unknownCosts', 'Unknown costs']
+] as const;
+
+function costPerPass({ pass, costPerPassUsd }: typeof totals) {
+	if (!pass) return 'No passes';
+
+	return costPerPassUsd === null ? 'Unknown' : usd(costPerPassUsd);
+}
+
+const rows = [
+	...groups.map((group) => ({
+		name: `${MODELS[group.model].name} in ${HARNESSES[group.harness].name}`,
+		setup: `${tasks.find((task) => task.id === group.task)?.name} · ${group.machine} · ${group.effort}`,
+		counts: group
+	})),
+	{ name: 'Published sample', setup: '', counts: totals }
+];
+---
+
+<section class="page section" id="reliability">
+	<h2 id="reliability-title">Reliability</h2>
+	<p>
+		{totals.submissions} of {totals.attempts} recorded attempts produced a submission, and{' '}
+		{totals.pass} passed the pre-order screen. This published sample does not establish a population
+		pass rate.{' '}
+		<a href="/outcomes.json" download>Download attempts and totals as JSON</a>.
+	</p>
+	<div role="region" tabindex="0" aria-labelledby="reliability-title">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Configuration</th>
+					{columns.map(([, label]) => <th scope="col">{label}</th>)}
+					<th scope="col">Known AI cost</th>
+					<th scope="col">Median time</th>
+					<th scope="col">Cost per pass</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					rows.map(({ name, setup, counts }) => (
+						<tr>
+							<th scope="row">
+								{name}
+								{setup && <span>{setup}</span>}
+							</th>
+							{columns.map(([key]) => <td>{counts[key]}</td>)}
+							<td>
+								{counts.unknownCosts === counts.attempts ? 'Unknown' : usd(counts.knownCostUsd)}
+							</td>
+							<td>{counts.medianMinutes === null ? 'Unknown' : hours(counts.medianMinutes)}</td>
+							<td>{costPerPass(counts)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+	<p class="lede">
+		Cost per pass divides AI spending on all recorded attempts, including unsuccessful ones, by
+		the number of passed screens. Any missing cost makes that figure unknown.
+	</p>
+</section>
+
+<style>
+	div {
+		overflow: auto;
+		max-block-size: 75vh;
+	}
+
+	table {
+		width: 100%;
+		border-spacing: 0;
+		font-size: var(--step--1);
+		text-align: right;
+	}
+
+	th,
+	td {
+		padding: 0.65rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	thead {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+	}
+
+	th:first-child {
+		position: sticky;
+		left: 0;
+		width: min(20rem, 42vw);
+		min-width: min(16rem, 42vw);
+		text-align: left;
+		background: var(--canvas);
+		border-right: 1px solid var(--rule);
+	}
+
+	thead th,
+	thead th:first-child,
+	tbody tr:last-child > * {
+		background: var(--raised);
+		font-weight: bold;
+	}
+
+	span {
+		display: block;
+		font-weight: normal;
+		color: var(--dim);
+	}
+
+	td {
+		white-space: nowrap;
+	}
+</style>

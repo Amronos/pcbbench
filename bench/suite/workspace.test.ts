@@ -1,0 +1,61 @@
+import { BunServices } from '@effect/platform-bun';
+import { expect, test } from 'bun:test';
+import { Effect, FileSystem } from 'effect';
+import { check, layoutResult, prepare } from './workspace.ts';
+
+test('passing pair and load measurements still require engineering review', async () => {
+	const result = await Effect.runPromise(
+		check({
+			id: 'pd-hub',
+			directory: import.meta.dir,
+			measurements: `${import.meta.dir}/../high-speed/fixtures/pd-hub.json`
+		}).pipe(Effect.provide(BunServices.layer))
+	);
+
+	expect(result).toMatchObject({ status: 'unverified', measurements: { pass: true } });
+});
+
+test('prepare renders the RP2350 brief once and leaves a fresh workspace unverified', async () => {
+	const program = Effect.gen(function* () {
+		const fs = yield* FileSystem.FileSystem;
+		const root = yield* fs.makeTempDirectoryScoped();
+		const options = { id: 'rp2350-devboard', directory: `${root}/board`, model: 'example' };
+		const { prompt } = yield* prepare({ ...options, effort: 'high' });
+
+		expect((yield* Effect.flip(prepare(options))).message).toContain('already exists');
+		expect(yield* fs.readFileString(prompt)).toContain(
+			'`model` to example and `reasoning` to high'
+		);
+		expect((yield* check(options)).status).toBe('unverified');
+	});
+
+	await Effect.runPromise(program.pipe(Effect.scoped, Effect.provide(BunServices.layer)));
+});
+
+test('layout failures require matching checker evidence, not just exit 1', async () => {
+	const report = JSON.stringify({
+		task: 'iox32',
+		passed: false,
+		revision: 'fixture',
+		kit_sha256: 'kit',
+		board_sha256: 'board',
+		fixed_input_issues: ['outline'],
+		kicad: '10',
+		violations: {},
+		unconnected: 0,
+		parity: 0,
+		vias: 0,
+		tracks: 0
+	});
+
+	expect((await Effect.runPromise(layoutResult('iox32', report, '', 1))).status).toBe('failed');
+
+	for (const result of [
+		layoutResult('iox32', '', 'Traceback', 1),
+		layoutResult('iox32', report, '', 0),
+		layoutResult('buck', report, '', 1),
+		layoutResult('iox32', '', 'missing kit', 2)
+	]) {
+		expect((await Effect.runPromise(Effect.flip(result)))._tag).toBe('SuiteError');
+	}
+});

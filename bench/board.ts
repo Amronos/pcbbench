@@ -241,16 +241,18 @@ export const readRunInfo = Effect.fn('readRunInfo')(function* (runId: string) {
 	return yield* Schema.decodeEffect(RunInfo)(text);
 });
 
+export function parseFootprints(pcb: string) {
+	const fileVersion = Number(pcb.match(/\(version (\d+)\)/)?.[1]);
+
+	return children(pcb, 'footprint').map((footprint) => parseFootprint(footprint, fileVersion));
+}
+
 export const readRun = Effect.fn('readRun')(function* (runId: string) {
 	const runDir = runDirectory(runId);
 	const info = yield* readRunInfo(runId);
 	const board = `${runDir}/output/${info.board}`;
 	const pcb = yield* (yield* FileSystem.FileSystem).readFileString(board);
-	const fileVersion = Number(pcb.match(/\(version (\d+)\)/)?.[1]);
-
-	const footprints = children(pcb, 'footprint').map((footprint) =>
-		parseFootprint(footprint, fileVersion)
-	);
+	const footprints = parseFootprints(pcb);
 
 	const parts = footprints
 		.filter((footprint) => footprint.isPart)

@@ -7,10 +7,12 @@ import GroupHeading from '../../components/GroupHeading.astro';
 import LayoutChecks from '../../components/LayoutChecks.astro';
 import Ordering from '../../components/Ordering.astro';
 import Parts from '../../components/Parts.astro';
+import PinInspector from '../../components/PinInspector';
 import Review from '../../components/Review.astro';
 import ScoreBreakdown from '../../components/ScoreBreakdown.astro';
 import Base from '../../layouts/Base.astro';
 import { hours, points, tokens, usd } from '../../data/format';
+import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
 
 export function getStaticPaths() {
@@ -21,6 +23,7 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics } = run;
+const placement = run.task === 'rp2350-devboard' ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
@@ -103,6 +106,7 @@ const facts = [
 						))
 					}
 				</dl>
+				{placement && <a href="#power-pins">Inspect power pin placement</a>}
 			</div>
 		</div>
 
@@ -124,6 +128,18 @@ const facts = [
 			<GroupHeading run={run} group="designReview" />
 			<Review run={run} />
 		</section>
+
+		{run.task === 'rp2350-devboard' && (
+			<section class="section" id="power-pins">
+				<h2>Power pin placement</h2>
+				{placement ? <PinInspector client:visible map={placement} /> :
+					<p>Could not match the recorded pin measurements to the board. See the circuit checks below.</p>}
+				<p class="sources">
+					Pad positions from the <a href={run.files.board}>KiCad board</a>. Distances and limit from{' '}
+					<a href={run.files.metrics}>metrics.json</a>.
+				</p>
+			</section>
+		)}
 
 		<section class="section">
 			<GroupHeading run={run} group="circuitChecks" />
@@ -184,6 +200,11 @@ const facts = [
 </Base>
 
 <style>
+	.sources {
+		color: var(--dim);
+		font-size: var(--step--1);
+	}
+
 	.head {
 		display: flex;
 		flex-wrap: wrap;

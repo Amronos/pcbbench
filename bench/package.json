@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		"./suite": "./suite/catalog.ts",
+		"./placement": "./placement.ts",
 		"./rp2350": "./tasks/rp2350-devboard/qualification.ts",
 		"./scoring": "./scoring.ts",
 		"./runs": "./runs.ts"

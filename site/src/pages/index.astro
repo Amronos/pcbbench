@@ -1,6 +1,7 @@
 ---
 import Compare from '../components/Compare';
 import Qualification from '../components/Qualification.astro';
+import Reliability from '../components/Reliability.astro';
 import Leaderboard from '../components/leaderboard/Leaderboard';
 import { lastUpdated, leaderboard } from '../data/leaderboard';
 import { boards } from '../data/qualification';
@@ -21,6 +22,7 @@ import Base from '../layouts/Base.astro';
 		{boards.length >= 2 && <Compare client:load boards={boards} />}
 	</section>
 	<Qualification />
+	<Reliability />
 	<section class="page section" id="scores">
 		<h2>Weighted scores</h2>
 		<p class="lede">
