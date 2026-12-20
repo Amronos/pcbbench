@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { MODELS as MODEL_IDS, RUNS, TASKS } from '@pcbbench/bench/runs';
+import { MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
+import { tasks as catalog } from '@pcbbench/bench/suite';
 import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
 import renderInfo from '../generated/renders.json';
-import { HARNESSES, MACHINES, MODELS, TASK_INFO } from './catalog';
+import { HARNESSES, MACHINES, MODELS } from './catalog';
 import { renderMarkdown } from './markdown';
 
 // The build bundles this module elsewhere, so paths start from the site folder it runs in.
@@ -361,11 +362,11 @@ export const runs: Run[] = (await Promise.all(RUNS.map(loadRun)))
 	}));
 
 export const tasks = await Promise.all(
-	TASKS.map(async (id) => ({
-		id,
-		...TASK_INFO[id],
-		prompt: await readText(`bench/tasks/${id}/prompt.md`),
-		runs: runs.filter((run) => run.task === id)
+	catalog.map(async (task) => ({
+		...task,
+		brief: await readText(task.prompt),
+		instructions: await readText(task.guide),
+		runs: runs.filter((run) => run.task === task.id)
 	}))
 );
 

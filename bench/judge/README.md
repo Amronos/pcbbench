@@ -32,6 +32,29 @@ For another review, run `nix develop -c bun bench/judge/calibrate.ts --reviews D
 
 Each row scores once. A fatal finding must list the reference and describe the failure in `issue` using the [matcher vocabulary](calibrate.ts). A lower severity appears in `matches` but misses the fatal gate. Only a matching fatal on a control counts as a false positive. Other fatals appear in `unmatchedFatals` for inspection. Check the wording and evidence manually, since keywords can miss paraphrases or match negations. The controls say nothing about other faults. A finding disappearing from a second review does not prove a repair. Inspect the changed board against the physical checks above.
 
+## One repair round
+
+Freeze the first delivery and review. Give the repairer a copy, the original brief and the findings, with a separate limit of 60 minutes and $25 of AI spend. Stop at either limit. Keep timeouts and crashes in the attempt log. Recheck the edited files and have an independent reviewer inspect them without the original verdict. Preserve both reviews in their original order.
+
+An adjudicator compares the actual files against each reported defect and records one-based finding numbers. For example:
+
+```json
+{
+	"minutes": 42,
+	"costUsd": 18,
+	"decisions": [
+		{
+			"before": 1,
+			"status": "verified-fix",
+			"evidence": "J3 card sweep clears the board edge and R35 by 2 mm"
+		},
+		{ "before": 2, "status": "persists", "after": 1, "evidence": "D1 cathode still on GND" }
+	]
+}
+```
+
+Run `nix develop -c bun bench/judge/repair.ts before.json after.json record.json`. The command checks recorded spend and time, not live usage. It reports undecided findings as unverified and lists unmatched second-review findings for investigation. Neither list proves a fix or a regression. Rerun the original acceptance checks separately.
+
 ## The box image
 
 Ubuntu 24.04 x86_64 with 100 GB gp3, prepared as `ubuntu`:

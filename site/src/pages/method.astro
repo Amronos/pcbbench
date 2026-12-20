@@ -24,13 +24,22 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 		<header class="intro">
 			<h1>Method</h1>
 			<p class="lede">
-				Each run gives one agent one task prompt. Scripts check the board it delivers, an AI judge
-				reviews its layout and routing, and PCBWay prices it. The score covers the board only.
+				Each <a href="/tasks">task</a> defines the starting files, prompt and evidence needed for review.
+				Only the RP2350 task has published submissions. Its 100-point score compares design choices within that task.
 			</p>
 		</header>
 
 		<section class="section">
-			<h2>A run</h2>
+			<h2>What counts as evidence?</h2>
+			<ol class="steps">
+				<li>Count attempts separately from boards. An agent can time out or crash without delivering files. The published boards alone cannot tell us how often agents finish.</li>
+				<li>Check saved files offline against the task inputs. Missing evidence or a tool error leaves a check unresolved. A successful command alone does not establish a pass.</li>
+				<li>Apply the <a href="/rp2350.json">RP2350 pre-order checks</a> separately from the score. A high score cannot cancel a blocking review finding or an ordering fix.</li>
+				<li>Have an engineer review the design before ordering. Record measurements on assembled boards using the <a href="/tasks/rp2350-devboard#procedure">bring-up procedure</a>. None of the published results establish hardware performance.</li>
+			</ol>
+		</section>
+		<section class="section">
+			<h2>How the RP2350 runs worked</h2>
 			<ol class="steps">
 				<li>
 					The agent gets the task prompt with its model and reasoning effort filled in, a clean

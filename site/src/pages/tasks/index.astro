@@ -1,41 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { points } from '../../data/format';
 import { tasks } from '../../data/runs';
 ---
 
 <Base title="Tasks · PCBBench" description="The boards PCBBench asks AI agents to design in KiCad.">
 	<section class="page section">
 		<h1>Tasks</h1>
-		<p class="lede">Each task is one prompt for a board that a fab can build and assemble.</p>
+		<p class="lede">Design a board from a brief, route a fixed circuit or revise an existing product. Each task has its own starting files and acceptance checks.</p>
 		<ul class="tasks">
 			{
-				tasks.map((task) => {
-					const [top] = task.runs;
-
-					return (
-						<li>
-							<a href={`/tasks/${task.id}`}>
-								<h2>{task.name}</h2>
-							</a>
-							<p>{task.summary}</p>
-							<dl>
-								<div>
-									<dt>Runs</dt>
-									<dd>{task.runs.length}</dd>
-								</div>
-								{top && (
-									<div>
-										<dt>Top score</dt>
-										<dd>
-											{points(top.metrics.score.total)}, {top.model.name} in {top.harness.name}
-										</dd>
-									</div>
-								)}
-							</dl>
-						</li>
-					);
-				})
+				tasks.map((task) => (
+					<li>
+						<header><strong>{task.mode}</strong><code>{task.id}</code></header>
+						<h2><a href={`/tasks/${task.id}`}>{task.name}</a></h2>
+						<p>{task.summary}</p>
+						<footer>
+							{task.runs.length ? <a href={`/tasks/${task.id}#scores`}>{task.runs.length} published submissions</a> : 'No published submissions'}
+							<a href={`/tasks/${task.id}#procedure`}>Evaluation guide →</a>
+						</footer>
+					</li>
+				))
 			}
 		</ul>
 	</section>
@@ -51,11 +35,13 @@ import { tasks } from '../../data/runs';
 		margin: 0;
 		padding: 0;
 		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
 		gap: 1.5rem;
 	}
 
 	.tasks li {
 		display: grid;
+		grid-template-rows: auto auto 1fr auto;
 		gap: 0.5rem;
 		border-top: 1px solid var(--rule);
 		padding-top: 1.25rem;
@@ -70,19 +56,16 @@ import { tasks } from '../../data/runs';
 		font-size: var(--step-2);
 	}
 
-	dl {
+	header, footer {
 		display: flex;
+		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 0.5rem 2.5rem;
 		margin: 0;
 		font-size: var(--step--1);
-	}
-
-	dt {
 		color: var(--dim);
 	}
 
-	dd {
-		margin: 0;
-	}
+	strong { color: var(--silk); }
+	footer { padding-top: 0.5rem; }
 </style>
