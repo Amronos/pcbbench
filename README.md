@@ -9,7 +9,7 @@ See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.ve
 
 ## The task
 
-The one task so far is `rp2350-devboard`. Its prompt is [bench/tasks/rp2350-devboard/prompt.md](bench/tasks/rp2350-devboard/prompt.md).
+The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md).
 
 ## Results
 
@@ -137,6 +137,8 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 
 ### Layout checks
 
+To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
+
 | Run                                                            | Exposed pad vias, of those needed | Thermal points | Grounded USB / QSPI / microSD | Grounding points | Texts at least 0.8 mm | Silkscreen points | Board area (mm²) | Board size points |
 | -------------------------------------------------------------- | --------------------------------- | -------------- | ----------------------------- | ---------------- | --------------------- | ----------------- | ---------------- | ----------------- |
 | [`sprocket--opus-5.5`][sprocket]                               | U1 9 of 9, U5 4 of 5, U6 4 of 4   | 9.3            | 100% / 45% / 55%              | 5.9              | 30 of 30              | 5                 | 2199             | 3.9               |
@@ -191,7 +193,18 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 
 ## Repo layout
 
-A run id is `<task>/<harness>--<model>`, such as `rp2350-devboard/sprocket--opus-5.5`, and names the run's folder under `runs/`.
+Register each attempt in `RUNS` in `bench/runs.ts`. Keep the old entry and use the new id everywhere, including keys, harness commands and collection. For example:
+
+```ts
+run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux', { attempt: 2 });
+// rp2350-devboard/sprocket--opus-5.5--medium--2
+run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux', { effort: 'high', attempt: 1 });
+// rp2350-devboard/sprocket--opus-5.5--high--1
+```
+
+Attempt numbers start at 1 for each task, harness, model and reasoning effort. Only medium attempt 1 keeps the original `<task>/<harness>--<model>` path. Numbers never depend on scores or list order. The leaderboard averages attempts within a task, then gives each task equal weight. Register only complete runs for the site build.
+
+Use a clean machine per attempt. Collect before reusing the machine, since `~/pcbbench-run` holds only one delivery. New harness results record the attempt and SHA-256 of the rendered prompt. Collection checks the result against the registry and copies that provenance to `info.json` alongside `reasoning`, machine and tool versions. Older runs have no prompt digest. Use a separate id such as `<run-id>--smoke` for smoke prompts.
 
 ```text
 bench/                   benchmark code (Bun + TypeScript)
@@ -226,6 +239,8 @@ runs/<task>/<harness>--<model>/
 ```
 
 ## Running it
+
+To test edits to an already routed board, follow the [regulator revision pilot](bench/tasks/regulator-revision/README.md).
 
 Run `nix develop`, or use direnv, to get Bun. Then run `bun install`.
 

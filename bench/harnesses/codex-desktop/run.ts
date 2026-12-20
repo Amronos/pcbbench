@@ -18,7 +18,8 @@ import { readRunKey, revokeRunKey } from '../../gateway.ts';
 import {
 	GATEWAY_MODEL,
 	ModelId,
-	REASONING_EFFORT,
+	ReasoningEffort,
+	runSetup,
 	RUNS,
 	WALL_CLOCK_LIMIT_HOURS,
 	kicadFullVersion,
@@ -57,7 +58,9 @@ const Result = Schema.Struct({
 	runId: Schema.String,
 	harness: MacHarness,
 	model: ModelId,
-	reasoning: Schema.Literal(REASONING_EFFORT),
+	reasoning: ReasoningEffort,
+	attempt: Schema.optional(Schema.Int),
+	promptSha256: Schema.optional(Schema.String),
 	versions: Schema.Record(Schema.String, Schema.String),
 	startedAt: Schema.String,
 	rollout: Schema.String,
@@ -135,7 +138,7 @@ const MAC_RUNS = RUNS.filter((run) => run.machine === 'mac');
 
 // A suffix such as --smoke reuses a benchmark run's setup under its own id.
 function parseRunId(runId: string): Option.Option<Run> {
-	const base = MAC_RUNS.find((run) => runId === run.id || runId.startsWith(`${run.id}--`));
+	const base = runSetup(runId, MAC_RUNS);
 
 	if (!base || !Schema.is(MacHarness)(base.harness)) return Option.none();
 
@@ -197,12 +200,24 @@ const start = Effect.fn('start')(function* (run: Run, promptFile: string | undef
 	const { runId } = run;
 	const { secret } = yield* readRunKey(runId);
 	yield* fs.makeDirectory(run.resultDir, { recursive: true });
-	const prompt = yield* renderPrompt(runId, run.model, promptFile);
+
+	const { prompt, effort, provenance } = yield* renderPrompt(
+		runId,
+		run.harness,
+		run.model,
+		promptFile
+	);
+
+	if (provenance.attempt && (yield* fs.exists(`${run.resultDir}/result.json`)))
+		return yield* new MacError({
+			message: `${runId} already started. Use wait or register a new attempt.`
+		});
+
 	yield* fs.writeFileString(`${run.resultDir}/prompt.md`, prompt);
 
 	const config = (yield* fs.readFileString(`${HERE}/config.toml`))
 		.replaceAll('__MODEL__', GATEWAY_MODEL[run.model])
-		.replaceAll('__EFFORT__', REASONING_EFFORT)
+		.replaceAll('__EFFORT__', effort)
 		.replaceAll('__RUN_ID__', runId);
 
 	const leftovers = yield* mac(`ls -A ${WORK_DIR}; find ~/.codex/sessions -type f`);
@@ -268,7 +283,8 @@ echo "texttocad=$(~/.local/bin/cad --version 2>/dev/null || echo none)"`)
 		runId,
 		harness: run.harness,
 		model: run.model,
-		reasoning: REASONING_EFFORT,
+		reasoning: effort,
+		...provenance,
 		versions,
 		startedAt: yield* now,
 		rollout

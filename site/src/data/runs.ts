@@ -17,7 +17,16 @@ const REPO = 'Amronos/pcbbench';
 export const GITHUB = `https://github.com/${REPO}`;
 
 const Info = z.object({
+	runId: z.string(),
+	harness: z.string(),
+	model: z.string(),
+	machine: z.string(),
 	reasoning: z.string(),
+	attempt: z.number().int().positive().optional(),
+	promptSha256: z
+		.string()
+		.regex(/^[a-f0-9]{64}$/)
+		.optional(),
 	versions: z.record(z.string(), z.string()),
 	board: z.string(),
 	bom: z.string(),
@@ -278,6 +287,20 @@ function judgeNotes(markdown: string) {
 async function loadRun(run: (typeof RUNS)[number]) {
 	const dir = `runs/${run.id}`;
 	const info = Info.parse(await readJson(`${dir}/info.json`));
+	const legacy = info.attempt === undefined && info.promptSha256 === undefined;
+
+	if (
+		info.runId !== run.id ||
+		info.harness !== run.harness ||
+		info.model !== run.model ||
+		info.machine !== run.machine ||
+		info.reasoning !== run.effort ||
+		(legacy
+			? run.attempt !== 1 || run.effort !== 'medium'
+			: info.attempt !== run.attempt || info.promptSha256 === undefined)
+	)
+		throw new Error(`${dir}/info.json does not match the run registry`);
+
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
 	const { judge } = metrics.review;
 	const harness = HARNESSES[run.harness];
@@ -290,9 +313,12 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		model: { id: run.model, ...MODELS[run.model] },
 		harness: { id: run.harness, ...harness, about: harness.about(run.model) },
 		machine: MACHINES[run.machine],
-		reasoning: info.reasoning,
+		effort: run.effort,
+		attempt: run.attempt,
+		promptSha256: info.promptSha256,
 		versions: info.versions,
 		files: {
+			info: `${GITHUB}/blob/main/${dir}/info.json`,
 			output: `${GITHUB}/tree/main/runs/${run.id}/output`,
 			board: outputUrl(run.id, info.board),
 			bom: outputUrl(run.id, info.bom),

@@ -1,0 +1,122 @@
+---
+import { hours, usd } from '../data/format';
+import { submissions } from '../data/qualification';
+
+const passed = submissions.filter(({ status }) => status === 'pass').length;
+
+const columns = [
+	['gates', 'Circuit gates'],
+	['rules', 'ERC / DRC'],
+	['order', 'Ordering'],
+	['review', 'AI review']
+] as const;
+
+const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
+
+function reviewLabel(fatal: number, major: number) {
+	const counts = [fatal && `${fatal} fatal`, major && `${major} major`];
+
+	return counts.filter(Boolean).join(', ') || labels.pass;
+}
+---
+
+<section class="page section" id="qualification">
+	<h2 id="checks-title">Pre-order checks</h2>
+	<p>
+		{passed} of {submissions.length} boards passed every check. Select a result to see the evidence
+		or <a href="/rp2350.json" download>download the results as JSON</a>.
+	</p>
+	<div class="matrix" role="region" tabindex="0" aria-labelledby="checks-title">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Submission</th>
+					{columns.map(([, label]) => <th scope="col">{label}</th>)}
+					<th scope="col">AI cost</th>
+					<th scope="col">Time</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					submissions.map(({ run, name, checks, major, fatal }) => (
+						<tr>
+							<th scope="row">
+								<a href={`/runs/${run.id}`}>{name}</a>
+							</th>
+							{columns.map(([anchor]) => (
+								<td class={checks[anchor]}>
+									<a href={`/runs/${run.id}#${anchor}`}>
+										{anchor === 'review' ? reviewLabel(fatal, major) : labels[checks[anchor]]}
+									</a>
+								</td>
+							))}
+							<td>{usd(run.metrics.costUsd)}</td>
+							<td>{hours(run.metrics.minutes)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+	<p class="lede">
+		To pass, a board needs every requested feature, passing circuit gates, no ERC or DRC errors and
+		no unconnected items. Ordering fixes, major or fatal AI findings and unknown results prevent a
+		pass. These checks do not replace engineering approval or prototype testing under load.
+	</p>
+</section>
+
+<style>
+	.matrix {
+		overflow: auto;
+		max-block-size: 75vh;
+	}
+
+	table {
+		width: 100%;
+		text-align: left;
+		font-size: var(--step--1);
+	}
+
+	th,
+	td {
+		padding: 0.7rem 0.85rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	thead {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		white-space: nowrap;
+	}
+
+	thead th {
+		background: var(--raised);
+	}
+
+	th:first-child {
+		position: sticky;
+		left: 0;
+		border-right: 1px solid var(--rule);
+	}
+
+	tbody th {
+		background: var(--canvas);
+		min-width: 9rem;
+		max-width: 44vw;
+	}
+
+	td {
+		white-space: nowrap;
+		color: var(--dim);
+	}
+
+	.fail {
+		color: var(--fail);
+		font-weight: bold;
+	}
+
+	.unknown {
+		color: var(--warn);
+	}
+</style>

@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Schema } from 'effect';
 import { Argument } from 'effect/cli';
+import { createHash } from 'node:crypto';
 
 export const ModelId = Schema.Literals(['opus-5.5', 'gpt-6.1-sol', 'fable-5.2']);
 
@@ -13,12 +14,16 @@ export type TaskId = typeof TaskId.Type;
 
 export const TASKS = TaskId.literals;
 
+export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh']);
+
 export type Run = {
 	id: string;
 	task: TaskId;
 	harness: Harness;
 	model: ModelId;
 	machine: 'mac' | 'linux';
+	effort: typeof ReasoningEffort.Type;
+	attempt: number;
 };
 
 export const GATEWAY_MODEL: Record<ModelId, string> = {
@@ -35,7 +40,6 @@ export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
 
 export const MODELS = ModelId.literals;
 
-export const REASONING_EFFORT = 'medium';
 export const WALL_CLOCK_LIMIT_HOURS = 12;
 
 export const COST_LIMIT_USD: Record<ModelId, number> = {
@@ -53,13 +57,29 @@ class PromptError extends Schema.TaggedError<PromptError>()('PromptError', {
 	message: Schema.String
 }) {}
 
+// A smoke suffix inherits the most specific registered setup, never the first prefix.
+export function runSetup(id: string, runs: readonly Run[] = RUNS): Run | undefined {
+	return runs
+		.filter((run) => id === run.id || id.startsWith(`${run.id}--`))
+		.toSorted((a, b) => b.id.length - a.id.length)[0];
+}
+
 export const renderPrompt = Effect.fn('renderPrompt')(function* (
 	runId: string,
+	harness: Harness,
 	model: ModelId,
-	promptFile: string | undefined
+	promptFile: string | undefined,
+	runs: readonly Run[] = RUNS
 ) {
-	const task = RUNS.find((run) => run.id === runId)?.task;
-	const path = promptFile ?? (task && `${taskDirectory(task)}/prompt.md`);
+	const setup = runSetup(runId, runs);
+
+	if (setup && (setup.harness !== harness || setup.model !== model))
+		return yield* new PromptError({
+			message: `${runId} expects ${setup.harness} on ${setup.model}`
+		});
+
+	const listed = setup?.id === runId ? setup : undefined;
+	const path = promptFile ?? (listed && `${taskDirectory(listed.task)}/prompt.md`);
 
 	if (!path)
 		return yield* new PromptError({
@@ -68,7 +88,17 @@ export const renderPrompt = Effect.fn('renderPrompt')(function* (
 
 	const template = yield* (yield* FileSystem.FileSystem).readFileString(path);
 
-	return template.replaceAll('{{MODEL}}', model).replaceAll('{{EFFORT}}', REASONING_EFFORT);
+	const effort = setup?.effort ?? 'medium';
+	const prompt = template.replaceAll('{{MODEL}}', model).replaceAll('{{EFFORT}}', effort);
+
+	return {
+		prompt,
+		effort,
+		provenance: {
+			attempt: listed?.attempt,
+			promptSha256: createHash('sha256').update(prompt).digest('hex')
+		}
+	};
 });
 
 // Harness version scripts print one `name=version` line per tool.
@@ -86,15 +116,41 @@ export const kicadFullVersion = (kicadCli: string) =>
 export const minutesBetween = (startMs: number, endMs: number) =>
 	Math.round((endMs - startMs) / 600) / 100;
 
-const run = (task: TaskId, harness: Harness, model: ModelId, machine: Run['machine']): Run => ({
-	id: `${task}/${harness}--${model}`,
-	task,
-	harness,
-	model,
-	machine
-});
+export function run(
+	task: TaskId,
+	harness: Harness,
+	model: ModelId,
+	machine: Run['machine'],
+	{ effort = 'medium', attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
+): Run {
+	if (!Number.isSafeInteger(attempt) || attempt < 1)
+		throw new RangeError(`Invalid attempt: ${attempt}`);
 
-export const RUNS: Run[] = [
+	const suffix = effort === 'medium' && attempt === 1 ? '' : `--${effort}--${attempt}`;
+
+	return {
+		id: `${task}/${harness}--${model}${suffix}`,
+		task,
+		harness,
+		model,
+		machine,
+		effort,
+		attempt
+	};
+}
+
+export function registerRuns(runs: readonly Run[]) {
+	const ids = new Set<string>();
+
+	for (const { id } of runs) {
+		if (ids.has(id)) throw new Error(`Duplicate run id: ${id}`);
+		ids.add(id);
+	}
+
+	return runs;
+}
+
+export const RUNS = registerRuns([
 	run('rp2350-devboard', 'codex-desktop', 'gpt-6.1-sol', 'mac'),
 	run('rp2350-devboard', 'codex-desktop-texttocad', 'gpt-6.1-sol', 'mac'),
 	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
@@ -102,7 +158,27 @@ export const RUNS: Run[] = [
 	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),
 	run('rp2350-devboard', 'sprocket', 'gpt-6.1-sol', 'linux'),
 	run('rp2350-devboard', 'backplane', 'fable-5.2', 'linux')
-];
+]);
+
+// Backplane records effort in summary.json; the other drivers use reasoning in result.json.
+export function resultIdentity(run: Run) {
+	const legacy = run.effort === 'medium' && run.attempt === 1;
+	const attempt = Schema.Literal(run.attempt);
+	const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
+
+	return Schema.Struct({
+		runId: Schema.Literal(run.id),
+		model: Schema.Literal(run.model),
+		...(run.harness === 'backplane'
+			? { effort: Schema.Literal(run.effort) }
+			: {
+					harness: Schema.Literal(run.harness),
+					reasoning: Schema.Literal(run.effort)
+				}),
+		attempt: legacy ? Schema.optional(attempt) : attempt,
+		promptSha256: legacy ? Schema.optional(digest) : digest
+	});
+}
 
 export const runIdArgument = Argument.Literals(
 	'run-id',

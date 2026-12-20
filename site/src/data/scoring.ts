@@ -1,3 +1,4 @@
+import { FEATURE_LABELS, GATE_LABELS } from '@pcbbench/bench/rp2350';
 import {
 	BOM_LINE_FIX_COST,
 	DRAIN_FULL_UA,
@@ -94,32 +95,13 @@ export const groupShares = (run: Run) =>
 		])
 	);
 
-const GATE_LABELS = new Map([
-	['crystal', 'Crystal and load capacitors'],
-	['buttons', 'BOOTSEL and RUN buttons'],
-	['powerPath', 'Charger power path'],
-	['fatalFinding', 'Fatal review finding']
-]);
-
-const FEATURE_LABELS = new Map([
-	['rp2350', 'RP2350'],
-	['qspiFlash', 'QSPI flash'],
-	['psram', 'PSRAM'],
-	['usbC', 'USB-C'],
-	['wifiBle', 'Wi-Fi and BLE'],
-	['microSd', 'microSD'],
-	['qwiic', 'Qwiic'],
-	['rgbLed', 'RGB LED'],
-	['chargerWithPowerPath', 'Power-path charger'],
-	['batteryMonitoring', 'Battery monitoring']
-]);
-
 export const gateLabel = (gate: string) => GATE_LABELS.get(gate) ?? gate;
 
 export const featureLabel = (feature: string) => FEATURE_LABELS.get(feature) ?? feature;
 
 // bench/score.ts names a failed gate `missing <feature>` or by its gate name.
 export function failedGateLabel(gate: string) {
+	if (gate === 'fatalFinding') return 'Fatal review finding';
 	const feature = /^missing (.+)$/.exec(gate)?.[1];
 
 	if (feature) return `Missing ${featureLabel(feature)}`;
