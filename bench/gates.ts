@@ -28,12 +28,12 @@ const STRAY_PF = 3;
 const LOAD_CAP_TOLERANCE = 0.25;
 
 // Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
-const CHARGER_PINS: [RegExp, { input: string; system: string; battery: string }][] = [
+export const CHARGER_PINS: [RegExp, { input: string; system: string; battery: string }][] = [
 	[/^BQ2407[2-59]RGT/i, { input: '13', system: '10', battery: '2' }]
 ];
 
 // Two-pad parts that pass a supply straight through: fuses, ferrites, inductors and diodes.
-const SERIES_PART = /^(F|FB|L|D)\d/;
+export const SERIES_PART = /^(F|FB|L|D)\d/;
 
 const fail = (reason: string, refs: string[] = []): Gate => ({ pass: false, reason, refs });
 

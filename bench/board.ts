@@ -1,5 +1,5 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
-import { arc, boundingBox, frame } from './geometry.ts';
+import { arc, arcThrough, boundingBox, frame } from './geometry.ts';
 import { RunFiles } from './runs.ts';
 
 // The child lists of an s-expression, found by matching parentheses outside quoted strings.
@@ -48,8 +48,9 @@ const points = (block: string) =>
 
 const netOf = (block: string) => block.match(/\(net (?:\d+ )?"([^"]*)"/)?.[1] ?? '';
 
-const layersOf = (block: string) =>
-	block.match(/\(layers? ((?:"[^"]*"\s*)+)\)/)?.[1].match(/[^"\s]+/g) ?? [];
+const layersOf = (block: string) => [
+	...(block.match(/\(layers? ((?:"[^"]*"\s*)+)\)/)?.[1].match(/[^"\s]+/g) ?? [])
+];
 
 const numberOf = (block: string, key: string) =>
 	Number(block.match(new RegExp(`\\(${key} ([-\\d.]+)`))?.[1]);
@@ -158,6 +159,7 @@ function parseFootprint(block: string, fileVersion: number) {
 	return {
 		ref: block.match(/\(property "Reference" "([^"]*)"/)?.[1] ?? '',
 		value: block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '',
+		mpn: block.match(/\(property "MPN" "([^"]*)"/)?.[1] ?? '',
 		side: header.includes('(layer "B.Cu")') ? ('bottom' as const) : ('top' as const),
 		x,
 		y,
@@ -182,6 +184,8 @@ function parseFootprint(block: string, fileVersion: number) {
 }
 
 export type Footprint = ReturnType<typeof parseFootprint>;
+
+export type Pad = Footprint['pads'][number];
 
 function parseCopper(pcb: string) {
 	const setup = children(pcb, 'setup')[0] ?? '';
@@ -214,6 +218,24 @@ function parseCopper(pcb: string) {
 
 export type Copper = ReturnType<typeof parseCopper>;
 
+export type Track = Copper['tracks'][number];
+
+// The board outline as polylines, one per Edge.Cuts line, arc or rectangle.
+const parseEdges = (pcb: string) =>
+	['gr_line', 'gr_arc', 'gr_rect'].flatMap((kind) =>
+		children(pcb, kind).flatMap((block) => {
+			const [start, end] = [point(block, 'start'), point(block, 'end')];
+
+			if (layersOf(block)[0] !== 'Edge.Cuts') return [];
+
+			if (kind === 'gr_arc') return [arcThrough(start, point(block, 'mid'), end)];
+
+			if (kind === 'gr_line') return [[start, end]];
+
+			return [[start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }, start]];
+		})
+	);
+
 export const runDirectory = (runId: string) => `${import.meta.dir}/../runs/${runId}`;
 
 export const RENDERS = {
@@ -240,11 +262,7 @@ export function parseFootprints(pcb: string) {
 	return children(pcb, 'footprint').map((footprint) => parseFootprint(footprint, fileVersion));
 }
 
-export const readRun = Effect.fn('readRun')(function* (runId: string) {
-	const runDir = runDirectory(runId);
-	const info = yield* readRunInfo(runId);
-	const board = `${runDir}/output/${info.board}`;
-	const pcb = yield* (yield* FileSystem.FileSystem).readFileString(board);
+export function parseBoard(pcb: string) {
 	const footprints = parseFootprints(pcb);
 
 	const parts = footprints
@@ -258,15 +276,24 @@ export const readRun = Effect.fn('readRun')(function* (runId: string) {
 	].map(([, name]) => name!);
 
 	return {
-		runDir,
-		info,
-		board,
 		footprints,
 		parts,
 		copperLayers,
 		copper: parseCopper(pcb),
-		silkscreen: parseSilkscreen(pcb, 'gr')
+		silkscreen: parseSilkscreen(pcb, 'gr'),
+		edges: parseEdges(pcb)
 	};
+}
+
+export type Board = ReturnType<typeof parseBoard>;
+
+export const readRun = Effect.fn('readRun')(function* (runId: string) {
+	const runDir = runDirectory(runId);
+	const info = yield* readRunInfo(runId);
+	const board = `${runDir}/output/${info.board}`;
+	const pcb = yield* (yield* FileSystem.FileSystem).readFileString(board);
+
+	return { runDir, info, board, ...parseBoard(pcb) };
 });
 
 const metricsPath = (runId: string) => `${runDirectory(runId)}/metrics.json`;

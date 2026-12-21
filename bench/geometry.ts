@@ -31,7 +31,7 @@ export const isInside = (point: Point, polygon: Point[]) =>
 		2 ===
 	1;
 
-const pointToSegment = (point: Point, a: Point, b: Point) => {
+export const pointToSegment = (point: Point, a: Point, b: Point) => {
 	const along = sub(b, a);
 	const t = Math.max(0, Math.min(1, dot(sub(point, a), along) / (dot(along, along) || 1)));
 

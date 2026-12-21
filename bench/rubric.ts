@@ -41,7 +41,13 @@ export type Check = {
 
 export type Cap = { ceiling: CeilingId; reason: string };
 
-export type Finding = { severity: 'minor' | keyof typeof FLAG_CEILINGS; issue: string };
+// measuredBy names the deterministic check that measures what the finding describes, which then
+// scores it in the finding's place.
+export type Finding = {
+	severity: 'minor' | keyof typeof FLAG_CEILINGS;
+	issue: string;
+	measuredBy?: string;
+};
 
 export function grade(
 	checks: ReadonlyArray<Check>,
@@ -73,8 +79,16 @@ export function grade(
 	const ceiling = lowestCap?.max ?? 100;
 	const score = Math.min(earned, ceiling);
 
-	const flags = findings.flatMap(({ severity, issue }) =>
-		severity === 'minor' ? [] : [{ severity, issue, ceiling: FLAG_CEILINGS[severity] }]
+	const serious = findings.flatMap(({ severity, issue, measuredBy }) =>
+		severity === 'minor' ? [] : [{ severity, issue, measuredBy }]
+	);
+
+	const flags = serious.flatMap(({ severity, issue, measuredBy }) =>
+		measuredBy ? [] : [{ severity, issue, ceiling: FLAG_CEILINGS[severity] }]
+	);
+
+	const measured = serious.flatMap(({ severity, issue, measuredBy }) =>
+		measuredBy ? [{ severity, issue, check: measuredBy }] : []
 	);
 
 	return {
@@ -85,6 +99,7 @@ export function grade(
 		lowestCap,
 		score,
 		flags,
+		measured,
 		status: flags.length ? 'pending' : 'final',
 		scoreIfConfirmed: Math.min(score, ...flags.map((flag) => CEILINGS[flag.ceiling].max))
 	} as const;

@@ -94,6 +94,23 @@ const { grade } = Astro.props;
 	)
 }
 
+{
+	grade.measured.length > 0 && (
+		<>
+			<h3>AI findings scored by a check</h3>
+			<p>A reproducible check measures what these findings describe, so the check scores them.</p>
+			<ul>
+				{grade.measured.map((finding) => (
+					<li>
+						<strong>{finding.check}.</strong>
+						{` ${finding.issue}`}
+					</li>
+				))}
+			</ul>
+		</>
+	)
+}
+
 <style>
 	.category th,
 	.category td {

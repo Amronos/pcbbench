@@ -1,5 +1,13 @@
 import { grade, type Cap, type Check, type Finding } from '../../rubric.ts';
 import { DRAIN_FULL_UA } from '../../scoring.ts';
+import {
+	EDGE_REACH_MM,
+	POWER_PATH_AMPS,
+	RISE_CAP_C,
+	RISE_FULL_C,
+	type Audit,
+	type AuditMetrics
+} from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 const GROUNDED_SHARE = 0.9;
@@ -19,7 +27,7 @@ type Copper = {
 
 type Bus = { mm: number; groundedMm: number };
 
-export type Evidence = {
+export type Evidence = AuditMetrics & {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { pass: boolean }>;
 	erc: { errors: number };
@@ -38,7 +46,7 @@ export type Evidence = {
 		};
 		antennaKeepout: { keepouts: ReadonlyArray<{ copperInside: Copper }> };
 	};
-	layout: {
+	layout: AuditMetrics['layout'] & {
 		thermal: { pads: ReadonlyArray<{ share: number }> };
 		grounding: Record<(typeof GROUNDED_BUSES)[number][0], Bus>;
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
@@ -47,8 +55,23 @@ export type Evidence = {
 	placement: Record<string, readonly unknown[]>;
 	deliverables: Record<string, boolean>;
 	suppliers: { lines: number; linesWithValidNumber: number };
-	score: { fractions: { models3d: number } };
+	boardSizeMm: { width: number; height: number };
+	score: { fractions: { models3d: number; boardSize: number } };
 };
+
+export type ReviewFinding = Finding & {
+	area: 'layout' | 'routing' | 'other';
+	refs: readonly string[];
+	nets: readonly string[];
+};
+
+const POWER_CHECK = `Charger output and battery traces at ${POWER_PATH_AMPS} A`;
+const ROUTES_CHECK = 'Direct USB, QSPI, microSD and crystal routes';
+const DIODE_CHECK = 'Diodes across a supply';
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+const round = (value: number) => Math.round(value * 10) / 10;
 
 const counted = (passed: number, of: number, noun: string) => ({
 	share: of ? passed / of : 0,
@@ -60,7 +83,7 @@ const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, detail })
 const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
 	!tracks && !vias && !zoneFills.length && !pads.length;
 
-export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
+export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray<ReviewFinding>) {
 	const { features, gates, erc, drc, needsFixes, design, layout, fab, suppliers } = evidence;
 	const { usb, decoupling, antennaKeepout } = design;
 	const { pads } = layout.thermal;
@@ -99,12 +122,36 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 
 	const deliverables = Object.values(evidence.deliverables);
 	const keepoutClear = keepouts.every((keepout) => isEmpty(keepout.copperInside));
+	const { routes, connectors, reversedDiodes } = audit;
+	const atEdge = connectors.filter((connector) => connector.edgeMm <= EDGE_REACH_MM);
+	const farFromEdge = connectors.filter((connector) => connector.edgeMm > EDGE_REACH_MM);
+	const detours = routes.filter((route) => !route.direct);
+	const { width, height } = evidence.boardSizeMm;
+
+	const traced = audit.powerPaths.flatMap(({ path, hottest }) =>
+		hottest ? [{ path, ...hottest }] : []
+	);
+
+	const untraced = audit.powerPaths.filter((path) => !path.hottest);
+	const worstRise = Math.max(0, ...traced.map((path) => path.riseC));
+
+	const describe = ({ path, riseC, track }: (typeof traced)[number]) =>
+		track
+			? `${path} ${Math.round(track.width * 100) / 100} mm on ${track.layer}, ${riseC > 100 ? 'over 100' : Math.round(riseC)} °C`
+			: `${path} on pours`;
+
+	const powerCheck = untraced.length
+		? yes(false, `no copper path for the ${untraced.map((path) => path.path).join(' and ')}`)
+		: {
+				share: clamp((RISE_CAP_C - worstRise) / (RISE_CAP_C - RISE_FULL_C)),
+				detail: traced.map(describe).join('; ')
+			};
 
 	const checks: Check[] = [
 		{
 			category: 'functional',
 			label: 'Required features in the circuit',
-			points: 20,
+			points: 18,
 			...counted(FEATURE_LABELS.size - missing.length, FEATURE_LABELS.size, 'features')
 		},
 		...gateChecks,
@@ -130,28 +177,39 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 			...yes(!erc.errors, `${erc.errors} errors`)
 		},
 		{
+			category: 'functional',
+			label: `USB-C, microSD, Qwiic and battery connectors within ${EDGE_REACH_MM} mm of the edge`,
+			points: 2,
+			share: connectors.length ? atEdge.length / connectors.length : 0,
+			detail: farFromEdge.length
+				? farFromEdge
+						.map((connector) => `${connector.ref} ${round(connector.edgeMm)} mm in`)
+						.join(', ')
+				: `${atEdge.length} of ${connectors.length} at the edge`
+		},
+		{
 			category: 'layout',
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 10,
+			points: 8,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
 		},
 		{
 			category: 'layout',
 			label: 'Exposed pads with enough vias to a plane',
-			points: 8,
+			points: 6,
 			...counted(pads.filter((pad) => pad.share >= 1).length, pads.length, 'pads')
 		},
 		{
 			category: 'layout',
 			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
-			points: 6,
+			points: 5,
 			share: groundedBuses.length / GROUNDED_BUSES.length,
 			detail: groundedBuses.map(([, label]) => label).join(', ') || 'none'
 		},
 		{
 			category: 'layout',
 			label: 'Antenna keepout free of copper',
-			points: 4,
+			points: 3,
 			...(keepouts.length
 				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
 				: yes(false, 'no keepout'))
@@ -159,13 +217,28 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 		{
 			category: 'layout',
 			label: 'USB series resistors',
-			points: 2,
+			points: 1,
 			...counted(seriesResistors, 2, 'lines')
+		},
+		{ category: 'layout', label: POWER_CHECK, points: 4, ...powerCheck },
+		{
+			category: 'layout',
+			label: ROUTES_CHECK,
+			points: 3,
+			share: routes.length ? 1 - detours.length / routes.length : 0,
+			detail: detours.length
+				? detours
+						.map(
+							(route) =>
+								`${route.net} ${Math.round(route.routedMm)} mm for ${Math.round(route.directMm)}`
+						)
+						.join(', ')
+				: `${routes.length} of ${routes.length} nets`
 		},
 		{
 			category: 'manufacturing',
 			label: 'DRC clean',
-			points: 5,
+			points: 4,
 			...yes(
 				!drc.errors && !drc.unconnectedItems,
 				`${drc.errors} errors, ${drc.unconnectedItems} unconnected`
@@ -174,13 +247,13 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 		{
 			category: 'manufacturing',
 			label: 'Fab notes orderable as written',
-			points: 3,
+			points: 2,
 			...yes(!needsFixes.fabNotes.length, needsFixes.fabNotes.join('. ') || 'no changes')
 		},
 		{
 			category: 'manufacturing',
 			label: 'BOM lines orderable as written',
-			points: 8,
+			points: 6,
 			...counted(bomLines.total - bomLines.needingFixes.length, bomLines.total, 'lines')
 		},
 		{
@@ -197,6 +270,13 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 			label: 'Placement file matches the board',
 			points: 2,
 			...yes(!placementIssues, `${placementIssues} issues`)
+		},
+		{
+			category: 'manufacturing',
+			label: 'Board size, smaller is better',
+			points: 4,
+			share: evidence.score.fractions.boardSize,
+			detail: `${round(width)} × ${round(height)} mm`
 		},
 		{
 			category: 'handoff',
@@ -233,10 +313,38 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 
 	const orderFixes = [...needsFixes.fabNotes, ...needsFixes.assembly];
 
+	const copperFixes = traced
+		.filter((path) => path.riseC > RISE_CAP_C)
+		.map((path) => `The ${describe(path)} at ${POWER_PATH_AMPS} A`);
+
 	const caps: Cap[] = [
-		...boardFixes.map((reason): Cap => ({ ceiling: 'newCopper', reason })),
+		...reversedDiodes.map((diode): Cap => ({
+			ceiling: 'nonfunctional',
+			reason: `${diode.ref} ${diode.mpn} conducts from ${diode.anode} to ground`
+		})),
+		...[...boardFixes, ...copperFixes].map((reason): Cap => ({ ceiling: 'newCopper', reason })),
 		...orderFixes.map((reason): Cap => ({ ceiling: 'orderFix', reason }))
 	];
 
-	return grade(checks, caps, findings);
+	// Reviews name nets with or without their sheet path.
+	const netName = (net: string) => net.split('/').at(-1) ?? net;
+	const routeNets = new Set(routes.map((route) => netName(route.net)));
+	const powerNets = new Set(traced.length ? audit.powerPaths.map((path) => netName(path.net)) : []);
+	const diodeRefs = new Set(reversedDiodes.map((diode) => diode.ref));
+
+	const measuredBy = ({ area, nets, refs }: ReviewFinding) => {
+		if (area === 'other' && refs.some((ref) => diodeRefs.has(ref))) return DIODE_CHECK;
+
+		if (area !== 'routing') return undefined;
+
+		if (nets.some((net) => powerNets.has(netName(net)))) return POWER_CHECK;
+
+		return nets.some((net) => routeNets.has(netName(net))) ? ROUTES_CHECK : undefined;
+	};
+
+	return grade(
+		checks,
+		caps,
+		findings.map((finding) => ({ ...finding, measuredBy: measuredBy(finding) }))
+	);
 }

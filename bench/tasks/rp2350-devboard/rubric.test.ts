@@ -1,15 +1,25 @@
 import { expect, test } from 'bun:test';
 import { CATEGORIES } from '../../rubric.ts';
+import type { Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
-const bus = { mm: 10, groundedMm: 10 };
+const bus = { nets: ['D'], mm: 10, groundedMm: 10 };
+const refs = (...refs: string[]) => ({ status: 'found', pass: true, refs });
 
 const clean: Evidence = {
-	features: Object.fromEntries(
-		[...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])
-	),
-	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
+	features: {
+		...Object.fromEntries([...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])),
+		usbC: refs('J1'),
+		microSd: refs('J2'),
+		qwiic: refs('J3'),
+		chargerWithPowerPath: refs('U2')
+	},
+	gates: {
+		...Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
+		crystal: refs('Y1'),
+		powerPath: refs('U2', 'J1', 'J4')
+	},
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0 },
 	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 40, needingFixes: [] } },
@@ -30,11 +40,24 @@ const clean: Evidence = {
 	placement: { wrongSide: [] },
 	deliverables: { readme: true, schematic: true },
 	suppliers: { lines: 40, linesWithValidNumber: 40 },
-	score: { fractions: { models3d: 1 } }
+	boardSizeMm: { width: 50, height: 20 },
+	score: { fractions: { models3d: 1, boardSize: 1 } }
+};
+
+const route = { net: 'D', routedMm: 10, directMm: 9, vias: 0, direct: true };
+
+const cleanAudit: Audit = {
+	powerPaths: [
+		{ path: 'battery', net: 'VBAT', to: 'J4', hottest: { riseC: 0, track: undefined } },
+		{ path: 'charger output', net: 'VSYS', to: 'U3', hottest: { riseC: 0, track: undefined } }
+	],
+	routes: [route],
+	connectors: [{ ref: 'J1', edgeMm: 0 }],
+	reversedDiodes: []
 };
 
 test('a board passing every check earns each category in full', () => {
-	const result = rubric(clean, []);
+	const result = rubric(clean, cleanAudit, []);
 
 	expect(result.categories.map((category) => category.earned)).toEqual(
 		CATEGORIES.map((category) => category.points)
@@ -44,12 +67,14 @@ test('a board passing every check earns each category in full', () => {
 
 test('only routed buses with enough ground coverage earn points', () => {
 	const grounding = {
-		usb: { mm: 10, groundedMm: 9 },
-		qspi: { mm: 10, groundedMm: 8 },
-		microSd: { mm: 0, groundedMm: 0 }
+		usb: { nets: [], mm: 10, groundedMm: 9 },
+		qspi: { nets: [], mm: 10, groundedMm: 8 },
+		microSd: { nets: [], mm: 0, groundedMm: 0 }
 	};
 
-	expect(rubric({ ...clean, layout: { ...clean.layout, grounding } }, []).score).toBe(96);
+	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit, []);
+
+	expect(result.score).toBeCloseTo(100 - 5 * (2 / 3));
 });
 
 test('the lowest confirmed ceiling caps the score', () => {
@@ -59,17 +84,27 @@ test('the lowest confirmed ceiling caps the score', () => {
 		board: ['3 DRC errors']
 	};
 
-	const capped = rubric({ ...clean, needsFixes }, []);
+	const capped = rubric({ ...clean, needsFixes }, cleanAudit, []);
 
 	expect(capped).toMatchObject({ ceiling: 59, score: 59 });
 });
 
-test('AI findings leave the score pending until confirmed', () => {
-	const flagged = rubric(clean, [
-		{ severity: 'minor', issue: 'a' },
-		{ severity: 'fatal', issue: 'b' }
+test('a reversed diode across a supply caps the board as nonfunctional', () => {
+	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
+
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, [])).toMatchObject({ ceiling: 39 });
+});
+
+test('AI findings stay pending unless a check measures them', () => {
+	const finding = { area: 'routing', refs: [], nets: [] } as const;
+
+	const flagged = rubric(clean, cleanAudit, [
+		{ ...finding, severity: 'minor', issue: 'a' },
+		{ ...finding, severity: 'fatal', issue: 'b' },
+		{ ...finding, severity: 'major', issue: 'c', nets: ['/VSYS'] }
 	]);
 
 	expect(flagged).toMatchObject({ score: 100, status: 'pending', scoreIfConfirmed: 39 });
 	expect(flagged.flags).toHaveLength(1);
+	expect(flagged.measured).toMatchObject([{ issue: 'c' }]);
 });

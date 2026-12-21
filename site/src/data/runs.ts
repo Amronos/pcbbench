@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { parseBoard } from '@pcbbench/bench/board';
 import { decodeRunInfo, MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
+import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
 import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
 import type { ImageMetadata } from 'astro';
@@ -280,6 +282,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const readme = await readText(`${dir}/output/README.md`);
 	const renders = renderEntries[run.id];
 	const findings = ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`));
+	const boardPath = `${dir}/output/${info.board}`;
 
 	return {
 		id: run.id,
@@ -290,7 +293,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		effort: run.effort,
 		attempt: run.attempt,
 		setup: run,
-		boardPath: `${dir}/output/${info.board}`,
+		boardPath,
 		versions: info.versions,
 		files: {
 			info: `${GITHUB}/blob/main/${dir}/info.json`,
@@ -302,7 +305,14 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		rubricV2: run.task === 'rp2350-devboard' ? rubric(metrics, findings) : null,
+		rubricV2:
+			run.task === 'rp2350-devboard'
+				? rubric(
+						metrics,
+						audit(parseBoard(await readText(boardPath)), auditContext(metrics)),
+						findings
+					)
+				: null,
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

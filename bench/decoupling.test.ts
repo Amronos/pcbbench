@@ -55,6 +55,7 @@ test('matches by supply pad, counts reuse once and preserves a missing rail', ()
 		ref,
 		pads,
 		value: '',
+		mpn: '',
 		side: 'top',
 		...point(0),
 		rotation: 0,

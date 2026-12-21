@@ -51,17 +51,19 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 
 The official scores above use v1. The site computes v2 from the archived metrics without changing `metrics.json`. The [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) award up to 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff.
 
-The [rubric](bench/rubric.ts) applies the lowest confirmed ceiling. A missing feature, failed gate or board rework limits the score to 59. Fab note or BOM fixes limit it to 79. AI findings leave the score unchanged unless an engineer or a reproducible check confirms them. A confirmed fatal finding caps the score at 39, a major one at 59.
+The [rubric](bench/rubric.ts) applies the lowest confirmed ceiling. A missing feature, failed gate, board rework or a power path over 30 °C rise at 1.5 A limits the score to 59. A unidirectional TVS fitted from a supply to ground limits it to 39. Fab note or BOM fixes limit it to 79. Board size scores on the v1 curve, so smaller boards earn more.
 
-| Run                                    | v1   | v2   | Confirmed ceiling    | Pending AI findings |
-| -------------------------------------- | ---- | ---- | -------------------- | ------------------- |
-| `sprocket--opus-5.5`                   | 81.2 | 89.7 |                      | 4 major             |
-| `sprocket--gpt-6.1-sol`                | 71.3 | 86.2 |                      | 3 major             |
-| `codex-desktop--gpt-6.1-sol`           | 25.9 | 78.2 | 79, BOM fixes        | 1 fatal, 3 major    |
-| `backplane--fable-5.2`                 | 68.4 | 73.2 | 79, fab notes        |                     |
-| `backplane--gpt-6.1-sol`               | 29.5 | 71.8 | 79, BOM fixes        | 1 fatal, 7 major    |
-| `backplane--opus-5.5`                  | 69.9 | 59   | 59, 3 DRC errors     |                     |
-| `codex-desktop-texttocad--gpt-6.1-sol` | 56.4 | 59   | 59, footprint change | 2 major             |
+[Board checks](bench/tasks/rp2350-devboard/audit.ts) read each saved board file at build time and measure what the AI reviews flagged most: power trace heating, route detours, connectors at the edge and reversed TVS diodes. When one of them measures what a finding describes, the check scores it. Other AI findings leave the score unchanged unless an engineer confirms them. A confirmed fatal finding caps the score at 39, a major one at 59.
+
+| Run                                    | v1   | v2 earned | v2   | Confirmed ceiling              | Pending AI findings |
+| -------------------------------------- | ---- | --------- | ---- | ------------------------------ | ------------------- |
+| `backplane--fable-5.2`                 | 68.4 | 75.9      | 75.9 | 79, fab notes                  |                     |
+| `backplane--opus-5.5`                  | 69.9 | 80.7      | 59   | 59, 3 DRC errors               |                     |
+| `sprocket--opus-5.5`                   | 81.2 | 86.1      | 59   | 59, battery trace 76 °C        |                     |
+| `sprocket--gpt-6.1-sol`                | 71.3 | 78.8      | 59   | 59, charger output trace 34 °C |                     |
+| `codex-desktop-texttocad--gpt-6.1-sol` | 56.4 | 76.2      | 59   | 59, battery trace over 100 °C  |                     |
+| `codex-desktop--gpt-6.1-sol`           | 25.9 | 72.5      | 59   | 59, battery trace 79 °C        | 1 fatal             |
+| `backplane--gpt-6.1-sol`               | 29.5 | 66.4      | 39   | 39, reversed TVS               | 3 major             |
 
 ### Time, cost and price
 
