@@ -15,7 +15,14 @@ const SHORT_TRACK_MM = 1;
 const onLayer = (pad: Pad, layer: string) =>
 	pad.layers.includes(layer) || pad.layers.includes('*.Cu');
 
-// Pads of parts that pass a supply straight through, joined as if they were one pad.
+const padAt = (pad: Pad, point: Point, reach: number) =>
+	segmentToPolygon(point, point, pad.outline) <= reach;
+
+const ends = (track: Track) => [track.start, track.end];
+
+const endsOn = (a: Track, b: Track) =>
+	ends(a).some((end) => pointToSegment(end, b.start, b.end) <= b.width / 2);
+
 function passThrough(footprint: Footprint) {
 	const pads = terminals(footprint);
 
@@ -36,10 +43,14 @@ export function hottestOnPath(
 	const nets = new Set(from.map((pad) => pad.net));
 	const series = footprints.map(passThrough);
 
-	for (const net of nets)
-		for (const pads of series)
-			if (pads.some((pad) => pad.net === net))
-				for (const pad of pads) if (!isGround(pad.net)) nets.add(pad.net);
+	// Set iteration also visits nets reached through earlier parts.
+	for (const net of nets) {
+		for (const group of series) {
+			if (!group.some((pad) => pad.net === net)) continue;
+
+			for (const pad of group) if (!isGround(pad.net)) nets.add(pad.net);
+		}
+	}
 
 	const pads = footprints.flatMap((footprint) =>
 		terminals(footprint).filter((pad) => nets.has(pad.net))
@@ -47,14 +58,14 @@ export function hottestOnPath(
 
 	const vias = copper.vias.filter((via) => nets.has(via.net));
 
-	const fills = copper.zones.filter((zone) => nets.has(zone.net)).flatMap((zone) => zone.fills);
+	const fills = copper.zones.flatMap((zone) => (nets.has(zone.net) ? zone.fills : []));
 
 	const tracks = copper.tracks
-		.filter((track) => nets.has(track.net))
-		.map((track) => ({
-			...track,
-			riseC: trackLength(track) < SHORT_TRACK_MM ? 0 : riseC(track)
-		}))
+		.flatMap((track) => {
+			if (!nets.has(track.net)) return [];
+
+			return [{ ...track, riseC: trackLength(track) < SHORT_TRACK_MM ? 0 : riseC(track) }];
+		})
 		.sort((a, b) => a.riseC - b.riseC);
 
 	// Union-find over pads, then vias, fills and tracks, numbered in that order.
@@ -73,11 +84,11 @@ export function hottestOnPath(
 	const fillId = (i: number) => pads.length + vias.length + i;
 	const trackId = (i: number) => pads.length + vias.length + fills.length + i;
 
-	const padAt = (pad: Pad, point: Point, reach: number) =>
-		isInside(point, pad.outline) || segmentToPolygon(point, point, pad.outline) <= reach;
+	for (const [first, ...rest] of series) {
+		if (!first) continue;
 
-	for (const series of footprints.map(passThrough))
-		for (const pad of series.slice(1)) join(pads.indexOf(pad), pads.indexOf(series[0]!));
+		for (const pad of rest) join(pads.indexOf(pad), pads.indexOf(first));
+	}
 
 	fills.forEach((fill, f) => {
 		pads.forEach((pad, p) => {
@@ -94,35 +105,6 @@ export function hottestOnPath(
 		});
 	});
 
-	const ends = (track: Track) => [track.start, track.end];
-
-	const touching = (track: Track, t: number) => [
-		...pads.flatMap((pad, p) =>
-			onLayer(pad, track.layer) && ends(track).some((end) => padAt(pad, end, track.width / 2))
-				? [p]
-				: []
-		),
-		...vias.flatMap((via, v) =>
-			ends(track).some((end) => distance(end, via) <= via.size / 2) ? [viaId(v)] : []
-		),
-		...fills.flatMap((fill, f) =>
-			fill.layer === track.layer && ends(track).some((end) => isInside(end, fill.outline))
-				? [fillId(f)]
-				: []
-		),
-		...tracks
-			.slice(0, t)
-			.flatMap((other, o) =>
-				other.layer === track.layer &&
-				(ends(track).some(
-					(end) => pointToSegment(end, other.start, other.end) <= other.width / 2
-				) ||
-					ends(other).some((end) => pointToSegment(end, track.start, track.end) <= track.width / 2))
-					? [trackId(o)]
-					: []
-			)
-	];
-
 	const sources = from.map((pad) => pads.indexOf(pad));
 	const targets = terminals(to).flatMap((pad) => (nets.has(pad.net) ? [pads.indexOf(pad)] : []));
 
@@ -132,7 +114,29 @@ export function hottestOnPath(
 	if (connected()) return { riseC: 0, track: undefined };
 
 	for (const [t, track] of tracks.entries()) {
-		for (const item of touching(track, t)) join(trackId(t), item);
+		const id = trackId(t);
+		const endpoints = ends(track);
+
+		pads.forEach((pad, p) => {
+			if (onLayer(pad, track.layer) && endpoints.some((end) => padAt(pad, end, track.width / 2)))
+				join(id, p);
+		});
+
+		vias.forEach((via, v) => {
+			if (endpoints.some((end) => distance(end, via) <= via.size / 2)) join(id, viaId(v));
+		});
+
+		fills.forEach((fill, f) => {
+			if (fill.layer === track.layer && endpoints.some((end) => isInside(end, fill.outline)))
+				join(id, fillId(f));
+		});
+
+		for (let i = 0; i < t; i++) {
+			const other = tracks[i]!;
+
+			if (other.layer === track.layer && (endsOn(track, other) || endsOn(other, track)))
+				join(id, trackId(i));
+		}
 
 		if (connected()) return { riseC: track.riseC, track };
 	}

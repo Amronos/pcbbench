@@ -48,9 +48,8 @@ const points = (block: string) =>
 
 const netOf = (block: string) => block.match(/\(net (?:\d+ )?"([^"]*)"/)?.[1] ?? '';
 
-const layersOf = (block: string) => [
-	...(block.match(/\(layers? ((?:"[^"]*"\s*)+)\)/)?.[1].match(/[^"\s]+/g) ?? [])
-];
+const layersOf = (block: string): string[] =>
+	block.match(/\(layers? ((?:"[^"]*"\s*)+)\)/)?.[1].match(/[^"\s]+/g) ?? [];
 
 const numberOf = (block: string, key: string) =>
 	Number(block.match(new RegExp(`\\(${key} ([-\\d.]+)`))?.[1]);
@@ -224,9 +223,9 @@ export type Track = Copper['tracks'][number];
 const parseEdges = (pcb: string) =>
 	['gr_line', 'gr_arc', 'gr_rect'].flatMap((kind) =>
 		children(pcb, kind).flatMap((block) => {
-			const [start, end] = [point(block, 'start'), point(block, 'end')];
-
 			if (layersOf(block)[0] !== 'Edge.Cuts') return [];
+			const start = point(block, 'start');
+			const end = point(block, 'end');
 
 			if (kind === 'gr_arc') return [arcThrough(start, point(block, 'mid'), end)];
 

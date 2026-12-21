@@ -51,9 +51,9 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 
 The official scores above use v1. The site computes v2 from the archived metrics without changing `metrics.json`. The [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) award up to 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff.
 
-The [rubric](bench/rubric.ts) applies the lowest confirmed ceiling. A missing feature, failed gate, board rework or a power path over 30 °C rise at 1.5 A limits the score to 59. A unidirectional TVS fitted from a supply to ground limits it to 39. Fab note or BOM fixes limit it to 79. Board size scores on the v1 curve, so smaller boards earn more.
+The [rubric](bench/rubric.ts) applies the lowest confirmed ceiling. A reversed diode that conducts from a supply to ground caps the score at 39. A missing feature, failed gate or board rework caps it at 59. That includes power traces with an estimated temperature rise above 30 °C at 1.5 A. Fab note or BOM fixes cap the score at 79. Smaller boards earn more points on the v1 size curve.
 
-[Board checks](bench/tasks/rp2350-devboard/audit.ts) read each saved board file at build time and measure what the AI reviews flagged most: power trace heating, route detours, connectors at the edge and reversed TVS diodes. When one of them measures what a finding describes, the check scores it. Other AI findings leave the score unchanged unless an engineer confirms them. A confirmed fatal finding caps the score at 39, a major one at 59.
+At build time, [board checks](bench/tasks/rp2350-devboard/audit.ts) estimate trace heating, measure route detours and connector distances from the edge, and check diode polarity. If a check covers an AI finding, only the check counts. Other findings need an engineer's confirmation before they cap the score at 39 for fatal issues or 59 for major ones.
 
 | Run                                    | v1   | v2 earned | v2   | Confirmed ceiling              | Pending AI findings |
 | -------------------------------------- | ---- | --------- | ---- | ------------------------------ | ------------------- |

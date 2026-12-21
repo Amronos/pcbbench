@@ -1,25 +1,16 @@
 import { expect, test } from 'bun:test';
 import { CATEGORIES } from '../../rubric.ts';
-import type { Audit } from './audit.ts';
+import { RISE_CAP_C, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
-const bus = { nets: ['D'], mm: 10, groundedMm: 10 };
-const refs = (...refs: string[]) => ({ status: 'found', pass: true, refs });
+const bus = { mm: 10, groundedMm: 10 };
 
 const clean: Evidence = {
-	features: {
-		...Object.fromEntries([...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])),
-		usbC: refs('J1'),
-		microSd: refs('J2'),
-		qwiic: refs('J3'),
-		chargerWithPowerPath: refs('U2')
-	},
-	gates: {
-		...Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
-		crystal: refs('Y1'),
-		powerPath: refs('U2', 'J1', 'J4')
-	},
+	features: Object.fromEntries(
+		[...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])
+	),
+	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0 },
 	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 40, needingFixes: [] } },
@@ -67,9 +58,9 @@ test('a board passing every check earns each category in full', () => {
 
 test('only routed buses with enough ground coverage earn points', () => {
 	const grounding = {
-		usb: { nets: [], mm: 10, groundedMm: 9 },
-		qspi: { nets: [], mm: 10, groundedMm: 8 },
-		microSd: { nets: [], mm: 0, groundedMm: 0 }
+		usb: { mm: 10, groundedMm: 9 },
+		qspi: { mm: 10, groundedMm: 8 },
+		microSd: { mm: 0, groundedMm: 0 }
 	};
 
 	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit, []);
@@ -87,6 +78,20 @@ test('the lowest confirmed ceiling caps the score', () => {
 	const capped = rubric({ ...clean, needsFixes }, cleanAudit, []);
 
 	expect(capped).toMatchObject({ ceiling: 59, score: 59 });
+});
+
+test('power points reach zero at the threshold, but only a higher rise caps the score', () => {
+	const atRise = (riseC: number) => {
+		const powerPaths = cleanAudit.powerPaths.map((path) => ({
+			...path,
+			hottest: { riseC, track: undefined }
+		}));
+
+		return rubric(clean, { ...cleanAudit, powerPaths }, []);
+	};
+
+	expect(atRise(RISE_CAP_C)).toMatchObject({ earned: 96, score: 96 });
+	expect(atRise(RISE_CAP_C + 1)).toMatchObject({ earned: 96, score: 59 });
 });
 
 test('a reversed diode across a supply caps the board as nonfunctional', () => {

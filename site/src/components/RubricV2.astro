@@ -97,8 +97,8 @@ const { grade } = Astro.props;
 {
 	grade.measured.length > 0 && (
 		<>
-			<h3>AI findings scored by a check</h3>
-			<p>A reproducible check measures what these findings describe, so the check scores them.</p>
+			<h3>AI findings covered by board checks</h3>
+			<p>Only the check affects the score. The finding adds no separate penalty.</p>
 			<ul>
 				{grade.measured.map((finding) => (
 					<li>

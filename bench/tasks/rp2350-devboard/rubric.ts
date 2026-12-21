@@ -1,13 +1,6 @@
 import { grade, type Cap, type Check, type Finding } from '../../rubric.ts';
 import { DRAIN_FULL_UA } from '../../scoring.ts';
-import {
-	EDGE_REACH_MM,
-	POWER_PATH_AMPS,
-	RISE_CAP_C,
-	RISE_FULL_C,
-	type Audit,
-	type AuditMetrics
-} from './audit.ts';
+import { EDGE_REACH_MM, POWER_PATH_AMPS, RISE_CAP_C, RISE_FULL_C, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 const GROUNDED_SHARE = 0.9;
@@ -27,7 +20,7 @@ type Copper = {
 
 type Bus = { mm: number; groundedMm: number };
 
-export type Evidence = AuditMetrics & {
+export type Evidence = {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { pass: boolean }>;
 	erc: { errors: number };
@@ -46,7 +39,7 @@ export type Evidence = AuditMetrics & {
 		};
 		antennaKeepout: { keepouts: ReadonlyArray<{ copperInside: Copper }> };
 	};
-	layout: AuditMetrics['layout'] & {
+	layout: {
 		thermal: { pads: ReadonlyArray<{ share: number }> };
 		grounding: Record<(typeof GROUNDED_BUSES)[number][0], Bus>;
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
@@ -313,9 +306,9 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 
 	const orderFixes = [...needsFixes.fabNotes, ...needsFixes.assembly];
 
-	const copperFixes = traced
-		.filter((path) => path.riseC > RISE_CAP_C)
-		.map((path) => `The ${describe(path)} at ${POWER_PATH_AMPS} A`);
+	const copperFixes = traced.flatMap((path) =>
+		path.riseC > RISE_CAP_C ? [`The ${describe(path)} at ${POWER_PATH_AMPS} A`] : []
+	);
 
 	const caps: Cap[] = [
 		...reversedDiodes.map((diode): Cap => ({

@@ -283,6 +283,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const renders = renderEntries[run.id];
 	const findings = ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`));
 	const boardPath = `${dir}/output/${info.board}`;
+	const board = run.task === 'rp2350-devboard' ? parseBoard(await readText(boardPath)) : null;
 
 	return {
 		id: run.id,
@@ -305,14 +306,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		rubricV2:
-			run.task === 'rp2350-devboard'
-				? rubric(
-						metrics,
-						audit(parseBoard(await readText(boardPath)), auditContext(metrics)),
-						findings
-					)
-				: null,
+		rubricV2: board ? rubric(metrics, audit(board, auditContext(metrics)), findings) : null,
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

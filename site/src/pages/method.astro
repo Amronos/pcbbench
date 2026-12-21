@@ -40,11 +40,11 @@ const CEILING_ROWS = [
 	{ ...CEILINGS.noSubmission, evidence: 'No board files delivered' },
 	{
 		...CEILINGS.nonfunctional,
-		evidence: 'A unidirectional TVS fitted from a supply to ground, or a confirmed fatal finding'
+		evidence: 'A reversed diode that conducts from a supply to ground, or a confirmed fatal finding'
 	},
 	{
 		...CEILINGS.newCopper,
-		evidence: `A missing feature, a failed circuit check, DRC errors, a footprint change, or a power path heating over ${RISE_CAP_C} °C`
+		evidence: `A missing feature, a failed circuit check, DRC errors, a footprint change or a power trace temperature rise above ${RISE_CAP_C} °C`
 	},
 	{ ...CEILINGS.orderFix, evidence: 'Fab note or BOM changes needed before ordering' }
 ];
@@ -282,13 +282,16 @@ const v2Ranks = ranks(graded);
 				capacitor. The lowest confirmed ceiling limits the total.
 			</p>
 			<p>
-				Four checks measure what the AI reviews flagged most. The power check finds the copper path
-				from the charger to the battery connector and to the regulator that heats least at {POWER_PATH_AMPS} A,
-				then takes its hottest track by IPC-2221. It earns full points at {RISE_FULL_C} °C and
-				none at {RISE_CAP_C} °C, where the board also needs new copper. A USB, QSPI, microSD or
-				crystal net is direct when its copper is at most {DETOUR_FACTOR} times the shortest tree
-				joining its pads plus {DETOUR_ALLOWANCE_MM} mm. Connectors count as at the edge within {EDGE_REACH_MM} mm.
-				Board size uses the v1 curve, so smaller boards earn more.
+				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A using IPC-2221.
+				It finds the coolest path from the charger to each of two destinations, the battery
+				connector and the regulator. The hottest trace on either path sets the points. A rise of
+				{RISE_FULL_C} °C or less earns full points. Points fall linearly to zero at {RISE_CAP_C} °C.
+			</p>
+			<p>
+				For USB, QSPI, microSD and crystal nets, the check compares total trace length with the
+				shortest tree joining the pad centers. A direct route can be up to {DETOUR_FACTOR} times
+				that length plus {DETOUR_ALLOWANCE_MM} mm. Connectors earn points within {EDGE_REACH_MM} mm
+				of the board edge. Smaller boards earn more points on the v1 size curve.
 			</p>
 			<div class="scroll">
 				<table class="items">
@@ -313,9 +316,9 @@ const v2Ranks = ranks(graded);
 				</table>
 			</div>
 			<p>
-				AI findings alone do not change the score. When a check measures what a finding describes,
-				the check scores it instead. Otherwise, if an engineer confirms it, a fatal issue caps the
-				score at {CEILINGS.nonfunctional.max} and a major issue at {CEILINGS.newCopper.max}.
+				AI findings alone do not change the score. If a board check covers a finding, only the
+				check counts. For other findings, an engineer must confirm the issue before a ceiling
+				applies: {CEILINGS.nonfunctional.max} for fatal issues and {CEILINGS.newCopper.max} for major ones.
 			</p>
 			<p>
 				Averages give each task equal weight after averaging the attempts within it. A failure to
@@ -356,8 +359,8 @@ const v2Ranks = ranks(graded);
 				</table>
 			</div>
 			<p>
-				Most boards stop at {CEILINGS.newCopper.max} because a power trace is too thin for the
-				charger current. The backwards TVS caps one board at {CEILINGS.nonfunctional.max}. Select a
+				Four boards stop at {CEILINGS.newCopper.max} because a power trace is too thin for the
+				charger current. A reversed TVS diode caps one board at {CEILINGS.nonfunctional.max}. Select a
 				board to see its checks.
 			</p>
 			<p>

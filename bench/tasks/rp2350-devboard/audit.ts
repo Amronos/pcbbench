@@ -7,27 +7,24 @@ import { hottestOnPath } from './current-path.ts';
 // The judge prompt takes the charger output and battery path at 1.5 A.
 export const POWER_PATH_AMPS = 1.5;
 
-// IPC-2221 temperature rise: full points at or below the first, none at the second, which also
-// caps the board as needing new copper.
 export const RISE_FULL_C = 10;
 export const RISE_CAP_C = 30;
 
 // Copper thickness for a board without a stackup, as PCBWay builds by default.
 const DEFAULT_COPPER_MM = { outer: 0.035, inner: 0.0175 };
 
-// A routed net is direct when its copper is no longer than this multiple of the shortest tree
-// joining its pads, plus a fixed allowance for escaping fine-pitch pads.
 export const DETOUR_FACTOR = 1.5;
-export const DETOUR_ALLOWANCE_MM = 5;
 
-// How far a connector's courtyard may sit from the board outline.
+// Allow extra length to escape fine-pitch pads.
+export const DETOUR_ALLOWANCE_MM = 5;
 export const EDGE_REACH_MM = 1;
 
 // Card detect is a static signal, so its route length doesn't matter.
 const CARD_DETECT = /DET|_CD$/i;
 
-// Unidirectional TVS diodes, whose pad 1 is the cathode in their SOD-123F, SMA and SMB packages.
+// Pad 1 is the cathode on these unidirectional TVS diodes.
 const UNIDIRECTIONAL_TVS = /^(SMF|SMAJ|SMBJ|SMCJ|P6SMB|1SMA)\d+(\.\d+)?A(?!\w*CA)/i;
+const SUPPLY = /VBUS|BAT|SYS|VIN|3V3|5V/i;
 
 const MM_PER_MIL = 0.0254;
 
@@ -44,47 +41,33 @@ function spanningTreeMm(points: ReadonlyArray<Point>) {
 	const [first, ...rest] = points;
 
 	if (!first) return 0;
-	const reach = rest.map((point) => distance(point, first));
-	const joined = rest.map(() => false);
+	const remaining = rest.map((point) => ({ point, mm: distance(point, first) }));
 	let total = 0;
 
-	for (let step = 0; step < rest.length; step++) {
-		const next = reach.reduce(
-			(best, mm, i) => (!joined[i] && (best < 0 || mm < reach[best]!) ? i : best),
-			-1
-		);
+	while (remaining.length) {
+		const next = remaining.reduce((best, pad) => (pad.mm < best.mm ? pad : best));
+		remaining.splice(remaining.indexOf(next), 1);
+		total += next.mm;
 
-		joined[next] = true;
-		total += reach[next]!;
-		rest.forEach((point, i) => {
-			reach[i] = Math.min(reach[i]!, distance(point, rest[next]!));
-		});
+		for (const pad of remaining) pad.mm = Math.min(pad.mm, distance(pad.point, next.point));
 	}
 
 	return total;
 }
 
-export type AuditContext = {
-	chargerRef: string | undefined;
-	batteryRef: string | undefined;
-	regulatorRef: string | undefined;
-	edgeRefs: readonly string[];
-	crystalRefs: readonly string[];
-	busNets: ReadonlyArray<readonly string[]>;
-};
+export type AuditContext = ReturnType<typeof auditContext>;
 
 type Refs = { refs: readonly string[] };
 
-// What check.ts already found in the archived metrics: which parts are which, and the bus nets.
 export type AuditMetrics = {
 	features: Record<string, Refs>;
 	gates: Record<string, Refs>;
 	layout: { grounding: Record<'usb' | 'qspi' | 'microSd', { nets: readonly string[] }> };
 };
 
-export function auditContext({ features, gates, layout }: AuditMetrics): AuditContext {
-	const [usb] = features.usbC?.refs ?? [];
-	const [charger] = features.chargerWithPowerPath?.refs ?? [];
+export function auditContext({ features, gates, layout }: AuditMetrics) {
+	const usb = features.usbC?.refs[0];
+	const charger = features.chargerWithPowerPath?.refs[0];
 	const powerPath = gates.powerPath?.refs ?? [];
 	const battery = powerPath.find((ref) => /^J\d/.test(ref) && ref !== usb);
 
@@ -104,37 +87,29 @@ export function audit(board: Board, context: AuditContext) {
 	const { footprints, copper, edges } = board;
 	const byRef = new Map(footprints.map((footprint) => [footprint.ref, footprint]));
 
-	const padsOn = (net: string) =>
-		footprints.flatMap((footprint) => terminals(footprint).filter((pad) => pad.net === net));
-
 	const charger = byRef.get(context.chargerRef ?? '');
 	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];
 
-	const thicknessMm = (layer: string) => {
+	const trackRise = ({ layer, width }: Track) => {
 		const outer = /^[FB]\.Cu$/.test(layer);
 		const stacked = copper.stackup.find((item) => item.name === layer)?.thickness;
+		const thickness = stacked || DEFAULT_COPPER_MM[outer ? 'outer' : 'inner'];
 
-		return { outer, mm: stacked || DEFAULT_COPPER_MM[outer ? 'outer' : 'inner'] };
+		return riseC(width, thickness, outer);
 	};
 
-	const trackRise = (track: Track) => {
-		const { outer, mm } = thicknessMm(track.layer);
-
-		return riseC(track.width, mm, outer);
-	};
-
-	const powerPaths = (
-		[
-			['battery', pins?.battery, context.batteryRef],
-			['charger output', pins?.system, context.regulatorRef]
-		] as const
-	).map(([path, pin, ref]) => {
+	const powerPath = (path: string, pin: string | undefined, ref: string | undefined) => {
 		const from = charger?.pads.filter((pad) => pad.number === pin) ?? [];
 		const to = byRef.get(ref ?? '');
 		const hottest = from.length && to ? hottestOnPath(board, from, to, trackRise) : undefined;
 
 		return { path, net: from[0]?.net ?? '', to: ref, hottest };
-	});
+	};
+
+	const powerPaths = [
+		powerPath('battery', pins?.battery, context.batteryRef),
+		powerPath('charger output', pins?.system, context.regulatorRef)
+	];
 
 	const crystalNets = context.crystalRefs.flatMap((ref) =>
 		(byRef.get(ref)?.pads ?? []).map((pad) => pad.net)
@@ -144,12 +119,14 @@ export function audit(board: Board, context: AuditContext) {
 		(net) => net && !isGround(net) && !CARD_DETECT.test(net)
 	);
 
-	const routes = routeNets.flatMap((net) => {
-		const pads = padsOn(net);
+	const padsByNet = Map.groupBy(footprints.flatMap(terminals), (pad) => pad.net);
+	const tracksByNet = Map.groupBy(copper.tracks, (track) => track.net);
+	const viasByNet = Map.groupBy(copper.vias, (via) => via.net);
 
-		const routedMm = copper.tracks
-			.filter((track) => track.net === net)
-			.reduce((total, track) => total + trackLength(track), 0);
+	const routes = routeNets.flatMap((net) => {
+		const pads = padsByNet.get(net) ?? [];
+		const tracks = tracksByNet.get(net) ?? [];
+		const routedMm = tracks.reduce((total, track) => total + trackLength(track), 0);
 
 		if (pads.length < 2 || !routedMm) return [];
 		const directMm = spanningTreeMm(pads);
@@ -159,7 +136,7 @@ export function audit(board: Board, context: AuditContext) {
 				net,
 				routedMm,
 				directMm,
-				vias: copper.vias.filter((via) => via.net === net).length,
+				vias: viasByNet.get(net)?.length ?? 0,
 				direct: routedMm <= DETOUR_FACTOR * directMm + DETOUR_ALLOWANCE_MM
 			}
 		];
@@ -192,20 +169,19 @@ export function audit(board: Board, context: AuditContext) {
 			: undefined);
 
 	const reversedDiodes = footprints.flatMap((footprint) => {
+		if (!/^D\d/.test(footprint.ref)) return [];
 		const pads = terminals(footprint);
 		const k = cathode(footprint);
-		const anode = pads.find((pad) => pad.net !== k?.net);
 
-		if (!/^D\d/.test(footprint.ref) || pads.length !== 2 || !k || !anode) return [];
+		if (pads.length !== 2 || !k || !isGround(k.net)) return [];
+		const anode = pads.find((pad) => pad.net !== k.net);
 
-		return isGround(k.net) && isSupply(anode.net)
+		return anode && SUPPLY.test(anode.net)
 			? [{ ref: footprint.ref, mpn: footprint.mpn, anode: anode.net }]
 			: [];
 	});
 
 	return { powerPaths, routes, connectors, reversedDiodes };
 }
-
-const isSupply = (net: string) => /VBUS|VBAT|BAT|VSYS|SYS|VIN|3V3|5V/i.test(net);
 
 export type Audit = ReturnType<typeof audit>;
