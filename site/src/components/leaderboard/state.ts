@@ -25,14 +25,11 @@ export type MetricKey = keyof typeof METRICS;
 
 export const METRIC_KEYS = ['costUsd', 'minutes'] as const satisfies ReadonlyArray<MetricKey>;
 
-export const SORT_KEYS = ['score', 'model', 'harness', 'tasks', ...METRIC_KEYS] as const;
+export const SORT_KEYS = ['score', 'model', 'harness', ...METRIC_KEYS] as const;
 
 export type SortKey = (typeof SORT_KEYS)[number];
 
-// Higher is better for these, so they sort descending first.
-const DESCENDING_FIRST: ReadonlyArray<SortKey> = ['score', 'tasks'];
-
-export const descendingFirst = (key: SortKey) => DESCENDING_FIRST.includes(key);
+export const descendingFirst = (key: SortKey) => key === 'score';
 
 export type State = {
 	task: string | null;
@@ -44,7 +41,7 @@ export type State = {
 };
 
 export const defaultState = (data: LeaderboardData): State => ({
-	task: null,
+	task: data.tasks[0].id,
 	harnesses: [],
 	models: [],
 	weights: data.groups.map((group) => group.points),
@@ -83,8 +80,7 @@ export function lookup(data: LeaderboardData) {
 
 	return {
 		harness: (id: string) => data.harnesses.find((harness) => harness.id === id)?.name ?? id,
-		model: (id: string) => findModel(id)?.name ?? id,
-		task: (id: string) => data.tasks.find((task) => task.id === id)?.name ?? id
+		model: (id: string) => findModel(id)?.name ?? id
 	};
 }
 
@@ -94,8 +90,13 @@ export function parseState(search: string, data: LeaderboardData): State {
 	const sort = pick(SORT_KEYS, params.get('sort')) ?? defaults.sort;
 	const order = params.get('order');
 
+	const task =
+		params.get('task') === 'averages'
+			? null
+			: (data.tasks.find((option) => option.id === params.get('task'))?.id ?? defaults.task);
+
 	return {
-		task: data.tasks.find((task) => task.id === params.get('task'))?.id ?? null,
+		task,
 		harnesses: known(
 			params.getAll('harness'),
 			data.harnesses.map((harness) => harness.id)
@@ -104,7 +105,10 @@ export function parseState(search: string, data: LeaderboardData): State {
 			params.getAll('model'),
 			data.models.map((model) => model.id)
 		),
-		weights: parseWeights(params.get('mix'), data.groups.length) ?? defaults.weights,
+		weights:
+			task === 'rp2350-devboard'
+				? (parseWeights(params.get('mix'), data.groups.length) ?? defaults.weights)
+				: defaults.weights,
 		sort,
 		descending: order ? order === 'desc' : descendingFirst(sort)
 	};
@@ -115,7 +119,7 @@ export function stateQuery(state: State, data: LeaderboardData) {
 	const defaults = defaultState(data);
 	const params = new URLSearchParams();
 
-	if (state.task) params.set('task', state.task);
+	if (state.task !== defaults.task) params.set('task', state.task ?? 'averages');
 
 	for (const harness of state.harnesses) params.append('harness', harness);
 

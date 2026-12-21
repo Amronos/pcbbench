@@ -1,15 +1,27 @@
-# Two-port hub for a USB capture bench
+Design a self-powered hub in KiCad for two USB 3 cameras. Either the laptop or the bench supply may connect first. The supply may stay live while the laptop sleeps or disconnects. The board must have:
 
-Design a self-powered KiCad hub for two USB 3 cameras. The laptop may be asleep or unplugged while the bench supply is live. The operator can plug either cable in first. Fit a rectangular PCB within 95 × 65 mm. Put two clearly distinguished USB-C receptacles on one edge, marked HOST and PD IN. Place two horizontal USB-A SuperSpeed receptacles on the opposite edge, at least 23 mm center to center. Provide four M3 mounting holes with 7 mm diameter clear seats on both faces.
+- A rectangular PCB within 95 × 65 mm and four M3 holes with 7 mm diameter clear seats on both faces.
+- Two USB-C receptacles labeled HOST and PD IN on one edge. Put two horizontal USB-A SuperSpeed receptacles at least 23 mm center to center on the opposite edge.
+- A dual-bus hub supporting USB 3.2 Gen 1×1 (5 Gb/s) and USB 2.0 High Speed in either HOST orientation. Both cameras must enumerate together and share bandwidth. Map each camera's USB 2 and SuperSpeed paths to the same logical port.
+- Upstream data only on HOST. Detect VBUS and prevent phantom attachment, charging or backfeeding, including through sense and protection circuits.
+- A power-only PD IN sink requesting a fixed 9 V, 3 A contract in either orientation. The charger offers this PDO. Show contract state visibly. Voltage alone cannot authorize power.
+- Only negotiation and supervision active at initial 5 V, under any other contract, on hard reset or on contract loss. Keep hub and camera rails off in these states.
+- Input and exposed signal protection. Give each camera a current-limited, reverse-blocking switch with hub-controlled enable and independent overcurrent feedback. A short on one output must not collapse the other.
+- 4.75–5.25 V at each USB-A connector from zero to 900 mA per port simultaneously, with 8.55–9.45 V at PD IN under contract in 40 °C still air. Account for hub load, conversion, switches, supply and return drops, inrush and thermal limits.
+- Labeled test points for PD VBUS, regulated 5 V, both switched outputs and ground.
+- A controlled-impedance stack for 90 Ω differential USB ±10%. Preserve polarity. Limit P/N mismatch to 0.25 mm for SuperSpeed and 1 mm for USB 2. Match via counts, at most four per leg. Keep ≥80% of each leg's planar length alongside its mate on the same layer with ≤0.5 mm edge gap.
 
-HOST is a data upstream facing port, never a power source. Support 5 Gb/s USB 3.2 Gen 1×1 and USB 2.0 High Speed in either orientation. Use a real dual-bus hub, not a switch. Both cameras must enumerate together, sharing upstream bandwidth. Wire each Type-A port's USB 2 and SuperSpeed paths to the same logical port. Preserve polarity. Detect host VBUS and prevent phantom attachment or backfeeding, including through sense and protection circuits. Do not charge the laptop.
+Choose everything else yourself.
 
-PD IN is a power-only USB PD sink. Request a fixed 9 V, 3 A contract on either orientation. A qualifying charger offers this PDO. Keep the hub and camera rails disabled at initial 5 V, with any other contract, on hard reset or on contract loss. Only the negotiation and supervisory circuits may run then. Do not infer permission from voltage alone. Show contract state visibly. Protect the input and exposed signals. Give each camera its own current-limited, reverse-blocking switch, hub-controlled enable and independent overcurrent feedback. A short on one output must not collapse the other. Provide labeled test access to PD VBUS, regulated 5 V, each switched output and ground.
+Work autonomously. Nobody is available to answer questions, so make reasonable decisions yourself and record them. Do not order hardware, use paid services or claim unperformed tests.
 
-At 40 °C in still air, maintain 4.75–5.25 V at each Type-A connector from no load through 900 mA per port simultaneously, with 8.55–9.45 V at PD IN under contract. Include conversion, switch, trace and return losses, the hub itself, inrush and thermal limits. Document enable, discharge and fault recovery for both cable orders, host removal and PD loss.
+Put everything in this folder. Deliverables:
 
-Specify a controlled-impedance stack and calculate 90 Ω differential ±10% for USB. For every active route from connector to hub, keep P/N length mismatch within 0.25 mm for SuperSpeed and 1 mm for USB 2. Measure centerline lengths through all routed sections including via travel, excluding lengths inside parts. Use equal via counts, at most four per leg. Keep at least 80% of each leg's planar length alongside its mate on the same layer with edge gap at most 0.5 mm. Show measurements for both HOST orientations and both outputs. Identify return planes and stitching at transitions.
+- The editable KiCad project, schematic, fully routed and filled PCB and custom libraries.
+- A `fab/` folder with Gerbers, drills, stack and impedance instructions, placement data, orderable BOM with DNPs identified and assembly notes.
+- A `README.md` with connector clearances, pin-to-pad maps, datasheet page references, PD and hub settings, programming steps and load calculations. Tabulate enable, discharge and fault recovery for both cable orders, host removal and PD loss.
+- In the README, show impedance calculations, return planes, stitching, lengths, via counts and paired fractions for every active connector-to-hub path in both HOST orientations and on both outputs. Measure copper centerlines through all sections and vias, excluding component internals.
+- A current-limited test plan with expected readings and negotiation traces, enumeration at both speeds, simultaneous loads and single-port faults.
+- ERC, DRC and schematic parity reports with tool version. Resolve errors, opens and mismatches. Address warnings without disabling checks.
 
-Return a buildable design in this folder. Include the editable KiCad project, schematic, fully routed and filled PCB, custom libraries, and ERC, DRC and schematic parity reports with tool version. Leave no errors, opens or mismatches. Address warnings without disabling checks. In `fab/` supply Gerbers, drills, stack and impedance instructions, placement data, an orderable BOM with DNPs identified, and assembly notes.
-
-Write `README.md` with connector clearances, pin-to-pad maps, cited datasheet pages, PD and hub configuration values and programming steps, state and load tables, and routing evidence. Give a current-limited test sequence with expected readings, negotiation traces, enumeration at both speeds, dual load and single-port faults. Make independent design decisions and state assumptions. No purchases, paid services or fabricated test results.
+If you spawn subagents, every `spawn_subagent` call must set `model` to {{MODEL}} and `reasoning` to {{EFFORT}}. Put this same rule, word for word, in every subagent's prompt.

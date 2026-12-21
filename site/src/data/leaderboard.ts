@@ -45,7 +45,7 @@ export type LeaderboardEntry = LeaderboardData['entries'][number];
 const officialWeights = leaderboard.groups.map((group) => group.points);
 
 for (const entry of leaderboard.entries) {
-	const { score } = weightedScore(entry, leaderboard, officialWeights);
+	const score = weightedScore(entry, leaderboard, officialWeights);
 
 	if (Math.abs(score - entry.score) > 0.1)
 		throw new Error(`${entry.runId} scores ${score} with the default mix, not ${entry.score}`);

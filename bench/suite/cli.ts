@@ -31,12 +31,11 @@ const stage = Command.make(
 	{
 		...workspace,
 		model: Flag.String('model').pipe(
-			Flag.withDescription('Model name for the RP2350 brief (required)'),
-			Flag.optional,
-			Flag.map(Option.getOrUndefined)
+			Flag.withDescription('Model name for the subagent rule'),
+			Flag.withSchema(Schema.NonEmptyString.check(Schema.isTrimmed()))
 		),
 		effort: Flag.Literals('effort', ReasoningEffort.literals).pipe(
-			Flag.withDescription('RP2350 reasoning effort (default: medium)'),
+			Flag.withDescription('Reasoning effort for the subagent rule (default: medium)'),
 			Flag.optional,
 			Flag.map(Option.getOrUndefined)
 		)

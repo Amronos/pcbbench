@@ -20,66 +20,39 @@ export function weightedScore(entry: LeaderboardEntry, scoring: Scoring, weights
 	);
 
 	const raw = sum(parts);
-	const score = entry.failedGates.length ? Math.max(0, raw - scoring.gatePenalty) : raw;
 
-	return { parts, raw, score };
+	return entry.failedGates.length ? Math.max(0, raw - scoring.gatePenalty) : raw;
 }
 
-// The bench rounds its total from unrounded fractions, so the default mix shows that exact number.
-function runScore(entry: LeaderboardEntry, scoring: Scoring, weights: Weights) {
-	const result = weightedScore(entry, scoring, weights);
+type Submission = { model: string; harness: string; task: string; score: number };
 
-	return isOfficialMix(weights, scoring.groups) ? { ...result, score: entry.score } : result;
-}
+export function pairAverages(entries: ReadonlyArray<Submission>) {
+	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
-export type ScoredRun = ReturnType<typeof runScore> & { entry: LeaderboardEntry };
-
-// Each task counts once, however many times a config ran it.
-function meanOverTasks(runs: ReadonlyArray<ScoredRun>, value: (run: ScoredRun) => number) {
-	const byTask = Map.groupBy(runs, (run) => run.entry.task);
-
-	return mean([...byTask.values()].map((taskRuns) => mean(taskRuns.map(value))));
-}
-
-// A row is one config: a harness and a model at one reasoning effort.
-export function configRows(
-	entries: ReadonlyArray<LeaderboardEntry>,
-	scoring: Scoring,
-	weights: Weights
-) {
-	const scored = entries.map((entry) => ({ entry, ...runScore(entry, scoring, weights) }));
-
-	const byConfig = Map.groupBy(scored, ({ entry }) =>
-		[entry.harness, entry.model, entry.reasoning].join(' ')
-	);
-
-	return [...byConfig].map(([key, runs]) => {
-		const [{ entry }] = runs;
+	return [...pairs].map(([key, boards]) => {
+		const tasks = Map.groupBy(boards, (board) => board.task);
+		const scores = [...tasks.values()].map((group) => mean(group.map((board) => board.score)));
 
 		return {
 			key,
-			harness: entry.harness,
-			model: entry.model,
-			reasoning: entry.reasoning,
-			runs: runs.toSorted((a, b) => b.score - a.score),
-			score: meanOverTasks(runs, (run) => run.score),
-			raw: meanOverTasks(runs, (run) => run.raw),
-			parts: scoring.groups.map((_, index) => meanOverTasks(runs, (run) => run.parts[index])),
-			costUsd: meanOverTasks(runs, (run) => run.entry.costUsd),
-			minutes: meanOverTasks(runs, (run) => run.entry.minutes),
-			tasks: new Set(runs.map((run) => run.entry.task)).size
+			harness: boards[0].harness,
+			model: boards[0].model,
+			tasks: tasks.size,
+			score: mean(scores)
 		};
 	});
 }
 
-export type ConfigRow = ReturnType<typeof configRows>[number];
-
 // Scores that print the same to one decimal share a rank.
-export function ranks(rows: ReadonlyArray<ConfigRow>) {
-	const shown = (row: ConfigRow) => row.score.toFixed(1);
+export function ranks(rows: ReadonlyArray<{ runId: string; score: number }>) {
 	const ordered = rows.toSorted((a, b) => b.score - a.score);
+	const result = new Map<string, number>();
+	let rank = 0;
 
-	return new Map(
-		ordered.map((row) => [row.key, ordered.findIndex((other) => shown(other) === shown(row)) + 1])
-	);
+	for (const [index, row] of ordered.entries()) {
+		if (ordered[index - 1]?.score.toFixed(1) !== row.score.toFixed(1)) rank = index + 1;
+		result.set(row.runId, rank);
+	}
+
+	return result;
 }

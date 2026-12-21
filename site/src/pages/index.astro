@@ -12,8 +12,7 @@ import Base from '../layouts/Base.astro';
 	<section class="page" id="scores">
 		<h1>PCB design leaderboard</h1>
 		<p>
-			AI agents designed an <a href="/tasks/rp2350-devboard#brief">RP2350 development board</a> from the same brief.
-			Each score rates the submitted files out of 100.
+			Each board earns up to 100 points for its <a href="/tasks">design task</a>. Select a board to inspect its files and score.
 		</p>
 		<Leaderboard client:load data={leaderboard} />
 		<aside>

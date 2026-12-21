@@ -5,7 +5,7 @@ Use the [brief](prompt.md) with a fresh copy of Aster2350 Rev A. This unbuilt, f
 From the repository root, stage the project and brief in a new directory outside the repository:
 
 ```sh
-nix develop -c bun bench/suite/cli.ts prepare regulator-revision /tmp/aster-eco
+nix develop -c bun bench/suite/cli.ts prepare regulator-revision /tmp/aster-eco --model NAME
 # After the participant returns the project:
 nix develop -c bun bench/suite/cli.ts check regulator-revision /tmp/aster-eco
 ```

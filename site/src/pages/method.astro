@@ -87,9 +87,13 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 				The minimum is zero. A high score does not establish that the board works.
 			</p>
 			<p>
-				The <a href="/">leaderboard</a> ranks model, harness and reasoning effort together. Each
-				combination has just one published board. Close scores tell us little about which agent
-				would do better on another attempt. Cost and time do not affect rank.
+				The <a href="/">leaderboard</a> ranks each submitted board within its task. Repeated attempts
+				get separate rows. Boards with the same displayed score share a rank. Cost and time do not affect rank.
+			</p>
+			<p>
+				For <a href="/?task=averages">model and harness averages</a>, we first average the pair's
+				official board scores for each task, including all reasoning efforts. We then average those
+				task scores, giving each task equal weight. Tasks with no scored board for that pair do not count.
 			</p>
 			<p>
 				Under "Score weights", try the circuit-first preset. It gives circuit checks 35 points

@@ -1,6 +1,6 @@
 # Review the NVMe service adapter
 
-Send only [the brief](prompt.md) to the agent. Review a disposable copy. Record pass, fail or unverified for each gate with file, pad or calculation references. Require all gates to pass. Do not treat planned hardware tests as observed results.
+Send only the brief rendered by `suite prepare usb-nvme DIR --model NAME`, not the [template](prompt.md). Review a disposable copy. Record pass, fail or unverified for each gate with file, pad or calculation references. Require all gates to pass. Do not treat planned hardware tests as observed results.
 
 1. **Drive fit.** Measure the outline against 115 × 38 mm and overlay the socket manufacturer's 2280 installation drawing. Check key orientation, seating depth, standoff center and height, screw access, underside clearance, insertion sweep and cable access. Match the hardware to the assembly list and verify both markings.
 2. **Storage path.** Verify the exact bridge variant, boot straps, clock source, flash contents or documented provisioning route, UASP, USB 2 fallback and Gen 3 x1 operation. Reject a bridge that requires unavailable firmware or an undocumented lane mode. Trace both CC selections through the actual mux truth table. Check transmitter coupling, ESD loading, 100 MHz clock termination, PERST# relative to valid clock and supply, CLKREQ# handling and unused lanes against device guidance.

@@ -327,7 +327,10 @@ export const runs: Run[] = (await Promise.all(RUNS.map(loadRun)))
 	.toSorted((a, b) => b.metrics.score.total - a.metrics.score.total)
 	.map((run, _, all) => ({
 		...run,
-		rank: all.filter((other) => other.task === run.task).indexOf(run) + 1
+		rank:
+			all.filter(
+				(other) => other.task === run.task && other.metrics.score.total > run.metrics.score.total
+			).length + 1
 	}));
 
 export const tasks = await Promise.all(

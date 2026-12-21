@@ -52,7 +52,7 @@ const workspace = Effect.fn('workspace')(function* ({ id, directory, checkout }:
 });
 
 export const prepare = Effect.fn('prepare')(function* (
-	options: Workspace & { model?: string | undefined; effort?: Run['effort'] | undefined }
+	options: Workspace & { model: string; effort?: Run['effort'] | undefined }
 ) {
 	const fs = yield* FileSystem.FileSystem;
 	const { task, directory, kit } = yield* workspace(options);
@@ -69,15 +69,10 @@ export const prepare = Effect.fn('prepare')(function* (
 		yield* fs.readFileString(join(root, task.prompt))
 	);
 
-	let prompt = template;
+	const prompt = fillPrompt(template, options.model, options.effort);
 
-	if (task.id === 'rp2350-devboard') {
-		if (!options.model)
-			return yield* new SuiteError({ message: 'Supply --model to render the RP2350 prompt.' });
-		prompt = fillPrompt(template, options.model, options.effort);
-	} else if (options.model || options.effort) {
-		return yield* new SuiteError({ message: '--model and --effort only apply to rp2350-devboard' });
-	}
+	if (prompt.includes('{{'))
+		return yield* new SuiteError({ message: `Unresolved placeholder in ${task.id} prompt` });
 
 	if (kit)
 		yield* run(ChildProcess.make('python3', ['-B', layout, 'prepare', task.id, kit, directory]));

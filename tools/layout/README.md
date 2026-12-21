@@ -15,14 +15,14 @@ The [pinned revision of mgwalkerjr95/ai-pcb-layout-boards](https://github.com/mg
 src=/absolute/path/to/ai-pcb-layout-boards
 task=buck # or iox32
 work=/absolute/path/to/new-directory
-nix develop -c python3 tools/layout/layout.py prepare "$task" "$src" "$work"
+nix develop -c bun bench/suite/cli.ts prepare "$task" "$work" --checkout "$src" --model NAME
 # After the agent finishes:
 nix develop -c python3 tools/layout/layout.py check "$task" "$src" "$work/$task.kicad_pcb"
 ```
 
-Give the agent only `$work` and the [layout prompt](../../bench/tasks/layout/prompt.md). Isolate it from the checkout and prior solutions.
+Replace `NAME` with the model under test. Give the agent only `$work` and the rendered brief in `$work/prompt.md`. Isolate it from the checkout and prior solutions.
 
-Both commands verify the input files in `<task>/start` against a pinned SHA-256 digest. `prepare` copies only the KiCad project, board, rules, schematic, libraries, `design.json` and schematic PDF. Neither command fetches data, launches an agent or runs upstream judges.
+Both commands verify the input files in `<task>/start` against a pinned SHA-256 digest. `prepare` writes the prompt and copies only the KiCad project, board, rules, schematic, libraries, `design.json` and schematic PDF. Neither command fetches data, launches an agent or runs upstream judges.
 
 ## Interpret the result
 

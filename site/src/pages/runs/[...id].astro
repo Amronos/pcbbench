@@ -30,8 +30,9 @@ const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
 
-const previous = task.runs[run.rank - 2];
-const next = task.runs[run.rank];
+const index = task.runs.findIndex((board) => board.id === run.id);
+const previous = task.runs[index - 1];
+const next = task.runs[index + 1];
 
 const title = (item: Run) =>
 	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
@@ -64,7 +65,7 @@ const facts = [
 		<header class="head">
 			<div>
 				<p class="rank">
-					<a href="/#scores">Leaderboard</a> / <a href={`/tasks/${task.id}#scores`}>{task.name}</a>
+					<a href={`/?task=${task.id}`}>Leaderboard</a> / <a href={`/tasks/${task.id}#scores`}>{task.name}</a>
 					 / Rank {run.rank} of {task.runs.length}
 				</p>
 				<h1>

@@ -45,7 +45,7 @@ const best = task.runs[0];
 				<h2>Official scores</h2>
 				<p class="lede">
 					Boards are shown to scale, ranked by archived score out of 100. Select a board for its
-					score breakdown or <a href="/#scores">view the leaderboard</a>.
+					score breakdown or <a href={`/?task=${task.id}`}>view the leaderboard</a>.
 				</p>
 				<Lineup runs={task.runs} />
 			</section>
@@ -55,7 +55,8 @@ const best = task.runs[0];
 	{isRp2350 && <Reliability />}
 
 	<section class="page section" id="brief">
-		<h2>The prompt</h2>
+		<h2>Prompt template</h2>
+		<p class="crumb">The benchmark fills in the model and reasoning effort before sending the prompt.</p>
 		<pre class="prompt">{task.brief}</pre>
 	</section>
 	<section class="page section" id="procedure">

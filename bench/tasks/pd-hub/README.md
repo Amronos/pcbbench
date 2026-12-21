@@ -1,6 +1,6 @@
 # Review the capture hub
 
-Give the participant only [the brief](prompt.md). Work on a copy. Record each gate separately with references to the evidence. Accept only if all pass. Missing evidence or a failed tool invocation leaves the gate unverified.
+Send only the brief rendered by `suite prepare pd-hub DIR --model NAME`, not the [template](prompt.md). Work on a copy. Record each gate separately with references to the evidence. Accept only if all pass. Missing evidence or a failed tool invocation leaves the gate unverified.
 
 1. **Mechanics.** Measure the 95 × 65 mm maximum envelope, four M3 holes and 7 mm clear seats on both sides. Check HOST and PD IN legends, opposite-edge Type-A placement, ≥23 mm spacing and simultaneous cable clearance against connector drawings.
 2. **Power states.** Trace both CC orientations at each input. With HOST alone, PD alone, either insertion order, initial 5 V, rejected request, lower-current 9 V offer, hard reset and detach, record contract indication, enables, VBUS sense and discharge paths. Require a valid fixed 9 V/3 A contract before enabling the main rails. Check actual controller settings and signal truth tables. A 9 V comparator alone fails. Require no upstream sourcing, phantom attach or path that powers an unpowered IC through its I/O. Verify host removal detaches data even with PD present.

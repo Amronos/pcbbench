@@ -1,7 +1,25 @@
 import { BunServices } from '@effect/platform-bun';
 import { expect, test } from 'bun:test';
 import { Effect, FileSystem } from 'effect';
+import { fillPrompt } from '../runs.ts';
+import { tasks } from './catalog.ts';
 import { check, layoutResult, prepare } from './workspace.ts';
+
+test('every task brief renders the subagent rule with the default effort', async () => {
+	const program = Effect.gen(function* () {
+		const fs = yield* FileSystem.FileSystem;
+
+		for (const task of tasks) {
+			const template = yield* fs.readFileString(`${import.meta.dir}/../../${task.prompt}`);
+			const prompt = fillPrompt(template, 'example');
+
+			expect(prompt).toContain('`model` to example and `reasoning` to medium');
+			expect(prompt).not.toContain('{{');
+		}
+	});
+
+	await Effect.runPromise(program.pipe(Effect.provide(BunServices.layer)));
+});
 
 test('passing pair and load measurements still require engineering review', async () => {
 	const result = await Effect.runPromise(
@@ -37,7 +55,9 @@ test('revision checks distinguish an unchanged project from a missing locked fil
 		const fs = yield* FileSystem.FileSystem;
 		const root = yield* fs.makeTempDirectoryScoped();
 		const options = { id: 'regulator-revision', directory: `${root}/board` };
-		yield* prepare(options);
+		const { prompt } = yield* prepare({ ...options, model: 'example', effort: 'low' });
+
+		expect(yield* fs.readFileString(prompt)).toContain('`model` to example and `reasoning` to low');
 		expect(yield* check(options)).toMatchObject({ status: 'unverified', preservation: 'passed' });
 		yield* fs.remove(`${options.directory}/power.kicad_sch`);
 		expect(yield* check(options)).toMatchObject({ status: 'failed', preservation: 'failed' });

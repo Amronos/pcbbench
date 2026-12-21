@@ -24,10 +24,10 @@ From the repository root, install dependencies and prepare a task. These command
 nix develop -c bun install --frozen-lockfile
 nix develop -c bun bench/suite/cli.ts list
 nix develop -c bun bench/suite/cli.ts show usb-nvme
-nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work
+nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work --model NAME
 ```
 
-`prepare` writes the brief and starting files to a new directory outside the repository. For RP2350, supply `--model NAME`. Reasoning effort defaults to `medium`. Both layout tasks require `--checkout PATH` for preparation and checks.
+`prepare` writes the brief and starting files to a new directory outside the repository. Replace `NAME` with the model under test. Every brief uses the same subagent rule, with `--effort` defaulting to `medium`. Both layout tasks require `--checkout PATH` for preparation and checks.
 
 Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned workspace. For RP2350, use a saved run directory containing metrics and review files instead. For USB-NVMe and PD hub, add `--measurements PATH` for an independent [measurement report](bench/high-speed/README.md). A passing report or preservation check still needs manual review.
 

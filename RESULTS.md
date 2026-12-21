@@ -202,7 +202,7 @@ run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux', { effort: 'high', attemp
 // rp2350-devboard/sprocket--opus-5.5--high--1
 ```
 
-Attempt numbers start at 1 for each task, harness, model and reasoning effort. Only medium attempt 1 keeps the original `<task>/<harness>--<model>` path. Numbers never depend on scores or list order. The leaderboard averages attempts within a task, then gives each task equal weight. Register only complete runs for the site build.
+Attempt numbers start at 1 for each task, harness, model and reasoning effort. Only medium attempt 1 keeps the original `<task>/<harness>--<model>` path. Numbers never depend on scores or list order. The leaderboard ranks individual boards within each task. For each model and harness pair, it averages official board scores within a task across all efforts and attempts, then averages those task scores equally. Tasks without a scored submission for that pair are excluded. Register only complete runs for the site build.
 
 Use a clean machine per attempt. Collect before reusing the machine, since `~/pcbbench-run` holds only one delivery. New harness results record the attempt and SHA-256 of the rendered prompt. Collection checks the result against the registry and copies that provenance to `info.json` alongside `reasoning`, machine and tool versions. Older runs have no prompt digest. Use a separate id such as `<run-id>--smoke` for smoke prompts.
 
