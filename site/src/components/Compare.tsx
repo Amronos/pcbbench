@@ -96,7 +96,7 @@ export default function Compare({ boards }: { boards: Board[] }) {
 							</dl>
 							{board.issue && (
 								<div>
-									<a class={styles.issue} href={`/runs/${board.id}#${board.issue.target}`}>
+									<a class={styles.issue} href={`/runs/${board.id}#order`}>
 										{board.issue.source}
 									</a>
 									<p>{board.issue.text}</p>

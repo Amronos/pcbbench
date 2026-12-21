@@ -1,7 +1,6 @@
 ---
 import { percent } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
@@ -12,7 +11,7 @@ const drcTypes = Object.entries(drc.byType);
 
 <div class="checks">
 	<section>
-		<CheckHead title="3D models" />
+		<h3>3D models</h3>
 		<p>
 			{
 				missing3dModels.count
@@ -23,7 +22,7 @@ const drcTypes = Object.entries(drc.byType);
 	</section>
 
 	<section>
-		<CheckHead title="Supplier part numbers" />
+		<h3>Supplier part numbers</h3>
 		<p>
 			{suppliers.linesWithValidNumber} of {suppliers.lines} BOM lines have a valid supplier part number.
 		</p>

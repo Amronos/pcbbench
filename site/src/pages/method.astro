@@ -106,8 +106,8 @@ const CEILING_ROWS = [
 					and check the BOM, placement file, parts, gates and layout.
 				</li>
 				<li>
-					{judges.join(' and ')} reviews an anonymous copy of the board. Its findings don't change
-					the score. We use them to find new checks.
+					{judges.join(' and ')} reviews an anonymous copy of the board. The findings don't affect
+					the score or the pre-order checks.
 				</li>
 				<li>
 					PCBWay quotes 1 and {BATCH_BOARDS} assembled boards, after any fixes needed to order them.
@@ -146,7 +146,7 @@ const CEILING_ROWS = [
 							CEILING_ROWS.map((row) => (
 								<tr>
 									<td>{row.label}</td>
-									<td class="fraction">{row.evidence}</td>
+									<td class="detail">{row.evidence}</td>
 									<td class="n">{row.max}</td>
 								</tr>
 							))
@@ -194,7 +194,7 @@ const CEILING_ROWS = [
 										<a href={`/runs/${run.id}#score`}>{`${run.model.name} in ${run.harness.name}`}</a>
 									</th>
 									<td class="n">{points(run.grade.earned)}</td>
-									<td class="fraction">{capLabel(run.grade) ?? 'None'}</td>
+									<td class="detail">{capLabel(run.grade) ?? 'None'}</td>
 									<td class="n">
 										<strong>{points(run.grade.score)}</strong>
 									</td>
@@ -298,7 +298,7 @@ const CEILING_ROWS = [
 		text-align: right;
 	}
 
-	.fraction {
+	.detail {
 		color: var(--dim);
 		font-size: var(--step--1);
 	}

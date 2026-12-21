@@ -69,7 +69,7 @@ test('only routed buses with enough ground coverage earn points', () => {
 	expect(result.score).toBeCloseTo(100 - 5 * (2 / 3));
 });
 
-test('the lowest confirmed ceiling caps the score', () => {
+test('the lowest ceiling caps the score', () => {
 	const needsFixes = {
 		...clean.needsFixes,
 		fabNotes: ['0.5 oz inner copper'],

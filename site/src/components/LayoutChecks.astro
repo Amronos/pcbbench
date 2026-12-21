@@ -1,8 +1,7 @@
 ---
-import { FEATHER_MM } from '@pcbbench/bench/rp2350/rubric';
+import { FEATHER_MM, GROUNDED_BUSES } from '@pcbbench/bench/rp2350/rubric';
 import { mm, percent } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
@@ -10,19 +9,12 @@ const { run } = Astro.props;
 const { thermal, grounding, silkscreen } = run.metrics.layout;
 const { width, height } = run.metrics.boardSizeMm;
 
-const buses = [
-	{ label: 'USB', ...grounding.usb },
-	{ label: 'QSPI', ...grounding.qspi },
-	{ label: 'microSD', ...grounding.microSd }
-];
-
-const busTotal = buses.reduce((total, bus) => total + bus.mm, 0);
-const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
+const buses = GROUNDED_BUSES.map(([key, label]) => ({ label, ...grounding[key] }));
 ---
 
 <div class="checks">
 	<section>
-		<CheckHead title="Thermal pads" />
+		<h3>Thermal pads</h3>
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -54,7 +46,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead title="Grounding" />
+		<h3>Grounding</h3>
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -77,20 +69,12 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 						))
 					}
 				</tbody>
-				<tfoot>
-					<tr>
-						<th scope="row">All three</th>
-						<td class="n">{mm(busGrounded)}</td>
-						<td class="n">{mm(busTotal)}</td>
-						<td class="n">{percent((busGrounded / busTotal) * 100)}</td>
-					</tr>
-				</tfoot>
 			</table>
 		</div>
 	</section>
 
 	<section>
-		<CheckHead title="Silkscreen" />
+		<h3>Silkscreen</h3>
 		<p>
 			{silkscreen.textsBelowMin} of {silkscreen.texts} texts are below PCBWay's {
 				silkscreen.minTextHeightMm
@@ -99,7 +83,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead title="Board size" />
+		<h3>Board size</h3>
 		<p>
 			{width} × {height} mm, {Math.round(width * height)} mm². The Feather RP2350 is {
 				FEATHER_MM.width

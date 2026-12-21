@@ -3,7 +3,7 @@ import { EDGE_REACH_MM, POWER_PATH_AMPS, RISE_CAP_C, RISE_FULL_C, type Audit } f
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 // Battery current drawn by unswitched monitor dividers.
-export const DRAIN_MAX_UA = 5;
+const DRAIN_MAX_UA = 5;
 
 // Adafruit's Feather RP2350 fits all of the brief but Wi-Fi and microSD. Board size earns full
 // points at its area, falling to none at ZERO_SIZE_FACTOR times it.
@@ -12,7 +12,7 @@ export const ZERO_SIZE_FACTOR = 5;
 
 const GROUNDED_SHARE = 0.9;
 
-const GROUNDED_BUSES = [
+export const GROUNDED_BUSES = [
 	['usb', 'USB'],
 	['qspi', 'QSPI'],
 	['microSd', 'microSD']

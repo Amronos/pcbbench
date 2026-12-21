@@ -100,7 +100,6 @@ const Metrics = z.object({
 	),
 	layout: z.object({
 		thermal: z.object({
-			fraction: z.number(),
 			pads: z.array(
 				z.object({
 					ref: z.string(),
@@ -113,13 +112,11 @@ const Metrics = z.object({
 			)
 		}),
 		grounding: z.object({
-			fraction: z.number(),
 			usb: GroundedNets,
 			qspi: GroundedNets,
 			microSd: GroundedNets
 		}),
 		silkscreen: z.object({
-			fraction: z.number(),
 			minTextHeightMm: z.number(),
 			texts: z.number(),
 			textsBelowMin: z.number(),

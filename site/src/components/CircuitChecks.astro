@@ -1,7 +1,6 @@
 ---
 import { mm, ohms } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
@@ -29,7 +28,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 
 <div class="checks">
 	<section>
-		<CheckHead title="Decoupling" />
+		<h3>Decoupling</h3>
 		<p>
 			{decoupling.pinsWithin} of {decoupling.powerPins} RP2350 power pins have a capacitor within {
 				decoupling.maxMm
@@ -71,8 +70,8 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead title="USB protection" />
-		<dl class="facts">
+		<h3>USB protection</h3>
+		<dl>
 			<div>
 				<dt>ESD parts on D+ and D−</dt>
 				<dd class:list={[!usb.esd.length && 'fail']}>{usb.esd.join(', ') || 'none'}</dd>
@@ -92,7 +91,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 			}
 		</dl>
 		<h4>Differential pair, not scored</h4>
-		<dl class="facts">
+		<dl>
 			<div>
 				<dt>D+ and D− length</dt>
 				<dd>
@@ -123,7 +122,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead title="Antenna keepout" />
+		<h3>Antenna keepout</h3>
 		<p>
 			{
 				antennaKeepout.keepouts.length
@@ -167,7 +166,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead title="Battery drain" />
+		<h3>Battery drain</h3>
 		<p>
 			Unswitched dividers draw {Number(unswitchedMicroamps.toFixed(2))} µA from a full battery, even
 			when the board is off.{

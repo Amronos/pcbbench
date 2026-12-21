@@ -9,14 +9,13 @@ export const submissions = runs
 		...qualify(run.metrics)
 	}));
 
-function highlightedIssue({ metrics }: Run) {
-	const { board, fabNotes, assembly, bomLines } = metrics.needsFixes;
+function highlightedIssue({ board, fabNotes, assembly, bomLines }: Run['metrics']['needsFixes']) {
 	const text = [...board, ...fabNotes, ...assembly].join('. ');
 
-	if (text) return { target: 'order', source: 'Ordering fix', text };
+	if (text) return { source: 'Ordering fix', text };
 
 	if (bomLines.needingFixes.length) {
-		return { target: 'order', source: 'BOM fixes', text: bomLines.needingFixes.join(', ') };
+		return { source: 'BOM fixes', text: bomLines.needingFixes.join(', ') };
 	}
 }
 
@@ -40,7 +39,7 @@ export const boards = submissions.map(({ run, name }) => {
 		minutes: metrics.minutes,
 		mismatch: design.usb.mismatchMm,
 		decoupling: `${design.decoupling.pinsWithin} / ${design.decoupling.powerPins}`,
-		issue: highlightedIssue(run)
+		issue: highlightedIssue(metrics.needsFixes)
 	};
 });
 

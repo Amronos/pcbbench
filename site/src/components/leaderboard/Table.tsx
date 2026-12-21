@@ -1,7 +1,7 @@
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import { pairAverages } from './score';
-import { METRIC_KEYS, METRICS, descendingFirst, lookup, type SortKey } from './state';
+import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
 
@@ -66,9 +66,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 						{header('model', 'Model')}
 						{header('harness', 'Harness', styles.harnessCol)}
 						{header('score', 'Score / 100', styles.scoreCol)}
-						{METRIC_KEYS.map((key) =>
-							header(key, METRICS[key].label, styles.num, METRICS[key].title)
-						)}
+						{METRICS.map(({ key, label, title }) => header(key, label, styles.num, title))}
 					</tr>
 				</thead>
 				<tbody>
@@ -101,9 +99,9 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 									<Score score={row.score} />
 									{row.cap && <div class={styles.cap}>Capped at {row.cap}</div>}
 								</td>
-								{METRIC_KEYS.map((key) => (
+								{METRICS.map(({ key, format }) => (
 									<td key={key} class={styles.num}>
-										{METRICS[key].format(row[key])}
+										{format(row[key])}
 									</td>
 								))}
 							</tr>
@@ -197,7 +195,7 @@ function Score({ score }: { score: number }) {
 		<span class={styles.score}>
 			<span class={styles.scoreNum}>{score.toFixed(1)}</span>
 			<span class={styles.bar} aria-hidden="true">
-				<span class={styles.segment} style={{ width: `${score}%` }} />
+				<span style={{ width: `${score}%` }} />
 			</span>
 		</span>
 	);

@@ -1,7 +1,6 @@
 ---
 import { usd } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
@@ -111,7 +110,7 @@ const checks = [
 		{
 			checks.map((check) => (
 				<section>
-					<CheckHead title={check.title} />
+					<h3>{check.title}</h3>
 					{check.summary && <p>{check.summary}</p>}
 					{check.issues.length ? (
 						<ul>

@@ -451,8 +451,7 @@ a.modelName::after {
 	overflow: hidden;
 }
 
-.segment {
-	height: 100%;
+.bar span {
 	background: var(--bcu);
 }
 
@@ -528,7 +527,6 @@ a.modelName::after {
 	}
 
 	.scoreNum {
-		text-align: right;
 		font-size: var(--step-1);
 	}
 

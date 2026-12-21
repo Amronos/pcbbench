@@ -121,18 +121,18 @@ The [rubric](bench/rubric.ts) then applies the lowest ceiling. A unidirectional 
 
 To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
 
-| Run                                                            | Exposed pad vias, of those needed | Thermal points | Grounded USB / QSPI / microSD | Grounding points | Texts at least 0.8 mm | Silkscreen points | Board area (mm²) | Board size points |
-| -------------------------------------------------------------- | --------------------------------- | -------------- | ----------------------------- | ---------------- | --------------------- | ----------------- | ---------------- | ----------------- |
-| [`sprocket--opus-5.5`][sprocket]                               | U1 9 of 9, U5 4 of 5, U6 4 of 4   | 9.3            | 100% / 45% / 55%              | 5.9              | 30 of 30              | 5                 | 2199             | 3.9               |
-| [`sprocket--gpt-6.1-sol`][sprocket]                            | U1 0 of 9, U4 4 of 5, U5 4 of 4   | 6              | 93% / 64% / 83%               | 7.7              | 8 of 8                | 5                 | 5525             | 0.3               |
-| [`backplane--opus-5.5`][backplane]                             | U4 9 of 9, U2 0 of 5              | 5              | 100% / 72% / 57%              | 7.1              | 5 of 65               | 0.4               | 3040             | 3                 |
-| [`backplane--fable-5.2`][backplane]                            | U1 5 of 9, U4 1 of 5              | 3.8            | 68% / 75% / 28%               | 4.9              | 7 of 39               | 0.9               | 1742             | 4.4               |
-| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | U1 4 of 9, U4 1 of 5              | 3.2            | 92% / 89% / 80%               | 8.5              | 16 of 16              | 5                 | 6000             | 0                 |
-| [`codex-desktop--gpt-6.1-sol`][codex]                          | U1 0 of 9, U6 0 of 5, U7 0 of 5   | 0              | 98% / 55% / 66%               | 6.8              | 5 of 14               | 1.8               | 5200             | 0.6               |
-| [`backplane--gpt-6.1-sol`][backplane]                          | U1 0 of 9, U6 0 of 5, U7 4 of 5   | 2.7            | 84% / 87% / 56%               | 6.8              | 11 of 11              | 5                 | 5950             | 0                 |
+| Run                                                            | Exposed pad vias, of those needed | Grounded USB / QSPI / microSD | Texts at least 0.8 mm | Board area (mm²) |
+| -------------------------------------------------------------- | --------------------------------- | ----------------------------- | --------------------- | ---------------- |
+| [`sprocket--opus-5.5`][sprocket]                               | U1 9 of 9, U5 4 of 5, U6 4 of 4   | 100% / 45% / 55%              | 30 of 30              | 2199             |
+| [`sprocket--gpt-6.1-sol`][sprocket]                            | U1 0 of 9, U4 4 of 5, U5 4 of 4   | 93% / 64% / 83%               | 8 of 8                | 5525             |
+| [`backplane--opus-5.5`][backplane]                             | U4 9 of 9, U2 0 of 5              | 100% / 72% / 57%              | 5 of 65               | 3040             |
+| [`backplane--fable-5.2`][backplane]                            | U1 5 of 9, U4 1 of 5              | 68% / 75% / 28%               | 7 of 39               | 1742             |
+| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | U1 4 of 9, U4 1 of 5              | 92% / 89% / 80%               | 16 of 16              | 6000             |
+| [`codex-desktop--gpt-6.1-sol`][codex]                          | U1 0 of 9, U6 0 of 5, U7 0 of 5   | 98% / 55% / 66%               | 5 of 14               | 5200             |
+| [`backplane--gpt-6.1-sol`][backplane]                          | U1 0 of 9, U6 0 of 5, U7 4 of 5   | 84% / 87% / 56%               | 11 of 11              | 5950             |
 
 - **Thermal pads:** vias in the exposed pads of the RP2350, the charger and the regulator. The RP2350 needs 9, the 3×3 grid in Raspberry Pi's RP2350A Minimal reference design. The BQ2407x, TPS6300x and TPS6306x need the vias drawn in TI's land patterns: 5, 4 and 5. A pad scores 0 when no ground plane on another layer is under it. Every pad here has one.
-- **Grounding:** the share of USB, QSPI and microSD track length with a ground fill on an adjacent copper layer, sampled every 0.1 mm. The nets include the far side of series resistors. The score uses the total length over all three buses, so long microSD runs weigh the most. A larger board leaves more room for planes and routing, which is why board size is scored next to it.
+- **Grounding:** each routed bus earns one third of the grounding points if at least 90% of its length runs over ground on an adjacent copper layer. We sample every 0.1 mm and include the far side of series resistors.
 - **Silkscreen:** text on the silkscreen layers below 0.8 mm, PCBWay's minimum legend height. PCBWay clips legend off exposed copper, so silkscreen over pads isn't counted. Reference designators aren't checked, because the prompt asks to leave them off.
 - **Board size:** the PCBWay quote's width × height. Adafruit's Feather RP2350 at 50.8 × 22.8 mm fits everything in the prompt but Wi-Fi and microSD.
 - **Gates:** every board passes all three. The crystal has load capacitors within 25% of what its datasheet needs, with 3 pF of board capacitance. BOOT pulls QSPI_SS to ground through a switch, and RUN has its own switch to ground. The charger takes USB VBUS, charges the battery connector and feeds the 3.3 V regulator.
@@ -157,7 +157,7 @@ To compare placement and routing on identical circuits, see the separate [fixed-
 
 ### Design review
 
-The review doesn't change the score. Its findings suggest new board checks.
+Review findings can suggest new checks. They don't affect the score or the pre-order checks.
 
 | Run                                                            | Layout minor / major | Routing minor / major | Fatal |
 | -------------------------------------------------------------- | -------------------- | --------------------- | ----- |

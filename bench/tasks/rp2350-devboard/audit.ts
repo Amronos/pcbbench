@@ -55,11 +55,11 @@ function spanningTreeMm(points: ReadonlyArray<Point>) {
 	return total;
 }
 
-export type AuditContext = ReturnType<typeof auditContext>;
+type AuditContext = ReturnType<typeof auditContext>;
 
 type Refs = { refs: readonly string[] };
 
-export type AuditMetrics = {
+type AuditMetrics = {
 	features: Record<string, Refs>;
 	gates: Record<string, Refs>;
 	layout: { grounding: Record<'usb' | 'qspi' | 'microSd', { nets: readonly string[] }> };
