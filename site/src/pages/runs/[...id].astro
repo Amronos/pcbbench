@@ -9,6 +9,7 @@ import Ordering from '../../components/Ordering.astro';
 import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Review from '../../components/Review.astro';
+import RubricV2 from '../../components/RubricV2.astro';
 import ScoreBreakdown from '../../components/ScoreBreakdown.astro';
 import Base from '../../layouts/Base.astro';
 import { hours, points, tokens, usd } from '../../data/format';
@@ -24,6 +25,7 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics } = run;
+const grade = run.rubricV2;
 const isRp2350 = run.task === 'rp2350-devboard';
 const placement = isRp2350 ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
@@ -65,8 +67,10 @@ const facts = [
 		<header class="head">
 			<div>
 				<p class="rank">
-					<a href={`/?task=${task.id}`}>Leaderboard</a> / <a href={`/tasks/${task.id}#scores`}>{task.name}</a>
-					 / Rank {run.rank} of {task.runs.length}
+					<a href={`/?task=${task.id}`}>Leaderboard</a>
+					{' / '}
+					<a href={`/tasks/${task.id}#scores`}>{task.name}</a>
+					{` / Rank ${run.rank} of ${task.runs.length}`}
 				</p>
 				<h1>
 					{run.model.name}{' '}
@@ -87,6 +91,13 @@ const facts = [
 						<a class="fail" href="#gates">Gate penalty: −{GATE_PENALTY}</a>
 					) : (
 						<a href="#gates">No score penalty</a>
+					)
+				}
+				{
+					grade && (
+						<a class="v2" href="#v2">
+							{`Rubric v2 preview: ${points(grade.score)}${grade.status === 'pending' ? ', pending' : ''}`}
+						</a>
 					)
 				}
 			</p>
@@ -141,6 +152,20 @@ const facts = [
 			</p>
 			<ScoreBreakdown run={run} />
 		</section>
+
+		{
+			grade && (
+				<section class="section" id="v2">
+					<h2>Rubric v2 preview</h2>
+					<p class="lede">
+						Computed at build time from the same archived metrics. Checks earn points only when a
+						reproducible check verified them, and the lowest confirmed ceiling caps the total. The official
+						score above stays the v1 score. <a href="/method#v2">How rubric v2 works</a>
+					</p>
+					<RubricV2 grade={grade} />
+				</section>
+			)
+		}
 
 		<section class="section" id="gates">
 			<h2>Gates</h2>

@@ -254,6 +254,29 @@ summary.pair .identity strong::after {
 	border-color: currentColor;
 }
 
+.rubrics {
+	display: flex;
+}
+
+.toolbar .rubrics button {
+	border-radius: 0;
+}
+
+.toolbar .rubrics button:first-child {
+	border-radius: 6px 0 0 6px;
+}
+
+.toolbar .rubrics button:last-child {
+	margin-left: -1px;
+	border-radius: 0 6px 6px 0;
+}
+
+.toolbar .rubrics button[aria-pressed='true'] {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--canvas);
+}
+
 /* Filters */
 
 .filters {
@@ -534,6 +557,15 @@ a.modelName::after {
 	font-size: 0.8125rem;
 }
 
+.flagged {
+	color: var(--warn);
+	font-size: 0.8125rem;
+}
+
+.identity small.flagged {
+	color: var(--warn);
+}
+
 .columnsNote {
 	margin-top: 0.75rem;
 	color: var(--dim);
@@ -609,7 +641,8 @@ a.modelName::after {
 		height: 0.5rem;
 	}
 
-	.gate {
+	.gate,
+	.flagged {
 		text-align: right;
 	}
 }

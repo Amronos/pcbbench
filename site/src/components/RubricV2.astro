@@ -1,0 +1,124 @@
+---
+import { CEILINGS } from '@pcbbench/bench/rubric';
+import { points } from '../data/format';
+import type { Run } from '../data/runs';
+
+type Props = { grade: NonNullable<Run['rubricV2']> };
+
+const { grade } = Astro.props;
+---
+
+<div class="scroll">
+	<table class="data">
+		<thead>
+			<tr>
+				<th scope="col">Check</th>
+				<th scope="col">Evidence</th>
+				<th scope="col" class="n">Points</th>
+			</tr>
+		</thead>
+		{
+			grade.categories.map((category) => (
+				<tbody>
+					<tr class="category">
+						<th scope="rowgroup" colspan="2">{category.label}</th>
+						<td class="n">
+							{points(category.earned)} <span class="dim">of {category.points}</span>
+						</td>
+					</tr>
+					{grade.checks
+						.filter((check) => check.category === category.id)
+						.map((check) => (
+							<tr>
+								<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+									{check.label}
+								</th>
+								<td>{check.detail}</td>
+								<td class="n">
+									{points(check.points * check.share)} <span class="dim">of {check.points}</span>
+								</td>
+							</tr>
+						))}
+				</tbody>
+			))
+		}
+		<tfoot>
+			<tr>
+				<th scope="row" colspan="2">Earned</th>
+				<td class="n">{points(grade.earned)}</td>
+			</tr>
+			<tr>
+				<th scope="row" colspan="2">
+					{grade.caps.length ? 'Lowest confirmed ceiling' : 'No confirmed ceiling'}
+				</th>
+				<td class="n">{grade.ceiling}</td>
+			</tr>
+			<tr>
+				<th scope="row" colspan="2">Rubric v2 score, the lower of the two</th>
+				<td class="n">{points(grade.score)}</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+{
+	grade.caps.length > 0 && (
+		<>
+			<h3>Confirmed ceilings</h3>
+			<ul>
+				{grade.caps.map((cap) => (
+					<li>
+						<strong>{CEILINGS[cap.ceiling].max}</strong>
+						{` ${CEILINGS[cap.ceiling].short}: ${cap.reason}`}
+					</li>
+				))}
+			</ul>
+		</>
+	)
+}
+
+{
+	grade.flags.length > 0 && (
+		<>
+			<h3>Flagged, pending confirmation</h3>
+			<p>
+				These AI findings do not change the score. Each would cap it at the value shown if a
+				reproducible check or an engineer confirms it. Until then the result is pending and could fall
+				to {points(grade.lowest)}.
+			</p>
+			<ul>
+				{grade.flags.map((flag) => (
+					<li>
+						<strong class="warn">{`${flag.severity}, ${CEILINGS[flag.ceiling].max}`}</strong>
+						{` ${flag.issue}`}
+					</li>
+				))}
+			</ul>
+		</>
+	)
+}
+
+<style>
+	.category th,
+	.category td {
+		padding-top: 1.1rem;
+		font-weight: 600;
+	}
+
+	h3 {
+		margin-top: 1.5rem;
+		font-size: var(--step-1);
+	}
+
+	ul {
+		display: grid;
+		gap: 0.5rem;
+		padding-left: 1.2rem;
+		font-size: var(--step--1);
+	}
+
+	.warn {
+		color: var(--warn);
+		text-transform: capitalize;
+	}
+</style>

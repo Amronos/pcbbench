@@ -3,7 +3,7 @@ import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import Mix from './Mix';
 import { isOfficialMix, ranks, weightedScore } from './score';
-import { defaultState, parseState, stateQuery, type State } from './state';
+import { defaultState, parseState, stateQuery, type Rubric, type State } from './state';
 import Table, { Averages } from './Table';
 
 export default function Leaderboard({ data }: { data: LeaderboardData }) {
@@ -44,17 +44,27 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 		(!state.models.length || state.models.includes(entry.model));
 
 	const mixChanged = !isOfficialMix(state.weights, data.groups);
+	const v2 = state.rubric === 'v2';
+
+	const scored = v2
+		? inScope.flatMap((entry) => (entry.v2 ? [{ ...entry, score: entry.v2.score }] : []))
+		: inScope;
 
 	const rows = mixChanged
-		? inScope.map((entry) => ({ ...entry, score: weightedScore(entry, data, state.weights) }))
-		: inScope;
+		? scored.map((entry) => ({ ...entry, score: weightedScore(entry, data, state.weights) }))
+		: scored;
 
 	const shown = rows.filter(matches);
 	const filterCount = state.models.length + state.harnesses.length;
 
 	function selectTask(id: string | null) {
 		setPanel(null);
-		setState({ ...defaultState(data), task: id });
+		setState({ ...defaultState(data), task: id, rubric: state.rubric });
+	}
+
+	function selectRubric(rubric: Rubric) {
+		if (panel === 'weights') setPanel(null);
+		update({ rubric, weights: officialWeights });
 	}
 
 	const toggle = (list: ReadonlyArray<string>, id: string) =>
@@ -88,6 +98,14 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 					))}
 				</div>
 				<div class={styles.toolbar}>
+					<div class={styles.rubrics} role="group" aria-label="Scoring rubric">
+						<button type="button" aria-pressed={!v2} onClick={() => selectRubric('v1')}>
+							v1 official
+						</button>
+						<button type="button" aria-pressed={v2} onClick={() => selectRubric('v2')}>
+							v2 preview
+						</button>
+					</div>
 					<button
 						type="button"
 						aria-expanded={panel === 'filters'}
@@ -95,7 +113,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 					>
 						Filters{filterCount > 0 && ` (${filterCount})`}
 					</button>
-					{task?.id === 'rp2350-devboard' && (
+					{task?.id === 'rp2350-devboard' && !v2 && (
 						<button
 							type="button"
 							aria-expanded={panel === 'weights'}
@@ -150,13 +168,14 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 			{shown.length === 0 ? (
 				<p class={styles.empty}>No boards match these filters.</p>
 			) : !task ? (
-				<Averages data={data} entries={shown} />
+				<Averages data={data} entries={shown} rubric={state.rubric} />
 			) : (
 				<Table
 					data={data}
 					rows={shown}
+					rubric={state.rubric}
 					positions={ranks(rows)}
-					officialRanks={mixChanged ? ranks(inScope) : null}
+					officialRanks={mixChanged || v2 ? ranks(inScope) : null}
 					sort={state.sort}
 					descending={state.descending}
 					onSort={(sort, descending) => update({ sort, descending })}

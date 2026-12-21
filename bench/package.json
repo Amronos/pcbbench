@@ -7,6 +7,8 @@
 		"./suite": "./suite/catalog.ts",
 		"./placement": "./placement.ts",
 		"./rp2350": "./tasks/rp2350-devboard/qualification.ts",
+		"./rp2350/rubric": "./tasks/rp2350-devboard/rubric.ts",
+		"./rubric": "./rubric.ts",
 		"./scoring": "./scoring.ts",
 		"./runs": "./runs.ts"
 	},

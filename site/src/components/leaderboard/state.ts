@@ -31,8 +31,13 @@ export type SortKey = (typeof SORT_KEYS)[number];
 
 export const descendingFirst = (key: SortKey) => key === 'score';
 
+export const RUBRICS = ['v1', 'v2'] as const;
+
+export type Rubric = (typeof RUBRICS)[number];
+
 export type State = {
 	task: string | null;
+	rubric: Rubric;
 	harnesses: ReadonlyArray<string>;
 	models: ReadonlyArray<string>;
 	weights: Weights;
@@ -42,6 +47,7 @@ export type State = {
 
 export const defaultState = (data: LeaderboardData): State => ({
 	task: null,
+	rubric: 'v1',
 	harnesses: [],
 	models: [],
 	weights: data.groups.map((group) => group.points),
@@ -92,9 +98,11 @@ export function parseState(search: string, data: LeaderboardData): State {
 
 	const requested = params.get('task') ?? (params.has('mix') ? 'rp2350-devboard' : null);
 	const task = data.tasks.find((option) => option.id === requested)?.id ?? null;
+	const rubric = pick(RUBRICS, params.get('rubric')) ?? defaults.rubric;
 
 	return {
 		task,
+		rubric,
 		harnesses: known(
 			params.getAll('harness'),
 			data.harnesses.map((harness) => harness.id)
@@ -104,7 +112,7 @@ export function parseState(search: string, data: LeaderboardData): State {
 			data.models.map((model) => model.id)
 		),
 		weights:
-			task === 'rp2350-devboard'
+			task === 'rp2350-devboard' && rubric === 'v1'
 				? (parseWeights(params.get('mix'), data.groups.length) ?? defaults.weights)
 				: defaults.weights,
 		sort,
@@ -118,6 +126,8 @@ export function stateQuery(state: State, data: LeaderboardData) {
 	const params = new URLSearchParams();
 
 	if (state.task) params.set('task', state.task);
+
+	if (state.rubric !== defaults.rubric) params.set('rubric', state.rubric);
 
 	for (const harness of state.harnesses) params.append('harness', harness);
 

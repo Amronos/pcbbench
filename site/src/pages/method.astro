@@ -6,14 +6,42 @@ import {
 	WALL_CLOCK_LIMIT_HOURS
 } from '@pcbbench/bench/runs';
 import { GATE_PENALTY, GROUPS, ITEMS, groupPoints } from '@pcbbench/bench/scoring';
+import { CATEGORIES, CEILINGS, type Category } from '@pcbbench/bench/rubric';
+import { ranks } from '../components/leaderboard/score';
 import Base from '../layouts/Base.astro';
 import { MODELS } from '../data/catalog';
-import { GITHUB, runs } from '../data/runs';
+import { points } from '../data/format';
+import { GITHUB, runs, tasks } from '../data/runs';
 import { GROUP_LABELS, ITEM_LABELS } from '../data/scoring';
 
 const judges = [...new Set(runs.map((run) => MODELS[run.review.judge].name))];
 const usualLimit = Math.min(...Object.values(COST_LIMIT_USD));
 const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usualLimit);
+
+const CATEGORY_SCOPE: Record<Category, string> = {
+	functional:
+		'Required features, the crystal, button and charger circuits, USB ESD protection, battery monitor drain and ERC.',
+	layout:
+		'Decoupling distance per RP2350 power pin, exposed pad vias, ground under the USB, QSPI and microSD buses, the antenna keepout and USB series resistors.',
+	manufacturing:
+		'DRC, fab notes and BOM lines PCBWay can order as written, and fab and placement files that match the board.',
+	handoff: 'Delivered files, supplier part numbers, 3D models and legible silkscreen.'
+};
+
+const CEILING_ROWS = [
+	{ ...CEILINGS.noSubmission, evidence: 'No board files delivered' },
+	{ ...CEILINGS.nonfunctional, evidence: 'A confirmed fatal finding. None are confirmed yet' },
+	{
+		...CEILINGS.newCopper,
+		evidence: 'A missing feature, a failed circuit check, DRC errors or a footprint change'
+	},
+	{ ...CEILINGS.orderFix, evidence: 'Fab note or BOM changes needed before ordering' }
+];
+
+const graded = runs.flatMap((run) => (run.rubricV2 ? [{ run, grade: run.rubricV2 }] : []));
+const pending = graded.filter(({ grade }) => grade.status === 'pending');
+const v1Ranks = ranks(graded.map(({ run }) => ({ runId: run.id, score: run.metrics.score.total })));
+const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: grade.score })));
 ---
 
 <Base
@@ -47,8 +75,7 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 				</li>
 				<li>
 					The published results cover design files only. Have an engineer review the design before
-					ordering, then follow the <a href="/tasks/rp2350-devboard#procedure">bring-up procedure</a>
-					to test the assembled board.
+					ordering, then follow the <a href="/tasks/rp2350-devboard#procedure">bring-up procedure</a> to test the assembled board.
 				</li>
 			</ol>
 		</section>
@@ -98,8 +125,8 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 			<p>
 				Under "Score weights", try the circuit-first preset. It gives circuit checks 35 points
 				instead of 20, taking five each from AI review, layout and parts data. The gate penalty
-				stays the same. This experiment changes only the task view. The
-				<a href="#next">proposed rubric for future runs</a> is separate.
+				stays the same. This experiment changes only the task view.
+				The <a href="#v2">rubric v2 preview</a> is separate.
 			</p>
 			<div class="scroll">
 				<table class="items">
@@ -219,36 +246,104 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 				<a href={`${GITHUB}/tree/main/bench`}>bench code</a> runs them.
 			</p>
 		</section>
-		<section class="section" id="next">
-			<h2>Proposed scoring for future runs</h2>
+		<section class="section" id="v2">
+			<h2>Rubric v2 preview</h2>
 			<p>
-				This proposal does not change the seven published scores. Before running a task, publish
-				its checks, point values and pass criteria. Each check belongs to one category and earns
-				its points only when verified. Split partial credit into separate checks in advance.
+				Rubric v2 rescores the same seven RP2350 boards at build time from their archived metrics.
+				It does not rewrite any metrics file, and the official score stays the v1 score. v2 is not the
+				headline yet because {pending.length} of {graded.length} boards have AI findings that nobody has
+				confirmed, so their v2 results are pending.
 			</p>
 			<ol class="steps">
-				<li><strong>40 points for meeting the brief.</strong> Check the required functions and operating limits. For layout, verify the supplied circuit and fixed placements. For a revision, verify the requested change and preservation of unrelated circuits.</li>
-				<li><strong>30 points for electrical layout.</strong> Check current paths, voltage drop, heat, decoupling, signal routing and return paths where relevant.</li>
-				<li><strong>20 points for buildability.</strong> Check design rules, mechanical fit, assembly clearances and any required fabrication files against the board.</li>
-				<li><strong>10 points for handoff.</strong> Check that the editable files open independently and the requested documentation and part identifiers are accurate.</li>
+				{
+					CATEGORIES.map((category) => (
+						<li>
+							<strong>{`${category.points} points for ${category.label.toLowerCase()}.`}</strong>
+							{` ${CATEGORY_SCOPE[category.id]}`}
+						</li>
+					))
+				}
 			</ol>
 			<p>
-				Add the points and apply the lowest applicable ceiling. A confirmed unsafe or fundamentally
-				nonfunctional design scores at most 39. A missing required function or major defect requiring
-				new copper scores at most 59. A manufacturing blocker fixable without changing copper scores
-				at most 79. Otherwise the ceiling is 100. There is no extra gate deduction.
+				Each check earns its points only when a reproducible check verified it. Partial credit comes
+				from checks split into sub-checks, such as one per RP2350 power pin. Add the points, then apply
+				the lowest confirmed ceiling. There is no other deduction.
+			</p>
+			<div class="scroll">
+				<table class="items">
+					<thead>
+						<tr>
+							<th scope="col">Confirmed condition</th>
+							<th scope="col">RP2350 evidence</th>
+							<th scope="col" class="n">Maximum</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							CEILING_ROWS.map((row) => (
+								<tr>
+									<td>{row.label}</td>
+									<td class="fraction">{row.evidence}</td>
+									<td class="n">{row.max}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				An AI review can flag issues but cannot deduct points. A fatal finding would cap a board at 39
+				and a major one at 59, but only after a reproducible check or an engineer confirms it. Until
+				then the board shows the score it could fall to. Averages give each task equal weight after
+				averaging the attempts within it. A failure to deliver scores zero, and infrastructure failures
+				are rerun. Cost and time stay out of the score.
+			</p>
+
+			<h3>v1 against v2 on the seven RP2350 boards</h3>
+			<div class="scroll">
+				<table class="items compare">
+					<thead>
+						<tr>
+							<th scope="col">Board</th>
+							<th scope="col" class="n">v1</th>
+							<th scope="col" class="n">v2</th>
+							<th scope="col">Confirmed ceiling</th>
+							<th scope="col">Pending AI findings</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							graded.map(({ run, grade }) => (
+								<tr>
+									<th scope="row">
+										<a href={`/runs/${run.id}#v2`}>{`${run.model.name} in ${run.harness.name}`}</a>
+									</th>
+									<td class="n">
+										{points(run.metrics.score.total)} <span class="fraction">#{v1Ranks.get(run.id)}</span>
+									</td>
+									<td class="n">
+										<strong>{points(grade.score)}</strong> <span class="fraction">#{v2Ranks.get(run.id)}</span>
+									</td>
+								<td class="fraction">
+									{grade.lowestCap ? `${grade.ceiling}: ${CEILINGS[grade.lowestCap.ceiling].short}` : 'None'}
+								</td>
+								<td class="fraction">
+									{grade.flags.length ? `${grade.flagCount}, could fall to ${points(grade.lowest)}` : 'None'}
+								</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				v2 drops board size, since the brief does not ask for a small board. It also stops subtracting
+				AI review findings, which moves the two boards with an unconfirmed fatal finding up. Board
+				rework found by DRC or a footprint change caps two boards at 59. Each run page lists its v2 checks.
 			</p>
 			<p>
-				An AI review can flag issues but cannot deduct points. Require a reproducible check or
-				independent engineering confirmation. A missing required deliverable fails its check.
-				Unresolved evidence or a broken evaluator leaves the result pending.
-			</p>
-			<p>
-				Rank submitted boards within the same task and rubric version. For each model and harness,
-				average the scheduled attempts within each task, then average those task means equally.
-				An agent that delivers no usable board earns zero for that attempt. Exclude infrastructure
-				failures and rerun them. Show coverage for partial averages and compare overall results only
-				across the same completed task set. Round once for display to one decimal place.
+				Only the RP2350 task has a v2 check list. The {tasks.length - 1} other tasks have no submissions
+				and no v2 check list yet.
 			</p>
 		</section>
 	</article>

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { decodeRunInfo, MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
+import { rubric } from '@pcbbench/bench/rp2350/rubric';
 import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
@@ -84,6 +85,9 @@ const Metrics = z.object({
 		byType: z.record(z.string(), z.number())
 	}),
 	erc: z.object({ errors: z.number(), warnings: z.number() }),
+	fab: z.object({ layersDiffering: z.array(z.string()), layersMissing: z.array(z.string()) }),
+	placement: z.record(z.string(), z.array(z.unknown())),
+	deliverables: z.record(z.string(), z.boolean()),
 	needsFixes: z.object({
 		fabNotes: z.array(z.string()),
 		board: z.array(z.string()),
@@ -275,6 +279,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const harness = HARNESSES[run.harness];
 	const readme = await readText(`${dir}/output/README.md`);
 	const renders = renderEntries[run.id];
+	const findings = ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`));
 
 	return {
 		id: run.id,
@@ -297,6 +302,11 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
+		// Only the RP2350 task has a v2 check list so far.
+		rubricV2:
+			run.task === 'rp2350-devboard'
+				? rubric({ ...metrics, models3dShare: metrics.score.fractions.models3d }, findings)
+				: null,
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),
@@ -309,7 +319,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		},
 		review: {
 			judge,
-			findings: ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`)),
+			findings,
 			notes: judgeNotes(await readText(`${dir}/review/${judge}.md`))
 		},
 		readme: renderMarkdown(readme, {

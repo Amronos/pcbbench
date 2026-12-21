@@ -47,6 +47,20 @@ The score covers the board only. Price, AI cost and time are left out of it, so 
 
 A board that fails a gate loses 20 points. The gates are a missing prompt feature, a failed crystal, button or power-path check, and a fatal review finding. Two boards fail one, each from a fatal finding listed under [Design review](#design-review). The group columns leave out the penalty. `bench/score.ts` computes the score and writes it under `score` in `metrics.json`. Differences under about 5 points aren't meaningful. Moving 10 points between any two groups moves runs by up to 2 places, and `sprocket--opus-5.5` stays first every time. `backplane--opus-5.5` and `backplane--fable-5.2`, 1.5 points apart, swap places in most shifts.
 
+### Rubric v2 preview
+
+`bench/rubric.ts` and `bench/tasks/rp2350-devboard/rubric.ts` rescore the same metrics: 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff. Only reproducible checks earn points. The lowest confirmed ceiling caps the total: 59 for a missing feature, failed gate or board rework, and 79 for fab note or BOM fixes. AI findings never deduct. A fatal or major finding only flags the board as pending, with the ceiling it would get if confirmed. The site computes v2 at build time and leaves `metrics.json` unchanged. The scores above stay official.
+
+| Run                                    | v1   | v2   | Confirmed ceiling    | Pending AI findings |
+| -------------------------------------- | ---- | ---- | -------------------- | ------------------- |
+| `sprocket--opus-5.5`                   | 81.2 | 89.7 |                      | 4 major             |
+| `sprocket--gpt-6.1-sol`                | 71.3 | 86.2 |                      | 3 major             |
+| `codex-desktop--gpt-6.1-sol`           | 25.9 | 78.2 | 79, BOM fixes        | 1 fatal, 3 major    |
+| `backplane--fable-5.2`                 | 68.4 | 73.2 | 79, fab notes        |                     |
+| `backplane--gpt-6.1-sol`               | 29.5 | 71.8 | 79, BOM fixes        | 1 fatal, 7 major    |
+| `backplane--opus-5.5`                  | 69.9 | 59   | 59, 3 DRC errors     |                     |
+| `codex-desktop-texttocad--gpt-6.1-sol` | 56.4 | 59   | 59, footprint change | 2 major             |
+
 ### Time, cost and price
 
 | Run                                                            | Minutes | AI cost | Tokens, incl. cache reads | Board size (mm) | 1 board | 5 boards, per board | Prices after fixes |
