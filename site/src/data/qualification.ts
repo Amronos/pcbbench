@@ -3,22 +3,13 @@ import { runs, type Run } from './runs';
 
 export const submissions = runs
 	.filter((run) => run.task === 'rp2350-devboard')
-	.toSorted((a, b) => b.metrics.score.total - a.metrics.score.total)
 	.map((run) => ({
 		run,
 		name: `${run.model.name} in ${run.harness.name} · ${run.effort} #${run.attempt}`,
-		...qualify(run.metrics, run.review.findings)
+		...qualify(run.metrics)
 	}));
 
-function highlightedIssue({ metrics, review }: Run) {
-	const finding =
-		review.findings.find(({ severity }) => severity === 'fatal') ??
-		review.findings.find(({ severity }) => severity === 'major');
-
-	if (finding) {
-		return { target: 'review', source: `${finding.severity} AI finding`, text: finding.issue };
-	}
-
+function highlightedIssue({ metrics }: Run) {
 	const { board, fabNotes, assembly, bomLines } = metrics.needsFixes;
 	const text = [...board, ...fabNotes, ...assembly].join('. ');
 
@@ -37,7 +28,7 @@ export const boards = submissions.map(({ run, name }) => {
 	return {
 		id: run.id,
 		name,
-		score: metrics.score.total,
+		score: run.grade.score,
 		images: Object.fromEntries([
 			['3D', renders.iso.src],
 			['Top', renders.top.image.src],

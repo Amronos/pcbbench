@@ -5,7 +5,6 @@ import {
 	MODELS as MODEL_IDS,
 	WALL_CLOCK_LIMIT_HOURS
 } from '@pcbbench/bench/runs';
-import { GATE_PENALTY, GROUPS, ITEMS, groupPoints } from '@pcbbench/bench/scoring';
 import { CATEGORIES, CEILINGS, type Category } from '@pcbbench/bench/rubric';
 import {
 	DETOUR_ALLOWANCE_MM,
@@ -15,16 +14,17 @@ import {
 	RISE_CAP_C,
 	RISE_FULL_C
 } from '@pcbbench/bench/rp2350/audit';
-import { ranks } from '../components/leaderboard/score';
+import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { MODELS } from '../data/catalog';
 import { points } from '../data/format';
 import { GITHUB, runs } from '../data/runs';
-import { GROUP_LABELS, ITEM_LABELS, rubricV2Summary } from '../data/scoring';
+import { capLabel } from '../data/scoring';
 
 const judges = [...new Set(runs.map((run) => MODELS[run.review.judge].name))];
 const usualLimit = Math.min(...Object.values(COST_LIMIT_USD));
 const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usualLimit);
+const rp2350 = runs.filter((run) => run.task === 'rp2350-devboard');
 
 const CATEGORY_SCOPE: Record<Category, string> = {
 	functional:
@@ -40,21 +40,14 @@ const CEILING_ROWS = [
 	{ ...CEILINGS.noSubmission, evidence: 'No board files delivered' },
 	{
 		...CEILINGS.nonfunctional,
-		evidence: 'A reversed diode that conducts from a supply to ground, or a confirmed fatal finding'
+		evidence: 'A unidirectional TVS diode fitted backwards from a supply to ground'
 	},
 	{
 		...CEILINGS.newCopper,
-		evidence: `A missing feature, a failed circuit check, DRC errors, a footprint change or a power trace temperature rise above ${RISE_CAP_C} °C`
+		evidence: `A missing feature, a failed circuit gate, DRC errors, a footprint change, or a power trace rising more than ${RISE_CAP_C} °C`
 	},
 	{ ...CEILINGS.orderFix, evidence: 'Fab note or BOM changes needed before ordering' }
 ];
-
-const graded = runs.flatMap((run) =>
-	run.rubricV2 ? [{ run, runId: run.id, ...rubricV2Summary(run.rubricV2) }] : []
-);
-
-const pending = graded.filter((row) => row.flagged);
-const v2Ranks = ranks(graded);
 ---
 
 <Base
@@ -112,7 +105,10 @@ const v2Ranks = ranks(graded);
 					Scripts run DRC and ERC with the run's own KiCad version, match the fab files to the board,
 					and check the BOM, placement file, parts, gates and layout.
 				</li>
-				<li>{judges.join(' and ')} reviews an anonymous copy of the board.</li>
+				<li>
+					{judges.join(' and ')} reviews an anonymous copy of the board. Its findings don't change
+					the score. We use them to find new checks.
+				</li>
 				<li>
 					PCBWay quotes 1 and {BATCH_BOARDS} assembled boards, after any fixes needed to order them.
 				</li>
@@ -120,152 +116,7 @@ const v2Ranks = ranks(graded);
 		</section>
 
 		<section class="section" id="score">
-			<h2>Published RP2350 scores</h2>
-			<p>
-				Multiply each item's points by the fraction earned and add the results. Subtract
-				{GATE_PENALTY} points once if any score gate fails, including a fatal AI review finding.
-				The minimum is zero. A high score does not establish that the board works.
-			</p>
-			<p>
-				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each submitted board within its task. Repeated attempts
-				get separate rows. Boards with the same displayed score share a rank. Cost and time do not affect rank.
-			</p>
-			<p>
-				For <a href="/">model and harness averages</a>, we first average the pair's
-				official board scores for each task, including all reasoning efforts. We then average those
-				task scores, giving each task equal weight. Tasks with no scored board for that pair do not count.
-			</p>
-			<p>
-				Under "Score weights", try the circuit-first preset. It gives circuit checks 35 points
-				instead of 20, taking five each from AI review, layout and parts data. The gate penalty
-				stays the same. This experiment changes only the task view.
-				The <a href="#v2">rubric v2 preview</a> is separate.
-			</p>
-			<div class="scroll">
-				<table class="items">
-					<thead>
-						<tr>
-							<th scope="col">Item</th>
-							<th scope="col" class="n">Points</th>
-							<th scope="col">Fraction</th>
-						</tr>
-					</thead>
-					{
-						GROUPS.map((group) => (
-							<tbody style={`--color: var(--${group})`}>
-								<tr class="group">
-									<th scope="rowgroup" colspan="3">
-										<span class="swatch" aria-hidden="true" />
-										{GROUP_LABELS[group]} {groupPoints(group)}
-									</th>
-								</tr>
-								{ITEMS.filter((item) => item.group === group).map((item) => (
-									<tr>
-										<td>{ITEM_LABELS[item.name].label}</td>
-										<td class="n">{item.points}</td>
-										<td class="fraction">{ITEM_LABELS[item.name].fraction}</td>
-									</tr>
-								))}
-							</tbody>
-						))
-					}
-				</table>
-			</div>
-		</section>
-
-		<section class="section">
-			<h2>Gates</h2>
-			<ul class="facts">
-				<li>
-					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
-				</li>
-				<li>
-					<strong>Crystal.</strong> Its load capacitors are within 25% of what its datasheet needs, with
-					3 pF of board capacitance.
-				</li>
-				<li>
-					<strong>Buttons.</strong> BOOT pulls QSPI_SS to ground through a switch, and RUN has its own
-					switch to ground.
-				</li>
-				<li>
-					<strong>Power path.</strong> The charger takes USB VBUS, charges the battery connector and
-					feeds the 3.3 V regulator.
-				</li>
-				<li>
-					<strong>No fatal finding.</strong> The judge found nothing that stops the assembled board
-					working, damages a part or stops PCBWay building it.
-				</li>
-			</ul>
-		</section>
-
-		<section class="section">
-			<h2>Checks</h2>
-			<div class="cards">
-				<div style="--color: var(--designReview)">
-					<h3>Design review</h3>
-					<p>
-						{judges.join(' and ')} on high reasoning, in the Sprocket CLI with its KiCad connector, sees
-						the KiCad project, the BOM, renders and layer images, without run names. It lists layout and
-						routing problems with their parts, nets and evidence, rated minor, major or fatal. It gives
-						no scores.
-					</p>
-				</div>
-				<div style="--color: var(--circuitChecks)">
-					<h3>Circuit checks</h3>
-					<p>
-						Scripts read the board file for the nearest capacitor to each RP2350 power pin, ESD parts
-						and series resistors on USB D+ and D−, copper in the Wi-Fi antenna keepout, and the current
-						battery dividers draw when the board is off.
-					</p>
-				</div>
-				<div style="--color: var(--layoutChecks)">
-					<h3>Layout checks</h3>
-					<p>
-						Vias in the exposed pads of the RP2350, charger and regulator. USB, QSPI and microSD track
-						length over a ground plane on the next layer. Silkscreen text height. Board area.
-					</p>
-				</div>
-				<div style="--color: var(--orderable)">
-					<h3>Orderable</h3>
-					<p>
-						Fab options PCBWay doesn't offer, DRC errors or fab files that differ from the board, and
-						BOM lines with invalid part numbers, too little stock for {BATCH_BOARDS} boards or a footprint
-						that doesn't match the part.
-					</p>
-				</div>
-				<div style="--color: var(--partsData)">
-					<h3>Parts data</h3>
-					<p>
-						Parts with a 3D model that loads, and BOM lines with a valid LCSC, Digi-Key or Mouser part
-						number.
-					</p>
-				</div>
-			</div>
-		</section>
-
-		<section class="section">
-			<h2>Not in the score</h2>
-			<ul class="facts">
-				<li><strong>AI cost.</strong> The run's API cost at market prices, including subagents.</li>
-				<li><strong>Time.</strong> How long the agent was working.</li>
-				<li>
-					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,
-					without shipping. PCBWay makes at least 5 PCBs, so 1 board means 5 PCBs with 1 assembled.
-					Parts are priced at distributor list prices.
-				</li>
-			</ul>
-			<p>
-				The <a href={`${GITHUB}#readme`}>README</a> has every check's exact rules, and the{' '}
-				<a href={`${GITHUB}/tree/main/bench`}>bench code</a> runs them.
-			</p>
-		</section>
-		<section class="section" id="v2">
-			<h2>Rubric v2 preview</h2>
-			<p>
-				The official scores use v1. This preview applies v2 to the archived RP2350 measurements.
-				It stays a preview while AI findings on {pending.length} of {graded.length} boards are
-				unconfirmed, since confirming them could lower those scores.
-			</p>
+			<h2>How the RP2350 score works</h2>
 			<ol class="steps">
 				{
 					CATEGORIES.map((category) => (
@@ -277,27 +128,15 @@ const v2Ranks = ranks(graded);
 				}
 			</ol>
 			<p>
-				Boards earn points for passing reproducible checks. Some checks award partial credit. For
-				example, decoupling earns points in proportion to the number of power pins with a nearby
-				capacitor. The lowest confirmed ceiling limits the total.
-			</p>
-			<p>
-				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A using IPC-2221.
-				It finds the coolest path from the charger to each of two destinations, the battery
-				connector and the regulator. The hottest trace on either path sets the points. A rise of
-				{RISE_FULL_C} °C or less earns full points. Points fall linearly to zero at {RISE_CAP_C} °C.
-			</p>
-			<p>
-				For USB, QSPI, microSD and crystal nets, the check compares total trace length with the
-				shortest tree joining the pad centers. A direct route can be up to {DETOUR_FACTOR} times
-				that length plus {DETOUR_ALLOWANCE_MM} mm. Connectors earn points within {EDGE_REACH_MM} mm
-				of the board edge. Smaller boards earn more points on the v1 size curve.
+				Every check reads the archived metrics or the board file. Some award partial credit. For
+				example, decoupling earns points in proportion to the power pins with a nearby capacitor.
+				Add the points, then apply the lowest ceiling below. There is no other deduction.
 			</p>
 			<div class="scroll">
 				<table class="items">
 					<thead>
 						<tr>
-							<th scope="col">Confirmed condition</th>
+							<th scope="col">Condition</th>
 							<th scope="col">RP2350 evidence</th>
 							<th scope="col" class="n">Maximum</th>
 						</tr>
@@ -316,56 +155,97 @@ const v2Ranks = ranks(graded);
 				</table>
 			</div>
 			<p>
-				AI findings alone do not change the score. If a board check covers a finding, only the
-				check counts. For other findings, an engineer must confirm the issue before a ceiling
-				applies: {CEILINGS.nonfunctional.max} for fatal issues and {CEILINGS.newCopper.max} for major ones.
+				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A using IPC-2221.
+				It finds the coolest path from the charger to the battery connector and to the regulator.
+				The hottest trace on either path sets the points. A rise of {RISE_FULL_C} °C or less earns
+				full points, falling linearly to zero at {RISE_CAP_C} °C.
 			</p>
 			<p>
-				Averages give each task equal weight after averaging the attempts within it. A failure to
-				deliver scores zero, and infrastructure failures are rerun. Cost and time stay out of the score.
+				For USB, QSPI, microSD and crystal nets, a route is direct when its length is at most
+				{DETOUR_FACTOR} times the shortest tree joining its pads plus {DETOUR_ALLOWANCE_MM} mm.
+				Connectors count as at the edge within {EDGE_REACH_MM} mm. Board size earns full points at
+				the Feather RP2350's {FEATHER_MM.width} × {FEATHER_MM.height} mm area, falling to zero at
+				{ZERO_SIZE_FACTOR} times that area.
+			</p>
+			<p>
+				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
+				Repeated attempts get separate rows. Boards with the same displayed score share a rank. For
+				<a href="/">model and harness averages</a>, we average the pair's board scores within each
+				task, then average the tasks with equal weight. A failure to deliver scores zero, and
+				infrastructure failures are rerun.
 			</p>
 
-			<h3>RP2350 scores and ranks</h3>
+			<h3>RP2350 scores</h3>
 			<div class="scroll">
-				<table class="items compare">
+				<table class="items">
 					<thead>
 						<tr>
 							<th scope="col">Board</th>
-							<th scope="col" class="n">v1</th>
-							<th scope="col" class="n">v2</th>
-							<th scope="col">Confirmed ceiling</th>
-							<th scope="col">Pending AI findings</th>
+							<th scope="col" class="n">Earned</th>
+							<th scope="col">Ceiling</th>
+							<th scope="col" class="n">Score</th>
 						</tr>
 					</thead>
 					<tbody>
 						{
-							graded.map(({ run, score, cap, flagged }) => (
+							rp2350.map((run) => (
 								<tr>
 									<th scope="row">
-										<a href={`/runs/${run.id}#v2`}>{`${run.model.name} in ${run.harness.name}`}</a>
+										<a href={`/runs/${run.id}#score`}>{`${run.model.name} in ${run.harness.name}`}</a>
 									</th>
+									<td class="n">{points(run.grade.earned)}</td>
+									<td class="fraction">{capLabel(run.grade) ?? 'None'}</td>
 									<td class="n">
-										{points(run.metrics.score.total)} <span class="fraction">#{run.rank}</span>
+										<strong>{points(run.grade.score)}</strong>
 									</td>
-									<td class="n">
-										<strong>{points(score)}</strong> <span class="fraction">#{v2Ranks.get(run.id)}</span>
-									</td>
-									<td class="fraction">{cap ?? 'None'}</td>
-									<td class="fraction">{flagged ?? 'None'}</td>
 								</tr>
 							))
 						}
 					</tbody>
 				</table>
 			</div>
+		</section>
+
+		<section class="section">
+			<h2>Circuit gates</h2>
+			<p>Each gate is worth points, and a failed gate caps the score at {CEILINGS.newCopper.max}.</p>
+			<ul class="facts">
+				<li>
+					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
+				</li>
+				<li>
+					<strong>Crystal.</strong> Its load capacitors are within 25% of what its datasheet needs, with
+					3 pF of board capacitance.
+				</li>
+				<li>
+					<strong>Buttons.</strong> BOOT pulls QSPI_SS to ground through a switch, and RUN has its own
+					switch to ground.
+				</li>
+				<li>
+					<strong>Power path.</strong> The charger takes USB VBUS, charges the battery connector and
+					feeds the 3.3 V regulator.
+				</li>
+			</ul>
+		</section>
+
+		<section class="section">
+			<h2>Not in the score</h2>
+			<ul class="facts">
+				<li>
+					<strong>AI review.</strong> {judges.join(' and ')} lists layout and routing problems with their
+					parts, nets and evidence. The notes point to checks worth adding.
+				</li>
+				<li><strong>AI cost.</strong> The run's API cost at market prices, including subagents.</li>
+				<li><strong>Time.</strong> How long the agent was working.</li>
+				<li>
+					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,
+					without shipping. PCBWay makes at least 5 PCBs, so 1 board means 5 PCBs with 1 assembled.
+					Parts are priced at distributor list prices.
+				</li>
+			</ul>
 			<p>
-				Four boards stop at {CEILINGS.newCopper.max} because a power trace is too thin for the
-				charger current. A reversed TVS diode caps one board at {CEILINGS.nonfunctional.max}. Select a
-				board to see its checks.
-			</p>
-			<p>
-				Only the RP2350 task has a v2 check list. The other tasks have no submissions and no v2
-				check list yet.
+				The <a href={`${GITHUB}/tree/main/bench/tasks/rp2350-devboard/rubric.ts`}>RP2350 checks</a> have
+				every rule, and the <a href={`${GITHUB}/tree/main/bench`}>bench code</a> runs them.
 			</p>
 		</section>
 	</article>
@@ -418,44 +298,8 @@ const v2Ranks = ranks(graded);
 		text-align: right;
 	}
 
-	.items .group th {
-		padding-top: 1.25rem;
-		font-weight: 600;
-	}
-
 	.fraction {
 		color: var(--dim);
 		font-size: var(--step--1);
-	}
-
-	.swatch {
-		display: inline-block;
-		width: 0.75rem;
-		height: 0.75rem;
-		margin-right: 0.5rem;
-		border-radius: 2px;
-		background: var(--color);
-	}
-
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-		gap: 1.5rem 2.5rem;
-	}
-
-	.cards > div {
-		display: grid;
-		align-content: start;
-		gap: 0.5rem;
-		border-top: 3px solid var(--color);
-		padding-top: 0.75rem;
-	}
-
-	.cards h3 {
-		font-size: var(--step-1);
-	}
-
-	.cards p {
-		color: var(--dim);
 	}
 </style>

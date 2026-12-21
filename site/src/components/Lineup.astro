@@ -28,7 +28,7 @@ const { runs } = Astro.props;
 							<span class="harness">{run.harness.name}</span>
 							<span class="harness">{run.effort} reasoning, attempt {run.attempt}</span>
 						</span>
-					<span class="score">{points(run.metrics.score.total)}</span>
+					<span class="score">{points(run.grade.score)}</span>
 					</span>
 				</a>
 			</li>

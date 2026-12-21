@@ -3,7 +3,6 @@ import { ChildProcess } from 'effect/process';
 import { dirname, join, resolve, sep } from 'node:path';
 import { exec, run } from '../command.ts';
 import { Measurements, verify } from '../high-speed/verify.ts';
-import { ReviewJson } from '../judge/review.ts';
 import { fillPrompt, type Run } from '../runs.ts';
 import { qualify } from '../tasks/rp2350-devboard/qualification.ts';
 import { tasks } from './catalog.ts';
@@ -99,10 +98,7 @@ const Metrics = Schema.fromJsonString(
 			board: strings,
 			assembly: strings,
 			bomLines: Schema.Struct({ needingFixes: strings })
-		}),
-		review: Schema.optionalKey(
-			Schema.Struct({ judge: Schema.String.check(Schema.isPattern(/^[\w.-]+$/)) })
-		)
+		})
 	})
 );
 
@@ -115,24 +111,13 @@ const qualification = Effect.fn('qualification')(function* (directory: string) {
 	if (!(yield* fs.exists(path)))
 		return {
 			status: 'unverified',
-			reason: 'Supply a run directory with saved metrics.json and review findings.'
+			reason: 'Supply a run directory with saved metrics.json.'
 		} as const;
 
 	const metrics = yield* Schema.decodeUnknownEffect(Metrics)(yield* fs.readFileString(path));
-	const file = metrics.review && join(directory, 'review', `${metrics.review.judge}.json`);
+	const { status, checks } = qualify(metrics);
 
-	const findings =
-		file && (yield* fs.exists(file))
-			? yield* Schema.decodeUnknownEffect(ReviewJson)(yield* fs.readFileString(file))
-			: undefined;
-
-	const { status, checks } = qualify(metrics, findings);
-
-	return {
-		status: qualificationStatus[status],
-		checks,
-		judge: metrics.review?.judge
-	} as const;
+	return { status: qualificationStatus[status], checks } as const;
 });
 
 const LayoutReport = Schema.fromJsonString(

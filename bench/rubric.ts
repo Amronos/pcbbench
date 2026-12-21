@@ -28,8 +28,6 @@ export const CEILINGS = {
 
 type CeilingId = keyof typeof CEILINGS;
 
-const FLAG_CEILINGS = { fatal: 'nonfunctional', major: 'newCopper' } as const;
-
 export type Check = {
 	category: Category;
 	label: string;
@@ -41,17 +39,7 @@ export type Check = {
 
 export type Cap = { ceiling: CeilingId; reason: string };
 
-export type Finding = {
-	severity: 'minor' | keyof typeof FLAG_CEILINGS;
-	issue: string;
-	measuredBy?: string;
-};
-
-export function grade(
-	checks: ReadonlyArray<Check>,
-	caps: ReadonlyArray<Cap>,
-	findings: ReadonlyArray<Finding>
-) {
+export function grade(checks: ReadonlyArray<Check>, caps: ReadonlyArray<Cap>) {
 	const byCategory = Map.groupBy(checks, (check) => check.category);
 
 	const categories = CATEGORIES.map((category) => {
@@ -75,30 +63,8 @@ export function grade(
 		.at(0);
 
 	const ceiling = lowestCap?.max ?? 100;
-	const score = Math.min(earned, ceiling);
 
-	const flags = [];
-	const measured = [];
-
-	for (const { severity, issue, measuredBy } of findings) {
-		if (severity === 'minor') continue;
-
-		if (measuredBy) measured.push({ severity, issue, check: measuredBy });
-		else flags.push({ severity, issue, ceiling: FLAG_CEILINGS[severity] });
-	}
-
-	return {
-		categories,
-		earned,
-		ceiling,
-		caps,
-		lowestCap,
-		score,
-		flags,
-		measured,
-		status: flags.length ? 'pending' : 'final',
-		scoreIfConfirmed: Math.min(score, ...flags.map((flag) => CEILINGS[flag.ceiling].max))
-	} as const;
+	return { categories, earned, ceiling, caps, lowestCap, score: Math.min(earned, ceiling) };
 }
 
 export type Grade = ReturnType<typeof grade>;

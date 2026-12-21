@@ -23,14 +23,14 @@ const best = task.runs[0];
 		<p class="lede">{task.summary}</p>
 		{best && (
 			<p class="leader">
-				Top official score: <strong>{points(best.metrics.score.total)} of 100</strong> by{' '}
+				Top score: <strong>{points(best.grade.score)} of 100</strong> by{' '}
 				<a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a>.
 			</p>
 		)}
 		<p><strong>Starting point:</strong> {task.input}</p>
 		<p><strong>How we check the work:</strong> {task.acceptance}</p>
 		<nav aria-label="Task sections">
-			{best && <a href="#scores">Official scores ({task.runs.length})</a>}
+			{best && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
 			{isRp2350 && <a href="#reliability">Reliability</a>}
 			<a href="#brief">Prompt</a>
@@ -42,9 +42,9 @@ const best = task.runs[0];
 	{
 		best && (
 			<section class="page section" id="scores">
-				<h2>Official scores</h2>
+				<h2>Scores</h2>
 				<p class="lede">
-					Boards are shown to scale, ranked by archived score out of 100. Select a board for its
+					Boards are shown to scale, ranked by score out of 100. Select a board for its
 					score breakdown or <a href={`/?task=${task.id}`}>view the leaderboard</a>.
 				</p>
 				<Lineup runs={task.runs} />

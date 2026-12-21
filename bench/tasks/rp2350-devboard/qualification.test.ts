@@ -13,25 +13,16 @@ const clean = {
 
 test('an incomplete circuit check is unknown unless another check blocks the board', () => {
 	const partial = { ...clean, gates: {} };
-	expect(qualify(partial, []).status).toBe('unknown');
-	expect(qualify(partial, [{ severity: 'fatal' }]).status).toBe('blocked');
-	expect(qualify({ ...clean, features: {} }, []).status).toBe('unknown');
+	expect(qualify(partial).status).toBe('unknown');
+	expect(qualify({ ...partial, erc: { errors: 1 } }).status).toBe('blocked');
+	expect(qualify({ ...clean, features: {} }).status).toBe('unknown');
+	expect(qualify(clean).status).toBe('pass');
 });
 
-test('review severity matters even with no ordering fixes', () => {
-	expect(qualify(clean, undefined)).toMatchObject({
-		status: 'unknown',
-		checks: { review: 'unknown' }
-	});
-	expect(qualify(clean, []).status).toBe('pass');
-	expect(qualify(clean, [{ severity: 'minor' }]).status).toBe('pass');
-	expect(qualify(clean, [{ severity: 'major' }]).status).toBe('blocked');
-});
-
-test('an open or assembly substitution independently blocks a clean review', () => {
+test('an open or assembly substitution blocks an otherwise clean board', () => {
 	const drc = { errors: 0, unconnectedItems: 1 };
 	const needsFixes = { ...clean.needsFixes, assembly: ['U4 discontinued'] };
 
-	expect(qualify({ ...clean, drc }, []).status).toBe('blocked');
-	expect(qualify({ ...clean, needsFixes }, []).status).toBe('blocked');
+	expect(qualify({ ...clean, drc }).status).toBe('blocked');
+	expect(qualify({ ...clean, needsFixes }).status).toBe('blocked');
 });

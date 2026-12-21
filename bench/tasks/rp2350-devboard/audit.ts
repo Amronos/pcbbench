@@ -181,7 +181,7 @@ export function audit(board: Board, context: AuditContext) {
 			: [];
 	});
 
-	return { powerPaths, routes, connectors, reversedDiodes };
+	return { parts: board.parts.length, powerPaths, routes, connectors, reversedDiodes };
 }
 
 export type Audit = ReturnType<typeof audit>;

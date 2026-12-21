@@ -1,5 +1,4 @@
 ---
-import { MAJOR_COST, MINOR_COST, REVIEW_AREA_POINTS } from '@pcbbench/bench/scoring';
 import { MODELS } from '../data/catalog';
 import type { Run } from '../data/runs';
 
@@ -10,9 +9,9 @@ const { findings, notes } = run.review;
 const judge = MODELS[run.review.judge].name;
 
 const SEVERITIES = [
-	{ id: 'fatal', label: 'Fatal', cost: 'fails a gate' },
-	{ id: 'major', label: 'Major', cost: `costs its area ${MAJOR_COST} points` },
-	{ id: 'minor', label: 'Minor', cost: `costs its area ${MINOR_COST} point` }
+	{ id: 'fatal', label: 'Fatal' },
+	{ id: 'major', label: 'Major' },
+	{ id: 'minor', label: 'Minor' }
 ] as const;
 
 const AREAS = [
@@ -37,9 +36,8 @@ const severities = SEVERITIES.flatMap((severity) => {
 <div class="review">
 	<p class="lede">
 		{judge} reviewed an anonymous copy of the board and listed {findings.length}{' '}
-		{findings.length === 1 ? 'finding' : 'findings'}. Layout and routing each start at {
-			REVIEW_AREA_POINTS
-		} points.
+		{findings.length === 1 ? 'finding' : 'findings'}. The findings don't change the score. They
+		suggest new board checks.
 	</p>
 
 	{
@@ -48,7 +46,7 @@ const severities = SEVERITIES.flatMap((severity) => {
 				<h3>
 					{severity.label}{' '}
 					<span class="meta">
-						{severity.count} {severity.count === 1 ? 'finding' : 'findings'}, each {severity.cost}
+						{severity.count} {severity.count === 1 ? 'finding' : 'findings'}
 					</span>
 				</h3>
 				{severity.areas.map((area) => (

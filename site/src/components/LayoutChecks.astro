@@ -1,5 +1,5 @@
 ---
-import { FEATHER_MM } from '@pcbbench/bench/scoring';
+import { FEATHER_MM } from '@pcbbench/bench/rp2350/rubric';
 import { mm, percent } from '../data/format';
 import type { Run } from '../data/runs';
 import CheckHead from './CheckHead.astro';
@@ -22,7 +22,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 
 <div class="checks">
 	<section>
-		<CheckHead run={run} item="thermal" />
+		<CheckHead title="Thermal pads" />
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -54,7 +54,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="grounding" />
+		<CheckHead title="Grounding" />
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -90,7 +90,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="silkscreen" />
+		<CheckHead title="Silkscreen" />
 		<p>
 			{silkscreen.textsBelowMin} of {silkscreen.texts} texts are below PCBWay's {
 				silkscreen.minTextHeightMm
@@ -99,7 +99,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="boardSize" />
+		<CheckHead title="Board size" />
 		<p>
 			{width} × {height} mm, {Math.round(width * height)} mm². The Feather RP2350 is {
 				FEATHER_MM.width

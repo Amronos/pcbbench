@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import Mix from './Mix';
-import { isOfficialMix, ranks, weightedScore } from './score';
-import { defaultState, parseState, stateQuery, type Rubric, type State } from './state';
+import { ranks } from './score';
+import { DEFAULT_STATE, parseState, stateQuery, type State } from './state';
 import Table, { Averages } from './Table';
 
 export default function Leaderboard({ data }: { data: LeaderboardData }) {
-	const [state, setState] = useState(() => defaultState(data));
+	const [state, setState] = useState(DEFAULT_STATE);
 	const [loaded, setLoaded] = useState(false);
 	const [copied, setCopied] = useState(false);
-	const [panel, setPanel] = useState<'filters' | 'weights' | null>(null);
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const update = (change: Partial<State>) => setState((current) => ({ ...current, ...change }));
-	const officialWeights = defaultState(data).weights;
 	const task = data.tasks.find((option) => option.id === state.task);
 
 	// The server renders the defaults, so the URL is read once the page is live.
@@ -24,14 +22,14 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	useEffect(() => {
 		if (!loaded) return;
 
-		const query = stateQuery(state, data);
+		const query = stateQuery(state);
 
 		window.history.replaceState(
 			window.history.state,
 			'',
 			`${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
 		);
-	}, [state, loaded, data]);
+	}, [state, loaded]);
 
 	const inScope = data.entries.filter((entry) => !state.task || entry.task === state.task);
 	const harnessIds = new Set<string>(inScope.map((entry) => entry.harness));
@@ -43,28 +41,12 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 		(!state.harnesses.length || state.harnesses.includes(entry.harness)) &&
 		(!state.models.length || state.models.includes(entry.model));
 
-	const mixChanged = !isOfficialMix(state.weights, data.groups);
-	const v2 = state.rubric === 'v2';
-
-	const scored = v2
-		? inScope.flatMap((entry) => (entry.v2 ? [{ ...entry, score: entry.v2.score }] : []))
-		: inScope;
-
-	const rows = mixChanged
-		? scored.map((entry) => ({ ...entry, score: weightedScore(entry, data, state.weights) }))
-		: scored;
-
-	const shown = rows.filter(matches);
+	const shown = inScope.filter(matches);
 	const filterCount = state.models.length + state.harnesses.length;
 
 	function selectTask(id: string | null) {
-		setPanel(null);
-		setState({ ...defaultState(data), task: id, rubric: state.rubric });
-	}
-
-	function selectRubric(rubric: Rubric) {
-		if (panel === 'weights') setPanel(null);
-		update({ rubric, weights: officialWeights });
+		setFiltersOpen(false);
+		setState({ ...DEFAULT_STATE, task: id });
 	}
 
 	const toggle = (list: ReadonlyArray<string>, id: string) =>
@@ -98,31 +80,14 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 					))}
 				</div>
 				<div class={styles.toolbar}>
-					<div class={styles.rubrics} role="group" aria-label="Scoring rubric">
-						<button type="button" aria-pressed={!v2} onClick={() => selectRubric('v1')}>
-							v1 official
-						</button>
-						<button type="button" aria-pressed={v2} onClick={() => selectRubric('v2')}>
-							v2 preview
-						</button>
-					</div>
 					<button
 						type="button"
-						aria-expanded={panel === 'filters'}
-						onClick={() => setPanel(panel === 'filters' ? null : 'filters')}
+						aria-expanded={filtersOpen}
+						onClick={() => setFiltersOpen(!filtersOpen)}
 					>
 						Filters{filterCount > 0 && ` (${filterCount})`}
 					</button>
-					{task?.id === 'rp2350-devboard' && !v2 && (
-						<button
-							type="button"
-							aria-expanded={panel === 'weights'}
-							onClick={() => setPanel(panel === 'weights' ? null : 'weights')}
-						>
-							{mixChanged ? 'Custom weights' : 'Score weights'}
-						</button>
-					)}
-					{(filterCount > 0 || mixChanged) && (
+					{filterCount > 0 && (
 						<button type="button" onClick={() => selectTask(state.task)}>
 							Reset
 						</button>
@@ -134,7 +99,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 				</div>
 			</div>
 
-			{panel === 'filters' && (
+			{filtersOpen && (
 				<div class={styles.filters}>
 					{harnesses.length > 1 && (
 						<Chips
@@ -155,27 +120,15 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 				</div>
 			)}
 
-			{panel === 'weights' && (
-				<Mix
-					groups={data.groups}
-					weights={state.weights}
-					changed={mixChanged}
-					onChange={(weights) => update({ weights })}
-					onReset={() => update({ weights: officialWeights })}
-				/>
-			)}
-
 			{shown.length === 0 ? (
 				<p class={styles.empty}>No boards match these filters.</p>
 			) : !task ? (
-				<Averages data={data} entries={shown} rubric={state.rubric} />
+				<Averages data={data} entries={shown} />
 			) : (
 				<Table
 					data={data}
 					rows={shown}
-					rubric={state.rubric}
-					positions={ranks(rows)}
-					officialRanks={mixChanged || v2 ? ranks(inScope) : null}
+					positions={ranks(inScope)}
 					sort={state.sort}
 					descending={state.descending}
 					onSort={(sort, descending) => update({ sort, descending })}

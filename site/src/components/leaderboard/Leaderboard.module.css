@@ -254,29 +254,6 @@ summary.pair .identity strong::after {
 	border-color: currentColor;
 }
 
-.rubrics {
-	display: flex;
-}
-
-.toolbar .rubrics button {
-	border-radius: 0;
-}
-
-.toolbar .rubrics button:first-child {
-	border-radius: 6px 0 0 6px;
-}
-
-.toolbar .rubrics button:last-child {
-	margin-left: -1px;
-	border-radius: 0 6px 6px 0;
-}
-
-.toolbar .rubrics button[aria-pressed='true'] {
-	background: var(--ink);
-	border-color: var(--ink);
-	color: var(--canvas);
-}
-
 /* Filters */
 
 .filters {
@@ -314,64 +291,6 @@ summary.pair .identity strong::after {
 	background: var(--ink);
 	border-color: var(--ink);
 	color: var(--canvas);
-}
-
-/* Mix */
-
-.mixBody {
-	font-size: var(--step--1);
-	display: grid;
-	gap: 0.75rem;
-	padding-block: 0.75rem 0.5rem;
-}
-
-.mixHelp {
-	color: var(--dim);
-}
-
-.weights {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-	gap: 0.5rem 2rem;
-}
-
-.weights li {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	gap: 0 0.6rem;
-}
-
-.weights input {
-	grid-column: 1 / -1;
-	width: 100%;
-	min-width: 0;
-	margin: 0.2rem 0 0;
-	accent-color: var(--color);
-}
-
-.swatch {
-	display: inline-block;
-	width: 0.65rem;
-	height: 0.65rem;
-	border-radius: 2px;
-	background: var(--color);
-	margin-right: 0.45rem;
-}
-
-.share {
-	grid-row: 1;
-	grid-column: 2;
-	text-align: right;
-}
-
-.toolbar button:disabled {
-	cursor: default;
-	color: var(--dim);
-	opacity: 0.6;
 }
 
 .empty {
@@ -450,21 +369,6 @@ summary.pair .identity strong::after {
 	width: 2.5rem;
 	white-space: nowrap;
 	color: var(--dim);
-}
-
-.up,
-.down {
-	display: block;
-	font-size: 0.75rem;
-	line-height: 1;
-}
-
-.up {
-	color: var(--pass);
-}
-
-.down {
-	color: var(--fail);
 }
 
 .row[data-leader='true'] {
@@ -552,18 +456,9 @@ a.modelName::after {
 	background: var(--bcu);
 }
 
-.gate {
+.cap {
 	color: var(--fail);
 	font-size: 0.8125rem;
-}
-
-.flagged {
-	color: var(--warn);
-	font-size: 0.8125rem;
-}
-
-.identity small.flagged {
-	color: var(--warn);
 }
 
 .columnsNote {
@@ -641,8 +536,7 @@ a.modelName::after {
 		height: 0.5rem;
 	}
 
-	.gate,
-	.flagged {
+	.cap {
 		text-align: right;
 	}
 }

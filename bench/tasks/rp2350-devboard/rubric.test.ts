@@ -32,12 +32,13 @@ const clean: Evidence = {
 	deliverables: { readme: true, schematic: true },
 	suppliers: { lines: 40, linesWithValidNumber: 40 },
 	boardSizeMm: { width: 50, height: 20 },
-	score: { fractions: { models3d: 1, boardSize: 1 } }
+	missing3dModels: { count: 0 }
 };
 
 const route = { net: 'D', routedMm: 10, directMm: 9, vias: 0, direct: true };
 
 const cleanAudit: Audit = {
+	parts: 40,
 	powerPaths: [
 		{ path: 'battery', net: 'VBAT', to: 'J4', hottest: { riseC: 0, track: undefined } },
 		{ path: 'charger output', net: 'VSYS', to: 'U3', hottest: { riseC: 0, track: undefined } }
@@ -48,12 +49,12 @@ const cleanAudit: Audit = {
 };
 
 test('a board passing every check earns each category in full', () => {
-	const result = rubric(clean, cleanAudit, []);
+	const result = rubric(clean, cleanAudit);
 
 	expect(result.categories.map((category) => category.earned)).toEqual(
 		CATEGORIES.map((category) => category.points)
 	);
-	expect(result).toMatchObject({ score: 100, status: 'final' });
+	expect(result.score).toBe(100);
 });
 
 test('only routed buses with enough ground coverage earn points', () => {
@@ -63,7 +64,7 @@ test('only routed buses with enough ground coverage earn points', () => {
 		microSd: { mm: 0, groundedMm: 0 }
 	};
 
-	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit, []);
+	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit);
 
 	expect(result.score).toBeCloseTo(100 - 5 * (2 / 3));
 });
@@ -75,7 +76,7 @@ test('the lowest confirmed ceiling caps the score', () => {
 		board: ['3 DRC errors']
 	};
 
-	const capped = rubric({ ...clean, needsFixes }, cleanAudit, []);
+	const capped = rubric({ ...clean, needsFixes }, cleanAudit);
 
 	expect(capped).toMatchObject({ ceiling: 59, score: 59 });
 });
@@ -87,7 +88,7 @@ test('power points reach zero at the threshold, but only a higher rise caps the 
 			hottest: { riseC, track: undefined }
 		}));
 
-		return rubric(clean, { ...cleanAudit, powerPaths }, []);
+		return rubric(clean, { ...cleanAudit, powerPaths });
 	};
 
 	expect(atRise(RISE_CAP_C)).toMatchObject({ earned: 96, score: 96 });
@@ -97,19 +98,5 @@ test('power points reach zero at the threshold, but only a higher rise caps the 
 test('a reversed diode across a supply caps the board as nonfunctional', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 
-	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, [])).toMatchObject({ ceiling: 39 });
-});
-
-test('AI findings stay pending unless a check measures them', () => {
-	const finding = { area: 'routing', refs: [], nets: [] } as const;
-
-	const flagged = rubric(clean, cleanAudit, [
-		{ ...finding, severity: 'minor', issue: 'a' },
-		{ ...finding, severity: 'fatal', issue: 'b' },
-		{ ...finding, severity: 'major', issue: 'c', nets: ['/VSYS'] }
-	]);
-
-	expect(flagged).toMatchObject({ score: 100, status: 'pending', scoreIfConfirmed: 39 });
-	expect(flagged.flags).toHaveLength(1);
-	expect(flagged.measured).toMatchObject([{ issue: 'c' }]);
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes })).toMatchObject({ ceiling: 39 });
 });

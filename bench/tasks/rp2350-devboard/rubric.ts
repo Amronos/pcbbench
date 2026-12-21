@@ -1,7 +1,14 @@
-import { grade, type Cap, type Check, type Finding } from '../../rubric.ts';
-import { DRAIN_FULL_UA } from '../../scoring.ts';
+import { grade, type Cap, type Check } from '../../rubric.ts';
 import { EDGE_REACH_MM, POWER_PATH_AMPS, RISE_CAP_C, RISE_FULL_C, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
+
+// Battery current drawn by unswitched monitor dividers.
+export const DRAIN_MAX_UA = 5;
+
+// Adafruit's Feather RP2350 fits all of the brief but Wi-Fi and microSD. Board size earns full
+// points at its area, falling to none at ZERO_SIZE_FACTOR times it.
+export const FEATHER_MM = { width: 50.8, height: 22.8 };
+export const ZERO_SIZE_FACTOR = 5;
 
 const GROUNDED_SHARE = 0.9;
 
@@ -49,18 +56,8 @@ export type Evidence = {
 	deliverables: Record<string, boolean>;
 	suppliers: { lines: number; linesWithValidNumber: number };
 	boardSizeMm: { width: number; height: number };
-	score: { fractions: { models3d: number; boardSize: number } };
+	missing3dModels: { count: number };
 };
-
-export type ReviewFinding = Finding & {
-	area: 'layout' | 'routing' | 'other';
-	refs: readonly string[];
-	nets: readonly string[];
-};
-
-const POWER_CHECK = `Charger output and battery traces at ${POWER_PATH_AMPS} A`;
-const ROUTES_CHECK = 'Direct USB, QSPI, microSD and crystal routes';
-const DIODE_CHECK = 'Diodes across a supply';
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -76,7 +73,7 @@ const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, detail })
 const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
 	!tracks && !vias && !zoneFills.length && !pads.length;
 
-export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray<ReviewFinding>) {
+export function rubric(evidence: Evidence, audit: Audit) {
 	const { features, gates, erc, drc, needsFixes, design, layout, fab, suppliers } = evidence;
 	const { usb, decoupling, antennaKeepout } = design;
 	const { pads } = layout.thermal;
@@ -120,6 +117,13 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 	const farFromEdge = connectors.filter((connector) => connector.edgeMm > EDGE_REACH_MM);
 	const detours = routes.filter((route) => !route.direct);
 	const { width, height } = evidence.boardSizeMm;
+	const featherMm2 = FEATHER_MM.width * FEATHER_MM.height;
+
+	const sizeShare = clamp(
+		(ZERO_SIZE_FACTOR - (width * height) / featherMm2) / (ZERO_SIZE_FACTOR - 1)
+	);
+
+	const models3d = audit.parts ? 1 - evidence.missing3dModels.count / audit.parts : 0;
 
 	const traced = audit.powerPaths.flatMap(({ path, hottest }) =>
 		hottest ? [{ path, ...hottest }] : []
@@ -159,8 +163,8 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 			label: 'Battery monitor drain',
 			points: 3,
 			...yes(
-				drainMicroamps <= DRAIN_FULL_UA,
-				`${Math.round(drainMicroamps * 10) / 10} µA unswitched, ${DRAIN_FULL_UA} µA allowed`
+				drainMicroamps <= DRAIN_MAX_UA,
+				`${round(drainMicroamps)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
 			)
 		},
 		{
@@ -213,10 +217,15 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 			points: 1,
 			...counted(seriesResistors, 2, 'lines')
 		},
-		{ category: 'layout', label: POWER_CHECK, points: 4, ...powerCheck },
 		{
 			category: 'layout',
-			label: ROUTES_CHECK,
+			label: `Charger output and battery traces at ${POWER_PATH_AMPS} A`,
+			points: 4,
+			...powerCheck
+		},
+		{
+			category: 'layout',
+			label: 'Direct USB, QSPI, microSD and crystal routes',
 			points: 3,
 			share: routes.length ? 1 - detours.length / routes.length : 0,
 			detail: detours.length
@@ -268,7 +277,7 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 			category: 'manufacturing',
 			label: 'Board size, smaller is better',
 			points: 4,
-			share: evidence.score.fractions.boardSize,
+			share: sizeShare,
 			detail: `${round(width)} × ${round(height)} mm`
 		},
 		{
@@ -287,8 +296,8 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 			category: 'handoff',
 			label: '3D models',
 			points: 2,
-			share: evidence.score.fractions.models3d,
-			detail: `${Math.round(evidence.score.fractions.models3d * 100)}% of parts`
+			share: models3d,
+			detail: `${Math.round(models3d * 100)}% of parts`
 		},
 		{
 			category: 'handoff',
@@ -319,25 +328,5 @@ export function rubric(evidence: Evidence, audit: Audit, findings: ReadonlyArray
 		...orderFixes.map((reason): Cap => ({ ceiling: 'orderFix', reason }))
 	];
 
-	// Reviews name nets with or without their sheet path.
-	const netName = (net: string) => net.split('/').at(-1) ?? net;
-	const routeNets = new Set(routes.map((route) => netName(route.net)));
-	const powerNets = new Set(traced.length ? audit.powerPaths.map((path) => netName(path.net)) : []);
-	const diodeRefs = new Set(reversedDiodes.map((diode) => diode.ref));
-
-	const measuredBy = ({ area, nets, refs }: ReviewFinding) => {
-		if (area === 'other' && refs.some((ref) => diodeRefs.has(ref))) return DIODE_CHECK;
-
-		if (area !== 'routing') return undefined;
-
-		if (nets.some((net) => powerNets.has(netName(net)))) return POWER_CHECK;
-
-		return nets.some((net) => routeNets.has(netName(net))) ? ROUTES_CHECK : undefined;
-	};
-
-	return grade(
-		checks,
-		caps,
-		findings.map((finding) => ({ ...finding, measuredBy: measuredBy(finding) }))
-	);
+	return grade(checks, caps);
 }

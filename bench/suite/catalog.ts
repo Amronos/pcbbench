@@ -19,7 +19,7 @@ export const tasks = [
 		input:
 			'An empty workspace and a brief. Substitute the selected model and effort before delivery.',
 		acceptance:
-			'Check the submitted circuit, layout and order package. Review major findings separately from the weighted score. Hardware testing requires a separate bring-up record.'
+			'Check the submitted circuit, layout and order package. Hardware testing requires a separate bring-up record.'
 	},
 	{
 		...layout,

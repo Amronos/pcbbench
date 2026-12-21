@@ -1,28 +1,6 @@
-import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
-
-type Scoring = Pick<LeaderboardData, 'groups' | 'gatePenalty'>;
-
-// Weights are in the same order as `groups`.
-export type Weights = ReadonlyArray<number>;
-
 const sum = (values: ReadonlyArray<number>) => values.reduce((total, value) => total + value, 0);
 
 const mean = (values: ReadonlyArray<number>) => (values.length ? sum(values) / values.length : 0);
-
-export const isOfficialMix = (weights: Weights, groups: Scoring['groups']) =>
-	groups.every((group, index) => weights[index] === group.points);
-
-export function weightedScore(entry: LeaderboardEntry, scoring: Scoring, weights: Weights) {
-	const totalWeight = sum(weights);
-
-	const parts = scoring.groups.map((group, index) =>
-		totalWeight ? (weights[index] * entry.shares[group.id] * 100) / totalWeight : 0
-	);
-
-	const raw = sum(parts);
-
-	return entry.failedGates.length ? Math.max(0, raw - scoring.gatePenalty) : raw;
-}
 
 type Submission = { model: string; harness: string; task: string; score: number };
 

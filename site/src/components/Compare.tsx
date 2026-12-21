@@ -49,7 +49,7 @@ export default function Compare({ boards }: { boards: Board[] }) {
 				{pair.map((board, index) => (
 					<section key={index} class={styles.board}>
 						<label class={styles.picker}>
-							<strong aria-label={`Official score ${points(board.score)} out of 100`}>
+							<strong aria-label={`Score ${points(board.score)} out of 100`}>
 								{points(board.score)}
 								<small> / 100</small>
 							</strong>

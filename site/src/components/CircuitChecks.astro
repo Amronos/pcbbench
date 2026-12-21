@@ -29,7 +29,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 
 <div class="checks">
 	<section>
-		<CheckHead run={run} item="decoupling" />
+		<CheckHead title="Decoupling" />
 		<p>
 			{decoupling.pinsWithin} of {decoupling.powerPins} RP2350 power pins have a capacitor within {
 				decoupling.maxMm
@@ -71,7 +71,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead run={run} item="usbProtection" />
+		<CheckHead title="USB protection" />
 		<dl class="facts">
 			<div>
 				<dt>ESD parts on D+ and D−</dt>
@@ -123,7 +123,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead run={run} item="antennaKeepout" />
+		<CheckHead title="Antenna keepout" />
 		<p>
 			{
 				antennaKeepout.keepouts.length
@@ -167,7 +167,7 @@ const unswitchedMicroamps = battery.dividers.reduce(
 	</section>
 
 	<section>
-		<CheckHead run={run} item="batteryDrain" />
+		<CheckHead title="Battery drain" />
 		<p>
 			Unswitched dividers draw {Number(unswitchedMicroamps.toFixed(2))} µA from a full battery, even
 			when the board is off.{

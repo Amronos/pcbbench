@@ -1,31 +1,20 @@
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import { pairAverages } from './score';
-import { METRIC_KEYS, METRICS, descendingFirst, lookup, type Rubric, type SortKey } from './state';
+import { METRIC_KEYS, METRICS, descendingFirst, lookup, type SortKey } from './state';
 
-const reportUrl = (id: string, rubric: Rubric) => `/runs/${id}${rubric === 'v2' ? '#v2' : ''}`;
+const reportUrl = (id: string) => `/runs/${id}`;
 
 type Props = {
 	data: LeaderboardData;
 	rows: ReadonlyArray<LeaderboardEntry>;
-	rubric: Rubric;
 	positions: Map<string, number>;
-	officialRanks: Map<string, number> | null;
 	sort: SortKey;
 	descending: boolean;
 	onSort: (sort: SortKey, descending: boolean) => void;
 };
 
-export default function Table({
-	data,
-	rows,
-	rubric,
-	positions,
-	officialRanks,
-	sort,
-	descending,
-	onSort
-}: Props) {
+export default function Table({ data, rows, positions, sort, descending, onSort }: Props) {
 	const { harness, model } = lookup(data);
 	const attempts = rows.some((row) => row.attempt > 1);
 	const efforts = new Set(rows.map((row) => row.reasoning));
@@ -76,11 +65,7 @@ export default function Table({
 						</th>
 						{header('model', 'Model')}
 						{header('harness', 'Harness', styles.harnessCol)}
-						{header(
-							'score',
-							rubric === 'v2' ? 'v2 / 100' : officialRanks ? 'Custom / 100' : 'Score / 100',
-							styles.scoreCol
-						)}
+						{header('score', 'Score / 100', styles.scoreCol)}
 						{METRIC_KEYS.map((key) =>
 							header(key, METRICS[key].label, styles.num, METRICS[key].title)
 						)}
@@ -89,24 +74,12 @@ export default function Table({
 				<tbody>
 					{sorted.map((row) => {
 						const rank = positions.get(row.runId) ?? 0;
-						const move = (officialRanks?.get(row.runId) ?? rank) - rank;
 
 						return (
 							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>
-								<td class={styles.rank}>
-									{rank}
-									{move !== 0 && (
-										<span
-											class={move > 0 ? styles.up : styles.down}
-											title="Change from the official v1 rank"
-										>
-											{move > 0 ? '▲' : '▼'}
-											{Math.abs(move)}
-										</span>
-									)}
-								</td>
+								<td class={styles.rank}>{rank}</td>
 								<th scope="row" class={styles.who}>
-									<a class={styles.modelName} href={reportUrl(row.runId, rubric)}>
+									<a class={styles.modelName} href={reportUrl(row.runId)}>
 										<img src={row.thumbnail} alt="" width="72" height="48" />
 										{model(row.model)}
 										<span class="visually-hidden">
@@ -126,17 +99,7 @@ export default function Table({
 								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
 									<Score score={row.score} />
-									{rubric === 'v1' && row.failedGates.length > 0 && (
-										<div class={styles.gate}>
-											−{data.gatePenalty} {row.failedGates.join(', ')}
-										</div>
-									)}
-									{rubric === 'v2' && row.v2?.cap && (
-										<div class={styles.gate}>Capped at {row.v2.cap}</div>
-									)}
-									{rubric === 'v2' && row.v2?.flagged && (
-										<div class={styles.flagged}>AI review: {row.v2.flagged}</div>
-									)}
+									{row.cap && <div class={styles.cap}>Capped at {row.cap}</div>}
 								</td>
 								{METRIC_KEYS.map((key) => (
 									<td key={key} class={styles.num}>
@@ -150,27 +113,18 @@ export default function Table({
 			</table>
 			<p class={styles.columnsNote}>
 				{efforts.size === 1 && `All boards shown used ${rows[0].reasoning} reasoning. `}
-				<ScoringLink rubric={rubric} />
+				<a href="/method#score">How scoring works</a>
 			</p>
 		</div>
 	);
 }
 
-const ScoringLink = ({ rubric }: { rubric: Rubric }) =>
-	rubric === 'v2' ? (
-		<a href="/method#v2">How rubric v2 works</a>
-	) : (
-		<a href="/method#score">How scoring works</a>
-	);
-
 export function Averages({
 	data,
-	entries,
-	rubric
+	entries
 }: {
 	data: LeaderboardData;
 	entries: LeaderboardEntry[];
-	rubric: Rubric;
 }) {
 	const { harness, model } = lookup(data);
 	const pairs = pairAverages(entries).sort((a, b) => b.score - a.score);
@@ -186,7 +140,7 @@ export function Averages({
 				</span>
 				<span>Avg. / 100</span>
 			</div>
-			<ol aria-label={`Average ${rubric === 'v2' ? 'rubric v2' : 'official'} scores out of 100`}>
+			<ol aria-label="Average scores out of 100">
 				{pairs.map((pair) => {
 					const score = pair.score.toFixed(1);
 					const board = pair.boards[0];
@@ -199,9 +153,6 @@ export function Averages({
 								<span>
 									<strong>{model(pair.model)}</strong>
 									<span>{harness(pair.harness)}</span>
-									{rubric === 'v2' && pair.boards.some((entry) => entry.v2?.flagged) && (
-										<small class={styles.flagged}>Pending AI findings</small>
-									)}
 									{data.tasks.length > 1 && (
 										<small>
 											{pair.tasks} of {data.tasks.length} tasks
@@ -219,18 +170,14 @@ export function Averages({
 					return (
 						<li key={pair.key} data-leader={score === pairs[0].score.toFixed(1)}>
 							{single ? (
-								<a class={styles.pair} href={reportUrl(board.runId, rubric)}>
+								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}
 								</a>
 							) : (
 								<details>
 									<summary class={styles.pair}>{content}</summary>
 									{pair.boards.map((entry) => (
-										<a
-											class={styles.report}
-											key={entry.runId}
-											href={reportUrl(entry.runId, rubric)}
-										>
+										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
 											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.reasoning}{' '}
 											effort, attempt {entry.attempt}: {entry.score.toFixed(1)}
 										</a>

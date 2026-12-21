@@ -15,11 +15,10 @@
 	--in2: light-dark(#a35a14, #ce7d2c);
 	--silk: light-dark(#7b7350, #f2eda1);
 
-	--designReview: var(--fcu);
-	--circuitChecks: var(--bcu);
-	--layoutChecks: var(--in2);
-	--orderable: var(--in1);
-	--partsData: var(--silk);
+	--functional: var(--bcu);
+	--layout: var(--in2);
+	--manufacturing: var(--in1);
+	--handoff: var(--silk);
 
 	--pass: var(--in1);
 	--fail: var(--fcu);

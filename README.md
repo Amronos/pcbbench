@@ -38,7 +38,7 @@ Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned
 | 2    | Tool or input error                             |
 | 3    | Unverified, including outstanding manual checks |
 
-Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs. The adjustable RP2350 score is separate from the pre-order checks and does not apply across tasks.
+Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs. The RP2350 score is separate from the pre-order checks and does not apply across tasks.
 
 ## Inspect an attempt
 

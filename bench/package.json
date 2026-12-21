@@ -11,7 +11,6 @@
 		"./rp2350/audit": "./tasks/rp2350-devboard/audit.ts",
 		"./rp2350/rubric": "./tasks/rp2350-devboard/rubric.ts",
 		"./rubric": "./rubric.ts",
-		"./scoring": "./scoring.ts",
 		"./runs": "./runs.ts"
 	},
 	"scripts": {

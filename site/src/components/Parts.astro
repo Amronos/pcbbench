@@ -12,7 +12,7 @@ const drcTypes = Object.entries(drc.byType);
 
 <div class="checks">
 	<section>
-		<CheckHead run={run} item="models3d" />
+		<CheckHead title="3D models" />
 		<p>
 			{
 				missing3dModels.count
@@ -23,7 +23,7 @@ const drcTypes = Object.entries(drc.byType);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="supplierNumbers" />
+		<CheckHead title="Supplier part numbers" />
 		<p>
 			{suppliers.linesWithValidNumber} of {suppliers.lines} BOM lines have a valid supplier part number.
 		</p>

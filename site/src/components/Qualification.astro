@@ -7,17 +7,10 @@ const passed = submissions.filter(({ status }) => status === 'pass').length;
 const columns = [
 	['gates', 'Circuit gates'],
 	['rules', 'ERC / DRC'],
-	['order', 'Ordering'],
-	['review', 'AI review']
+	['order', 'Ordering']
 ] as const;
 
 const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
-
-function reviewLabel(fatal: number, major: number) {
-	const counts = [fatal && `${fatal} fatal`, major && `${major} major`];
-
-	return counts.filter(Boolean).join(', ');
-}
 ---
 
 <section class="page section" id="qualification">
@@ -37,19 +30,15 @@ function reviewLabel(fatal: number, major: number) {
 			</thead>
 			<tbody>
 				{
-					submissions.map(({ run, name, checks, major, fatal }) => (
+					submissions.map(({ run, name, checks }) => (
 						<tr>
 							<th scope="row">
 								<a href={`/runs/${run.id}`}>{name}</a>
 							</th>
-							<td><strong>{points(run.metrics.score.total)}</strong></td>
+							<td><strong>{points(run.grade.score)}</strong></td>
 							{columns.map(([anchor]) => (
 								<td class={checks[anchor]}>
-									<a href={`/runs/${run.id}#${anchor}`}>
-										{anchor === 'review' && checks.review === 'fail'
-											? reviewLabel(fatal, major)
-											: labels[checks[anchor]]}
-									</a>
+									<a href={`/runs/${run.id}#${anchor}`}>{labels[checks[anchor]]}</a>
 								</td>
 							))}
 						</tr>
@@ -60,8 +49,8 @@ function reviewLabel(fatal: number, major: number) {
 	</div>
 	<p class="lede">
 		A board must include every requested feature and pass all circuit checks. ERC and DRC must
-		show no errors or unconnected items. Any ordering fix, major or fatal AI finding, or unknown
-		result prevents a pass. An engineer still needs to review the board and test a prototype under load.
+		show no errors or unconnected items. Any ordering fix or unknown result prevents a pass. An
+		engineer still needs to review the board and test a prototype under load.
 	</p>
 </section>
 

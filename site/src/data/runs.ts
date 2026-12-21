@@ -5,7 +5,6 @@ import { decodeRunInfo, MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
-import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
@@ -21,8 +20,6 @@ const REPO = 'Amronos/pcbbench';
 export const GITHUB = `https://github.com/${REPO}`;
 
 const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
-
-const Findings = z.object({ minor: z.number(), major: z.number() });
 
 const GroundedNets = z.object({
 	nets: z.array(z.string()),
@@ -176,20 +173,11 @@ const Metrics = z.object({
 		}),
 		antennaKeepout: z.object({ module: z.string(), keepouts: z.array(Keepout) })
 	}),
-	review: z.object({
-		judge: z.enum(MODEL_IDS),
-		findings: z.object({ layout: Findings, routing: Findings, fatal: z.number() })
-	}),
+	review: z.object({ judge: z.enum(MODEL_IDS) }),
 	suppliers: z.object({
 		lines: z.number(),
 		linesWithValidNumber: z.number(),
 		validPercent: z.record(z.string(), z.number())
-	}),
-	score: z.object({
-		total: z.number(),
-		groups: z.record(z.enum(GROUPS), z.number()),
-		fractions: z.record(z.enum(ITEMS.map((item) => item.name)), z.number()),
-		failedGates: z.array(z.string())
 	})
 });
 
@@ -274,6 +262,9 @@ function judgeNotes(markdown: string) {
 }
 
 async function loadRun(run: (typeof RUNS)[number]) {
+	if (run.task !== 'rp2350-devboard')
+		throw new Error(`${run.task} has no checks to score ${run.id}`);
+
 	const dir = `runs/${run.id}`;
 	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
@@ -283,7 +274,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const renders = renderEntries[run.id];
 	const findings = ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`));
 	const boardPath = `${dir}/output/${info.board}`;
-	const board = run.task === 'rp2350-devboard' ? parseBoard(await readText(boardPath)) : null;
+	const board = parseBoard(await readText(boardPath));
 
 	return {
 		id: run.id,
@@ -306,7 +297,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		rubricV2: board ? rubric(metrics, audit(board, auditContext(metrics)), findings) : null,
+		grade: rubric(metrics, audit(board, auditContext(metrics))),
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),
@@ -334,13 +325,12 @@ export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number };
 
 // Ranked within their task.
 export const runs: Run[] = (await Promise.all(RUNS.map(loadRun)))
-	.toSorted((a, b) => b.metrics.score.total - a.metrics.score.total)
+	.toSorted((a, b) => b.grade.score - a.grade.score)
 	.map((run, _, all) => ({
 		...run,
 		rank:
-			all.filter(
-				(other) => other.task === run.task && other.metrics.score.total > run.metrics.score.total
-			).length + 1
+			all.filter((other) => other.task === run.task && other.grade.score > run.grade.score).length +
+			1
 	}));
 
 export const tasks = await Promise.all(
