@@ -17,7 +17,7 @@ The checker compares locked objects, including UUIDs. It ignores whitespace betw
 ## Acceptance
 
 1. Require preservation. The unchanged project passes this step by design.
-2. Verify a different regulator and package in the schematic, board, library and BOM delta. Reject a no-op, relabel or missing evidence. Check pin mapping, rail limits, startup, capacitor derating and thermal calculations against the cited datasheet. Review local routing, pad extents and extra files manually. The checker tests component origins and trace endpoints, not copper envelopes or electrical correctness.
+2. Verify a different regulator and package in the schematic, board, library and BOM delta. Reject a no-op, relabel or missing evidence. Use the manufacturer's datasheet to verify pin mapping, rail limits, automatic startup and stability with the effective input and output capacitances. Calculate worst-case junction temperature at 200 mA and 40 °C ambient. Review local routing, pad extents and extra files manually. The checker tests component origins and trace endpoints, not copper envelopes or electrical correctness.
 3. Independently refill and run ERC, DRC and schematic parity on disposable copies of both projects with the same KiCad version. Require no new violations, no opens or parity errors and no added exclusions. Record the tool version and findings. Do not count a tool failure as a pass.
 
 Record these three outcomes separately. This pilot has no leaderboard score or automatic model run.

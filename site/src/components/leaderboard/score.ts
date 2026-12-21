@@ -26,7 +26,7 @@ export function weightedScore(entry: LeaderboardEntry, scoring: Scoring, weights
 
 type Submission = { model: string; harness: string; task: string; score: number };
 
-export function pairAverages(entries: ReadonlyArray<Submission>) {
+export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
 	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
 	return [...pairs].map(([key, boards]) => {
@@ -35,6 +35,7 @@ export function pairAverages(entries: ReadonlyArray<Submission>) {
 
 		return {
 			key,
+			boards,
 			harness: boards[0].harness,
 			model: boards[0].model,
 			tasks: tasks.size,

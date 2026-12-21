@@ -80,25 +80,26 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 		</section>
 
 		<section class="section" id="score">
-			<h2>Score</h2>
+			<h2>Published RP2350 scores</h2>
 			<p>
 				Multiply each item's points by the fraction earned and add the results. Subtract
 				{GATE_PENALTY} points once if any score gate fails, including a fatal AI review finding.
 				The minimum is zero. A high score does not establish that the board works.
 			</p>
 			<p>
-				The <a href="/">leaderboard</a> ranks each submitted board within its task. Repeated attempts
+				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each submitted board within its task. Repeated attempts
 				get separate rows. Boards with the same displayed score share a rank. Cost and time do not affect rank.
 			</p>
 			<p>
-				For <a href="/?task=averages">model and harness averages</a>, we first average the pair's
+				For <a href="/">model and harness averages</a>, we first average the pair's
 				official board scores for each task, including all reasoning efforts. We then average those
 				task scores, giving each task equal weight. Tasks with no scored board for that pair do not count.
 			</p>
 			<p>
 				Under "Score weights", try the circuit-first preset. It gives circuit checks 35 points
 				instead of 20, taking five each from AI review, layout and parts data. The gate penalty
-				stays the same. This experiment changes only the leaderboard, never the archived scores.
+				stays the same. This experiment changes only the task view. The
+				<a href="#next">proposed rubric for future runs</a> is separate.
 			</p>
 			<div class="scroll">
 				<table class="items">
@@ -216,6 +217,38 @@ const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usual
 			<p>
 				The <a href={`${GITHUB}#readme`}>README</a> has every check's exact rules, and the{' '}
 				<a href={`${GITHUB}/tree/main/bench`}>bench code</a> runs them.
+			</p>
+		</section>
+		<section class="section" id="next">
+			<h2>Proposed scoring for future runs</h2>
+			<p>
+				This proposal does not change the seven published scores. Before running a task, publish
+				its checks, point values and pass criteria. Each check belongs to one category and earns
+				its points only when verified. Split partial credit into separate checks in advance.
+			</p>
+			<ol class="steps">
+				<li><strong>40 points for meeting the brief.</strong> Check the required functions and operating limits. For layout, verify the supplied circuit and fixed placements. For a revision, verify the requested change and preservation of unrelated circuits.</li>
+				<li><strong>30 points for electrical layout.</strong> Check current paths, voltage drop, heat, decoupling, signal routing and return paths where relevant.</li>
+				<li><strong>20 points for buildability.</strong> Check design rules, mechanical fit, assembly clearances and any required fabrication files against the board.</li>
+				<li><strong>10 points for handoff.</strong> Check that the editable files open independently and the requested documentation and part identifiers are accurate.</li>
+			</ol>
+			<p>
+				Add the points and apply the lowest applicable ceiling. A confirmed unsafe or fundamentally
+				nonfunctional design scores at most 39. A missing required function or major defect requiring
+				new copper scores at most 59. A manufacturing blocker fixable without changing copper scores
+				at most 79. Otherwise the ceiling is 100. There is no extra gate deduction.
+			</p>
+			<p>
+				An AI review can flag issues but cannot deduct points. Require a reproducible check or
+				independent engineering confirmation. A missing required deliverable fails its check.
+				Unresolved evidence or a broken evaluator leaves the result pending.
+			</p>
+			<p>
+				Rank submitted boards within the same task and rubric version. For each model and harness,
+				average the scheduled attempts within each task, then average those task means equally.
+				An agent that delivers no usable board earns zero for that attempt. Exclude infrastructure
+				failures and rerun them. Show coverage for partial averages and compare overall results only
+				across the same completed task set. Round once for display to one decimal place.
 			</p>
 		</section>
 	</article>

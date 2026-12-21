@@ -12,7 +12,9 @@ import Base from '../layouts/Base.astro';
 	<section class="page" id="scores">
 		<h1>PCB design leaderboard</h1>
 		<p>
-			Each board earns up to 100 points for its <a href="/tasks">design task</a>. Select a board to inspect its files and score.
+			Each <a href="/tasks">design task</a> counts equally toward the average.{' '}
+			{leaderboard.tasks.length === 1 && `Only the ${leaderboard.tasks[0].name} has published scores so far. `}
+			<a href="/method#score">How scoring works</a>
 		</p>
 		<Leaderboard client:load data={leaderboard} />
 		<aside>

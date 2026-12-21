@@ -41,7 +41,7 @@ export type State = {
 };
 
 export const defaultState = (data: LeaderboardData): State => ({
-	task: data.tasks[0].id,
+	task: null,
 	harnesses: [],
 	models: [],
 	weights: data.groups.map((group) => group.points),
@@ -90,10 +90,8 @@ export function parseState(search: string, data: LeaderboardData): State {
 	const sort = pick(SORT_KEYS, params.get('sort')) ?? defaults.sort;
 	const order = params.get('order');
 
-	const task =
-		params.get('task') === 'averages'
-			? null
-			: (data.tasks.find((option) => option.id === params.get('task'))?.id ?? defaults.task);
+	const requested = params.get('task') ?? (params.has('mix') ? 'rp2350-devboard' : null);
+	const task = data.tasks.find((option) => option.id === requested)?.id ?? null;
 
 	return {
 		task,
@@ -119,7 +117,7 @@ export function stateQuery(state: State, data: LeaderboardData) {
 	const defaults = defaultState(data);
 	const params = new URLSearchParams();
 
-	if (state.task !== defaults.task) params.set('task', state.task ?? 'averages');
+	if (state.task) params.set('task', state.task);
 
 	for (const harness of state.harnesses) params.append('harness', harness);
 

@@ -5,17 +5,34 @@ import { fillPrompt } from '../runs.ts';
 import { tasks } from './catalog.ts';
 import { check, layoutResult, prepare } from './workspace.ts';
 
-test('every task brief renders the subagent rule with the default effort', async () => {
+test('task briefs share the RP2350 closing instructions and render the default effort', async () => {
 	const program = Effect.gen(function* () {
 		const fs = yield* FileSystem.FileSystem;
+		const marker = 'Choose everything else yourself.';
+		const common = new Set<string>();
+		const designs = new Set<string>();
 
 		for (const task of tasks) {
 			const template = yield* fs.readFileString(`${import.meta.dir}/../../${task.prompt}`);
 			const prompt = fillPrompt(template, 'example');
+			expect(template).toContain(marker);
+			const closing = template.slice(template.indexOf(marker));
+			common.add(closing.replace(/^(?:- .+\n)+(?=- A `README\.md`)/m, ''));
+
+			if (task.mode === 'Design') {
+				designs.add(
+					template.slice(template.indexOf('in KiCad that PCBWay'), template.indexOf('\n')) + closing
+				);
+			} else {
+				expect(closing).not.toContain('fab/');
+			}
 
 			expect(prompt).toContain('`model` to example and `reasoning` to medium');
 			expect(prompt).not.toContain('{{');
 		}
+
+		expect(common.size).toBe(1);
+		expect(designs.size).toBe(1);
 	});
 
 	await Effect.runPromise(program.pipe(Effect.provide(BunServices.layer)));

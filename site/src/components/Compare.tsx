@@ -43,7 +43,7 @@ export default function Compare({ boards }: { boards: Board[] }) {
 						{name}
 					</button>
 				))}
-				<a href="/">All {boards.length} scores</a>
+				<a href="/?task=rp2350-devboard">All {boards.length} scores</a>
 			</div>
 			<div class={styles.pair}>
 				{pair.map((board, index) => (

@@ -153,46 +153,64 @@ export function Averages({
 	const pairs = pairAverages(entries).sort((a, b) => b.score - a.score);
 
 	return (
-		<div class={styles.tableWrap}>
-			<p class={styles.meta}>
-				Each scored task counts equally.{' '}
-				{data.tasks.length === 1 && `Only ${data.tasks[0].name} has scores so far.`}
-			</p>
-			<table class={styles.table}>
-				<thead>
-					<tr>
-						<th scope="col">Model</th>
-						<th scope="col" class={styles.harnessCol}>
-							Harness
-						</th>
-						<th scope="col">Tasks</th>
-						<th scope="col" class={styles.scoreCol}>
-							Average / 100
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{pairs.map((pair) => (
-						<tr key={pair.key}>
-							<th scope="row">
-								<strong>{model(pair.model)}</strong>
-								<span class={`${styles.meta} ${styles.harnessInline}`}>
-									{harness(pair.harness)}
-								</span>
-							</th>
-							<td class={styles.harnessCol}>{harness(pair.harness)}</td>
-							<td>{pair.tasks}</td>
-							<td>
-								<Score score={pair.score} />
-							</td>
-						</tr>
+		<div class={styles.averages}>
+			<div class={styles.scale} aria-hidden="true">
+				<span>Model and harness</span>
+				<span class={styles.ticks}>
+					{[0, 25, 50, 75, 100].map((tick) => (
+						<span key={tick}>{tick}</span>
 					))}
-				</tbody>
-			</table>
-			<p class={styles.columnsNote}>
-				We average official board scores within each task first. Tasks without a score for that pair
-				are excluded.
-			</p>
+				</span>
+				<span>Avg. / 100</span>
+			</div>
+			<ol aria-label="Average official scores out of 100">
+				{pairs.map((pair) => {
+					const score = pair.score.toFixed(1);
+					const board = pair.boards[0];
+					const single = pair.boards.length === 1;
+
+					const content = (
+						<>
+							<span class={styles.identity}>
+								<img src={board.thumbnail} width="88" height="54" alt="" />
+								<span>
+									<strong>{model(pair.model)}</strong>
+									<span>{harness(pair.harness)}</span>
+									{data.tasks.length > 1 && (
+										<small>
+											{pair.tasks} of {data.tasks.length} tasks
+										</small>
+									)}
+								</span>
+							</span>
+							<span class={styles.track} aria-hidden="true">
+								<span style={{ width: `${pair.score}%` }} />
+							</span>
+							<strong class={styles.average}>{score}</strong>
+						</>
+					);
+
+					return (
+						<li key={pair.key} data-leader={score === pairs[0].score.toFixed(1)}>
+							{single ? (
+								<a class={styles.pair} href={`/runs/${board.runId}`}>
+									{content}
+								</a>
+							) : (
+								<details>
+									<summary class={styles.pair}>{content}</summary>
+									{pair.boards.map((entry) => (
+										<a class={styles.report} key={entry.runId} href={`/runs/${entry.runId}`}>
+											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.reasoning}{' '}
+											effort, attempt {entry.attempt}: {entry.score.toFixed(1)}
+										</a>
+									))}
+								</details>
+							)}
+						</li>
+					);
+				})}
+			</ol>
 		</div>
 	);
 }

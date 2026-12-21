@@ -137,7 +137,7 @@ const facts = [
 			<h2>Score breakdown</h2>
 			<p class="lede">
 				The official score comes from this run's <a href={run.files.metrics}>archived metrics</a>.
-				Changing the weights on the <a href="/#scores">leaderboard</a> does not change it.
+				Changing the weights on the <a href={`/?task=${task.id}`}>leaderboard</a> does not change it.
 			</p>
 			<ScoreBreakdown run={run} />
 		</section>

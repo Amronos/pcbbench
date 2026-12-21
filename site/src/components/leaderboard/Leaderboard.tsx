@@ -71,47 +71,49 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 
 	return (
 		<div class={styles.leaderboard}>
-			<div class={styles.views} role="group" aria-label="Leaderboard view">
-				{data.tasks.map((option) => (
+			<div class={styles.controls}>
+				<div class={styles.views} role="group" aria-label="Leaderboard view">
+					<button type="button" aria-pressed={!task} onClick={() => selectTask(null)}>
+						Model + harness averages
+					</button>
+					{data.tasks.map((option) => (
+						<button
+							type="button"
+							key={option.id}
+							aria-pressed={option.id === state.task}
+							onClick={() => selectTask(option.id)}
+						>
+							{option.name}
+						</button>
+					))}
+				</div>
+				<div class={styles.toolbar}>
 					<button
 						type="button"
-						key={option.id}
-						aria-pressed={option.id === state.task}
-						onClick={() => selectTask(option.id)}
+						aria-expanded={panel === 'filters'}
+						onClick={() => setPanel(panel === 'filters' ? null : 'filters')}
 					>
-						{option.name}
+						Filters{filterCount > 0 && ` (${filterCount})`}
 					</button>
-				))}
-				<button type="button" aria-pressed={!task} onClick={() => selectTask(null)}>
-					Model + harness averages
-				</button>
-			</div>
-			<div class={styles.toolbar}>
-				<button
-					type="button"
-					aria-expanded={panel === 'filters'}
-					onClick={() => setPanel(panel === 'filters' ? null : 'filters')}
-				>
-					Filters{filterCount > 0 && ` (${filterCount})`}
-				</button>
-				{task?.id === 'rp2350-devboard' && (
-					<button
-						type="button"
-						aria-expanded={panel === 'weights'}
-						onClick={() => setPanel(panel === 'weights' ? null : 'weights')}
-					>
-						{mixChanged ? 'Custom weights' : 'Score weights'}
+					{task?.id === 'rp2350-devboard' && (
+						<button
+							type="button"
+							aria-expanded={panel === 'weights'}
+							onClick={() => setPanel(panel === 'weights' ? null : 'weights')}
+						>
+							{mixChanged ? 'Custom weights' : 'Score weights'}
+						</button>
+					)}
+					{(filterCount > 0 || mixChanged) && (
+						<button type="button" onClick={() => selectTask(state.task)}>
+							Reset
+						</button>
+					)}
+					<button type="button" onClick={copyLink}>
+						{copied ? 'Link copied' : 'Copy link'}
 					</button>
-				)}
-				{(filterCount > 0 || mixChanged) && (
-					<button type="button" onClick={() => selectTask(state.task)}>
-						Reset
-					</button>
-				)}
-				<button type="button" onClick={copyLink}>
-					{copied ? 'Link copied' : 'Copy link'}
-				</button>
-				{task?.id === 'rp2350-devboard' && <a href="/compare">Compare boards →</a>}
+					{task?.id === 'rp2350-devboard' && <a href="/compare">Compare boards →</a>}
+				</div>
 			</div>
 
 			{panel === 'filters' && (
