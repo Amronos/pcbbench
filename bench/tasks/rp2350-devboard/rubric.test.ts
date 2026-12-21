@@ -30,7 +30,7 @@ const clean: Evidence = {
 	placement: { wrongSide: [] },
 	deliverables: { readme: true, schematic: true },
 	suppliers: { lines: 40, linesWithValidNumber: 40 },
-	models3dShare: 1
+	score: { fractions: { models3d: 1 } }
 };
 
 test('a board passing every check earns each category in full', () => {
@@ -42,7 +42,17 @@ test('a board passing every check earns each category in full', () => {
 	expect(result).toMatchObject({ score: 100, status: 'final' });
 });
 
-test('the lowest confirmed ceiling caps the score and AI findings only flag one', () => {
+test('only routed buses with enough ground coverage earn points', () => {
+	const grounding = {
+		usb: { mm: 10, groundedMm: 9 },
+		qspi: { mm: 10, groundedMm: 8 },
+		microSd: { mm: 0, groundedMm: 0 }
+	};
+
+	expect(rubric({ ...clean, layout: { ...clean.layout, grounding } }, []).score).toBe(96);
+});
+
+test('the lowest confirmed ceiling caps the score', () => {
 	const needsFixes = {
 		...clean.needsFixes,
 		fabNotes: ['0.5 oz inner copper'],
@@ -52,12 +62,14 @@ test('the lowest confirmed ceiling caps the score and AI findings only flag one'
 	const capped = rubric({ ...clean, needsFixes }, []);
 
 	expect(capped).toMatchObject({ ceiling: 59, score: 59 });
+});
 
+test('AI findings leave the score pending until confirmed', () => {
 	const flagged = rubric(clean, [
 		{ severity: 'minor', issue: 'a' },
 		{ severity: 'fatal', issue: 'b' }
 	]);
 
-	expect(flagged).toMatchObject({ score: 100, status: 'pending', lowest: 39 });
+	expect(flagged).toMatchObject({ score: 100, status: 'pending', scoreIfConfirmed: 39 });
 	expect(flagged.flags).toHaveLength(1);
 });

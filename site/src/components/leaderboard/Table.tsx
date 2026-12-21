@@ -3,6 +3,8 @@ import styles from './Leaderboard.module.css';
 import { pairAverages } from './score';
 import { METRIC_KEYS, METRICS, descendingFirst, lookup, type Rubric, type SortKey } from './state';
 
+const reportUrl = (id: string, rubric: Rubric) => `/runs/${id}${rubric === 'v2' ? '#v2' : ''}`;
+
 type Props = {
 	data: LeaderboardData;
 	rows: ReadonlyArray<LeaderboardEntry>;
@@ -104,7 +106,7 @@ export default function Table({
 									)}
 								</td>
 								<th scope="row" class={styles.who}>
-									<a class={styles.modelName} href={`/runs/${row.runId}`}>
+									<a class={styles.modelName} href={reportUrl(row.runId, rubric)}>
 										<img src={row.thumbnail} alt="" width="72" height="48" />
 										{model(row.model)}
 										<span class="visually-hidden">
@@ -129,7 +131,12 @@ export default function Table({
 											−{data.gatePenalty} {row.failedGates.join(', ')}
 										</div>
 									)}
-									{rubric === 'v2' && <V2Notes v2={row.v2} />}
+									{rubric === 'v2' && row.v2?.cap && (
+										<div class={styles.gate}>Capped at {row.v2.cap}</div>
+									)}
+									{rubric === 'v2' && row.v2?.flagged && (
+										<div class={styles.flagged}>AI review: {row.v2.flagged}</div>
+									)}
 								</td>
 								{METRIC_KEYS.map((key) => (
 									<td key={key} class={styles.num}>
@@ -155,17 +162,6 @@ const ScoringLink = ({ rubric }: { rubric: Rubric }) =>
 	) : (
 		<a href="/method#score">How scoring works</a>
 	);
-
-function V2Notes({ v2 }: { v2: LeaderboardEntry['v2'] }) {
-	if (!v2) return null;
-
-	return (
-		<>
-			{v2.cap && <div class={styles.gate}>{v2.cap}</div>}
-			{v2.flagged && <div class={styles.flagged}>{v2.flagged}</div>}
-		</>
-	);
-}
 
 export function Averages({
 	data,
@@ -223,14 +219,18 @@ export function Averages({
 					return (
 						<li key={pair.key} data-leader={score === pairs[0].score.toFixed(1)}>
 							{single ? (
-								<a class={styles.pair} href={`/runs/${board.runId}`}>
+								<a class={styles.pair} href={reportUrl(board.runId, rubric)}>
 									{content}
 								</a>
 							) : (
 								<details>
 									<summary class={styles.pair}>{content}</summary>
 									{pair.boards.map((entry) => (
-										<a class={styles.report} key={entry.runId} href={`/runs/${entry.runId}`}>
+										<a
+											class={styles.report}
+											key={entry.runId}
+											href={reportUrl(entry.runId, rubric)}
+										>
 											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.reasoning}{' '}
 											effort, attempt {entry.attempt}: {entry.score.toFixed(1)}
 										</a>

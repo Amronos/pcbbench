@@ -1,4 +1,5 @@
 import { FEATURE_LABELS, GATE_LABELS } from '@pcbbench/bench/rp2350';
+import type { Grade } from '@pcbbench/bench/rubric';
 import {
 	BOM_LINE_FIX_COST,
 	DRAIN_FULL_UA,
@@ -14,7 +15,20 @@ import {
 	type Group,
 	type Item
 } from '@pcbbench/bench/scoring';
+import { points } from './format';
 import type { Run } from './runs';
+
+export function rubricV2Summary(grade: Grade) {
+	const fatal = grade.flags.filter((flag) => flag.severity === 'fatal').length;
+	const major = grade.flags.length - fatal;
+	const counts = [fatal && `${fatal} fatal`, major && `${major} major`].filter(Boolean).join(', ');
+
+	return {
+		score: grade.score,
+		cap: grade.lowestCap && `${grade.ceiling}: ${grade.lowestCap.short}`,
+		flagged: counts ? `${counts} pending, ${points(grade.scoreIfConfirmed)} if confirmed` : null
+	};
+}
 
 export const GROUP_LABELS: Record<Group, string> = {
 	designReview: 'Design review',

@@ -1,7 +1,3 @@
-// Rubric v2: a board earns each check's points only for what a reproducible check verified, then
-// the lowest confirmed ceiling caps the total. AI findings only flag a possible lower ceiling.
-export const RUBRIC_VERSION = 2;
-
 export const CATEGORIES = [
 	{ id: 'functional', label: 'Functional correctness', points: 40 },
 	{ id: 'layout', label: 'Electrical layout quality', points: 30 },
@@ -30,12 +26,9 @@ export const CEILINGS = {
 	}
 } as const;
 
-export type CeilingId = keyof typeof CEILINGS;
+type CeilingId = keyof typeof CEILINGS;
 
-const FLAG_CEILINGS = { fatal: 'nonfunctional', major: 'newCopper' } as const satisfies Record<
-	string,
-	CeilingId
->;
+const FLAG_CEILINGS = { fatal: 'nonfunctional', major: 'newCopper' } as const;
 
 export type Check = {
 	category: Category;
@@ -48,51 +41,52 @@ export type Check = {
 
 export type Cap = { ceiling: CeilingId; reason: string };
 
-export type Finding = { severity: 'minor' | 'major' | 'fatal'; issue: string };
-
-const sum = (values: ReadonlyArray<number>) => values.reduce((total, value) => total + value, 0);
-
-const earnedIn = (checks: ReadonlyArray<Check>) =>
-	sum(checks.map((check) => check.points * check.share));
+export type Finding = { severity: 'minor' | keyof typeof FLAG_CEILINGS; issue: string };
 
 export function grade(
 	checks: ReadonlyArray<Check>,
 	caps: ReadonlyArray<Cap>,
 	findings: ReadonlyArray<Finding>
 ) {
-	const earned = earnedIn(checks);
-	const ceiling = Math.min(100, ...caps.map((cap) => CEILINGS[cap.ceiling].max));
+	const byCategory = Map.groupBy(checks, (check) => check.category);
+
+	const categories = CATEGORIES.map((category) => {
+		const items = (byCategory.get(category.id) ?? []).map((check) => ({
+			...check,
+			earned: check.points * check.share
+		}));
+
+		return {
+			...category,
+			checks: items,
+			earned: items.reduce((total, item) => total + item.earned, 0)
+		};
+	});
+
+	const earned = categories.reduce((total, category) => total + category.earned, 0);
+
+	const lowestCap = caps
+		.map((cap) => CEILINGS[cap.ceiling])
+		.sort((a, b) => a.max - b.max)
+		.at(0);
+
+	const ceiling = lowestCap?.max ?? 100;
 	const score = Math.min(earned, ceiling);
 
 	const flags = findings.flatMap(({ severity, issue }) =>
 		severity === 'minor' ? [] : [{ severity, issue, ceiling: FLAG_CEILINGS[severity] }]
 	);
 
-	const flagCount = (['fatal', 'major'] as const)
-		.flatMap((severity) => {
-			const count = flags.filter((flag) => flag.severity === severity).length;
-
-			return count ? [`${count} ${severity}`] : [];
-		})
-		.join(', ');
-
 	return {
-		version: RUBRIC_VERSION,
-		checks,
-		categories: CATEGORIES.map((category) => ({
-			...category,
-			earned: earnedIn(checks.filter((check) => check.category === category.id))
-		})),
+		categories,
 		earned,
 		ceiling,
 		caps,
-		lowestCap: caps.toSorted((a, b) => CEILINGS[a.ceiling].max - CEILINGS[b.ceiling].max).at(0),
+		lowestCap,
 		score,
 		flags,
-		flagCount,
 		status: flags.length ? 'pending' : 'final',
-		// The score if every flagged finding were confirmed.
-		lowest: Math.min(score, ...flags.map((flag) => CEILINGS[flag.ceiling].max))
+		scoreIfConfirmed: Math.min(score, ...flags.map((flag) => CEILINGS[flag.ceiling].max))
 	} as const;
 }
 

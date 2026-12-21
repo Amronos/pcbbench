@@ -2,8 +2,7 @@ import { grade, type Cap, type Check, type Finding } from '../../rubric.ts';
 import { DRAIN_FULL_UA } from '../../scoring.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
-// A high-speed bus counts as referenced when this share of its track length runs over ground.
-export const GROUNDED_SHARE = 0.9;
+const GROUNDED_SHARE = 0.9;
 
 const GROUNDED_BUSES = [
 	['usb', 'USB'],
@@ -48,8 +47,7 @@ export type Evidence = {
 	placement: Record<string, readonly unknown[]>;
 	deliverables: Record<string, boolean>;
 	suppliers: { lines: number; linesWithValidNumber: number };
-	// The share of placed parts with a 3D model, which bench/score.ts measures.
-	models3dShare: number;
+	score: { fractions: { models3d: number } };
 };
 
 const counted = (passed: number, of: number, noun: string) => ({
@@ -69,13 +67,24 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 	const { keepouts } = antennaKeepout;
 	const { silkscreen } = layout;
 	const bomLines = needsFixes.bomLines;
-	const found = [...FEATURE_LABELS.keys()].filter((name) => features[name]?.status === 'found');
-	const missing = [...FEATURE_LABELS].filter(([name]) => !found.includes(name));
-	const failedGates = [...GATE_LABELS].filter(([name]) => !gates[name]?.pass);
+	const missing = [...FEATURE_LABELS].filter(([name]) => features[name]?.status !== 'found');
 
-	const groundedBuses = GROUNDED_BUSES.filter(
-		([bus]) => layout.grounding[bus].groundedMm >= GROUNDED_SHARE * layout.grounding[bus].mm
-	);
+	const gateChecks = [...GATE_LABELS].map(([name, label]) => {
+		const pass = gates[name]?.pass === true;
+
+		return {
+			category: 'functional' as const,
+			label,
+			points: 4,
+			...yes(pass, pass ? 'wired as required' : 'failed')
+		};
+	});
+
+	const groundedBuses = GROUNDED_BUSES.filter(([bus]) => {
+		const { mm, groundedMm } = layout.grounding[bus];
+
+		return mm > 0 && groundedMm >= GROUNDED_SHARE * mm;
+	});
 
 	const drainMicroamps = design.battery.dividers
 		.filter((divider) => !divider.switchedBy)
@@ -96,14 +105,9 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 			category: 'functional',
 			label: 'Required features in the circuit',
 			points: 20,
-			...counted(found.length, FEATURE_LABELS.size, 'features')
+			...counted(FEATURE_LABELS.size - missing.length, FEATURE_LABELS.size, 'features')
 		},
-		...[...GATE_LABELS].map(([name, label]) => ({
-			category: 'functional' as const,
-			label,
-			points: 4,
-			...yes(gates[name]?.pass === true, gates[name]?.pass ? 'wired as required' : 'failed')
-		})),
+		...gateChecks,
 		{
 			category: 'functional',
 			label: 'USB ESD protection',
@@ -139,9 +143,9 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 		},
 		{
 			category: 'layout',
-			label: `Buses with ${GROUNDED_SHARE * 100}% of their length over ground`,
+			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
 			points: 6,
-			...counted(groundedBuses.length, GROUNDED_BUSES.length, 'buses'),
+			share: groundedBuses.length / GROUNDED_BUSES.length,
 			detail: groundedBuses.map(([, label]) => label).join(', ') || 'none'
 		},
 		{
@@ -210,8 +214,8 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 			category: 'handoff',
 			label: '3D models',
 			points: 2,
-			share: evidence.models3dShare,
-			detail: `${Math.round(evidence.models3dShare * 100)}% of parts`
+			share: evidence.score.fractions.models3d,
+			detail: `${Math.round(evidence.score.fractions.models3d * 100)}% of parts`
 		},
 		{
 			category: 'handoff',
@@ -221,17 +225,17 @@ export function rubric(evidence: Evidence, findings: ReadonlyArray<Finding>) {
 		}
 	];
 
+	const boardFixes = [
+		...missing.map(([, label]) => `Missing ${label}`),
+		...gateChecks.flatMap((check) => (check.share ? [] : [`${check.label} failed`])),
+		...needsFixes.board
+	];
+
+	const orderFixes = [...needsFixes.fabNotes, ...needsFixes.assembly];
+
 	const caps: Cap[] = [
-		...missing.map(([, label]) => ({ ceiling: 'newCopper' as const, reason: `Missing ${label}` })),
-		...failedGates.map(([, label]) => ({
-			ceiling: 'newCopper' as const,
-			reason: `${label} failed`
-		})),
-		...needsFixes.board.map((reason) => ({ ceiling: 'newCopper' as const, reason })),
-		...[...needsFixes.fabNotes, ...needsFixes.assembly].map((reason) => ({
-			ceiling: 'orderFix' as const,
-			reason
-		}))
+		...boardFixes.map((reason): Cap => ({ ceiling: 'newCopper', reason })),
+		...orderFixes.map((reason): Cap => ({ ceiling: 'orderFix', reason }))
 	];
 
 	return grade(checks, caps, findings);

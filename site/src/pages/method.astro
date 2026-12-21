@@ -11,8 +11,8 @@ import { ranks } from '../components/leaderboard/score';
 import Base from '../layouts/Base.astro';
 import { MODELS } from '../data/catalog';
 import { points } from '../data/format';
-import { GITHUB, runs, tasks } from '../data/runs';
-import { GROUP_LABELS, ITEM_LABELS } from '../data/scoring';
+import { GITHUB, runs } from '../data/runs';
+import { GROUP_LABELS, ITEM_LABELS, rubricV2Summary } from '../data/scoring';
 
 const judges = [...new Set(runs.map((run) => MODELS[run.review.judge].name))];
 const usualLimit = Math.min(...Object.values(COST_LIMIT_USD));
@@ -38,10 +38,12 @@ const CEILING_ROWS = [
 	{ ...CEILINGS.orderFix, evidence: 'Fab note or BOM changes needed before ordering' }
 ];
 
-const graded = runs.flatMap((run) => (run.rubricV2 ? [{ run, grade: run.rubricV2 }] : []));
-const pending = graded.filter(({ grade }) => grade.status === 'pending');
-const v1Ranks = ranks(graded.map(({ run }) => ({ runId: run.id, score: run.metrics.score.total })));
-const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: grade.score })));
+const graded = runs.flatMap((run) =>
+	run.rubricV2 ? [{ run, runId: run.id, ...rubricV2Summary(run.rubricV2) }] : []
+);
+
+const pending = graded.filter((row) => row.flagged);
+const v2Ranks = ranks(graded);
 ---
 
 <Base
@@ -249,10 +251,9 @@ const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: gr
 		<section class="section" id="v2">
 			<h2>Rubric v2 preview</h2>
 			<p>
-				Rubric v2 rescores the same seven RP2350 boards at build time from their archived metrics.
-				It does not rewrite any metrics file, and the official score stays the v1 score. v2 is not the
-				headline yet because {pending.length} of {graded.length} boards have AI findings that nobody has
-				confirmed, so their v2 results are pending.
+				The official scores use v1. This preview applies v2 to the archived RP2350 measurements.
+				It stays a preview while AI findings on {pending.length} of {graded.length} boards are
+				unconfirmed, since confirming them could lower those scores.
 			</p>
 			<ol class="steps">
 				{
@@ -265,9 +266,9 @@ const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: gr
 				}
 			</ol>
 			<p>
-				Each check earns its points only when a reproducible check verified it. Partial credit comes
-				from checks split into sub-checks, such as one per RP2350 power pin. Add the points, then apply
-				the lowest confirmed ceiling. There is no other deduction.
+				Boards earn points for passing reproducible checks. Some checks award partial credit. For
+				example, decoupling earns points in proportion to the number of power pins with a nearby
+				capacitor. The lowest confirmed ceiling limits the total.
 			</p>
 			<div class="scroll">
 				<table class="items">
@@ -292,14 +293,15 @@ const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: gr
 				</table>
 			</div>
 			<p>
-				An AI review can flag issues but cannot deduct points. A fatal finding would cap a board at 39
-				and a major one at 59, but only after a reproducible check or an engineer confirms it. Until
-				then the board shows the score it could fall to. Averages give each task equal weight after
-				averaging the attempts within it. A failure to deliver scores zero, and infrastructure failures
-				are rerun. Cost and time stay out of the score.
+				AI findings alone do not change the score. If an engineer or a reproducible check confirms
+				a finding, a fatal issue caps the score at {CEILINGS.nonfunctional.max} and a major issue at {CEILINGS.newCopper.max}.
+			</p>
+			<p>
+				Averages give each task equal weight after averaging the attempts within it. A failure to
+				deliver scores zero, and infrastructure failures are rerun. Cost and time stay out of the score.
 			</p>
 
-			<h3>v1 against v2 on the seven RP2350 boards</h3>
+			<h3>RP2350 scores and ranks</h3>
 			<div class="scroll">
 				<table class="items compare">
 					<thead>
@@ -313,23 +315,19 @@ const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: gr
 					</thead>
 					<tbody>
 						{
-							graded.map(({ run, grade }) => (
+							graded.map(({ run, score, cap, flagged }) => (
 								<tr>
 									<th scope="row">
 										<a href={`/runs/${run.id}#v2`}>{`${run.model.name} in ${run.harness.name}`}</a>
 									</th>
 									<td class="n">
-										{points(run.metrics.score.total)} <span class="fraction">#{v1Ranks.get(run.id)}</span>
+										{points(run.metrics.score.total)} <span class="fraction">#{run.rank}</span>
 									</td>
 									<td class="n">
-										<strong>{points(grade.score)}</strong> <span class="fraction">#{v2Ranks.get(run.id)}</span>
+										<strong>{points(score)}</strong> <span class="fraction">#{v2Ranks.get(run.id)}</span>
 									</td>
-								<td class="fraction">
-									{grade.lowestCap ? `${grade.ceiling}: ${CEILINGS[grade.lowestCap.ceiling].short}` : 'None'}
-								</td>
-								<td class="fraction">
-									{grade.flags.length ? `${grade.flagCount}, could fall to ${points(grade.lowest)}` : 'None'}
-								</td>
+									<td class="fraction">{cap ?? 'None'}</td>
+									<td class="fraction">{flagged ?? 'None'}</td>
 								</tr>
 							))
 						}
@@ -337,13 +335,13 @@ const v2Ranks = ranks(graded.map(({ run, grade }) => ({ runId: run.id, score: gr
 				</table>
 			</div>
 			<p>
-				v2 drops board size, since the brief does not ask for a small board. It also stops subtracting
-				AI review findings, which moves the two boards with an unconfirmed fatal finding up. Board
-				rework found by DRC or a footprint change caps two boards at 59. Each run page lists its v2 checks.
+				The RP2350 brief sets no size target, so v2 drops board size. Both boards with unconfirmed
+				fatal findings move up. Two others need board changes: one has DRC errors and the other
+				needs a different footprint. Select a board to see its checks.
 			</p>
 			<p>
-				Only the RP2350 task has a v2 check list. The {tasks.length - 1} other tasks have no submissions
-				and no v2 check list yet.
+				Only the RP2350 task has a v2 check list. The other tasks have no submissions and no v2
+				check list yet.
 			</p>
 		</section>
 	</article>

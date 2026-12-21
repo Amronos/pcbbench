@@ -302,11 +302,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		// Only the RP2350 task has a v2 check list so far.
-		rubricV2:
-			run.task === 'rp2350-devboard'
-				? rubric({ ...metrics, models3dShare: metrics.score.fractions.models3d }, findings)
-				: null,
+		rubricV2: run.task === 'rp2350-devboard' ? rubric(metrics, findings) : null,
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

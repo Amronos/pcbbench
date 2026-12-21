@@ -1,25 +1,9 @@
-import { CEILINGS } from '@pcbbench/bench/rubric';
 import { GATE_PENALTY, GROUPS, groupPoints } from '@pcbbench/bench/scoring';
 import { getImage } from 'astro:assets';
 import { weightedScore } from '../components/leaderboard/score';
 import { HARNESSES, MODELS } from './catalog';
-import { points } from './format';
-import { runs, tasks, type Run } from './runs';
-import { GROUP_LABELS, failedGateLabel, groupShares } from './scoring';
-
-function rubricV2Summary(grade: Run['rubricV2']) {
-	if (!grade) return null;
-
-	return {
-		score: grade.score,
-		cap:
-			grade.lowestCap && `Capped at ${grade.ceiling}: ${CEILINGS[grade.lowestCap.ceiling].short}`,
-		flagged:
-			grade.status === 'pending'
-				? `${grade.flagCount} AI findings pending · ${points(grade.lowest)} if confirmed`
-				: null
-	};
-}
+import { runs, tasks } from './runs';
+import { GROUP_LABELS, failedGateLabel, groupShares, rubricV2Summary } from './scoring';
 
 // Everything the leaderboard island needs, small enough to serialise into the page.
 export const leaderboard = {
@@ -35,7 +19,7 @@ export const leaderboard = {
 			shares: groupShares(run),
 			failedGates: run.metrics.score.failedGates.map(failedGateLabel),
 			score: run.metrics.score.total,
-			v2: rubricV2Summary(run.rubricV2),
+			v2: run.rubricV2 && rubricV2Summary(run.rubricV2),
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes
 		}))

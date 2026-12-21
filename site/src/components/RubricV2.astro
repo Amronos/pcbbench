@@ -1,9 +1,8 @@
 ---
-import { CEILINGS } from '@pcbbench/bench/rubric';
+import { CEILINGS, type Grade } from '@pcbbench/bench/rubric';
 import { points } from '../data/format';
-import type { Run } from '../data/runs';
 
-type Props = { grade: NonNullable<Run['rubricV2']> };
+type Props = { grade: Grade };
 
 const { grade } = Astro.props;
 ---
@@ -26,16 +25,14 @@ const { grade } = Astro.props;
 							{points(category.earned)} <span class="dim">of {category.points}</span>
 						</td>
 					</tr>
-					{grade.checks
-						.filter((check) => check.category === category.id)
-						.map((check) => (
+					{category.checks.map((check) => (
 							<tr>
 								<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
 									{check.label}
 								</th>
 								<td>{check.detail}</td>
 								<td class="n">
-									{points(check.points * check.share)} <span class="dim">of {check.points}</span>
+									{points(check.earned)} <span class="dim">of {check.points}</span>
 								</td>
 							</tr>
 						))}
@@ -54,7 +51,7 @@ const { grade } = Astro.props;
 				<td class="n">{grade.ceiling}</td>
 			</tr>
 			<tr>
-				<th scope="row" colspan="2">Rubric v2 score, the lower of the two</th>
+				<th scope="row" colspan="2">Rubric v2 score</th>
 				<td class="n">{points(grade.score)}</td>
 			</tr>
 		</tfoot>
@@ -80,11 +77,10 @@ const { grade } = Astro.props;
 {
 	grade.flags.length > 0 && (
 		<>
-			<h3>Flagged, pending confirmation</h3>
+			<h3>Pending AI findings</h3>
 			<p>
-				These AI findings do not change the score. Each would cap it at the value shown if a
-				reproducible check or an engineer confirms it. Until then the result is pending and could fall
-				to {points(grade.lowest)}.
+				Each ceiling applies only after an engineer or a reproducible check confirms the finding.
+				If confirmed, these findings would give the board a score of {points(grade.scoreIfConfirmed)}.
 			</p>
 			<ul>
 				{grade.flags.map((flag) => (

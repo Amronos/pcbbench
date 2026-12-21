@@ -49,7 +49,9 @@ A board that fails a gate loses 20 points. The gates are a missing prompt featur
 
 ### Rubric v2 preview
 
-`bench/rubric.ts` and `bench/tasks/rp2350-devboard/rubric.ts` rescore the same metrics: 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff. Only reproducible checks earn points. The lowest confirmed ceiling caps the total: 59 for a missing feature, failed gate or board rework, and 79 for fab note or BOM fixes. AI findings never deduct. A fatal or major finding only flags the board as pending, with the ceiling it would get if confirmed. The site computes v2 at build time and leaves `metrics.json` unchanged. The scores above stay official.
+The official scores above use v1. The site computes v2 from the archived metrics without changing `metrics.json`. The [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) award up to 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff.
+
+The [rubric](bench/rubric.ts) applies the lowest confirmed ceiling. A missing feature, failed gate or board rework limits the score to 59. Fab note or BOM fixes limit it to 79. AI findings leave the score unchanged unless an engineer or a reproducible check confirms them. A confirmed fatal finding caps the score at 39, a major one at 59.
 
 | Run                                    | v1   | v2   | Confirmed ceiling    | Pending AI findings |
 | -------------------------------------- | ---- | ---- | -------------------- | ------------------- |
