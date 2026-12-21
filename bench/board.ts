@@ -269,7 +269,7 @@ export function parseBoard(pcb: string) {
 		.sort((a, b) => byRef(a.ref, b.ref));
 
 	const copperLayers = [
-		...(pcb.match(/\n\t\(layers\n([\s\S]*?)\n\t\)/)?.[1] ?? '').matchAll(
+		...(children(pcb, 'layers')[0] ?? '').matchAll(
 			/\(\d+ "([^"]+\.Cu)" (?:signal|power|mixed|jumper)/g
 		)
 	].map(([, name]) => name!);
