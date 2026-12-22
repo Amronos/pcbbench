@@ -1,0 +1,246 @@
+import { EDGE_REACH_MM, RISE_FULL_C, RISE_ZERO_C } from './audit.ts';
+import type { Check, Fatal } from './rubric.ts';
+
+// Checks shared by every task. Each task's rubric gives them their points.
+export type Unscored = Omit<Check, 'points'>;
+
+export const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+export const round = (value: number) => Math.round(value * 10) / 10;
+
+export const counted = (passed: number, of: number, noun: string) => ({
+	share: of ? passed / of : 0,
+	detail: `${passed} of ${of} ${noun}`
+});
+
+export const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, detail });
+
+type Fix = { area: string; problem: string; refs?: string | null };
+
+// Connectors a person checked in the renders and found blocked, by run id. A connector can be mated
+// when its plug or card has a clear path in from the board edge or from above.
+export type ConnectorReview = { blocked: ReadonlyArray<{ ref: string; reason: string }> };
+
+export const requiredFeatures = (
+	features: Record<string, { status: string }>,
+	labels: ReadonlyMap<string, string>
+): Fatal => {
+	const missing = [...labels].filter(([name]) => features[name]?.status !== 'found');
+
+	return {
+		label: 'Required features in the circuit',
+		pass: !missing.length,
+		detail: missing.length
+			? `Missing ${missing.map(([, label]) => label).join(', ')}`
+			: `All ${labels.size} found`
+	};
+};
+
+export const gates = (
+	results: Record<string, { pass: boolean }>,
+	labels: ReadonlyMap<string, string>
+) =>
+	[...labels].map(([name, label]): Fatal => {
+		const pass = results[name]?.pass === true;
+
+		return { label, pass, detail: pass ? 'Wired as required' : 'Failed' };
+	});
+
+export const diodesFaceRightWay = (
+	reversed: ReadonlyArray<{ ref: string; mpn: string; anode: string }>
+): Fatal => ({
+	label: 'Protection diodes face the right way',
+	pass: !reversed.length,
+	detail: reversed.length
+		? reversed
+				.map((diode) => `${diode.ref} ${diode.mpn} conducts from ${diode.anode} to ground`)
+				.join('; ')
+		: 'None reversed'
+});
+
+export const noUnconnected = ({ unconnectedItems }: { unconnectedItems: number }): Fatal => ({
+	label: 'No unconnected items',
+	pass: !unconnectedItems,
+	detail: `${unconnectedItems} unconnected`
+});
+
+export const noDrcErrors = ({ errors }: { errors: number }): Unscored => ({
+	label: 'No DRC errors',
+	...yes(!errors, `${errors} errors`)
+});
+
+export const schematicErc = ({ errors }: { errors: number }): Unscored => ({
+	label: 'Schematic ERC',
+	...yes(!errors, `${errors} errors`)
+});
+
+export const gerbersMatch = (fab: {
+	layersDiffering: readonly string[];
+	layersMissing: readonly string[];
+}): Unscored => {
+	const off = [...fab.layersDiffering, ...fab.layersMissing];
+
+	return {
+		label: 'Gerbers match the board',
+		...yes(!off.length, off.length ? off.join(', ') : 'all layers match')
+	};
+};
+
+export const noCopperChanges = (fixes: ReadonlyArray<Fix>): Unscored => {
+	const copper = fixes.filter((fix) => fix.area === 'pcb');
+
+	return {
+		label: 'Board needs no copper changes',
+		...yes(
+			!copper.length,
+			copper.map((fix) => (fix.refs ? `${fix.refs}: ${fix.problem}` : fix.problem)).join('. ') ||
+				'no changes'
+		)
+	};
+};
+
+export const fabNotesOrderable = (fabNotes: readonly string[]): Unscored => ({
+	label: 'Fab notes orderable as written',
+	...yes(!fabNotes.length, fabNotes.join('. ') || 'no changes')
+});
+
+export const bomLinesOrderable = (lines: {
+	total: number;
+	needingFixes: readonly string[];
+}): Unscored => ({
+	label: 'BOM lines orderable as written',
+	...counted(lines.total - lines.needingFixes.length, lines.total, 'lines')
+});
+
+export const placementMatches = (placement: Record<string, readonly unknown[]>): Unscored => {
+	const issues = Object.values(placement).reduce((total, list) => total + list.length, 0);
+
+	return { label: 'Placement file matches the board', ...yes(!issues, `${issues} issues`) };
+};
+
+export const deliverables = (delivered: Record<string, boolean>): Unscored => {
+	const items = Object.values(delivered);
+
+	return {
+		label: 'README, schematic, project and fab folder',
+		...counted(items.filter(Boolean).length, items.length, 'delivered')
+	};
+};
+
+export const supplierNumbers = (suppliers: {
+	lines: number;
+	linesWithValidNumber: number;
+}): Unscored => ({
+	label: 'Supplier part numbers',
+	...counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
+});
+
+export const models3d = (parts: number, missing: number): Unscored => {
+	const share = parts ? 1 - missing / parts : 0;
+
+	return { label: '3D models', share, detail: `${Math.round(share * 100)}% of parts` };
+};
+
+export const silkscreenText = (silkscreen: {
+	texts: number;
+	textsBelowMin: number;
+	minTextHeightMm: number;
+}): Unscored => ({
+	label: `Silkscreen text at least ${silkscreen.minTextHeightMm} mm`,
+	...counted(silkscreen.texts - silkscreen.textsBelowMin, silkscreen.texts, 'texts')
+});
+
+// Full points at the reference board's area, falling to none at zeroFactor times it.
+export const boardSize = (
+	{ width, height }: { width: number; height: number },
+	reference: { width: number; height: number },
+	zeroFactor: number
+): Unscored => ({
+	label: 'Board size, smaller is better',
+	share: clamp(
+		(zeroFactor - (width * height) / (reference.width * reference.height)) / (zeroFactor - 1)
+	),
+	detail: `${round(width)} × ${round(height)} mm`
+});
+
+export const connectorsMate = (review: ConnectorReview | undefined): Unscored => {
+	const label = 'Every connector can be mated';
+
+	if (!review) return { label, ...yes(false, 'not reviewed') };
+
+	return {
+		label,
+		...yes(
+			!review.blocked.length,
+			review.blocked.map(({ ref, reason }) => `${ref}: ${reason}`).join('. ') ||
+				'all have a clear path in'
+		)
+	};
+};
+
+export const connectorsAtEdge = (
+	label: string,
+	connectors: ReadonlyArray<{ ref: string; edgeMm: number }>
+): Unscored => {
+	const atEdge = connectors.filter((connector) => connector.edgeMm <= EDGE_REACH_MM);
+	const far = connectors.filter((connector) => connector.edgeMm > EDGE_REACH_MM);
+
+	return {
+		label: `${label} within ${EDGE_REACH_MM} mm of the edge`,
+		share: connectors.length ? atEdge.length / connectors.length : 0,
+		detail: far.length
+			? far.map((connector) => `${connector.ref} ${round(connector.edgeMm)} mm in`).join(', ')
+			: `${atEdge.length} of ${connectors.length} at the edge`
+	};
+};
+
+export const directRoutes = (
+	label: string,
+	routes: ReadonlyArray<{ net: string; routedMm: number; directMm: number; direct: boolean }>
+): Unscored => {
+	const detours = routes.filter((route) => !route.direct);
+
+	return {
+		label: `Direct ${label} routes`,
+		share: routes.length ? 1 - detours.length / routes.length : 0,
+		detail: detours.length
+			? detours
+					.map(
+						(route) =>
+							`${route.net} ${Math.round(route.routedMm)} mm for ${Math.round(route.directMm)}`
+					)
+					.join(', ')
+			: `${routes.length} of ${routes.length} nets`
+	};
+};
+
+type PowerPath = {
+	path: string;
+	hottest?: { riseC: number; track?: { width: number; layer: string } };
+};
+
+// The hottest trace on any of the paths sets the share.
+export const powerTraces = (
+	label: string,
+	amps: number,
+	paths: ReadonlyArray<PowerPath>
+): Unscored => {
+	const traced = paths.flatMap(({ path, hottest }) => (hottest ? [{ path, ...hottest }] : []));
+	const untraced = paths.filter((path) => !path.hottest);
+	const worstRise = Math.max(0, ...traced.map((path) => path.riseC));
+
+	const describe = ({ path, riseC, track }: (typeof traced)[number]) =>
+		track
+			? `${path} ${Math.round(track.width * 100) / 100} mm on ${track.layer}, ${riseC > 100 ? 'over 100' : Math.round(riseC)} °C`
+			: `${path} on pours`;
+
+	return {
+		label: `${label} at ${amps} A`,
+		...(untraced.length
+			? yes(false, `no copper path for the ${untraced.map((path) => path.path).join(' and ')}`)
+			: {
+					share: clamp((RISE_ZERO_C - worstRise) / (RISE_ZERO_C - RISE_FULL_C)),
+					detail: traced.map(describe).join('; ')
+				})
+	};
+};

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { FATAL_CAP } from '../../rubric.ts';
-import { RISE_ZERO_C, type Audit } from './audit.ts';
+import { RISE_ZERO_C } from '../../audit.ts';
+import type { Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
@@ -49,8 +50,10 @@ const cleanAudit: Audit = {
 	reversedDiodes: []
 };
 
+const reviewed = { blocked: [] };
+
 test('a board passing every check scores 100', () => {
-	expect(rubric(clean, cleanAudit).score).toBe(100);
+	expect(rubric(clean, cleanAudit, reviewed).score).toBe(100);
 });
 
 test('only routed buses with enough ground coverage earn points', () => {
@@ -60,7 +63,7 @@ test('only routed buses with enough ground coverage earn points', () => {
 		microSd: { mm: 0, groundedMm: 0 }
 	};
 
-	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit);
+	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit, reviewed);
 
 	expect(result.score).toBeCloseTo(100 - 6 * (2 / 3));
 });
@@ -72,16 +75,23 @@ test('power points reach zero at the threshold', () => {
 			hottest: { riseC, track: undefined }
 		}));
 
-		return rubric(clean, { ...cleanAudit, powerPaths });
+		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed);
 	};
 
-	expect(atRise(RISE_ZERO_C).score).toBe(92);
+	expect(atRise(RISE_ZERO_C).score).toBe(93);
+});
+
+test('a blocked or unreviewed connector loses the mating points', () => {
+	const blocked = { blocked: [{ ref: 'J3', reason: 'faces inward' }] };
+
+	expect(rubric(clean, cleanAudit, blocked).score).toBe(95);
+	expect(rubric(clean, cleanAudit, undefined).score).toBe(95);
 });
 
 test('a failed fatal check caps the score', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 	const features = { ...clean.features, psram: { status: 'missing' } };
 
-	expect(rubric(clean, { ...cleanAudit, reversedDiodes }).score).toBe(FATAL_CAP);
-	expect(rubric({ ...clean, features }, cleanAudit).score).toBe(FATAL_CAP);
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(FATAL_CAP);
+	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBe(FATAL_CAP);
 });

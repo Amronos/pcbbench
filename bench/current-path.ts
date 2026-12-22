@@ -1,13 +1,7 @@
-import type { Board, Footprint, Pad, Point, Track } from '../../board.ts';
-import { SERIES_PART } from '../../gates.ts';
-import {
-	distance,
-	isInside,
-	pointToSegment,
-	segmentToPolygon,
-	trackLength
-} from '../../geometry.ts';
-import { isGround, terminals } from '../../netlist.ts';
+import type { Board, Footprint, Pad, Point, Track } from './board.ts';
+import { SERIES_PART } from './gates.ts';
+import { distance, isInside, pointToSegment, segmentToPolygon, trackLength } from './geometry.ts';
+import { isGround, terminals } from './netlist.ts';
 
 // Tracks shorter than this shed their heat into the copper around them.
 const SHORT_TRACK_MM = 1;

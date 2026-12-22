@@ -4,6 +4,7 @@ import { parseBoard } from '@pcbbench/bench/board';
 import { decodeRunInfo, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
+import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
@@ -260,7 +261,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		grade: rubric(metrics, audit(board, auditContext(metrics))),
+		grade: rubric(metrics, audit(board, auditContext(metrics)), CONNECTOR_REVIEW.get(run.id)),
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

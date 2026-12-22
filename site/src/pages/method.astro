@@ -10,10 +10,10 @@ import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
 	EDGE_REACH_MM,
-	POWER_PATH_AMPS,
 	RISE_FULL_C,
 	RISE_ZERO_C
-} from '@pcbbench/bench/rp2350/audit';
+} from '@pcbbench/bench/audit';
+import { POWER_PATH_AMPS } from '@pcbbench/bench/rp2350/audit';
 import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { MODELS } from '../data/catalog';
@@ -99,6 +99,10 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<p>
 				Fatal checks earn no points. A board that fails one can't work, so its score is capped at{' '}
 				{FATAL_CAP}.
+			</p>
+			<p>
+				"Every connector can be mated" is checked by hand in each board's renders. A connector passes
+				when its plug or card has a clear path in from the board edge or from above.
 			</p>
 			<h3>Fatal checks</h3>
 			<ul class="facts">
