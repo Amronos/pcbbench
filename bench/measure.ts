@@ -5,6 +5,7 @@ import { Digikey, type DigikeyError } from './digikey.ts';
 import { Jlcpcb } from './jlcpcb.ts';
 import { Lcsc, type LcscError } from './lcsc.ts';
 import { Fix } from './price.ts';
+import { round } from './geometry.ts';
 import { BATCH_BOARDS } from './runs.ts';
 
 const PLACEMENT_TOLERANCE_MM = 0.5;
@@ -61,7 +62,6 @@ export class CheckError extends Schema.TaggedError<CheckError>()('CheckError', {
 }) {}
 
 const percent = (count: number, total: number) => Math.round((count / total) * 1000) / 10;
-export const round = (value: number, places = 2) => Math.round(value * 10 ** places) / 10 ** places;
 const hasValue = (cell = '') => /\w/.test(cell) && !/^(n\/?a|none|-)$/i.test(cell);
 
 export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: string) {

@@ -25,8 +25,8 @@ type Netlist = {
 const CRYSTAL_LOAD_PF: [mpn: string, pf: number][] = [['ABM8-272-T3', 10]];
 
 // Hardware design with RP2350 assumes 3 pF of PCB and pin capacitance; its 15 pF caps give 10.5 pF for a 10 pF crystal.
-const STRAY_PF = 3;
-const LOAD_CAP_TOLERANCE = 0.25;
+export const STRAY_PF = 3;
+export const LOAD_CAP_TOLERANCE = 0.25;
 
 const fail = (reason: string, refs: string[] = []): Gate => ({ pass: false, reason, refs });
 

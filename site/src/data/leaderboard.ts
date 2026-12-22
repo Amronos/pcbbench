@@ -20,12 +20,8 @@ export const leaderboard = {
 		}))
 	),
 	tasks: tasks.filter((task) => task.runs.length).map(({ id, name }) => ({ id, name })),
-	harnesses: Object.entries(HARNESSES).flatMap(([id, { name }]) =>
-		runs.some((run) => run.harness.id === id) ? [{ id, name }] : []
-	),
-	models: Object.entries(MODELS).flatMap(([id, { name }]) =>
-		runs.some((run) => run.model.id === id) ? [{ id, name }] : []
-	)
+	harnesses: Object.entries(HARNESSES).map(([id, { name }]) => ({ id, name })),
+	models: Object.entries(MODELS).map(([id, { name }]) => ({ id, name }))
 };
 
 export type LeaderboardData = typeof leaderboard;

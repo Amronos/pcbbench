@@ -6,9 +6,11 @@
 	"exports": {
 		"./suite": "./suite/catalog.ts",
 		"./board": "./board.ts",
-		"./placement": "./placement.ts",
+		"./geometry": "./geometry.ts",
+		"./netlist": "./netlist.ts",
 		"./rp2350": "./tasks/rp2350-devboard/qualification.ts",
 		"./rp2350/audit": "./tasks/rp2350-devboard/audit.ts",
+		"./rp2350/gates": "./tasks/rp2350-devboard/gates.ts",
 		"./rp2350/pins": "./tasks/rp2350-devboard/pins.ts",
 		"./rp2350/rubric": "./tasks/rp2350-devboard/rubric.ts",
 		"./rp2350/connector-review": "./tasks/rp2350-devboard/connector-review.ts",

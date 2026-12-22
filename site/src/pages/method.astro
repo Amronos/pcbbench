@@ -8,13 +8,14 @@ import {
 	RISE_ZERO_C
 } from '@pcbbench/bench/audit';
 import { POWER_PATH_AMPS } from '@pcbbench/bench/rp2350/audit';
+import { LOAD_CAP_TOLERANCE, STRAY_PF } from '@pcbbench/bench/rp2350/gates';
 import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { points } from '../data/format';
-import { GITHUB, runs } from '../data/runs';
+import { submissions } from '../data/qualification';
+import { GITHUB } from '../data/runs';
 
-const rp2350 = runs.filter((run) => run.task === 'rp2350-devboard');
-const [example] = rp2350;
+const example = submissions[0]?.run;
 
 if (!example) throw new Error('No RP2350 runs to list the checks from');
 ---
@@ -148,10 +149,10 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 					</thead>
 					<tbody>
 						{
-							rp2350.map((run) => (
+							submissions.map(({ run, name }) => (
 								<tr>
 									<th scope="row">
-										<a href={`/runs/${run.id}#score`}>{`${run.model.name} in ${run.harness.name}`}</a>
+										<a href={`/runs/${run.id}#score`}>{name}</a>
 									</th>
 									<td class="n">{points(run.grade.earned)}</td>
 									<td class="detail">
@@ -176,8 +177,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
 				</li>
 				<li>
-					<strong>Crystal.</strong> Its load capacitors are within 25% of what its datasheet needs, with
-					3 pF of board capacitance.
+					<strong>Crystal.</strong> Its load capacitors are within {LOAD_CAP_TOLERANCE * 100}% of what
+					its datasheet needs, with {STRAY_PF} pF of board capacitance.
 				</li>
 				<li>
 					<strong>Buttons.</strong> BOOT pulls QSPI_SS to ground through a switch, and RUN has its own

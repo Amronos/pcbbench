@@ -10,8 +10,6 @@ export const TaskId = Schema.Literals(['rp2350-devboard']);
 
 export type TaskId = typeof TaskId.Type;
 
-export const TASKS = TaskId.literals;
-
 export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh']);
 
 export const RunConfig = Schema.Struct({

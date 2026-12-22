@@ -8,6 +8,8 @@ export const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
 export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
+export const round = (value: number, places = 2) => Math.round(value * 10 ** places) / 10 ** places;
+
 // Maps points given relative to origin and rotated by degrees onto the board. KiCad's y axis points down, so positive
 // angles turn counterclockwise on screen.
 export const frame = (origin: Point, degrees: number) => {

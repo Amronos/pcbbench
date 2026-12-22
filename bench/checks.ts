@@ -1,12 +1,11 @@
 import { EDGE_REACH_MM, RISE_FULL_C, RISE_ZERO_C } from './audit.ts';
+import { round } from './geometry.ts';
 import type { Check, Fatal } from './rubric.ts';
 
 // Checks shared by every task. Each task's rubric gives them their points.
 export type Unscored = Omit<Check, 'points'>;
 
-export const clamp = (value: number) => Math.min(1, Math.max(0, value));
-
-export const round = (value: number) => Math.round(value * 10) / 10;
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export const counted = (passed: number, of: number, noun: string) => ({
 	share: of ? passed / of : 0,
@@ -160,7 +159,7 @@ export const boardSize = (
 	share: clamp(
 		(zeroFactor - (width * height) / (reference.width * reference.height)) / (zeroFactor - 1)
 	),
-	detail: `${round(width)} × ${round(height)} mm`
+	detail: `${round(width, 1)} × ${round(height, 1)} mm`
 });
 
 export const connectorsMate = (review: ConnectorReview): Unscored => ({
@@ -197,7 +196,7 @@ export const connectorsAtEdge = (
 		label: `${label} within ${EDGE_REACH_MM} mm of the edge`,
 		share: connectors.length ? atEdge.length / connectors.length : 0,
 		detail: far.length
-			? far.map((connector) => `${connector.ref} ${round(connector.edgeMm)} mm in`).join(', ')
+			? far.map((connector) => `${connector.ref} ${round(connector.edgeMm, 1)} mm in`).join(', ')
 			: `${atEdge.length} of ${connectors.length} at the edge`
 	};
 };
@@ -239,7 +238,7 @@ export const powerTraces = (
 
 	const describe = ({ path, riseC, track }: (typeof traced)[number]) =>
 		track
-			? `${path} ${Math.round(track.width * 100) / 100} mm on ${track.layer}, ${riseC > 100 ? 'over 100' : Math.round(riseC)} °C`
+			? `${path} ${round(track.width)} mm on ${track.layer}, ${riseC > 100 ? 'over 100' : Math.round(riseC)} °C`
 			: `${path} on pours`;
 
 	return {

@@ -68,7 +68,6 @@ export function reliability(records: readonly Attempt[]) {
 	const groups = Map.groupBy(attempts, (record) => JSON.stringify(configuration(record)));
 
 	return {
-		scope: 'published-sample',
 		attempts,
 		totals: summarize(attempts),
 		groups: Array.from(groups.values(), (group) => ({

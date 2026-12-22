@@ -1,4 +1,5 @@
 import { Effect, FileSystem, Option, Schema } from 'effect';
+import { round } from './geometry.ts';
 import type { ListPrices } from './runs.ts';
 
 export type TokenUsage = {
@@ -43,7 +44,7 @@ function priceRequests(requests: readonly Request[], prices: ListPrices): Priced
 			tokens[key] += request[key];
 	}
 
-	return { tokens, costUsd: Math.round(costUsd * 100) / 100 };
+	return { tokens, costUsd: round(costUsd) };
 }
 
 const logEntries = Effect.fnUntraced(function* <S extends Schema.ConstraintDecoder<unknown>>(

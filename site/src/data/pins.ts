@@ -1,11 +1,6 @@
-import {
-	distance,
-	isGround,
-	isTwoTerminal,
-	parseFootprints,
-	terminals,
-	type Point
-} from '@pcbbench/bench/placement';
+import { parseFootprints, type Point } from '@pcbbench/bench/board';
+import { distance } from '@pcbbench/bench/geometry';
+import { isGround, isTwoTerminal, terminals } from '@pcbbench/bench/netlist';
 import { rp2350Pin } from '@pcbbench/bench/rp2350/pins';
 import { readText, type Run } from './runs';
 

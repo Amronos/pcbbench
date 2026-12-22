@@ -24,7 +24,6 @@
             commitlint
             gerbv
             imagemagick
-            jq
             librsvg
             nodejs_26
             prek

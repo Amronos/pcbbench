@@ -18,13 +18,13 @@ import {
 	powerTraces,
 	requiredConnectorsMate,
 	requiredFeatures,
-	round,
 	schematicErc,
 	silkscreenText,
 	supplierNumbers,
 	yes,
 	type ConnectorReview
 } from '../../checks.ts';
+import { round } from '../../geometry.ts';
 import { grade, type Check } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
@@ -167,7 +167,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 			points: 2,
 			...yes(
 				drainMicroamps <= DRAIN_MAX_UA,
-				`${round(drainMicroamps)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
+				`${round(drainMicroamps, 1)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
 			)
 		},
 		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },

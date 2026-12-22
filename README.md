@@ -38,4 +38,4 @@ Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence sep
 
 Record [unsuccessful attempts](bench/outcomes/README.md) even without board files.
 
-Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing. The [historical harnesses](bench/harnesses/) can provision machines and incur charges. You don't need them for offline evaluation.
+Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing. The [harnesses](bench/harnesses/) start agent runs. You don't need them for offline evaluation.

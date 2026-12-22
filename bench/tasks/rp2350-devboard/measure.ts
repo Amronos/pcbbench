@@ -9,11 +9,12 @@ import {
 	EDGE_MM,
 	isDeepInside,
 	polygonsOverlap,
+	round,
 	segmentToPolygon,
 	sub,
 	trackLength
 } from '../../geometry.ts';
-import { CheckError, round, type CheckedRun } from '../../measure.ts';
+import { CheckError, type CheckedRun } from '../../measure.ts';
 import { isGround, isResistor, isTwoTerminal, onNet, otherNet, terminals } from '../../netlist.ts';
 import { checkGates } from './gates.ts';
 import { checkLayout } from './layout.ts';
