@@ -135,7 +135,6 @@ const run = Effect.fn('run')(function* ({
 
 	for (const d of [work, home, out]) yield* fs.makeDirectory(d, { recursive: true });
 
-	// Claude Code takes the subscription token from `claude setup-token`; Codex uses its own `codex login`.
 	const claudeToken = process.env.CLAUDE_CODE_OAUTH_TOKEN;
 
 	if (provider === 'claude' && !claudeToken)
@@ -143,13 +142,16 @@ const run = Effect.fn('run')(function* ({
 			message: 'set CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`'
 		});
 
-	if (
-		provider === 'codex' &&
-		(yield* (yield* ChildProcessSpawner.ChildProcessSpawner).exitCode(
+	if (provider === 'codex') {
+		const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+		const loginStatus = yield* spawner.exitCode(
 			ChildProcess.make('codex', ['login', 'status'], { stdin: 'ignore', stdout: 'ignore' })
-		)) !== 0
-	)
-		return yield* new RunError({ message: 'sign in with `codex login --device-auth` first' });
+		);
+
+		if (loginStatus !== 0)
+			return yield* new RunError({ message: 'sign in with `codex login --device-auth` first' });
+	}
 
 	const log = Effect.fnUntraced(function* (line: string) {
 		const l = `${iso(yield* Clock.currentTimeMillis)} ${line}`;

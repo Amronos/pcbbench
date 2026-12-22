@@ -14,12 +14,20 @@ type Request = TokenUsage & { cacheWrite1h: number; contextTokens: number };
 
 export type PricedUsage = { tokens: TokenUsage; costUsd: number };
 
-export function priceRequests(requests: readonly Request[], prices: ListPrices): PricedUsage {
-	const tokens: TokenUsage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, reasoning: 0 };
+const noTokens = (): TokenUsage => ({
+	input: 0,
+	cacheRead: 0,
+	cacheWrite: 0,
+	output: 0,
+	reasoning: 0
+});
+
+function priceRequests(requests: readonly Request[], prices: ListPrices): PricedUsage {
+	const tokens = noTokens();
+	const long = prices.longContext;
 	let costUsd = 0;
 
 	for (const request of requests) {
-		const long = prices.longContext;
 		const rates = long && request.contextTokens > long.aboveInputTokens ? long : prices;
 		const cacheWrite5m = request.cacheWrite - request.cacheWrite1h;
 
@@ -108,35 +116,34 @@ export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (
 	return priceRequests(requests, prices);
 });
 
-const CodexCounts = Schema.Struct({
-	input_tokens: Schema.Number,
-	cached_input_tokens: Schema.Number,
-	cache_write_input_tokens: optionalCount,
-	output_tokens: Schema.Number,
-	reasoning_output_tokens: Schema.Number
-});
-
 const CodexEntry = Schema.Struct({
 	payload: Schema.Struct({
 		type: Schema.Literal('token_count'),
-		info: Schema.Struct({ total_token_usage: CodexCounts, last_token_usage: CodexCounts })
+		info: Schema.Struct({
+			total_token_usage: Schema.Struct({
+				input_tokens: Schema.Number,
+				cached_input_tokens: Schema.Number,
+				cache_write_input_tokens: optionalCount,
+				output_tokens: Schema.Number,
+				reasoning_output_tokens: Schema.Number
+			})
+		})
 	})
 });
 
 const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
 
 // Each Codex rollout (the main agent and every subagent) keeps running totals. Codex repeats a token_count
-// without a new request, so each request is where the total grows. Its input_tokens includes cached reads and writes.
+// without a new request, so each request is where the total grows. Its input_tokens includes cached reads and writes,
+// so the input growth is the request's context.
 export const codexUsage = Effect.fn('codexUsage')(function* (dir: string, prices: ListPrices) {
 	const files = yield* logEntries(dir, isCodexRollout, CodexEntry);
 	const requests: Request[] = [];
 
 	for (const entries of files) {
-		let previous = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, reasoning: 0 };
+		let previous = noTokens();
 
-		for (const { total_token_usage: total, last_token_usage: last } of entries.map(
-			(entry) => entry.payload.info
-		)) {
+		for (const total of entries.map((entry) => entry.payload.info.total_token_usage)) {
 			const current = {
 				input: total.input_tokens,
 				cacheRead: total.cached_input_tokens,
@@ -145,18 +152,20 @@ export const codexUsage = Effect.fn('codexUsage')(function* (dir: string, prices
 				reasoning: total.reasoning_output_tokens
 			};
 
-			if (current.input === previous.input && current.output === previous.output) continue;
+			const contextTokens = current.input - previous.input;
+
+			if (contextTokens === 0 && current.output === previous.output) continue;
 			const cacheRead = current.cacheRead - previous.cacheRead;
 			const cacheWrite = current.cacheWrite - previous.cacheWrite;
 
 			requests.push({
-				input: current.input - previous.input - cacheRead - cacheWrite,
+				input: contextTokens - cacheRead - cacheWrite,
 				cacheRead,
 				cacheWrite,
 				cacheWrite1h: 0,
 				output: current.output - previous.output,
 				reasoning: current.reasoning - previous.reasoning,
-				contextTokens: last.input_tokens
+				contextTokens
 			});
 			previous = current;
 		}

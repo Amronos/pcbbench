@@ -13,12 +13,9 @@ const counts = ([input, cached, output]: number[]) => ({
 	reasoning_output_tokens: 0
 });
 
-const tokenCount = (total: number[], last: number[]) =>
+const tokenCount = (total: number[]) =>
 	JSON.stringify({
-		payload: {
-			type: 'token_count',
-			info: { total_token_usage: counts(total), last_token_usage: counts(last) }
-		}
+		payload: { type: 'token_count', info: { total_token_usage: counts(total) } }
 	});
 
 test('codex requests are priced once each, at long-context rates above 272K input', async () => {
@@ -27,9 +24,9 @@ test('codex requests are priced once each, at long-context rates above 272K inpu
 	writeFileSync(
 		`${dir}/rollout-1.jsonl`,
 		[
-			tokenCount([100_000, 0, 1000], [100_000, 0, 1000]),
-			tokenCount([100_000, 0, 1000], [100_000, 0, 1000]),
-			tokenCount([400_000, 90_000, 2000], [300_000, 90_000, 1000])
+			tokenCount([100_000, 0, 1000]),
+			tokenCount([100_000, 0, 1000]),
+			tokenCount([400_000, 90_000, 2000])
 		].join('\n')
 	);
 
