@@ -32,21 +32,18 @@ test('prompt digest identifies the rendered instructions, not the attempt', asyn
 	expect(changed.provenance.promptSha256).not.toBe(original.provenance.promptSha256);
 });
 
-test('collection accepts old results but requires matching provenance for repeats', () => {
-	const legacy = {
-		runId: first.id,
-		harness: first.harness,
-		model: first.model,
-		reasoning: 'medium'
+test('collection requires the result to match the run', () => {
+	const matches = Schema.is(resultIdentity(repeat, {}));
+
+	const result = {
+		runId: repeat.id,
+		harness: repeat.harness,
+		model: repeat.model,
+		reasoning: 'medium',
+		attempt: 2,
+		promptSha256: 'a'.repeat(64)
 	};
 
-	const result = { ...legacy, runId: repeat.id, attempt: 2, promptSha256: 'a'.repeat(64) };
-	const matches = Schema.is(resultIdentity(repeat, {}));
-	const original = Schema.is(resultIdentity(first, {}));
-
-	expect(original(legacy)).toBe(true);
-	expect(original({ ...legacy, attempt: 1 })).toBe(false);
-	expect(original({ ...legacy, promptSha256: result.promptSha256 })).toBe(false);
 	expect(matches(result)).toBe(true);
 	expect(matches({ ...result, attempt: 1 })).toBe(false);
 	expect(matches({ ...result, reasoning: 'high' })).toBe(false);

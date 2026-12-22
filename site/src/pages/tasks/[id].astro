@@ -1,7 +1,6 @@
 ---
 import Lineup from '../../components/Lineup.astro';
 import Qualification from '../../components/Qualification.astro';
-import Reliability from '../../components/Reliability.astro';
 import Base from '../../layouts/Base.astro';
 import { points } from '../../data/format';
 import { tasks, type Task } from '../../data/runs';
@@ -30,7 +29,6 @@ const best = task.runs[0];
 		<nav aria-label="Task sections">
 			{best && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
-			{isRp2350 && <a href="#reliability">Reliability</a>}
 			<a href="#brief">Prompt</a>
 		</nav>
 		{!task.runs.length && <p class="crumb">No published submissions</p>}
@@ -49,7 +47,6 @@ const best = task.runs[0];
 		)
 	}
 	{isRp2350 && <Qualification />}
-	{isRp2350 && <Reliability />}
 
 	<section class="page section" id="brief">
 		<h2>Prompt template</h2>

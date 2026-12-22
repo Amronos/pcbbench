@@ -34,7 +34,7 @@ type Timing = {
 	finishedAt: string;
 	minutes: number;
 	endedBy: string;
-	promptSha256: string | undefined;
+	promptSha256: string;
 };
 
 type Shell = (
@@ -272,7 +272,7 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		harness: run.harness,
 		model: run.model,
 		reasoning: run.effort,
-		attempt: promptSha256 ? run.attempt : undefined,
+		attempt: run.attempt,
 		promptSha256,
 		machine: run.machine,
 		versions: yield* harness.versions(logsDir, shell),

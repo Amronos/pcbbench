@@ -6,7 +6,7 @@ import {
 	isTwoTerminal,
 	onNet,
 	otherNet,
-	passThroughPads,
+	supplyNets,
 	terminals
 } from '../../netlist.ts';
 import type { Features, Rp2350Run } from './measure.ts';
@@ -194,15 +194,7 @@ function checkPowerPath(
 	const pinOf = (number: string) => charger.pads.find((pad) => pad.number === number)?.net ?? '';
 	const [input, system, battery] = [pinOf(pins.input), pinOf(pins.system), pinOf(pins.battery)];
 
-	const joined = (start: string) => {
-		const nets = new Set([start]);
-
-		for (const net of nets)
-			for (const footprint of footprints.filter((footprint) => onNet(footprint, net)))
-				for (const { net: next } of passThroughPads(footprint)) if (!isGround(next)) nets.add(next);
-
-		return nets;
-	};
+	const joined = (start: string) => supplyNets(footprints, [start]);
 
 	const touches = (footprint: Footprint, nets: Set<string>) =>
 		footprint.pads.some((pad) => nets.has(pad.net));

@@ -26,6 +26,19 @@ export function passThroughPads(footprint: Footprint) {
 	return /^Q\d/.test(footprint.ref) ? pads.filter((pad) => !/^G/i.test(pad.pinFunction)) : [];
 }
 
+// Non-ground nets a supply reaches from the start nets through pass-through pads.
+export function supplyNets(footprints: readonly Footprint[], start: Iterable<string>) {
+	const nets = new Set(start);
+	const series = footprints.map(passThroughPads);
+
+	for (const net of nets)
+		for (const group of series)
+			if (group.some((pad) => pad.net === net))
+				for (const pad of group) if (!isGround(pad.net)) nets.add(pad.net);
+
+	return nets;
+}
+
 // Signal nets plus the far side of any series resistor that leads on to another chip.
 export function signalNets(footprints: Footprint[], nets: string[]) {
 	const isPower = (net: string) =>

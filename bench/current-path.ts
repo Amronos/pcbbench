@@ -1,6 +1,6 @@
 import type { Board, Footprint, Pad, Point, Track } from './board.ts';
 import { distance, isInside, pointToSegment, segmentToPolygon, trackLength } from './geometry.ts';
-import { isGround, passThroughPads, terminals } from './netlist.ts';
+import { passThroughPads, supplyNets, terminals } from './netlist.ts';
 
 // Tracks shorter than this shed their heat into the copper around them.
 const SHORT_TRACK_MM = 1;
@@ -25,17 +25,13 @@ export function hottestOnPath(
 	riseC: (track: Track) => number
 ) {
 	const { footprints, copper } = board;
-	const nets = new Set(from.map((pad) => pad.net));
+
+	const nets = supplyNets(
+		footprints,
+		from.map((pad) => pad.net)
+	);
+
 	const series = footprints.map(passThroughPads);
-
-	// Set iteration also visits nets reached through earlier parts.
-	for (const net of nets) {
-		for (const group of series) {
-			if (!group.some((pad) => pad.net === net)) continue;
-
-			for (const pad of group) if (!isGround(pad.net)) nets.add(pad.net);
-		}
-	}
 
 	const pads = footprints.flatMap((footprint) =>
 		terminals(footprint).filter((pad) => nets.has(pad.net))

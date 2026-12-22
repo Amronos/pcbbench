@@ -36,6 +36,4 @@ Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned
 
 Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs. The RP2350 score is separate from the pre-order checks and does not apply across tasks.
 
-Record [unsuccessful attempts](bench/outcomes/README.md) even without board files.
-
 Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing. The [harnesses](bench/harnesses/) start agent runs. You don't need them for offline evaluation.

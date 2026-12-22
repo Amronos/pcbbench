@@ -175,7 +175,7 @@ export function run(
 	};
 }
 
-export function registerRuns<R extends Run>(runs: readonly R[]) {
+export function registerRuns(runs: readonly Run[]) {
 	const ids = new Set<string>();
 
 	for (const { id } of runs) {
@@ -193,31 +193,14 @@ export const RUNS = registerRuns([
 
 export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
 
-function withProvenance<Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) {
-	const identity = {
+const withProvenance = <Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) =>
+	Schema.Struct({
 		...fields,
 		runId: Schema.Literal(run.id),
-		model: Schema.Literal(run.model)
-	};
-
-	const current = Schema.Struct({
-		...identity,
+		model: Schema.Literal(run.model),
 		attempt: Schema.Literal(run.attempt),
 		promptSha256: PromptSha256
 	});
-
-	if (!isOriginal(run.effort, run.attempt)) return current;
-
-	// The original drivers wrote neither field. Never accept a partial pair.
-	return Schema.Union([
-		current,
-		Schema.Struct({
-			...identity,
-			attempt: Schema.optionalKey(Schema.Never),
-			promptSha256: Schema.optionalKey(Schema.Never)
-		})
-	]);
-}
 
 const harnessFields = (run: Run) => ({
 	harness: Schema.Literal(run.harness),
