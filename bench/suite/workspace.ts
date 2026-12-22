@@ -2,7 +2,6 @@ import { Effect, FileSystem, Schema } from 'effect';
 import { ChildProcess } from 'effect/process';
 import { dirname, join, resolve, sep } from 'node:path';
 import { exec, run } from '../command.ts';
-import { Measurements, verify } from '../high-speed/verify.ts';
 import { fillPrompt, type Run } from '../runs.ts';
 import { qualify } from '../tasks/rp2350-devboard/qualification.ts';
 import { tasks } from './catalog.ts';
@@ -158,31 +157,12 @@ export const layoutResult = Effect.fn('layoutResult')(function* (
 	return { status: report.passed ? 'passed' : 'failed', report } as const;
 });
 
-export const check = Effect.fn('check')(function* (
-	options: Workspace & { measurements?: string | undefined }
-) {
+export const check = Effect.fn('check')(function* (options: Workspace) {
 	const { task, directory, kit } = yield* workspace(options);
 	const fs = yield* FileSystem.FileSystem;
 
 	if ((yield* fs.stat(directory)).type !== 'Directory')
 		return yield* new SuiteError({ message: `Expected a directory: ${directory}` });
-
-	if (options.measurements !== undefined) {
-		if (task.id !== 'usb-nvme' && task.id !== 'pd-hub')
-			return yield* new SuiteError({ message: '--measurements requires usb-nvme or pd-hub' });
-
-		const report = yield* Schema.decodeEffect(Schema.fromJsonString(Measurements))(
-			yield* fs.readFileString(options.measurements)
-		);
-
-		const measurements = verify(task.id, report);
-
-		return {
-			status: measurements.pass ? 'unverified' : 'failed',
-			measurements,
-			reason: task.acceptance
-		} as const;
-	}
 
 	if (kit) {
 		const board = join(directory, `${task.id}.kicad_pcb`);
@@ -209,10 +189,9 @@ export const check = Effect.fn('check')(function* (
 		return {
 			status: violations.length ? 'failed' : 'unverified',
 			preservation: violations.length ? 'failed' : 'passed',
-			violations,
-			reason: task.acceptance
+			violations
 		} as const;
 	}
 
-	return { status: 'unverified', reason: task.acceptance } as const;
+	return { status: 'unverified', reason: `${task.id} has no rubric yet` } as const;
 });

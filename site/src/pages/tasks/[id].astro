@@ -27,8 +27,6 @@ const best = task.runs[0];
 				<a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a>.
 			</p>
 		)}
-		<p><strong>Starting point:</strong> {task.input}</p>
-		<p><strong>How we check the work:</strong> {task.acceptance}</p>
 		<nav aria-label="Task sections">
 			{best && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}

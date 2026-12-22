@@ -29,7 +29,7 @@ nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work --model NA
 
 `prepare` writes the brief and starting files to a new directory outside the repository. Replace `NAME` with the model under test. Every brief uses the same subagent rule, with `--effort` defaulting to `medium`. Both layout tasks require `--checkout PATH` for preparation and checks.
 
-Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned workspace. For RP2350, use a saved run directory containing metrics and review files instead. For USB-NVMe and PD hub, add `--measurements PATH` for an independent [measurement report](bench/high-speed/README.md). A passing report or preservation check still needs manual review.
+Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned workspace. For RP2350, use a saved run directory containing metrics and review files instead.
 
 | Exit | Meaning                                         |
 | ---- | ----------------------------------------------- |

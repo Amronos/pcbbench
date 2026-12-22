@@ -1,13 +1,9 @@
-U4 (TLV75801PDRVR) is unavailable for the next Aster2350 build. Revise the supplied KiCad schematic and routed PCB in place. Keep the external RP2350 core supply and firmware behavior unchanged.
+U4 (TLV75801PDRVR) is unavailable for the next Aster2350 build. Replace it in the supplied KiCad schematic and routed PCB with an orderable LDO in a different SMD package. Keep the `+1V1` core supply working as before.
 
-- Replace U4 with an orderable LDO rated for at least 500 mA in a different SMD package. Keep reference U4 and start automatically with `+3V3`.
-- Supply `+1V1` at 1.10 V ±3% for 3.2–3.4 V input and 0–200 mA continuous load at 40 °C ambient.
-- Only R8, R9, C18 and C19 may also change or be removed. Use only `+3V3`, `+1V1`, `GND` and optional `CORE_FB`, apart from U4 no-connects.
-- Use front-side SMD parts. Keep their origins, pads and new copper inside x=132–142, y=139–145 mm in KiCad board coordinates. Edit only straight tracks and vias on those nets wholly inside this window. Preserve crossing tracks and refill zones.
-- On `processor.kicad_sch`, limit wiring, labels, junctions and no-connects to the U4 area (x=110–165, y=60–105 mm) and passive row (x=60–210, y=194–210 mm).
-- Append `Aster:CoreLDO` to the local symbol library and add its footprint under `libraries/Aster.pretty/`. Keep existing entries. You may remove the unused U4 symbol from the sheet cache.
-- Preserve the 80 × 65 mm outline, four-layer stack, rules, keepouts, zone definitions, markings, connectors, holes and test points. Do not regenerate the board or waive checks.
-- Preserve project names, file formats, unrelated objects and UUIDs, and all other circuits. Leave other sheets, project settings and library tables byte-for-byte unchanged.
+- Keep reference U4. Only R8, R9, C18 and C19 may also change or be removed. Use only the `+3V3`, `+1V1`, `GND` and `CORE_FB` nets.
+- Keep new parts and copper on the front side inside x=132–142, y=139–145 mm. On `processor.kicad_sch`, edit only around U4 (x=110–165, y=60–105 mm) and the passive row (x=60–210, y=194–210 mm).
+- Add the new part as `Aster:CoreLDO` in the local symbol library, with its footprint in `libraries/Aster.pretty/`.
+- Leave everything else byte-for-byte unchanged.
 
 Choose everything else yourself.
 

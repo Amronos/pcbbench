@@ -23,7 +23,7 @@ const list = Command.make('list', {}, () =>
 ).pipe(Command.withDescription('List offline tasks'));
 
 const show = Command.make('show', { id }, ({ id }) => findTask(id).pipe(Effect.flatMap(json))).pipe(
-	Command.withDescription('Show the brief path, inputs and acceptance criteria')
+	Command.withDescription('Show the task and its brief path')
 );
 
 const stage = Command.make(
@@ -47,14 +47,7 @@ const stage = Command.make(
 
 const verify = Command.make(
 	'check',
-	{
-		...workspace,
-		measurements: Flag.String('measurements').pipe(
-			Flag.withDescription('Independent measurement JSON for usb-nvme or pd-hub'),
-			Flag.optional,
-			Flag.map(Option.getOrUndefined)
-		)
-	},
+	workspace,
 	Effect.fn(function* (options) {
 		const result = yield* check(options);
 		yield* json({ id: options.id, ...result });

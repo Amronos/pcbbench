@@ -38,18 +38,6 @@ test('task briefs share the RP2350 closing instructions and render the default e
 	await Effect.runPromise(program.pipe(Effect.provide(BunServices.layer)));
 });
 
-test('passing pair and load measurements still require engineering review', async () => {
-	const result = await Effect.runPromise(
-		check({
-			id: 'pd-hub',
-			directory: import.meta.dir,
-			measurements: `${import.meta.dir}/../high-speed/fixtures/pd-hub.json`
-		}).pipe(Effect.provide(BunServices.layer))
-	);
-
-	expect(result).toMatchObject({ status: 'unverified', measurements: { pass: true } });
-});
-
 test('prepare renders the RP2350 brief once and leaves a fresh workspace unverified', async () => {
 	const program = Effect.gen(function* () {
 		const fs = yield* FileSystem.FileSystem;

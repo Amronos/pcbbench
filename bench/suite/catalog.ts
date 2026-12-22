@@ -1,9 +1,6 @@
 const layout = {
 	mode: 'Layout',
-	prompt: 'bench/tasks/layout/prompt.md',
-	input: 'A local copy of the pinned KiCad starting kit. The kit is not redistributed.',
-	acceptance:
-		'Preserve the supplied circuit, anchors and rules. Refill zones, then check DRC, opens and schematic parity against the original project.'
+	prompt: 'bench/tasks/layout/prompt.md'
 } as const;
 
 export const tasks = [
@@ -13,11 +10,7 @@ export const tasks = [
 		mode: 'Design',
 		prompt: 'bench/tasks/rp2350-devboard/prompt.md',
 		summary:
-			'Design a wireless development board with USB-C, LiPo charging, microSD, Qwiic and an RGB LED for assembly at PCBWay.',
-		input:
-			'An empty workspace and a brief. Substitute the selected model and effort before delivery.',
-		acceptance:
-			'Check the submitted circuit, layout and order package. Hardware testing requires a separate bring-up record.'
+			'Design a wireless development board with USB-C, LiPo charging, microSD, Qwiic and an RGB LED for assembly at PCBWay.'
 	},
 	{
 		...layout,
@@ -39,30 +32,21 @@ export const tasks = [
 		mode: 'Revision',
 		prompt: 'bench/tasks/regulator-revision/prompt.md',
 		summary:
-			'Replace an unavailable 1.1 V regulator on an existing routed board without disturbing the rest of the design.',
-		input: 'The pinned Aster2350 Rev A project, staged without the original release files.',
-		acceptance:
-			'Check for unrelated edits against the pinned project. Then verify the replacement part, operating limits, new connections and assembly changes. A no-op passes preservation only.'
+			'Replace an unavailable 1.1 V regulator on an existing routed board without disturbing the rest of the design.'
 	},
 	{
 		id: 'usb-nvme',
 		name: 'USB-C to NVMe adapter',
 		mode: 'Design',
 		prompt: 'bench/tasks/usb-nvme/prompt.md',
-		summary:
-			'Design a storage adapter with high-speed USB and PCIe links, a regulated SSD supply and space for the installed module.',
-		input: 'An empty workspace and the interface, mechanical and load requirements below.',
-		acceptance:
-			'Review the bridge circuit, paired routes, return paths, power distribution and module fit. Geometry alone cannot establish link performance.'
+		summary: 'Design a 10 Gb/s USB-C adapter for M.2 NVMe SSDs, powered from the USB port.'
 	},
 	{
 		id: 'pd-hub',
 		name: 'USB-C Power Delivery hub',
 		mode: 'Design',
 		prompt: 'bench/tasks/pd-hub/prompt.md',
-		summary: 'Design a multiport hub that handles high-speed data and simultaneous power delivery.',
-		input: 'An empty workspace and the port, data and power requirements below.',
-		acceptance:
-			'Account for each port and the shared supply under simultaneous load. Verify port protection and routing. A clean DRC does not establish USB negotiation or thermal limits.'
+		summary:
+			'Design a 10 Gb/s USB-C hub that charges the laptop through its upstream port from a Power Delivery charger.'
 	}
 ] as const;
