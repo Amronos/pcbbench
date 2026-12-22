@@ -5,7 +5,6 @@ import {
 	MODELS as MODEL_IDS,
 	WALL_CLOCK_LIMIT_HOURS
 } from '@pcbbench/bench/runs';
-import { FATAL_CAP } from '@pcbbench/bench/rubric';
 import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
@@ -97,8 +96,7 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				to the power pins with a nearby capacitor.
 			</p>
 			<p>
-				Fatal checks earn no points. A board that fails one can't work, so its score is capped at{' '}
-				{FATAL_CAP}.
+				Fatal checks earn no points. A board that fails one can't work, so its score is 0.
 			</p>
 			<p>
 				"Every connector can be mated" is checked by hand in each board's renders. A connector passes

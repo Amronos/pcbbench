@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { FATAL_CAP } from '../../rubric.ts';
 import { RISE_ZERO_C } from '../../audit.ts';
 import type { Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
@@ -87,12 +86,12 @@ test('a blocked connector loses the mating points', () => {
 	expect(rubric(clean, cleanAudit, blocked).score).toBe(95);
 });
 
-test('a failed fatal check caps the score', () => {
+test('a failed fatal check zeroes the score', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 	const features = { ...clean.features, psram: { status: 'missing' } };
 	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
 
-	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(FATAL_CAP);
-	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBe(FATAL_CAP);
-	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(FATAL_CAP);
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(0);
+	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBe(0);
+	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(0);
 });

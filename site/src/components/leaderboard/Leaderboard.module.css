@@ -455,7 +455,7 @@ a.modelName::after {
 	background: var(--bcu);
 }
 
-.cap {
+.failedFatal {
 	color: var(--fail);
 	font-size: 0.8125rem;
 }
@@ -534,7 +534,7 @@ a.modelName::after {
 		height: 0.5rem;
 	}
 
-	.cap {
+	.failedFatal {
 		text-align: right;
 	}
 }

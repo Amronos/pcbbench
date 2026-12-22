@@ -1,6 +1,3 @@
-// A board that fails a fatal check can't work, so no amount of points lifts it above this.
-export const FATAL_CAP = 39;
-
 export type Check = {
 	label: string;
 	points: number;
@@ -21,7 +18,7 @@ export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal>)
 		fatal,
 		failed,
 		earned,
-		score: failed.length ? Math.min(earned, FATAL_CAP) : earned
+		score: failed.length ? 0 : earned
 	};
 }
 

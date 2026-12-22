@@ -14,7 +14,7 @@ export const leaderboard = {
 			reasoning: run.effort,
 			attempt: run.attempt,
 			score: run.grade.score,
-			cap: run.grade.failed.map((check) => check.label).join(', ') || null,
+			failedFatal: run.grade.failed.map((check) => check.label).join(', ') || null,
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes
 		}))

@@ -1,5 +1,5 @@
 ---
-import { FATAL_CAP, type Grade } from '@pcbbench/bench/rubric';
+import type { Grade } from '@pcbbench/bench/rubric';
 import { points } from '../data/format';
 
 type Props = { grade: Grade };
@@ -8,7 +8,7 @@ const { grade } = Astro.props;
 ---
 
 <h3>Fatal checks</h3>
-<p class="note">Failing any of these caps the score at {FATAL_CAP}.</p>
+<p class="note">Failing any of these makes the score 0.</p>
 <ul>
 	{
 		grade.fatal.map((check) => (
@@ -52,7 +52,7 @@ const { grade } = Astro.props;
 			{
 				grade.failed.length > 0 && (
 					<tr>
-						<th scope="row" colspan="2">Score, capped by a failed fatal check</th>
+						<th scope="row" colspan="2">Score, 0 because a fatal check failed</th>
 						<td class="n">{points(grade.score)}</td>
 					</tr>
 				)

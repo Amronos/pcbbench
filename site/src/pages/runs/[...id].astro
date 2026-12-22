@@ -1,5 +1,4 @@
 ---
-import { FATAL_CAP } from '@pcbbench/bench/rubric';
 import BoardViewer from '../../components/BoardViewer.astro';
 import CircuitChecks from '../../components/CircuitChecks.astro';
 import Gates from '../../components/Gates.astro';
@@ -76,7 +75,7 @@ const facts = [
 				{
 					grade.failed.length > 0 && (
 						<a class="fail" href="#score">
-							Capped: {grade.failed.map((check) => check.label).join(', ')}
+							Failed: {grade.failed.map((check) => check.label).join(', ')}
 						</a>
 					)
 				}
@@ -127,7 +126,7 @@ const facts = [
 		<section class="section" id="gates">
 			<h2>Circuit gates</h2>
 			<p class="lede">
-				A failed gate is a failed fatal check, which caps the score at {FATAL_CAP}.
+				A failed gate is a failed fatal check, which makes the score 0.
 			</p>
 			<Gates run={run} />
 		</section>
