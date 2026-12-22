@@ -4,7 +4,7 @@ import Qualification from '../../components/Qualification.astro';
 import Reliability from '../../components/Reliability.astro';
 import Base from '../../layouts/Base.astro';
 import { points } from '../../data/format';
-import { tasks, textOnlyMarkdown, type Task } from '../../data/runs';
+import { tasks, type Task } from '../../data/runs';
 
 export const getStaticPaths = () => tasks.map((task) => ({ params: { id: task.id }, props: { task } }));
 
@@ -34,7 +34,6 @@ const best = task.runs[0];
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
 			{isRp2350 && <a href="#reliability">Reliability</a>}
 			<a href="#brief">Prompt</a>
-			<a href="#procedure">Evaluation guide</a>
 		</nav>
 		{!task.runs.length && <p class="crumb">No published submissions</p>}
 	</section>
@@ -58,11 +57,6 @@ const best = task.runs[0];
 		<h2>Prompt template</h2>
 		<p class="crumb">The benchmark fills in the model and reasoning effort before sending the prompt.</p>
 		<pre class="prompt">{task.brief}</pre>
-	</section>
-	<section class="page section" id="procedure">
-		<h2>Evaluation guide</h2>
-		<p class="crumb">This guide is separate from the agent's prompt. Paths start at the repository root.</p>
-		<div class="prose" set:html={textOnlyMarkdown(task.instructions)} />
 	</section>
 </Base>
 
@@ -96,14 +90,8 @@ const best = task.runs[0];
 		border-radius: 0 4px 4px 0;
 	}
 
-	p,
-	.prose {
+	p {
 		max-width: 82ch;
 		overflow-wrap: anywhere;
-	}
-
-	.prose {
-		min-width: 0;
-		overflow-x: auto;
 	}
 </style>

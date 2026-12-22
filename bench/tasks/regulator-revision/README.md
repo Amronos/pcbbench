@@ -14,10 +14,4 @@ Give the participant only the staged directory. The suite reports `failed` for p
 
 The checker compares locked objects, including UUIDs. It ignores whitespace between tokens, top-level object order and cached zone fill polygons. Unedited files must be byte-identical. A KiCad format migration can fail this check even if geometry looks unchanged.
 
-## Acceptance
-
-1. Require preservation. The unchanged project passes this step by design.
-2. Verify a different regulator and package in the schematic, board, library and BOM delta. Reject a no-op, relabel or missing evidence. Use the manufacturer's datasheet to verify pin mapping, rail limits, automatic startup and stability with the effective input and output capacitances. Calculate worst-case junction temperature at 200 mA and 40 °C ambient. Review local routing, pad extents and extra files manually. The checker tests component origins and trace endpoints, not copper envelopes or electrical correctness.
-3. Independently refill and run ERC, DRC and schematic parity on disposable copies of both projects with the same KiCad version. Require no new violations, no opens or parity errors and no added exclusions. Record the tool version and findings. Do not count a tool failure as a pass.
-
-Record these three outcomes separately. This pilot has no leaderboard score or automatic model run.
+This task has no rubric yet. See [#16](https://github.com/Amronos/pcbbench/issues/16).

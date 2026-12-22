@@ -1,7 +1,6 @@
 const layout = {
 	mode: 'Layout',
 	prompt: 'bench/tasks/layout/prompt.md',
-	guide: 'tools/layout/README.md',
 	input: 'A local copy of the pinned KiCad starting kit. The kit is not redistributed.',
 	acceptance:
 		'Preserve the supplied circuit, anchors and rules. Refill zones, then check DRC, opens and schematic parity against the original project.'
@@ -13,7 +12,6 @@ export const tasks = [
 		name: 'RP2350 dev board',
 		mode: 'Design',
 		prompt: 'bench/tasks/rp2350-devboard/prompt.md',
-		guide: 'bench/tasks/rp2350-devboard/bringup.md',
 		summary:
 			'Design a wireless development board with USB-C, LiPo charging, microSD, Qwiic and an RGB LED for assembly at PCBWay.',
 		input:
@@ -40,7 +38,6 @@ export const tasks = [
 		name: 'Replace a core regulator',
 		mode: 'Revision',
 		prompt: 'bench/tasks/regulator-revision/prompt.md',
-		guide: 'bench/tasks/regulator-revision/README.md',
 		summary:
 			'Replace an unavailable 1.1 V regulator on an existing routed board without disturbing the rest of the design.',
 		input: 'The pinned Aster2350 Rev A project, staged without the original release files.',
@@ -52,7 +49,6 @@ export const tasks = [
 		name: 'USB-C to NVMe adapter',
 		mode: 'Design',
 		prompt: 'bench/tasks/usb-nvme/prompt.md',
-		guide: 'bench/tasks/usb-nvme/README.md',
 		summary:
 			'Design a storage adapter with high-speed USB and PCIe links, a regulated SSD supply and space for the installed module.',
 		input: 'An empty workspace and the interface, mechanical and load requirements below.',
@@ -64,7 +60,6 @@ export const tasks = [
 		name: 'USB-C Power Delivery hub',
 		mode: 'Design',
 		prompt: 'bench/tasks/pd-hub/prompt.md',
-		guide: 'bench/tasks/pd-hub/README.md',
 		summary: 'Design a multiport hub that handles high-speed data and simultaneous power delivery.',
 		input: 'An empty workspace and the port, data and power requirements below.',
 		acceptance:

@@ -8,13 +8,13 @@ Six of seven RP2350 boards passed electrical and design rule checks with no open
 
 ## Choose a task
 
-| Starting point | Task                                                                     | What to check                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blank project  | [RP2350 dev board](bench/tasks/rp2350-devboard/prompt.md)                | [Circuit, rules, ordering and review](bench/tasks/rp2350-devboard/qualification.ts), then [hardware bring-up](bench/tasks/rp2350-devboard/bringup.md) |
-| Fixed circuit  | [5 A buck converter and 32-channel I/O expander](tools/layout/README.md) | Keep the circuit, project rules and anchors. Refill and run independent DRC. Obtain the pinned kits separately.                                       |
-| Routed project | [Regulator revision](bench/tasks/regulator-revision/README.md)           | Check preservation and verify the replacement independently. An unchanged board passes preservation.                                                  |
-| Blank project  | [USB-C to NVMe](bench/tasks/usb-nvme/README.md)                          | Check USB, PCIe, power distribution and module fit.                                                                                                   |
-| Blank project  | [USB-C PD hub](bench/tasks/pd-hub/README.md)                             | Check simultaneous loads, port protection and high-speed routing.                                                                                     |
+| Starting point | Task                                                                     | Scoring                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Blank project  | [RP2350 dev board](bench/tasks/rp2350-devboard/prompt.md)                | [Rubric](bench/tasks/rp2350-devboard/rubric.ts), with an optional [hardware bring-up](bench/tasks/rp2350-devboard/bringup.md) |
+| Fixed circuit  | [5 A buck converter and 32-channel I/O expander](tools/layout/README.md) | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16)). Obtain the pinned kits separately.                      |
+| Routed project | [Regulator revision](bench/tasks/regulator-revision/README.md)           | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16))                                                          |
+| Blank project  | [USB-C to NVMe](bench/tasks/usb-nvme/prompt.md)                          | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16))                                                          |
+| Blank project  | [USB-C PD hub](bench/tasks/pd-hub/prompt.md)                             | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16))                                                          |
 
 ## Work offline
 

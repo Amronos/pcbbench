@@ -223,10 +223,6 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-const textOnly = { link: () => null, image: () => null };
-
-export const textOnlyMarkdown = (markdown: string) => renderMarkdown(markdown, textOnly);
-
 async function loadRun(run: (typeof RUNS)[number]) {
 	if (run.task !== 'rp2350-devboard')
 		throw new Error(`${run.task} has no checks to score ${run.id}`);
@@ -300,7 +296,6 @@ export const tasks = await Promise.all(
 	catalog.map(async (task) => ({
 		...task,
 		brief: await readText(task.prompt),
-		instructions: await readText(task.guide),
 		runs: runs.filter((run) => run.task === task.id)
 	}))
 );

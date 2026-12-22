@@ -180,8 +180,7 @@ export const check = Effect.fn('check')(function* (
 		return {
 			status: measurements.pass ? 'unverified' : 'failed',
 			measurements,
-			reason: task.acceptance,
-			guide: task.guide
+			reason: task.acceptance
 		} as const;
 	}
 
@@ -215,5 +214,5 @@ export const check = Effect.fn('check')(function* (
 		} as const;
 	}
 
-	return { status: 'unverified', reason: task.acceptance, guide: task.guide } as const;
+	return { status: 'unverified', reason: task.acceptance } as const;
 });
