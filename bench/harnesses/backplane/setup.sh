@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sets up this Ubuntu 24.04 or newer machine for Backplane runs. Run it from a clone of the repo:
 #   bench/harnesses/backplane/setup.sh
-# It leaves no hub running and no key anywhere; run.ts brings both per run.
+# It leaves no hub running; run.ts starts one per run.
 set -euo pipefail
 BACKPLANE_VERSION=v0.17.3
 CLAUDE_CODE_VERSION=2.1.355

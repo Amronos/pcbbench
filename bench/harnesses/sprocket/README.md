@@ -6,7 +6,7 @@ Runs on any Ubuntu 24.04 or newer x86_64 machine with about 20 GB free, one run 
 
 1. Clone the repo and run `bench/harnesses/sprocket/setup.sh`. It installs Sprocket, Claude Code (Sprocket runs Claude models through it), bun and the repo's packages.
 2. Run `sprocket login --credential-store file` and approve the device code within about 5 minutes.
-3. Install KiCad from Settings → Integrations in the web UI. On a remote machine, run `SPROCKET_PORT=27731 sprocket serve` there, open `http://127.0.0.1:27731` through `ssh -L 27731:127.0.0.1:27731 <user@host>` and sign in. Stop the server afterwards.
+3. In the web UI, install KiCad from Settings → Integrations. In Settings → Providers, sign in to Claude Code with the Claude Max account and to ChatGPT with the ChatGPT Pro account, so runs use the subscriptions. On a remote machine, run `SPROCKET_PORT=27731 sprocket serve` there, open `http://127.0.0.1:27731` through `ssh -L 27731:127.0.0.1:27731 <user@host>` and sign in. Stop the server afterwards.
 
 A login is one refresh-token chain, and each refresh retires the old token within 30 seconds. So each machine needs its own login, and a copied credential works on only one of them.
 

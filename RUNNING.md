@@ -1,6 +1,6 @@
 # Running PCBBench
 
-Results are on [the website](https://pcb-bench.vercel.app). Runs cost money: the agent's AI usage, plus the price lookups.
+Results are on [the website](https://pcb-bench.vercel.app). Agents run on a Claude Max and a ChatGPT Pro subscription. `collect.ts` prices each run's token usage at API list prices, from `LIST_PRICES` in [bench/runs.ts](bench/runs.ts).
 
 1. Register the attempt in `RUNS` in [bench/runs.ts](bench/runs.ts).
 2. Set up a machine and start the run as in the harness's README: [Backplane](bench/harnesses/backplane/README.md), [Codex desktop](bench/harnesses/codex-desktop/README.md) or [Sprocket](bench/harnesses/sprocket/README.md).

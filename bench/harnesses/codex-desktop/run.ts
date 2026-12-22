@@ -1,11 +1,11 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
 import { Console, DateTime, Effect, FileSystem, Option, Predicate, Schedule, Schema } from 'effect';
-import { Argument, Command, Flag } from 'effect/cli';
+import { Argument, Command } from 'effect/cli';
 import { ChildProcess } from 'effect/process';
 import { homedir } from 'node:os';
 import { exec, run as runCommand } from '../../command.ts';
 import {
-	GATEWAY_MODEL,
+	CLI_MODEL,
 	ModelId,
 	PromptSha256,
 	ReasoningEffort,
@@ -93,11 +93,7 @@ function parseRunId(runId: string): Option.Option<Run> {
 	});
 }
 
-const start = Effect.fn('start')(function* (
-	run: Run,
-	keyFile: string,
-	promptFile: string | undefined
-) {
+const start = Effect.fn('start')(function* (run: Run, promptFile: string | undefined) {
 	const fs = yield* FileSystem.FileSystem;
 	const { runId } = run;
 	yield* fs.makeDirectory(run.resultDir, { recursive: true });
@@ -117,9 +113,8 @@ const start = Effect.fn('start')(function* (
 	yield* fs.writeFileString(`${run.resultDir}/prompt.md`, prompt);
 
 	const config = (yield* fs.readFileString(`${HERE}/config.toml`))
-		.replaceAll('__MODEL__', GATEWAY_MODEL[run.model])
+		.replaceAll('__MODEL__', CLI_MODEL[run.model])
 		.replaceAll('__EFFORT__', effort)
-		.replaceAll('__RUN_ID__', runId)
 		.replaceAll('__WORK_DIR__', WORK_DIR);
 
 	const leftovers = yield* sh(
@@ -136,8 +131,6 @@ const start = Effect.fn('start')(function* (
 	const link = `codex://new?prompt=${encodeURIComponent(prompt)}&path=${encodeURIComponent(WORK_DIR)}`;
 	yield* sh(`${QUIT_APP}
 sleep 3
-launchctl setenv AI_GATEWAY_API_KEY "$(tr -d '[:space:]' < ${shellQuote(keyFile)})"
-rm ${shellQuote(keyFile)}
 open -a ChatGPT
 sleep 20
 open ${shellQuote(link)}
@@ -222,7 +215,6 @@ grep '"type":"token_count"' ${result.rollout} | tail -1 | grep -oE '"total_token
 	yield* screenshot(`${run.resultDir}/finished.png`).pipe(
 		Effect.catch((error) => Console.error(`Final screenshot failed: ${error}`))
 	);
-	yield* sh('launchctl unsetenv AI_GATEWAY_API_KEY');
 	yield* sh(`rsync -a ~/.codex/sessions/ ${shellQuote(`${run.resultDir}/codex-sessions/`)}`);
 	yield* fs.writeFileString(resultPath, resultJson({ ...result, outcome, finishedAt }));
 	yield* Console.log(`${run.runId} ended with ${outcome}; results in ${run.resultDir}`);
@@ -242,10 +234,9 @@ Command.make('codex-desktop').pipe(
 			'start',
 			{
 				run: runId,
-				keyFile: Flag.String('key-file'),
 				promptFile: Argument.String('smoke-test-prompt-file').pipe(Argument.optional)
 			},
-			({ run, keyFile, promptFile }) => start(run, keyFile, Option.getOrUndefined(promptFile))
+			({ run, promptFile }) => start(run, Option.getOrUndefined(promptFile))
 		),
 		Command.make('wait', { run: runId }, ({ run }) => wait(run))
 	]),

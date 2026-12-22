@@ -17,6 +17,7 @@ import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
 import {
+	CLI_MODEL,
 	MODELS,
 	type ReasoningEffort,
 	WALL_CLOCK_LIMIT_HOURS,
@@ -135,7 +136,7 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 				'-C',
 				WORK_DIR,
 				'--model',
-				model,
+				CLI_MODEL[model],
 				'--reasoning',
 				effort,
 				'--timeout',

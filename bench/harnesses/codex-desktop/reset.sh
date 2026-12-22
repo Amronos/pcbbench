@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Clears the last run from this Mac: the app's key, the work folder and Codex's chats. Results stay in ~/pcbbench-results.
+# Clears the last run from this Mac: the work folder and Codex's chats. Results stay in ~/pcbbench-results.
 set -euo pipefail
 osascript -e 'quit app "ChatGPT"' || true
 sleep 3
-launchctl unsetenv AI_GATEWAY_API_KEY
 rm -rf ~/pcbbench-run ~/.codex/sessions ~/.codex/session_index.jsonl
 
 clear_tables() { # database, then which tables

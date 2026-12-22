@@ -1,10 +1,5 @@
 ---
-import {
-	BATCH_BOARDS,
-	COST_LIMIT_USD,
-	MODELS as MODEL_IDS,
-	WALL_CLOCK_LIMIT_HOURS
-} from '@pcbbench/bench/runs';
+import { BATCH_BOARDS, WALL_CLOCK_LIMIT_HOURS } from '@pcbbench/bench/runs';
 import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
@@ -15,12 +10,9 @@ import {
 import { POWER_PATH_AMPS } from '@pcbbench/bench/rp2350/audit';
 import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
-import { MODELS } from '../data/catalog';
 import { points } from '../data/format';
 import { GITHUB, runs } from '../data/runs';
 
-const usualLimit = Math.min(...Object.values(COST_LIMIT_USD));
-const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usualLimit);
 const rp2350 = runs.filter((run) => run.task === 'rp2350-devboard');
 const [example] = rp2350;
 
@@ -67,15 +59,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<ol class="steps">
 				<li>
 					The agent gets the task prompt with its model and reasoning effort filled in, a clean
-					machine with KiCad, and up to {WALL_CLOCK_LIMIT_HOURS} hours. AI spend is capped at ${usualLimit}
-					{
-						higherLimits.map((model) => (
-							<>
-								{' '}
-								(${COST_LIMIT_USD[model]} for {MODELS[model].name})
-							</>
-						))
-					}.
+					machine with KiCad, and up to {WALL_CLOCK_LIMIT_HOURS} hours. AI cost is the run's token
+					usage at API list prices.
 				</li>
 				<li>The run's work folder, logs, tokens and AI cost are collected.</li>
 				<li>

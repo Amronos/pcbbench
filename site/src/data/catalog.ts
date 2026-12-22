@@ -22,9 +22,9 @@ export const HARNESSES: Record<Harness, HarnessInfo> = {
 };
 
 export const MODELS: Record<ModelId, { name: string; maker: string }> = {
+	'opus-5.6': { name: 'Opus 5.6', maker: 'Anthropic' },
 	'opus-5.5': { name: 'Opus 5.5', maker: 'Anthropic' },
-	'fable-5.2': { name: 'Fable 5.2', maker: 'Anthropic' },
-	'gpt-6.1-sol': { name: 'GPT-6.1 Sol', maker: 'OpenAI' }
+	'gpt-6.3-astra': { name: 'GPT-6.3 Astra', maker: 'OpenAI' }
 };
 
 export const MACHINES = { mac: 'EC2 Mac (mac2-m2)', linux: 'EC2 Ubuntu (c7i.2xlarge)' } as const;

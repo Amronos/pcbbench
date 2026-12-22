@@ -6,25 +6,24 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
 import { runDirectory } from './board.ts';
 import { run as runCommand, type CommandError } from './command.ts';
-import { readBudget, readRunKey, spentUsd } from './gateway.ts';
 import {
 	BACKPLANE_CLI,
 	kicadFullVersion,
+	LIST_PRICES,
 	minutesBetween,
 	parseVersions,
 	resultIdentity,
 	runArgument,
 	type Run
 } from './runs.ts';
-import { claudeCodeUsage, codexUsage, type TokenUsage } from './usage.ts';
+import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
 
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
 const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
 const FIND_LARGE = `find pcbbench-run -type f -size +${MAX_FILE_SIZE}`;
 
-const CREDENTIALS =
-	'vck_[A-Za-z0-9]{20,}|gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}';
+const CREDENTIALS = 'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}';
 
 class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 	message: Schema.String
@@ -51,7 +50,8 @@ type Read<A> = Effect.Effect<
 type CollectedHarness = {
 	logs: (runId: string, source: string) => [from: string, local: string][];
 	timing: (logsDir: string, run: Run) => Read<Timing>;
-	tokens: (logsDir: string, run: Run) => Read<TokenUsage | null>;
+	// Null when the harness keeps usage out of reach, so it is added to metrics.json by hand.
+	usage: (logsDir: string, run: Run) => Read<PricedUsage | null>;
 	// Linux boxes are asked directly; the Codex driver records the Mac's versions when the run starts.
 	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
 };
@@ -111,7 +111,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 					endedBy: result.outcome === 'task_complete' ? 'done' : result.outcome
 				}))
 			),
-		tokens: (logsDir) => codexUsage(logsDir),
+		usage: (logsDir, run) => codexUsage(logsDir, LIST_PRICES[run.model]),
 		versions: (logsDir) =>
 			readJson(`${logsDir}/codex-desktop/result.json`, CodexResult).pipe(
 				Effect.map((result) => result.versions)
@@ -132,8 +132,11 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 					endedBy: summary.status
 				}))
 			),
-		tokens: (logsDir, run) =>
-			BACKPLANE_CLI[run.model] === 'claude' ? claudeCodeUsage(logsDir) : codexUsage(logsDir),
+		usage: (logsDir, run) =>
+			(BACKPLANE_CLI[run.model] === 'claude' ? claudeCodeUsage : codexUsage)(
+				logsDir,
+				LIST_PRICES[run.model]
+			),
 		versions: (_, shell) =>
 			shell(`echo "backplane=$(~/.local/share/backplane/builds/*/backplane-hub --version)"
 echo "claudeCode=$(~/.local/bin/claude --version)"
@@ -159,8 +162,8 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 					endedBy: result.exitCode === 0 ? 'done' : `exit ${result.exitCode}`
 				}))
 			),
-		// Sprocket keeps token usage in its cloud; it is read from the thread in the web UI and added to metrics.json by hand.
-		tokens: () => Effect.succeed(null),
+		// Sprocket keeps token usage and cost in its cloud, shown on the thread in the web UI.
+		usage: () => Effect.succeed(null),
 		versions: (_, shell) =>
 			shell(`echo "sprocket=$(sprocket --version)"
 echo "kicadConnector=$(ls ~/.sprocket/connectors/kicad | grep '^v')"
@@ -243,19 +246,13 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	]);
 
 	const skipped = yield* shell(FIND_LARGE);
-
-	const usesGateway = run.harness !== 'sprocket';
-
-	// A revoked key's budget can no longer be read, so a re-collect keeps the cost recorded before revocation.
-	const budget = usesGateway
-		? yield* readBudget(yield* readRunKey(run.id)).pipe(Effect.option)
-		: Option.none();
+	const usage = yield* harness.usage(logsDir, run);
 
 	const collected = {
 		...timing,
-		tokens: (yield* harness.tokens(logsDir, run)) ?? previous.tokens ?? null,
-		costUsd: Option.isSome(budget) ? spentUsd(budget.value) : (previous.costUsd ?? null),
-		costSource: usesGateway ? 'API cost at market prices' : 'Sprocket thread usage in the web UI',
+		tokens: usage?.tokens ?? previous.tokens ?? null,
+		costUsd: usage?.costUsd ?? previous.costUsd ?? null,
+		costSource: usage ? 'Token usage at API list prices' : 'Sprocket thread usage in the web UI',
 		boardCost: previous.boardCost ?? null
 	};
 

@@ -1,4 +1,5 @@
 import { Effect, FileSystem, Option, Schema } from 'effect';
+import type { ListPrices } from './runs.ts';
 
 export type TokenUsage = {
 	input: number;
@@ -8,13 +9,34 @@ export type TokenUsage = {
 	reasoning: number;
 };
 
-const empty = (): TokenUsage => ({
-	input: 0,
-	cacheRead: 0,
-	cacheWrite: 0,
-	output: 0,
-	reasoning: 0
-});
+// One model call. Output includes reasoning, and cacheWrite includes cacheWrite1h.
+type Request = TokenUsage & { cacheWrite1h: number; contextTokens: number };
+
+export type PricedUsage = { tokens: TokenUsage; costUsd: number };
+
+export function priceRequests(requests: readonly Request[], prices: ListPrices): PricedUsage {
+	const tokens: TokenUsage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, reasoning: 0 };
+	let costUsd = 0;
+
+	for (const request of requests) {
+		const long = prices.longContext;
+		const rates = long && request.contextTokens > long.aboveInputTokens ? long : prices;
+		const cacheWrite5m = request.cacheWrite - request.cacheWrite1h;
+
+		costUsd +=
+			(request.input * rates.input +
+				request.cacheRead * rates.cacheRead +
+				cacheWrite5m * rates.cacheWrite +
+				request.cacheWrite1h * (prices.cacheWrite1h ?? rates.cacheWrite) +
+				request.output * rates.output) /
+			1e6;
+
+		for (const key of ['input', 'cacheRead', 'cacheWrite', 'output', 'reasoning'] as const)
+			tokens[key] += request[key];
+	}
+
+	return { tokens, costUsd: Math.round(costUsd * 100) / 100 };
+}
 
 const logEntries = Effect.fnUntraced(function* <S extends Schema.ConstraintDecoder<unknown>>(
 	dir: string,
@@ -42,6 +64,9 @@ const ClaudeCodeEntry = Schema.Struct({
 			input_tokens: optionalCount,
 			cache_read_input_tokens: optionalCount,
 			cache_creation_input_tokens: optionalCount,
+			cache_creation: Schema.optional(
+				Schema.NullOr(Schema.Struct({ ephemeral_1h_input_tokens: optionalCount }))
+			),
 			output_tokens: optionalCount,
 			output_tokens_details: Schema.optional(
 				Schema.NullOr(Schema.Struct({ thinking_tokens: optionalCount }))
@@ -51,9 +76,12 @@ const ClaudeCodeEntry = Schema.Struct({
 });
 
 // Claude Code writes one line per streamed content block, all carrying the same message id and usage.
-export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (dir: string) {
+export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (
+	dir: string,
+	prices: ListPrices
+) {
 	const seen = new Set<string>();
-	const usage = empty();
+	const requests: Request[] = [];
 
 	const files = yield* logEntries(dir, (path) => path.endsWith('.jsonl'), ClaudeCodeEntry);
 
@@ -62,49 +90,77 @@ export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (dir: stri
 
 		if (seen.has(id)) continue;
 		seen.add(id);
-		usage.input += counts.input_tokens ?? 0;
-		usage.cacheRead += counts.cache_read_input_tokens ?? 0;
-		usage.cacheWrite += counts.cache_creation_input_tokens ?? 0;
-		usage.output += counts.output_tokens ?? 0;
-		usage.reasoning += counts.output_tokens_details?.thinking_tokens ?? 0;
+		const input = counts.input_tokens ?? 0;
+		const cacheRead = counts.cache_read_input_tokens ?? 0;
+		const cacheWrite = counts.cache_creation_input_tokens ?? 0;
+
+		requests.push({
+			input,
+			cacheRead,
+			cacheWrite,
+			cacheWrite1h: counts.cache_creation?.ephemeral_1h_input_tokens ?? 0,
+			output: counts.output_tokens ?? 0,
+			reasoning: counts.output_tokens_details?.thinking_tokens ?? 0,
+			contextTokens: input + cacheRead + cacheWrite
+		});
 	}
 
-	return usage;
+	return priceRequests(requests, prices);
+});
+
+const CodexCounts = Schema.Struct({
+	input_tokens: Schema.Number,
+	cached_input_tokens: Schema.Number,
+	cache_write_input_tokens: optionalCount,
+	output_tokens: Schema.Number,
+	reasoning_output_tokens: Schema.Number
 });
 
 const CodexEntry = Schema.Struct({
 	payload: Schema.Struct({
 		type: Schema.Literal('token_count'),
-		info: Schema.Struct({
-			total_token_usage: Schema.Struct({
-				input_tokens: Schema.Number,
-				cached_input_tokens: Schema.Number,
-				cache_write_input_tokens: optionalCount,
-				output_tokens: Schema.Number,
-				reasoning_output_tokens: Schema.Number
-			})
-		})
+		info: Schema.Struct({ total_token_usage: CodexCounts, last_token_usage: CodexCounts })
 	})
 });
 
 const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
 
-// Each Codex rollout (the main agent and every subagent) keeps running totals; its last token_count is the total.
-// Codex's input_tokens includes cached reads and cache writes.
-export const codexUsage = Effect.fn('codexUsage')(function* (dir: string) {
+// Each Codex rollout (the main agent and every subagent) keeps running totals. Codex repeats a token_count
+// without a new request, so each request is where the total grows. Its input_tokens includes cached reads and writes.
+export const codexUsage = Effect.fn('codexUsage')(function* (dir: string, prices: ListPrices) {
 	const files = yield* logEntries(dir, isCodexRollout, CodexEntry);
-	const usage = empty();
+	const requests: Request[] = [];
 
-	for (const total of files.flatMap(
-		(entries) => entries.at(-1)?.payload.info.total_token_usage ?? []
-	)) {
-		const cacheWrite = total.cache_write_input_tokens ?? 0;
-		usage.input += total.input_tokens - total.cached_input_tokens - cacheWrite;
-		usage.cacheRead += total.cached_input_tokens;
-		usage.cacheWrite += cacheWrite;
-		usage.output += total.output_tokens;
-		usage.reasoning += total.reasoning_output_tokens;
+	for (const entries of files) {
+		let previous = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, reasoning: 0 };
+
+		for (const { total_token_usage: total, last_token_usage: last } of entries.map(
+			(entry) => entry.payload.info
+		)) {
+			const current = {
+				input: total.input_tokens,
+				cacheRead: total.cached_input_tokens,
+				cacheWrite: total.cache_write_input_tokens ?? 0,
+				output: total.output_tokens,
+				reasoning: total.reasoning_output_tokens
+			};
+
+			if (current.input === previous.input && current.output === previous.output) continue;
+			const cacheRead = current.cacheRead - previous.cacheRead;
+			const cacheWrite = current.cacheWrite - previous.cacheWrite;
+
+			requests.push({
+				input: current.input - previous.input - cacheRead - cacheWrite,
+				cacheRead,
+				cacheWrite,
+				cacheWrite1h: 0,
+				output: current.output - previous.output,
+				reasoning: current.reasoning - previous.reasoning,
+				contextTokens: last.input_tokens
+			});
+			previous = current;
+		}
 	}
 
-	return usage;
+	return priceRequests(requests, prices);
 });

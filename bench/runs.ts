@@ -2,7 +2,7 @@ import { Effect, FileSystem, Schema } from 'effect';
 import { Argument } from 'effect/cli';
 import { createHash } from 'node:crypto';
 
-export const ModelId = Schema.Literals(['opus-5.5', 'gpt-6.1-sol', 'fable-5.2']);
+export const ModelId = Schema.Literals(['opus-5.6', 'opus-5.5', 'gpt-6.3-astra']);
 
 export type ModelId = typeof ModelId.Type;
 
@@ -32,29 +32,56 @@ const DEFAULT_EFFORT = 'medium';
 const isOriginal = (effort: Run['effort'], attempt: number) =>
 	effort === DEFAULT_EFFORT && attempt === 1;
 
-export const GATEWAY_MODEL: Record<ModelId, string> = {
-	'opus-5.5': 'anthropic/claude-opus-5.5',
-	'gpt-6.1-sol': 'openai/gpt-6.1-sol',
-	'fable-5.2': 'anthropic/claude-fable-5.2'
+// The name Claude Code, Codex and Sprocket know each model by.
+export const CLI_MODEL: Record<ModelId, string> = {
+	'opus-5.6': 'claude-opus-5-6',
+	'opus-5.5': 'claude-opus-5-5',
+	'gpt-6.3-astra': 'gpt-6.3-astra'
 };
 
 export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
+	'opus-5.6': 'claude',
 	'opus-5.5': 'claude',
-	'gpt-6.1-sol': 'codex',
-	'fable-5.2': 'claude'
+	'gpt-6.3-astra': 'codex'
+};
+
+// USD per million tokens, from the Anthropic and OpenAI API pricing pages in December 2026.
+export type Rates = { input: number; cacheRead: number; cacheWrite: number; output: number };
+
+export type ListPrices = Rates & {
+	cacheWrite1h?: number;
+	longContext?: Rates & { aboveInputTokens: number };
+};
+
+const OPUS_5_PRICES: ListPrices = {
+	input: 4,
+	cacheRead: 0.2,
+	cacheWrite: 5,
+	cacheWrite1h: 8,
+	output: 20
+};
+
+export const LIST_PRICES: Record<ModelId, ListPrices> = {
+	'opus-5.6': OPUS_5_PRICES,
+	'opus-5.5': OPUS_5_PRICES,
+	'gpt-6.3-astra': {
+		input: 8,
+		cacheRead: 0.4,
+		cacheWrite: 10,
+		output: 40,
+		longContext: {
+			aboveInputTokens: 272_000,
+			input: 16,
+			cacheRead: 0.8,
+			cacheWrite: 20,
+			output: 60
+		}
+	}
 };
 
 export const MODELS = ModelId.literals;
 
 export const WALL_CLOCK_LIMIT_HOURS = 12;
-
-export const COST_LIMIT_USD: Record<ModelId, number> = {
-	'opus-5.5': 100,
-	'gpt-6.1-sol': 100,
-	'fable-5.2': 250
-};
-
-export const COST_REVOKE_MARGIN_USD = 5;
 export const BATCH_BOARDS = 5;
 
 export const taskDirectory = (task: TaskId) => `${import.meta.dir}/tasks/${task}`;
@@ -162,12 +189,8 @@ export function registerRuns<R extends Run>(runs: readonly R[]) {
 }
 
 export const RUNS = registerRuns([
-	run('rp2350-devboard', 'codex-desktop', 'gpt-6.1-sol', 'mac'),
 	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
-	run('rp2350-devboard', 'backplane', 'gpt-6.1-sol', 'linux'),
-	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),
-	run('rp2350-devboard', 'sprocket', 'gpt-6.1-sol', 'linux'),
-	run('rp2350-devboard', 'backplane', 'fable-5.2', 'linux')
+	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux')
 ]);
 
 export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
