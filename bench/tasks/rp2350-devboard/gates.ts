@@ -1,15 +1,17 @@
-import type { Footprint } from './board.ts';
-import { isSamePart, splitRefs } from './bom.ts';
-import type { CheckedRun, Features } from './check.ts';
+import type { Footprint } from '../../board.ts';
+import { splitRefs } from '../../bom.ts';
 import {
 	isGround,
 	isResistor,
 	isTwoTerminal,
 	onNet,
 	otherNet,
-	rp2350Pin,
+	SERIES_PART,
 	terminals
-} from './netlist.ts';
+} from '../../netlist.ts';
+import type { Features, Rp2350Run } from './measure.ts';
+import { isSamePart } from '../../bom.ts';
+import { CHARGER_PINS, rp2350Pin } from './pins.ts';
 
 type Gate = { pass: boolean; reason: string; refs: string[] };
 
@@ -26,14 +28,6 @@ const CRYSTAL_LOAD_PF: [mpn: string, pf: number][] = [['ABM8-272-T3', 10]];
 // Hardware design with RP2350 assumes 3 pF of PCB and pin capacitance; its 15 pF caps give 10.5 pF for a 10 pF crystal.
 const STRAY_PF = 3;
 const LOAD_CAP_TOLERANCE = 0.25;
-
-// Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
-export const CHARGER_PINS: [RegExp, { input: string; system: string; battery: string }][] = [
-	[/^BQ2407[2-59]RGT/i, { input: '13', system: '10', battery: '2' }]
-];
-
-// Two-pad parts that pass a supply straight through: fuses, ferrites, inductors and diodes.
-export const SERIES_PART = /^(F|FB|L|D)\d/;
 
 const fail = (reason: string, refs: string[] = []): Gate => ({ pass: false, reason, refs });
 
@@ -283,7 +277,7 @@ function checkPowerPath(
 	};
 }
 
-export function checkGates(run: CheckedRun, features: Features) {
+export function checkGates(run: Rp2350Run, features: Features) {
 	const rp2350 = run.rp2350s[0];
 
 	if (!rp2350) {

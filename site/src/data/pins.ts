@@ -5,10 +5,10 @@ import {
 	isGround,
 	isTwoTerminal,
 	parseFootprints,
-	rp2350Pin,
 	terminals,
 	type Point
 } from '@pcbbench/bench/placement';
+import { rp2350Pin } from '@pcbbench/bench/rp2350/pins';
 import type { Run } from './runs';
 
 const xy = ({ x, y }: Point) => ({ x, y });

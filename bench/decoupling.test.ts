@@ -76,7 +76,8 @@ test('matches by supply pad, counts reuse once and preserves a missing rail', ()
 			part('C2', [pad(3, 'GND', '2'), pad(2, 'IO', '1')]),
 			part('C3', [pad(7, 'CORE', '1'), pad(9, 'IO', '2')])
 		],
-		copper
+		copper,
+		(pin) => pin.net
 	);
 
 	expect(report.pins.map((pin) => pin.capacitor?.ref ?? null)).toEqual(['C2', 'C2', null]);

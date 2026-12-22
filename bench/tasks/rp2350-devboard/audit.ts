@@ -1,7 +1,7 @@
 import { edgeDistances, powerPath, reversedDiodes, routes } from '../../audit.ts';
 import type { Board } from '../../board.ts';
-import { CHARGER_PINS } from '../../gates.ts';
 import { isGround } from '../../netlist.ts';
+import { CHARGER_PINS } from './pins.ts';
 
 // The judge prompt takes the charger output and battery path at 1.5 A.
 export const POWER_PATH_AMPS = 1.5;

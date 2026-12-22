@@ -1,8 +1,6 @@
-import type { Copper, Footprint, Point } from './board.ts';
+import type { Copper, Footprint, Pad, Point } from './board.ts';
 import { distance, isInside, segmentToPolygon, trackLength } from './geometry.ts';
-import { isGround, isTwoTerminal, rp2350Pin, terminals } from './netlist.ts';
-
-type Pad = Footprint['pads'][number];
+import { isGround, isTwoTerminal, terminals } from './netlist.ts';
 
 type Capacitor = { part: Footprint; supply: Pad; ground: Pad };
 
@@ -99,7 +97,12 @@ function describeCapacitor(pin: Pad, { part, supply, ground }: Capacitor, copper
 	};
 }
 
-export function diagnose(mcu: Footprint, parts: Footprint[], copper: Copper) {
+export function diagnose(
+	mcu: Footprint,
+	parts: Footprint[],
+	copper: Copper,
+	supplyPin: (pad: Pad) => string | undefined
+) {
 	const candidates = parts
 		.filter((part) => isTwoTerminal(part, 'C'))
 		.flatMap((part) => {
@@ -110,29 +113,32 @@ export function diagnose(mcu: Footprint, parts: Footprint[], copper: Copper) {
 			return ground && supply ? [{ part, ground, supply }] : [];
 		});
 
-	const pins = mcu.pads
-		.filter((pin) => /VDD$|^VREG_VIN$/.test(rp2350Pin(pin)))
-		.map((pin) => {
-			let nearest: Capacitor | undefined;
-			let matches = 0;
+	const pins = mcu.pads.flatMap((pin) => {
+		const name = supplyPin(pin);
 
-			for (const candidate of candidates) {
-				if (candidate.supply.net !== pin.net) continue;
-				matches++;
+		if (!name) return [];
+		let nearest: Capacitor | undefined;
+		let matches = 0;
 
-				if (!nearest || distance(pin, candidate.supply) < distance(pin, nearest.supply)) {
-					nearest = candidate;
-				}
+		for (const candidate of candidates) {
+			if (candidate.supply.net !== pin.net) continue;
+			matches++;
+
+			if (!nearest || distance(pin, candidate.supply) < distance(pin, nearest.supply)) {
+				nearest = candidate;
 			}
+		}
 
-			return {
+		return [
+			{
 				pad: pin.number,
-				pin: rp2350Pin(pin),
+				pin: name,
 				net: pin.net,
 				candidates: matches,
 				capacitor: nearest ? describeCapacitor(pin, nearest, copper) : null
-			};
-		});
+			}
+		];
+	});
 
 	const selected = pins.flatMap((pin) => pin.capacitor ?? []);
 	const distinct = [...new Map(selected.map((cap) => [cap.ref, cap])).values()];

@@ -175,16 +175,17 @@ Use a clean machine per attempt. Collect before reusing the machine, since `~/pc
 ```text
 bench/                   benchmark code (Bun + TypeScript)
   tasks/<task>/          prompt.md, the task prompt, and judge-prompt.md, the judge's rubric
+  tasks/rp2350-devboard/ RP2350 measurements (measure.ts, gates.ts, layout.ts, pins.ts), audit, rubric and connector review
   runs.ts                tasks, run list, models and time limit
   harnesses/<harness>/   machine setup and run driver for each harness, with a README
   collect.ts             copies a finished run's outputs into runs/<run-id>/ and its logs into bench/.state/logs/
   usage.ts               token usage from Claude Code and Codex session logs
   price.ts               prices the board from the PCBWay quote and distributor prices
   part-prices.json       prices for parts LCSC doesn't sell, with sources and fixes
-  check.ts               checks the BOM, placement file, parts, prompt features, gates and layout, and lists the fixes PCBWay needs
-  gates.ts               the crystal, button and power-path gates
+  check.ts               runs the shared measurements, then the run's task measurements, and writes metrics.json
+  measure.ts             BOM, placement file, parts, supplier numbers, deliverables and the fixes PCBWay needs
   layout-checks.ts       thermal pad vias, grounding and silkscreen
-  netlist.ts             nets and parts shared by the gates and layout checks
+  netlist.ts             nets and parts shared by the measurements
   geometry.ts            point, polygon and arc helpers
   inspect.ts             runs DRC and ERC, matches the fab files, checks 3D models and renders the board, with the run's KiCad version
   fab-match.ts           compares the delivered Gerbers and drill files with a fresh export
@@ -208,7 +209,7 @@ runs/<task>/<harness>--<model>/
 
 ## Running it
 
-To test edits to an already routed board, follow the [regulator revision pilot](bench/tasks/regulator-revision/README.md).
+To test edits to an already routed board, follow the [regulator revision pilot](bench/tasks/regulator-revision/README.md). It has no rubric yet.
 
 Run `nix develop`, or use direnv, to get Bun. Then run `bun install`.
 

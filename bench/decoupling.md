@@ -3,8 +3,8 @@
 Run from the repository root after `nix develop -c bun install --frozen-lockfile`:
 
 ```sh
-nix develop -c bun bench/report-decoupling.ts --summary
-nix develop -c bun bench/report-decoupling.ts
+nix develop -c bun bench/tasks/rp2350-devboard/report-decoupling.ts --summary
+nix develop -c bun bench/tasks/rp2350-devboard/report-decoupling.ts
 nix develop -c bun test bench/decoupling.test.ts
 ```
 
