@@ -2,9 +2,7 @@
 
 PCBBench compares PCB designs made by AI agents. Inspect the KiCad files, see which checks failed and compare the time and cost of each attempt.
 
-[Browse the boards](https://pcb-bench.vercel.app) · [Original results and runner instructions](RESULTS.md) · [Task catalog](bench/suite/catalog.ts)
-
-Six of seven RP2350 boards passed electrical and design rule checks with no open connections. Two, both from Sprocket, passed every pre-order check. These results come from file reviews, not hardware tests. The other two tasks have no published submissions.
+[Results](https://pcb-bench.vercel.app) · [Runner instructions](RUNNING.md) · [Task catalog](bench/suite/catalog.ts)
 
 ## Choose a task
 
