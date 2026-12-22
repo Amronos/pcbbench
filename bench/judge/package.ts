@@ -3,7 +3,7 @@ import { readRun } from '../board.ts';
 
 // Names that tell a judge which harness or model made a board.
 export const IDENTIFYING =
-	/sprocket|backplane|codex|claude|openai|anthropic|chatgpt|\bgpt\b|gpt-\d|opus|fable|texttocad|text-to-cad|\/Users\/|\/home\//i;
+	/sprocket|backplane|codex|claude|openai|anthropic|chatgpt|\bgpt\b|gpt-\d|opus|fable|\/Users\/|\/home\//i;
 
 const KICAD_FILE = /\.(kicad_sch|kicad_pro|kicad_dru)$|^(fp|sym)-lib-table$/;
 const TEXT_FILE = /\.(kicad_\w+|csv)$|-lib-table$/;

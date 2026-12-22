@@ -16,7 +16,7 @@ export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh'
 
 export const RunConfig = Schema.Struct({
 	task: TaskId,
-	harness: Schema.Literals(['codex-desktop', 'codex-desktop-texttocad', 'backplane', 'sprocket']),
+	harness: Schema.Literals(['codex-desktop', 'backplane', 'sprocket']),
 	model: ModelId,
 	machine: Schema.Literals(['mac', 'linux']),
 	effort: ReasoningEffort,
@@ -33,9 +33,9 @@ const isOriginal = (effort: Run['effort'], attempt: number) =>
 	effort === DEFAULT_EFFORT && attempt === 1;
 
 export const GATEWAY_MODEL: Record<ModelId, string> = {
-	'opus-5.5': 'vmc/opus-55',
-	'gpt-6.1-sol': 'vmc/gpt-61-sol',
-	'fable-5.2': 'vmc/fable-52'
+	'opus-5.5': 'anthropic/claude-opus-5.5',
+	'gpt-6.1-sol': 'openai/gpt-6.1-sol',
+	'fable-5.2': 'anthropic/claude-fable-5.2'
 };
 
 export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
@@ -163,7 +163,6 @@ export function registerRuns<R extends Run>(runs: readonly R[]) {
 
 export const RUNS = registerRuns([
 	run('rp2350-devboard', 'codex-desktop', 'gpt-6.1-sol', 'mac'),
-	run('rp2350-devboard', 'codex-desktop-texttocad', 'gpt-6.1-sol', 'mac'),
 	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
 	run('rp2350-devboard', 'backplane', 'gpt-6.1-sol', 'linux'),
 	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),

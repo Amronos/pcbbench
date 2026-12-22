@@ -1,20 +1,9 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
-import {
-	Console,
-	DateTime,
-	Effect,
-	FileSystem,
-	Option,
-	Predicate,
-	Schedule,
-	Schema,
-	Stream
-} from 'effect';
-import { Argument, Command } from 'effect/cli';
+import { Console, DateTime, Effect, FileSystem, Option, Predicate, Schedule, Schema } from 'effect';
+import { Argument, Command, Flag } from 'effect/cli';
 import { ChildProcess } from 'effect/process';
 import { homedir } from 'node:os';
 import { exec, run as runCommand } from '../../command.ts';
-import { readRunKey, revokeRunKey } from '../../gateway.ts';
 import {
 	GATEWAY_MODEL,
 	ModelId,
@@ -29,36 +18,28 @@ import {
 	renderPrompt
 } from '../../runs.ts';
 
-const INSTANCE_ID = 'i-0667c1457d80ee354';
-const BASE_AMI = 'ami-0a11b952507c9bb48';
-const HOST = 'ec2-user@54.234.19.231';
-
-const SSH_OPTIONS = [
-	'-i',
-	`${homedir()}/.ssh/pcbbench.pem`,
-	'-o',
-	`UserKnownHostsFile=${homedir()}/.config/pcbbench/mac_known_hosts`,
-	'-o',
-	'StrictHostKeyChecking=accept-new',
-	'-o',
-	'ConnectTimeout=15',
-	'-o',
-	'ServerAliveInterval=30',
-	'-o',
-	'BatchMode=yes'
-];
-
-const VNC_PORT = 15901;
-const WORK_DIR = '/Users/ec2-user/pcbbench-run';
+const WORK_DIR = `${homedir()}/pcbbench-run`;
 const HERE = import.meta.dir;
 const POLL = '1 minute';
+const QUIT_APP = `osascript -e 'quit app "ChatGPT"' || true`;
 
-const MacHarness = Schema.Literals(['codex-desktop', 'codex-desktop-texttocad']);
+// The offsets put the click on the composer's send button, measured in a full-screen window on a 1024x768 display.
+// Return inside a Markdown list in the composer may add a list item instead of sending.
+const CLICK_SEND = `ObjC.import('CoreGraphics');
+const win = Application('System Events').processes.byName('ChatGPT').windows[0];
+const [x, y] = win.position();
+const [width, height] = win.size();
+const point = $.CGPointMake(x + width - 43, y + height - 102);
+for (const type of [$.kCGEventMouseMoved, $.kCGEventLeftMouseDown, $.kCGEventLeftMouseUp]) {
+	$.CGEventPost($.kCGHIDEventTap, $.CGEventCreateMouseEvent(null, type, point, $.kCGMouseButtonLeft));
+	delay(0.1);
+}`;
+
 const Outcome = Schema.Literals(['task_complete', 'turn_aborted', 'wall_clock_limit']);
 
 const Result = Schema.Struct({
 	runId: Schema.String,
-	harness: MacHarness,
+	harness: Schema.Literal('codex-desktop'),
 	model: ModelId,
 	reasoning: ReasoningEffort,
 	attempt: Schema.optional(RunConfig.fields.attempt),
@@ -72,7 +53,7 @@ const Result = Schema.Struct({
 
 type Result = typeof Result.Type;
 
-type Run = { runId: string; harness: typeof MacHarness.Type; model: ModelId; resultDir: string };
+type Run = { runId: string; model: ModelId; resultDir: string };
 
 class MacError extends Schema.TaggedError<MacError>()('MacError', {
 	message: Schema.String
@@ -82,22 +63,9 @@ const resultJson = (result: Result) => `${JSON.stringify(result, null, '\t')}\n`
 
 const now = DateTime.now.pipe(Effect.map(DateTime.formatIso));
 
-const aws = Effect.fn('aws')(function* (args: ReadonlyArray<string>) {
-	const stdout = yield* runCommand(
-		ChildProcess.make('nix', ['run', 'nixpkgs#awscli2', '--', '--region', 'us-east-1', ...args], {
-			stdin: 'ignore'
-		})
-	);
-
-	return stdout.trim();
-});
-
-// Commands run as ec2-user in the GUI login session, where the app and its environment live.
-const AS_GUI_USER = 'sudo launchctl asuser 501 sudo -u ec2-user';
-
-const mac = Effect.fn('mac')(function* (script: string, { check = true } = {}) {
-	const command = ChildProcess.make('ssh', [...SSH_OPTIONS, HOST, 'bash -s'], {
-		stdin: Stream.make(`set -euo pipefail\n${script}`).pipe(Stream.encodeText),
+const sh = Effect.fn('sh')(function* (script: string, { check = true } = {}) {
+	const command = ChildProcess.make('bash', ['-c', `set -euo pipefail\n${script}`], {
+		stdin: 'ignore',
 		stderr: 'inherit'
 	});
 
@@ -106,35 +74,9 @@ const mac = Effect.fn('mac')(function* (script: string, { check = true } = {}) {
 	return stdout.trim();
 });
 
-const vnc = Effect.fn('vnc')(function* (actions: ReadonlyArray<string>) {
-	yield* ChildProcess.make(
-		'ssh',
-		[
-			...SSH_OPTIONS,
-			'-N',
-			'-o',
-			'ExitOnForwardFailure=yes',
-			'-L',
-			`${VNC_PORT}:localhost:5900`,
-			HOST
-		],
-		// In the driver's process group, a hangup that ends the driver also closes the tunnel.
-		{ stdin: 'ignore', stdout: 'inherit', stderr: 'inherit', detached: false }
-	);
-
-	yield* Effect.sleep('3 seconds');
-	yield* runCommand(
-		ChildProcess.make('uv', ['run', '--quiet', `${HERE}/vnc.py`, ...actions], {
-			env: { MAC_VNC_PORT: String(VNC_PORT) },
-			extendEnv: true,
-			stdin: 'ignore',
-			stdout: 'inherit',
-			stderr: 'inherit'
-		})
-	);
-}, Effect.scoped);
-
 const shellQuote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+
+const screenshot = (path: string) => sh(`screencapture -x ${shellQuote(path)}`);
 
 const MAC_RUNS = RUNS.filter((run) => run.machine === 'mac');
 
@@ -142,70 +84,27 @@ const MAC_RUNS = RUNS.filter((run) => run.machine === 'mac');
 function parseRunId(runId: string): Option.Option<Run> {
 	const base = runSetup(runId, MAC_RUNS);
 
-	if (!base || !Schema.is(MacHarness)(base.harness)) return Option.none();
+	if (!base) return Option.none();
 
 	return Option.some({
 		runId,
-		harness: base.harness,
 		model: base.model,
 		resultDir: `${homedir()}/pcbbench-results/${runId}`
 	});
 }
 
-const reset = Effect.gen(function* () {
-	const taskId = yield* aws([
-		'ec2',
-		'create-replace-root-volume-task',
-		'--instance-id',
-		INSTANCE_ID,
-		'--image-id',
-		BASE_AMI,
-		'--delete-replaced-root-volume',
-		'--query',
-		'ReplaceRootVolumeTask.ReplaceRootVolumeTaskId',
-		'--output',
-		'text'
-	]);
-
-	yield* Console.log(`Replacing the root volume with ${BASE_AMI} (${taskId})`);
-
-	const state = yield* aws([
-		'ec2',
-		'describe-replace-root-volume-tasks',
-		'--replace-root-volume-task-ids',
-		taskId,
-		'--query',
-		'ReplaceRootVolumeTasks[0].TaskState',
-		'--output',
-		'text'
-	]).pipe(
-		Effect.tap(Console.log),
-		Effect.repeat({
-			schedule: Schedule.spaced('30 seconds'),
-			until: (state) => state === 'succeeded' || state.startsWith('fail')
-		}),
-		Effect.delay('30 seconds')
-	);
-
-	if (state !== 'succeeded')
-		return yield* new MacError({ message: `Root volume replacement ${taskId} ${state}` });
-
-	yield* mac('pgrep -xu ec2-user Dock >/dev/null && echo ready', { check: false }).pipe(
-		Effect.orElseSucceed(() => ''),
-		Effect.repeat({ schedule: Schedule.spaced('15 seconds'), until: (ready) => ready === 'ready' })
-	);
-	yield* Console.log('The Mac is back and logged in.');
-});
-
-const start = Effect.fn('start')(function* (run: Run, promptFile: string | undefined) {
+const start = Effect.fn('start')(function* (
+	run: Run,
+	keyFile: string,
+	promptFile: string | undefined
+) {
 	const fs = yield* FileSystem.FileSystem;
 	const { runId } = run;
-	const { secret } = yield* readRunKey(runId);
 	yield* fs.makeDirectory(run.resultDir, { recursive: true });
 
 	const { prompt, effort, provenance } = yield* renderPrompt(
 		runId,
-		run.harness,
+		'codex-desktop',
 		run.model,
 		promptFile
 	);
@@ -220,52 +119,35 @@ const start = Effect.fn('start')(function* (run: Run, promptFile: string | undef
 	const config = (yield* fs.readFileString(`${HERE}/config.toml`))
 		.replaceAll('__MODEL__', GATEWAY_MODEL[run.model])
 		.replaceAll('__EFFORT__', effort)
-		.replaceAll('__RUN_ID__', runId);
+		.replaceAll('__RUN_ID__', runId)
+		.replaceAll('__WORK_DIR__', WORK_DIR);
 
-	const leftovers = yield* mac(`ls -A ${WORK_DIR}; find ~/.codex/sessions -type f`);
+	const leftovers = yield* sh(
+		`mkdir -p ${WORK_DIR} ~/.codex/sessions; ls -A ${WORK_DIR}; find ~/.codex/sessions -type f`
+	);
 
 	if (leftovers)
 		return yield* new MacError({
-			message: `The Mac is not fresh; run \`bun run.ts reset\` first:\n${leftovers}`
+			message: `This Mac has an earlier run's files; run reset.sh first:\n${leftovers}`
 		});
-	yield* mac(`cat > ~/.codex/config.toml <<'CONFIG'
-${config}CONFIG`);
-
-	// The installer adds the plugin to config.toml, so it runs after the config is written.
-	if (run.harness === 'codex-desktop-texttocad') {
-		yield* Console.log('Installing text-to-cad');
-
-		const log =
-			yield* mac(`curl -fsSL https://texttocad.dev/install.sh | sh -s -- --only codex --no-telemetry 2>&1
-~/.local/bin/cad doctor 2>&1`);
-
-		yield* fs.writeFileString(`${run.resultDir}/texttocad-install.log`, `${log}\n`);
-	}
+	yield* fs.writeFileString(`${homedir()}/.codex/config.toml`, config);
 
 	yield* Console.log('Starting the app');
 	const link = `codex://new?prompt=${encodeURIComponent(prompt)}&path=${encodeURIComponent(WORK_DIR)}`;
-	yield* mac(`pkill -f /Applications/ChatGPT.app || true
+	yield* sh(`${QUIT_APP}
 sleep 3
-key=${shellQuote(secret)}
-printf %s "$key" | ${AS_GUI_USER} sh -c 'launchctl setenv AI_GATEWAY_API_KEY "$(cat)"'
-${AS_GUI_USER} open -a ChatGPT
+launchctl setenv AI_GATEWAY_API_KEY "$(tr -d '[:space:]' < ${shellQuote(keyFile)})"
+rm ${shellQuote(keyFile)}
+open -a ChatGPT
 sleep 20
-${AS_GUI_USER} open ${shellQuote(link)}
+open ${shellQuote(link)}
 sleep 5`);
-	// Return inside a Markdown list in the composer may add a list item, so click the send button.
-	yield* vnc([
-		'shot',
-		`${run.resultDir}/filled.png`,
-		'click',
-		'981',
-		'666',
-		'sleep',
-		'10',
-		'shot',
-		`${run.resultDir}/started.png`
-	]);
+	yield* screenshot(`${run.resultDir}/filled.png`);
+	yield* sh(`osascript -l JavaScript -e ${shellQuote(CLICK_SEND)}`);
+	yield* Effect.sleep('10 seconds');
+	yield* screenshot(`${run.resultDir}/started.png`);
 
-	const rollout = yield* mac(
+	const rollout = yield* sh(
 		'sleep 20; find ~/.codex/sessions -name "rollout-*.jsonl" | sort | head -1'
 	);
 
@@ -275,15 +157,14 @@ sleep 5`);
 		});
 
 	const versions = parseVersions(
-		yield* mac(`echo "chatgpt=$(defaults read /Applications/ChatGPT.app/Contents/Info CFBundleShortVersionString)"
+		yield* sh(`echo "chatgpt=$(defaults read /Applications/ChatGPT.app/Contents/Info CFBundleShortVersionString)"
 echo "codex=$(/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex --version)"
-echo "kicad=${kicadFullVersion('/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')}"
-echo "texttocad=$(~/.local/bin/cad --version 2>/dev/null || echo none)"`)
+echo "kicad=${kicadFullVersion('/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli')}"`)
 	);
 
 	const result: Result = {
 		runId,
-		harness: run.harness,
+		harness: 'codex-desktop',
 		model: run.model,
 		reasoning: effort,
 		...provenance,
@@ -311,7 +192,7 @@ const wait = Effect.fn('wait')(function* (run: Run) {
 	});
 
 	const poll = Effect.gen(function* () {
-		const status = yield* mac(
+		const status = yield* sh(
 			`grep -oE '"type":"(task_complete|turn_aborted)"' ${result.rollout} | tail -1 | cut -d'"' -f4 || true
 grep '"type":"token_count"' ${result.rollout} | tail -1 | grep -oE '"total_token_usage":\\{[^}]*\\}' || true`,
 			{ check: false }
@@ -325,8 +206,7 @@ grep '"type":"token_count"' ${result.rollout} | tail -1 | grep -oE '"total_token
 		if (end === 'task_complete' || end === 'turn_aborted') return end;
 
 		if (DateTime.isGreaterThan(checkedAt, deadline)) {
-			yield* mac('pkill -f /Applications/ChatGPT.app || true');
-			yield* revokeRunKey(yield* readRunKey(run.runId));
+			yield* sh(QUIT_APP);
 
 			return 'wall_clock_limit' as const;
 		}
@@ -339,29 +219,14 @@ grep '"type":"token_count"' ${result.rollout} | tail -1 | grep -oE '"total_token
 		));
 
 	const finishedAt = yield* now;
-	yield* vnc(['shot', `${run.resultDir}/finished.png`]).pipe(
+	yield* screenshot(`${run.resultDir}/finished.png`).pipe(
 		Effect.catch((error) => Console.error(`Final screenshot failed: ${error}`))
 	);
-	yield* collect(run.resultDir);
+	yield* sh('launchctl unsetenv AI_GATEWAY_API_KEY');
+	yield* sh(`rsync -a ~/.codex/sessions/ ${shellQuote(`${run.resultDir}/codex-sessions/`)}`);
 	yield* fs.writeFileString(resultPath, resultJson({ ...result, outcome, finishedAt }));
 	yield* Console.log(`${run.runId} ended with ${outcome}; results in ${run.resultDir}`);
 });
-
-const collect = (resultDir: string) =>
-	runCommand(
-		ChildProcess.make(
-			'ssh',
-			[...SSH_OPTIONS, HOST, 'tar -C ~ -czf - pcbbench-run .codex/sessions'],
-			{ stdin: 'ignore', stderr: 'inherit' }
-		).pipe(
-			ChildProcess.pipeTo(
-				ChildProcess.make('tar', ['-C', resultDir, '-xzf', '-'], {
-					stdout: 'inherit',
-					stderr: 'inherit'
-				})
-			)
-		)
-	);
 
 const runId = Argument.String('run-id').pipe(
 	Argument.filterMap(
@@ -373,14 +238,16 @@ const runId = Argument.String('run-id').pipe(
 
 Command.make('codex-desktop').pipe(
 	Command.withSubcommands([
-		Command.make('reset', {}, () => reset),
 		Command.make(
 			'start',
-			{ run: runId, promptFile: Argument.String('smoke-test-prompt-file').pipe(Argument.optional) },
-			({ run, promptFile }) => start(run, Option.getOrUndefined(promptFile))
+			{
+				run: runId,
+				keyFile: Flag.String('key-file'),
+				promptFile: Argument.String('smoke-test-prompt-file').pipe(Argument.optional)
+			},
+			({ run, keyFile, promptFile }) => start(run, keyFile, Option.getOrUndefined(promptFile))
 		),
-		Command.make('wait', { run: runId }, ({ run }) => wait(run)),
-		Command.make('collect', { run: runId }, ({ run }) => collect(run.resultDir))
+		Command.make('wait', { run: runId }, ({ run }) => wait(run))
 	]),
 	Command.run({ version: '0.0.0' }),
 	Effect.provide(BunServices.layer),

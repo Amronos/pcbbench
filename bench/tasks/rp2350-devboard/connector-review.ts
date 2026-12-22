@@ -18,7 +18,6 @@ export const CONNECTOR_REVIEW = new Map([
 			]
 		}
 	],
-	['rp2350-devboard/codex-desktop-texttocad--gpt-6.1-sol', clear],
 	['rp2350-devboard/backplane--fable-5.2', clear],
 	['rp2350-devboard/backplane--gpt-6.1-sol', clear],
 	['rp2350-devboard/backplane--opus-5.5', clear]

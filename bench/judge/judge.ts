@@ -1,5 +1,5 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
-import { Config, Effect, FileSystem, Option, Schedule, Schema, SchemaIssue } from 'effect';
+import { Effect, FileSystem, Option, Schedule, Schema, SchemaIssue } from 'effect';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess } from 'effect/process';
 import { readRun, RENDER_SIZE, RENDERS, updateMetrics } from '../board.ts';
@@ -49,7 +49,7 @@ class JudgeError extends Schema.TaggedError<JudgeError>()('JudgeError', {
 
 const judge = Effect.fn('judge')(function* ({
 	run: { id: runId, task },
-	host
+	host: box
 }: {
 	readonly run: Run;
 	readonly host: string;
@@ -58,16 +58,7 @@ const judge = Effect.fn('judge')(function* ({
 	const { runDir, info, copperLayers } = yield* readRun(runId);
 	const state = judgeStateDirectory(runId);
 
-	const ssh = [
-		'-i',
-		`${yield* Config.String('HOME')}/.ssh/pcbbench.pem`,
-		'-o',
-		'BatchMode=yes',
-		'-o',
-		'ServerAliveInterval=30'
-	];
-
-	const box = `ubuntu@${host}`;
+	const ssh = ['-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30'];
 	const remote = (...command: string[]) => run(ChildProcess.make`ssh ${ssh} ${box} ${command}`);
 
 	const rsync = (...paths: string[]) =>
@@ -196,7 +187,7 @@ Command.make(
 	'judge',
 	{
 		run: runArgument,
-		host: Argument.String('host').pipe(Argument.withDescription('Judge box address'))
+		host: Argument.String('user@host').pipe(Argument.withDescription('The judge machine'))
 	},
 	judge
 ).pipe(Command.run({ version: '0.0.0' }), Effect.provide(BunServices.layer), BunRuntime.runMain);

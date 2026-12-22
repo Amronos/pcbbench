@@ -7,8 +7,7 @@
 	"versions": {
 		"chatgpt": "26.1103.60933",
 		"codex": "codex-cli 0.167.0-alpha.3.2",
-		"kicad": "10.99.0-6353-g0ef63a79e8",
-		"texttocad": "none"
+		"kicad": "10.99.0-6353-g0ef63a79e8"
 	},
 	"skippedLargeFiles": [],
 	"board": "Aster2350.kicad_pcb",

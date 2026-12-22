@@ -137,11 +137,11 @@ const run = Effect.fn('run')(function* ({
 	const gatewayModel = GATEWAY_MODEL[model];
 	const provider = BACKPLANE_CLI[model];
 
-	// Claude Code does not recognise vmc/ names: without the gateway's [1m] suffix and an output cap it runs Opus with a 200k window and 32k output.
+	// Claude Code does not recognise gateway names: without the [1m] suffix and an output cap it runs Opus with a 200k window and 32k output.
 	const cliModel = provider === 'claude' ? `${gatewayModel}[1m]` : gatewayModel;
 	const work = `${HOME}/pcbbench-run`;
 	const home = `${HOME}/pcbbench-hub`;
-	const out = `${HOME}/pcbbench-logs/${runId}`;
+	const out = `${HOME}/pcbbench-results/${runId}`;
 
 	if (Option.isNone(followupThread)) {
 		for (const d of [work, home, out])
@@ -240,17 +240,15 @@ const run = Effect.fn('run')(function* ({
 				`${forceFlags('claude', `\t\t--model) new='${cliModel}' ;;\n\t\t--effort) new=${effort} ;;`, overridesLog)}exec ${real} "$@"\n`
 		);
 	} else {
-		// Backplane v0.15.0 keeps a turn's stdin open, and codex exec reads stdin to EOF before it starts, so a turn never begins.
-		// One-shots (--ephemeral) write their text on stdin and close it.
 		const effortCase = `\t\t-c) case $a in model_reasoning_effort=*) new='model_reasoning_effort="${effort}"' ;; esac ;;`;
 		yield* wrap(
 			'codex',
 			(real) =>
-				`${forceFlags('codex', `\t\t-m|--model) new='${gatewayModel}' ;;\n${effortCase}`, overridesLog)}case " $* " in *" --ephemeral "*) ;; " exec "*) exec ${real} "$@" </dev/null ;; esac\nexec ${real} "$@"\n`
+				`${forceFlags('codex', `\t\t-m|--model) new='${gatewayModel}' ;;\n${effortCase}`, overridesLog)}exec ${real} "$@"\n`
 		);
 		yield* fs.makeDirectory(`${HOME}/.codex`, { recursive: true });
 
-		// Codex has no metadata for vmc/ names and falls back to generic settings; give the slug the bundled metadata of the model it aliases.
+		// Codex has no metadata for gateway names and falls back to generic settings; give the slug the bundled metadata of the model it names.
 		const { models } = yield* Schema.decodeEffect(CodexCatalog)(
 			yield* (yield* ChildProcessSpawner.ChildProcessSpawner).string(
 				ChildProcess.make('codex', ['debug', 'models'], { env, stderr: 'inherit' })
@@ -380,11 +378,12 @@ const run = Effect.fn('run')(function* ({
 
 	const startRun = Effect.fn('startRun')(function* (hub: Hub) {
 		// The benchmark task excludes quoting and ordering, so Backplane's order flow is off.
+		// Backplane only accepts model names its CLIs list, so threads keep the CLI default, which the env and wrappers set to the run's model.
 		const settings = {
 			'agent.provider': provider,
-			'agent.model': cliModel,
+			'agent.model': '',
 			'text.provider': provider,
-			'text.model': cliModel,
+			'text.model': '',
 			'thread.env': 'local',
 			'order.enabled': 'off',
 			'order.estimates': 'off'
@@ -404,9 +403,9 @@ const run = Effect.fn('run')(function* ({
 			first = state.threads.find((t) => state.projects.includes(t.project));
 		}
 
-		if (!first || first.provider !== provider || first.model !== cliModel)
+		if (!first || first.provider !== provider)
 			return yield* new RunError({
-				message: `project.add opened no ${provider} ${cliModel} thread: ${JSON.stringify(first)}`
+				message: `project.add opened no ${provider} thread: ${JSON.stringify(first)}`
 			});
 		const thread = first.id;
 		yield* hub.call('thread.modes', { thread, runtime: 'full-access', interaction: 'default' });

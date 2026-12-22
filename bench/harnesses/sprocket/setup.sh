@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# Prepares a fresh Ubuntu 24.04 x86_64 box for Sprocket runs. Run as the `ubuntu` user.
-# Sign-in and the KiCad connector install happen afterwards (see README.md) because both need the account.
+# Sets up this Ubuntu 24.04 or newer machine for Sprocket runs. Run it from a clone of the repo:
+#   bench/harnesses/sprocket/setup.sh
 set -euo pipefail
+SPROCKET_VERSION=0.6.2
+CLAUDE_CODE_VERSION=2.1.355
+HERE=$(cd "$(dirname "$0")" && pwd)
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
 
-SPROCKET_VERSION="${SPROCKET_VERSION:-0.5.1}"
-
-export DEBIAN_FRONTEND=noninteractive
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl git unzip build-essential \
+sudo apt-get update -q
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq ca-certificates curl git unzip python3 build-essential tmux \
 	libfuse2t64 xvfb xauth libgl1 libegl1 libxkbcommon-x11-0 libnss3 fonts-dejavu-core
+command -v node >/dev/null || {
+	curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+	sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq nodejs
+}
 
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs
+command -v bun >/dev/null || curl -fsSL https://bun.sh/install | bash
+(cd "$HERE/../.." && bun install --frozen-lockfile)
 
-curl -fsSL https://bun.sh/install | bash
-
-sudo npm install -g "usesprocket@${SPROCKET_VERSION}"
+sudo npm install -g "usesprocket@$SPROCKET_VERSION"
+# Sprocket runs Claude models through the local Claude Code CLI.
+curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_CODE_VERSION"
 sprocket --version
-
-mkdir -p ~/pcbbench-run ~/pcbbench-results
+claude --version

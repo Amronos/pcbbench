@@ -8,11 +8,6 @@ export const HARNESSES: Record<Harness, HarnessInfo> = {
 		url: 'https://openai.com/codex/',
 		about: () => 'Codex in the ChatGPT desktop app, with computer use'
 	},
-	'codex-desktop-texttocad': {
-		name: 'Codex desktop + text-to-cad',
-		url: 'https://texttocad.dev/',
-		about: () => 'Codex in the ChatGPT desktop app, with computer use and the text-to-cad plugin'
-	},
 	backplane: {
 		name: 'Backplane',
 		url: 'https://backplaneworks.com/',

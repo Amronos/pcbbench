@@ -1,10 +1,10 @@
 import { dirname } from 'node:path';
 import { BunRuntime, BunServices } from '@effect/platform-bun';
 import { Console, DateTime, Effect, FileSystem, Option, Schema } from 'effect';
-import { Command } from 'effect/cli';
+import { Argument, Command } from 'effect/cli';
 import { ChildProcess } from 'effect/process';
 import { exec } from './command.ts';
-import { COST_LIMIT_USD, COST_REVOKE_MARGIN_USD, RUNS, runIdArgument } from './runs.ts';
+import { COST_LIMIT_USD, COST_REVOKE_MARGIN_USD, RUNS, runSetup } from './runs.ts';
 
 const SCOPE = 'spikonado';
 const STATE_DIR = `${import.meta.dir}/.state`;
@@ -55,12 +55,20 @@ const keyName = (runId: string) => `pcbbench-${runId}`;
 const statePath = (runId: string) => `${STATE_DIR}/${runId}.key.json`;
 
 const costLimitUsd = Effect.fnUntraced(function* (runId: string) {
-	const run = RUNS.find((candidate) => candidate.id === runId);
+	const run = runSetup(runId);
 
 	if (!run) return yield* new GatewayError({ message: `Unknown run id: ${runId}` });
 
 	return COST_LIMIT_USD[run.model];
 });
+
+// A suffix such as --smoke gives a test of a registered run its own key and budget.
+const runIdArgument = Argument.String('run-id').pipe(
+	Argument.filterMap(
+		(runId) => (runSetup(runId) ? Option.some(runId) : Option.none()),
+		() => `a run id from runs.ts with an optional --suffix: ${RUNS.map((run) => run.id).join(', ')}`
+	)
+);
 
 const createRunKey = Effect.fn('createRunKey')(function* (runId: string) {
 	const name = keyName(runId);

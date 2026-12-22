@@ -20,11 +20,11 @@
 
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            awscli2
             bun
             commitlint
             gerbv
             imagemagick
+            jq
             librsvg
             nodejs_26
             prek

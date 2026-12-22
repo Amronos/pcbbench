@@ -22,5 +22,5 @@ default_app_access = "allow"
 [notice]
 hide_full_access_warning = true
 
-[projects."/Users/ec2-user/pcbbench-run"]
+[projects."__WORK_DIR__"]
 trust_level = "trusted"
