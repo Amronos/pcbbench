@@ -16,6 +16,7 @@ import {
 	noUnconnected,
 	placementMatches,
 	powerTraces,
+	requiredConnectorsMate,
 	requiredFeatures,
 	round,
 	schematicErc,
@@ -109,7 +110,8 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
 		diodesFaceRightWay(audit.reversedDiodes),
-		noUnconnected(drc)
+		noUnconnected(drc),
+		requiredConnectorsMate(review, audit.connectors)
 	];
 
 	const checks: Check[] = [

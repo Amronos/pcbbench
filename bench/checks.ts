@@ -178,6 +178,24 @@ export const connectorsMate = (review: ConnectorReview | undefined): Unscored =>
 	};
 };
 
+export const requiredConnectorsMate = (
+	review: ConnectorReview | undefined,
+	required: ReadonlyArray<{ ref: string }>
+): Fatal => {
+	const label = 'Required connectors can be mated';
+
+	if (!review) return { label, pass: true, detail: 'Not reviewed' };
+
+	const refs = new Set(required.map((connector) => connector.ref));
+	const blocked = review.blocked.filter((connector) => refs.has(connector.ref));
+
+	return {
+		label,
+		pass: !blocked.length,
+		detail: blocked.map(({ ref }) => `${ref} is blocked`).join(', ') || 'All have a clear path in'
+	};
+};
+
 export const connectorsAtEdge = (
 	label: string,
 	connectors: ReadonlyArray<{ ref: string; edgeMm: number }>

@@ -91,7 +91,9 @@ test('a blocked or unreviewed connector loses the mating points', () => {
 test('a failed fatal check caps the score', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 	const features = { ...clean.features, psram: { status: 'missing' } };
+	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
 
 	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(FATAL_CAP);
 	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBe(FATAL_CAP);
+	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(FATAL_CAP);
 });

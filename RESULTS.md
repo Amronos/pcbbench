@@ -15,21 +15,21 @@ The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/p
 
 ### Scores
 
-| Run                                                            | Earned | Failed fatal check   | Score (100) |
-| -------------------------------------------------------------- | ------ | -------------------- | ----------- |
-| [`sprocket--opus-5.5`][sprocket]                               | 87.6   | none                 | **87.6**    |
-| [`sprocket--gpt-6.1-sol`][sprocket]                            | 79.6   | none                 | **79.6**    |
-| [`backplane--opus-5.5`][backplane]                             | 70.9   | none                 | **70.9**    |
-| [`backplane--fable-5.2`][backplane]                            | 69.3   | none                 | **69.3**    |
-| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | 65     | none                 | **65**      |
-| [`codex-desktop--gpt-6.1-sol`][codex]                          | 64.8   | none                 | **64.8**    |
-| [`backplane--gpt-6.1-sol`][backplane]                          | 65.5   | reversed TVS on VBUS | **39**      |
+| Run                                                            | Earned | Failed fatal check     | Score (100) |
+| -------------------------------------------------------------- | ------ | ---------------------- | ----------- |
+| [`sprocket--opus-5.5`][sprocket]                               | 87.6   | none                   | **87.6**    |
+| [`sprocket--gpt-6.1-sol`][sprocket]                            | 79.6   | none                   | **79.6**    |
+| [`backplane--opus-5.5`][backplane]                             | 70.9   | none                   | **70.9**    |
+| [`backplane--fable-5.2`][backplane]                            | 69.3   | none                   | **69.3**    |
+| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | 65     | none                   | **65**      |
+| [`backplane--gpt-6.1-sol`][backplane]                          | 65.5   | reversed TVS on VBUS   | **39**      |
+| [`codex-desktop--gpt-6.1-sol`][codex]                          | 64.8   | blocked microSD socket | **39**      |
 
 The score covers the board only. Price, AI cost and time are left out of it. The site computes it at build time from each run's `metrics.json` and board file. Each of the [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) is worth a set number of points, and the points add up to 100. Some award partial credit. The site's method page lists every check with its points. Most checks come from [bench/checks.ts](bench/checks.ts), which every task can reuse.
 
-"Every connector can be mated" is checked by hand in the renders and recorded in [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts). A connector passes when its plug or card has a clear path in from the board edge or from above. The microSD socket on `codex-desktop--gpt-6.1-sol` faces into the board, with parts in the card's path.
+"Every connector can be mated" is checked by hand in the renders and recorded in [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts). A connector passes when its plug or card has a clear path in from the board edge or from above. A blocked USB-C, microSD, Qwiic or battery connector also fails the fatal check "Required connectors can be mated". The microSD socket on `codex-desktop--gpt-6.1-sol` faces into the board, with parts in the card's path.
 
-Fatal checks earn no points. They cover required features, the crystal, button and charger circuits, protection diode polarity and unconnected items. Failing one caps the score at 39, because the board can't work. [Board checks](bench/audit.ts) estimate trace heating with Brooks and Adam's IPC-2152 fit, measure route detours and connector distances from the edge, and check diode polarity.
+Fatal checks earn no points. They cover required features, the crystal, button and charger circuits, protection diode polarity, unconnected items and blocked required connectors. Failing one caps the score at 39, because the board can't work. [Board checks](bench/audit.ts) estimate trace heating with Brooks and Adam's IPC-2152 fit, measure route detours and connector distances from the edge, and check diode polarity.
 
 ### Time, cost and price
 
