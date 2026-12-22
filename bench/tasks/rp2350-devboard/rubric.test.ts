@@ -81,11 +81,10 @@ test('power points reach zero at the threshold', () => {
 	expect(atRise(RISE_ZERO_C).score).toBe(93);
 });
 
-test('a blocked or unreviewed connector loses the mating points', () => {
+test('a blocked connector loses the mating points', () => {
 	const blocked = { blocked: [{ ref: 'J3', reason: 'faces inward' }] };
 
 	expect(rubric(clean, cleanAudit, blocked).score).toBe(95);
-	expect(rubric(clean, cleanAudit, undefined).score).toBe(95);
 });
 
 test('a failed fatal check caps the score', () => {

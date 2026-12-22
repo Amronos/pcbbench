@@ -88,7 +88,7 @@ export type Evidence = {
 const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
 	!tracks && !vias && !zoneFills.length && !pads.length;
 
-export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview | undefined) {
+export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
 	const { design, layout, drc } = evidence;
 	const { usb, decoupling } = design;
 	const { keepouts } = design.antennaKeepout;

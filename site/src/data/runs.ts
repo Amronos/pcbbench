@@ -231,6 +231,10 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	if (run.task !== 'rp2350-devboard')
 		throw new Error(`${run.task} has no checks to score ${run.id}`);
 
+	const connectorReview = CONNECTOR_REVIEW.get(run.id);
+
+	if (!connectorReview) throw new Error(`${run.id} has no entry in connector-review.ts`);
+
 	const dir = `runs/${run.id}`;
 	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
@@ -261,7 +265,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		grade: rubric(metrics, audit(board, auditContext(metrics)), CONNECTOR_REVIEW.get(run.id)),
+		grade: rubric(metrics, audit(board, auditContext(metrics)), connectorReview),
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

@@ -163,34 +163,24 @@ export const boardSize = (
 	detail: `${round(width)} × ${round(height)} mm`
 });
 
-export const connectorsMate = (review: ConnectorReview | undefined): Unscored => {
-	const label = 'Every connector can be mated';
-
-	if (!review) return { label, ...yes(false, 'not reviewed') };
-
-	return {
-		label,
-		...yes(
-			!review.blocked.length,
-			review.blocked.map(({ ref, reason }) => `${ref}: ${reason}`).join('. ') ||
-				'all have a clear path in'
-		)
-	};
-};
+export const connectorsMate = (review: ConnectorReview): Unscored => ({
+	label: 'Every connector can be mated',
+	...yes(
+		!review.blocked.length,
+		review.blocked.map(({ ref, reason }) => `${ref}: ${reason}`).join('. ') ||
+			'all have a clear path in'
+	)
+});
 
 export const requiredConnectorsMate = (
-	review: ConnectorReview | undefined,
+	review: ConnectorReview,
 	required: ReadonlyArray<{ ref: string }>
 ): Fatal => {
-	const label = 'Required connectors can be mated';
-
-	if (!review) return { label, pass: true, detail: 'Not reviewed' };
-
 	const refs = new Set(required.map((connector) => connector.ref));
 	const blocked = review.blocked.filter((connector) => refs.has(connector.ref));
 
 	return {
-		label,
+		label: 'Required connectors can be mated',
 		pass: !blocked.length,
 		detail: blocked.map(({ ref }) => `${ref} is blocked`).join(', ') || 'All have a clear path in'
 	};
