@@ -14,6 +14,7 @@
 		"./rp2350/connector-review": "./tasks/rp2350-devboard/connector-review.ts",
 		"./audit": "./audit.ts",
 		"./rubric": "./rubric.ts",
+		"./outcomes": "./outcomes/index.ts",
 		"./runs": "./runs.ts"
 	},
 	"scripts": {

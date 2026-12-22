@@ -11,7 +11,7 @@ export const leaderboard = {
 			task: run.task,
 			harness: run.harness.id,
 			model: run.model.id,
-			reasoning: run.effort,
+			effort: run.effort,
 			attempt: run.attempt,
 			score: run.grade.score,
 			failedFatal: run.grade.failed.map((check) => check.label).join(', ') || null,

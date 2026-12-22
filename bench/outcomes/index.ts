@@ -1,5 +1,6 @@
 import { Schema } from 'effect';
 import { registerRuns, run, RunConfig } from '../runs.ts';
+import unsuccessfulRecords from './unsuccessful.json';
 
 const Measurement = Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)));
 
@@ -17,6 +18,8 @@ export type Attempt = Omit<typeof Unsuccessful.Type, 'outcome'> & {
 export const decodeUnsuccessful = Schema.decodeUnknownSync(Schema.Array(Unsuccessful), {
 	onExcessProperty: 'error'
 });
+
+export const unsuccessful = decodeUnsuccessful(unsuccessfulRecords);
 
 function summarize(attempts: readonly Attempt[]) {
 	const counts = { pass: 0, blocked: 0, unknown: 0, timeout: 0, crash: 0, incomplete: 0 };

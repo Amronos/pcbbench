@@ -1,4 +1,4 @@
-import type { Footprint } from '../../board.ts';
+import type { Pad } from '../../board.ts';
 
 // Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
 export const CHARGER_PINS: [RegExp, { input: string; system: string; battery: string }][] = [
@@ -41,5 +41,5 @@ const RP2350A_PINS = new Map(
 );
 
 // KiCad writes active-low pin names with an overbar, as in ~{QSPI_SS}_60 or QSPI_~{SS}_60.
-export const rp2350Pin = (pad: Footprint['pads'][number]) =>
+export const rp2350Pin = (pad: Pad) =>
 	pad.pinFunction.replace(/_\d+$/, '').replace(/~\{|\}/g, '') || RP2350A_PINS.get(pad.number) || '';

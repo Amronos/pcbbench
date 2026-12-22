@@ -191,7 +191,7 @@ const renderImages = import.meta.glob<{ default: ImageMetadata }>('../generated/
 
 const renderEntries: Record<string, RunRenders> = renderInfo;
 
-const readText = (path: string) => readFile(new URL(path, REPO_ROOT), 'utf8');
+export const readText = (path: string) => readFile(new URL(path, REPO_ROOT), 'utf8');
 
 const readJson = async (path: string) => JSON.parse(await readText(path));
 

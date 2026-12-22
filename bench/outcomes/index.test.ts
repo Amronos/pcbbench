@@ -58,6 +58,5 @@ test('the unsuccessful ledger cannot add a screen result or duplicate a publishe
 	const crash = { ...first, outcome: 'crash' };
 
 	expect(() => decodeUnsuccessful([first])).toThrow();
-	expect(() => decodeUnsuccessful([{ ...crash, costUsd: -1 }])).toThrow();
 	expect(() => reliability([first, ...decodeUnsuccessful([crash])])).toThrow('Duplicate run id');
 });

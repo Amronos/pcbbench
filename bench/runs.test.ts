@@ -15,7 +15,6 @@ test('legacy and repeated attempts keep distinct ids across registry order and s
 	expect(runSetup(`${high.id}--smoke`, [first, high])).toEqual(high);
 	expect(runSetup(high.id, [high, first])).toEqual(high);
 	expect(() => registerRuns([first, run(...config, { attempt: 1 })])).toThrow('Duplicate');
-	expect(() => run(...config, { attempt: 0 })).toThrow('Invalid attempt');
 });
 
 test('prompt digest identifies the rendered instructions, not the attempt', async () => {

@@ -17,7 +17,7 @@ type Props = {
 export default function Table({ data, rows, positions, sort, descending, onSort }: Props) {
 	const { harness, model } = lookup(data);
 	const attempts = rows.some((row) => row.attempt > 1);
-	const efforts = new Set(rows.map((row) => row.reasoning));
+	const efforts = new Set(rows.map((row) => row.effort));
 
 	const compare = (a: LeaderboardEntry, b: LeaderboardEntry) => {
 		if (sort === 'model') return model(a.model).localeCompare(model(b.model));
@@ -82,7 +82,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 										{model(row.model)}
 										<span class="visually-hidden">
 											{' '}
-											in {harness(row.harness)}, {row.reasoning} reasoning, attempt {row.attempt}
+											in {harness(row.harness)}, {row.effort} reasoning, attempt {row.attempt}
 										</span>
 									</a>
 									<span class={`${styles.meta} ${styles.harnessInline}`}>
@@ -90,7 +90,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 									</span>
 									{(attempts || efforts.size > 1) && (
 										<span class={styles.meta}>
-											{row.reasoning} · attempt {row.attempt}
+											{row.effort} · attempt {row.attempt}
 										</span>
 									)}
 								</th>
@@ -112,7 +112,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 				</tbody>
 			</table>
 			<p class={styles.columnsNote}>
-				{efforts.size === 1 && `All boards shown used ${rows[0].reasoning} reasoning. `}
+				{efforts.size === 1 && `All boards shown used ${rows[0].effort} reasoning. `}
 				<a href="/method#score">How scoring works</a>
 			</p>
 		</div>
@@ -178,8 +178,8 @@ export function Averages({
 									<summary class={styles.pair}>{content}</summary>
 									{pair.boards.map((entry) => (
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
-											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.reasoning}{' '}
-											effort, attempt {entry.attempt}: {entry.score.toFixed(1)}
+											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
+											reasoning, attempt {entry.attempt}: {entry.score.toFixed(1)}
 										</a>
 									))}
 								</details>

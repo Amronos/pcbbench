@@ -146,8 +146,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
 				Repeated attempts get separate rows. Boards with the same displayed score share a rank. For
 				<a href="/">model and harness averages</a>, we average the pair's board scores within each
-				task, then average the tasks with equal weight. A failure to deliver scores zero, and
-				infrastructure failures are rerun.
+				task, then average the tasks with equal weight. Attempts that delivered no board are left
+				out of the scores and counted under <a href="/tasks/rp2350-devboard#reliability">reliability</a>.
 			</p>
 
 			<h3>RP2350 scores</h3>

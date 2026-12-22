@@ -1,16 +1,15 @@
 import type { Footprint } from '../../board.ts';
-import { splitRefs } from '../../bom.ts';
+import { isSamePart, splitRefs } from '../../bom.ts';
 import {
 	isGround,
 	isResistor,
 	isTwoTerminal,
 	onNet,
 	otherNet,
-	SERIES_PART,
+	passThroughPads,
 	terminals
 } from '../../netlist.ts';
 import type { Features, Rp2350Run } from './measure.ts';
-import { isSamePart } from '../../bom.ts';
 import { CHARGER_PINS, rp2350Pin } from './pins.ts';
 
 type Gate = { pass: boolean; reason: string; refs: string[] };
@@ -195,23 +194,12 @@ function checkPowerPath(
 	const pinOf = (number: string) => charger.pads.find((pad) => pad.number === number)?.net ?? '';
 	const [input, system, battery] = [pinOf(pins.input), pinOf(pins.system), pinOf(pins.battery)];
 
-	const passedThrough = (footprint: Footprint, net: string) => {
-		const pads = terminals(footprint);
-
-		if (SERIES_PART.test(footprint.ref) && pads.length === 2) return [otherNet(footprint, net)];
-
-		if (/^Q\d/.test(footprint.ref))
-			return pads.filter((pad) => !/^G/i.test(pad.pinFunction)).map((pad) => pad.net);
-
-		return [];
-	};
-
 	const joined = (start: string) => {
 		const nets = new Set([start]);
 
 		for (const net of nets)
 			for (const footprint of footprints.filter((footprint) => onNet(footprint, net)))
-				for (const next of passedThrough(footprint, net)) if (!isGround(next)) nets.add(next);
+				for (const { net: next } of passThroughPads(footprint)) if (!isGround(next)) nets.add(next);
 
 		return nets;
 	};

@@ -6,9 +6,8 @@ site/.astro
 site/dist
 site/src/generated
 
-# The pin inspector reads board geometry at build time.
+# The site build scores each board from its KiCad board file.
 runs/*/*/output/**
 !runs/*/*/output/**/
 !runs/*/*/output/**/*.kicad_pcb
-!runs/*/*/output/*.kicad_pcb
 !runs/*/*/output/README.md

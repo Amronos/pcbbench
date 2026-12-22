@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import {
 	distance,
 	isGround,
@@ -9,7 +7,7 @@ import {
 	type Point
 } from '@pcbbench/bench/placement';
 import { rp2350Pin } from '@pcbbench/bench/rp2350/pins';
-import type { Run } from './runs';
+import { readText, type Run } from './runs';
 
 const xy = ({ x, y }: Point) => ({ x, y });
 
@@ -21,7 +19,7 @@ export async function pinMap(run: Run) {
 
 	if (!pins.length) return null;
 
-	const parts = parseFootprints(await readFile(resolve('..', run.boardPath), 'utf8'));
+	const parts = parseFootprints(await readText(run.boardPath));
 	const mcus = parts.filter((part) => part.value === 'RP2350A');
 
 	if (mcus.length !== 1) return null;

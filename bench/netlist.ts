@@ -5,9 +5,6 @@ export const isGround = (net: string) => /GND/i.test(net);
 export const onNet = (footprint: Footprint, net: string) =>
 	footprint.pads.some((pad) => pad.net === net);
 
-// Two-pad parts that pass a supply straight through: fuses, ferrites, inductors and diodes.
-export const SERIES_PART = /^(F|FB|L|D)\d/;
-
 // Copper pads; some footprints add unnumbered paste-only pads.
 export const terminals = (footprint: Footprint) => footprint.pads.filter((pad) => pad.number);
 
@@ -18,6 +15,16 @@ export const isResistor = (footprint: Footprint) => isTwoTerminal(footprint, 'R'
 
 export const otherNet = (footprint: Footprint, net: string) =>
 	terminals(footprint).find((pad) => pad.net !== net)?.net ?? '';
+
+// Pads that a supply passes straight through: both ends of a fuse, ferrite, inductor or diode, or a
+// transistor's non-gate pads.
+export function passThroughPads(footprint: Footprint) {
+	const pads = terminals(footprint);
+
+	if (/^(F|FB|L|D)\d/.test(footprint.ref) && pads.length === 2) return pads;
+
+	return /^Q\d/.test(footprint.ref) ? pads.filter((pad) => !/^G/i.test(pad.pinFunction)) : [];
+}
 
 // Signal nets plus the far side of any series resistor that leads on to another chip.
 export function signalNets(footprints: Footprint[], nets: string[]) {

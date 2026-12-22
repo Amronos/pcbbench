@@ -3,10 +3,6 @@
 > [!NOTE]
 > This archive covers the original RP2350 submissions. See [PCBBench](README.md) for the current suite. The runner instructions below can incur charges.
 
-PCBBench compares AI models and agents on PCB design performance across 40+ metrics.
-
-See every board and score at [pcb-bench.vercel.app](https://pcb-bench.vercel.app).
-
 ## The task
 
 The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/prompt.md).
@@ -236,7 +232,8 @@ Run `nix develop`, or use direnv, to get Bun. Then run `bun install`.
 
    The Backplane fork installs with `harnesses/backplane/install-kicad.ts`. KiCad nightlies for Linux, matching the Mac's version, are at [downloads.kicad.org](https://downloads.kicad.org/kicad/linux/explore/nightlies).
 
-6. Run the design review as in [bench/judge/README.md](bench/judge/README.md). The site computes the scores when it builds.
+6. Check every connector in the renders and add the run to [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts). The site build fails without it and computes the scores when it builds.
+7. Run the design review as in [bench/judge/README.md](bench/judge/README.md).
 
 Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing.
 

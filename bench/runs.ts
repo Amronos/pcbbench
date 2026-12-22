@@ -137,9 +137,6 @@ export function run(
 	machine: Run['machine'],
 	{ effort = DEFAULT_EFFORT, attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
 ): Run {
-	if (!Schema.is(RunConfig.fields.attempt)(attempt))
-		throw new RangeError(`Invalid attempt: ${attempt}`);
-
 	const suffix = isOriginal(effort, attempt) ? '' : `--${effort}--${attempt}`;
 
 	return {

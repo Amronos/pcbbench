@@ -1,6 +1,6 @@
 import type { Board, Footprint, Pad, Point, Track } from './board.ts';
 import { distance, isInside, pointToSegment, segmentToPolygon, trackLength } from './geometry.ts';
-import { isGround, SERIES_PART, terminals } from './netlist.ts';
+import { isGround, passThroughPads, terminals } from './netlist.ts';
 
 // Tracks shorter than this shed their heat into the copper around them.
 const SHORT_TRACK_MM = 1;
@@ -16,14 +16,6 @@ const ends = (track: Track) => [track.start, track.end];
 const endsOn = (a: Track, b: Track) =>
 	ends(a).some((end) => pointToSegment(end, b.start, b.end) <= b.width / 2);
 
-function passThrough(footprint: Footprint) {
-	const pads = terminals(footprint);
-
-	if (SERIES_PART.test(footprint.ref) && pads.length === 2) return pads;
-
-	return /^Q\d/.test(footprint.ref) ? pads.filter((pad) => !/^G/i.test(pad.pinFunction)) : [];
-}
-
 // The hottest track on the coolest copper path from one part's pads to another's, found by adding
 // tracks from coolest to hottest until the two parts connect. Pours, vias and pads cost nothing.
 export function hottestOnPath(
@@ -34,7 +26,7 @@ export function hottestOnPath(
 ) {
 	const { footprints, copper } = board;
 	const nets = new Set(from.map((pad) => pad.net));
-	const series = footprints.map(passThrough);
+	const series = footprints.map(passThroughPads);
 
 	// Set iteration also visits nets reached through earlier parts.
 	for (const net of nets) {

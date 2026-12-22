@@ -20,8 +20,7 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics, grade } = run;
-const isRp2350 = run.task === 'rp2350-devboard';
-const placement = isRp2350 ? await pinMap(run) : null;
+const powerPins = await pinMap(run);
 const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
@@ -66,7 +65,7 @@ const facts = [
 					Attempt {run.attempt}: {run.model.maker}'s {run.model.name} on {run.effort} reasoning, in{' '}
 					<a href={run.harness.url}>{run.harness.about}</a>.
 				</p>
-				{isRp2350 && <a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>}
+				<a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>
 			</div>
 			<p class="score">
 				<a href="#score">Score</a>
@@ -110,7 +109,7 @@ const facts = [
 						))
 					}
 				</dl>
-				{placement && <a href="#power-pins">Inspect power pin placement</a>}
+				{powerPins && <a href="#power-pins">Inspect power pin placement</a>}
 			</div>
 		</div>
 
@@ -131,17 +130,15 @@ const facts = [
 			<Gates run={run} />
 		</section>
 
-		{isRp2350 && (
-			<section class="section" id="power-pins">
-				<h2>Power pin placement</h2>
-				{placement ? <PinInspector client:visible map={placement} /> :
-					<p>Could not match the recorded pin measurements to the board. See the circuit checks below.</p>}
-				<p class="sources">
-					Pad positions from the <a href={run.files.board}>KiCad board</a>. Distances and limit from{' '}
-					<a href={run.files.metrics}>metrics.json</a>.
-				</p>
-			</section>
-		)}
+		<section class="section" id="power-pins">
+			<h2>Power pin placement</h2>
+			{powerPins ? <PinInspector client:visible map={powerPins} /> :
+				<p>Could not match the recorded pin measurements to the board. See the circuit checks below.</p>}
+			<p class="sources">
+				Pad positions from the <a href={run.files.board}>KiCad board</a>. Distances and limit from{' '}
+				<a href={run.files.metrics}>metrics.json</a>.
+			</p>
+		</section>
 
 		<section class="section" id="circuit">
 			<h2>Circuit checks</h2>

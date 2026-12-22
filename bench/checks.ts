@@ -17,8 +17,8 @@ export const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, de
 
 type Fix = { area: string; problem: string; refs?: string | null };
 
-// Connectors a person checked in the renders and found blocked, by run id. A connector can be mated
-// when its plug or card has a clear path in from the board edge or from above.
+// Connectors a person found blocked in a run's renders. A connector can be mated when its plug or
+// card has a clear path in from the board edge or from above.
 export type ConnectorReview = { blocked: ReadonlyArray<{ ref: string; reason: string }> };
 
 export const requiredFeatures = (
