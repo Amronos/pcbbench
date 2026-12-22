@@ -1,21 +1,10 @@
 import { Effect, FileSystem, Schema } from 'effect';
-import { ChildProcess } from 'effect/process';
 import { dirname, join, resolve, sep } from 'node:path';
-import { exec, run } from '../command.ts';
 import { fillPrompt, type Run } from '../runs.ts';
 import { qualify } from '../tasks/rp2350-devboard/qualification.ts';
 import { tasks } from './catalog.ts';
 
 const root = resolve(import.meta.dir, '../..');
-const layout = join(root, 'tools/layout/layout.py');
-const revision = join(root, 'tools/revision/preserve.py');
-
-// A partial clone must not fetch missing baseline objects during git archive.
-const revisionCommand = (action: 'stage' | 'check', directory: string) =>
-	ChildProcess.make('python3', ['-I', '-B', revision, action, directory], {
-		env: { GIT_NO_LAZY_FETCH: '1' },
-		extendEnv: true
-	});
 
 class SuiteError extends Schema.TaggedError<SuiteError>()('SuiteError', {
 	message: Schema.String
@@ -29,31 +18,17 @@ export const findTask = Effect.fn('findTask')(function* (id: string) {
 	return task;
 });
 
-type Workspace = { id: string; directory: string; checkout?: string | undefined };
+type Workspace = { id: string; directory: string };
 
-const workspace = Effect.fn('workspace')(function* ({ id, directory, checkout }: Workspace) {
-	const task = yield* findTask(id);
-
-	if (task.mode === 'Layout') {
-		if (!checkout)
-			return yield* new SuiteError({
-				message: `${id} requires --checkout pointing to the pinned layout kit repository`
-			});
-
-		return { task, directory: resolve(directory), kit: resolve(checkout) };
-	}
-
-	if (checkout)
-		return yield* new SuiteError({ message: '--checkout only applies to buck and iox32' });
-
-	return { task, directory: resolve(directory), kit: undefined };
+const workspace = Effect.fn('workspace')(function* ({ id, directory }: Workspace) {
+	return { task: yield* findTask(id), directory: resolve(directory) };
 });
 
 export const prepare = Effect.fn('prepare')(function* (
 	options: Workspace & { model: string; effort?: Run['effort'] | undefined }
 ) {
 	const fs = yield* FileSystem.FileSystem;
-	const { task, directory, kit } = yield* workspace(options);
+	const { task, directory } = yield* workspace(options);
 	const parent = yield* fs.realPath(dirname(directory));
 
 	if (parent === root || parent.startsWith(root + sep)) {
@@ -72,10 +47,7 @@ export const prepare = Effect.fn('prepare')(function* (
 	if (prompt.includes('{{'))
 		return yield* new SuiteError({ message: `Unresolved placeholder in ${task.id} prompt` });
 
-	if (kit)
-		yield* run(ChildProcess.make('python3', ['-B', layout, 'prepare', task.id, kit, directory]));
-	else if (task.id === 'regulator-revision') yield* run(revisionCommand('stage', directory));
-	else yield* fs.makeDirectory(directory);
+	yield* fs.makeDirectory(directory);
 
 	const brief = join(directory, 'prompt.md');
 	yield* fs.writeFileString(brief, prompt, { flag: 'wx' });
@@ -119,79 +91,14 @@ const qualification = Effect.fn('qualification')(function* (directory: string) {
 	return { status: qualificationStatus[status], checks } as const;
 });
 
-const LayoutReport = Schema.fromJsonString(
-	Schema.Struct({
-		task: Schema.String,
-		passed: Schema.Boolean,
-		revision: Schema.String,
-		kit_sha256: Schema.String,
-		board_sha256: Schema.String,
-		fixed_input_issues: strings,
-		kicad: Schema.String,
-		violations: Schema.Record(Schema.String, count),
-		unconnected: count,
-		parity: count,
-		vias: count,
-		tracks: count
-	})
-);
-
-export const layoutResult = Effect.fn('layoutResult')(function* (
-	id: string,
-	stdout: string,
-	stderr: string,
-	exitCode: number
-) {
-	if (exitCode !== 0 && exitCode !== 1)
-		return yield* new SuiteError({ message: `Layout checker exited with ${exitCode}: ${stderr}` });
-
-	const report = yield* Schema.decodeUnknownEffect(LayoutReport)(stdout).pipe(
-		Effect.mapError(
-			(error) => new SuiteError({ message: `Invalid layout report: ${error.message} ${stderr}` })
-		)
-	);
-
-	if (report.task !== id || report.passed !== (exitCode === 0))
-		return yield* new SuiteError({ message: 'Layout report disagrees with task or exit code' });
-
-	return { status: report.passed ? 'passed' : 'failed', report } as const;
-});
-
 export const check = Effect.fn('check')(function* (options: Workspace) {
-	const { task, directory, kit } = yield* workspace(options);
+	const { task, directory } = yield* workspace(options);
 	const fs = yield* FileSystem.FileSystem;
 
 	if ((yield* fs.stat(directory)).type !== 'Directory')
 		return yield* new SuiteError({ message: `Expected a directory: ${directory}` });
 
-	if (kit) {
-		const board = join(directory, `${task.id}.kicad_pcb`);
-
-		const { stdout, stderr, exitCode } = yield* exec(
-			ChildProcess.make('python3', ['-B', layout, 'check', task.id, kit, board])
-		);
-
-		return yield* layoutResult(task.id, stdout, stderr, exitCode);
-	}
-
 	if (task.id === 'rp2350-devboard') return yield* qualification(directory);
-
-	if (task.id === 'regulator-revision') {
-		const { stdout, stderr, exitCode } = yield* exec(revisionCommand('check', directory));
-
-		const violations = yield* Schema.decodeEffect(Schema.fromJsonString(strings))(stdout).pipe(
-			Effect.mapError((error) => new SuiteError({ message: stderr || error.message }))
-		);
-
-		if (exitCode !== (violations.length ? 1 : 0))
-			return yield* new SuiteError({ message: 'Preservation report disagrees with exit code' });
-
-		return {
-			status: violations.length ? 'failed' : 'unverified',
-			preservation: violations.length ? 'failed' : 'passed',
-			violations
-		} as const;
-	}
 
 	return { status: 'unverified', reason: `${task.id} has no rubric yet` } as const;
 });

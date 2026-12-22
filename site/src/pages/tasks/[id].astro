@@ -18,7 +18,7 @@ const best = task.runs[0];
 
 <Base title={`${task.name} · PCBBench`} description={task.summary}>
 	<section class="page section">
-		<p class="crumb"><a href="/tasks">Tasks</a> / {task.mode} / <code>{task.id}</code></p>
+		<p class="crumb"><a href="/tasks">Tasks</a> / <code>{task.id}</code></p>
 		<h1>{task.name}</h1>
 		<p class="lede">{task.summary}</p>
 		{best && (

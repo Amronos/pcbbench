@@ -10,16 +10,11 @@ const id = Argument.String('id');
 
 const workspace = {
 	id,
-	directory: Argument.String('directory').pipe(Argument.withSchema(Schema.NonEmptyString)),
-	checkout: Flag.String('checkout').pipe(
-		Flag.withDescription('Pinned local layout kit checkout (required for buck and iox32)'),
-		Flag.optional,
-		Flag.map(Option.getOrUndefined)
-	)
+	directory: Argument.String('directory').pipe(Argument.withSchema(Schema.NonEmptyString))
 };
 
 const list = Command.make('list', {}, () =>
-	json(tasks.map(({ id, name, mode, summary }) => ({ id, name, mode, summary })))
+	json(tasks.map(({ id, name, summary }) => ({ id, name, summary })))
 ).pipe(Command.withDescription('List offline tasks'));
 
 const show = Command.make('show', { id }, ({ id }) => findTask(id).pipe(Effect.flatMap(json))).pipe(
@@ -41,9 +36,7 @@ const stage = Command.make(
 		)
 	},
 	(options) => prepare(options).pipe(Effect.flatMap(json))
-).pipe(
-	Command.withDescription('Stage prompt.md and inputs in a new directory outside the repository')
-);
+).pipe(Command.withDescription('Stage prompt.md in a new directory outside the repository'));
 
 const verify = Command.make(
 	'check',

@@ -121,8 +121,6 @@ Fatal checks earn no points. They cover required features, the crystal, button a
 
 ### Layout checks
 
-To compare placement and routing on identical circuits, see the separate [fixed-input buck and I/O expander benchmarks](tools/layout/README.md).
-
 | Run                                                            | Exposed pad vias, of those needed | Grounded USB / QSPI / microSD | Texts at least 0.8 mm | Board area (mm²) |
 | -------------------------------------------------------------- | --------------------------------- | ----------------------------- | --------------------- | ---------------- |
 | [`sprocket--opus-5.5`][sprocket]                               | U1 9 of 9, U5 4 of 5, U6 4 of 4   | 100% / 45% / 55%              | 30 of 30              | 2199             |
@@ -208,8 +206,6 @@ runs/<task>/<harness>--<model>/
 ```
 
 ## Running it
-
-To test edits to an already routed board, follow the [regulator revision pilot](bench/tasks/regulator-revision/README.md). It has no rubric yet.
 
 Run `nix develop`, or use direnv, to get Bun. Then run `bun install`.
 
