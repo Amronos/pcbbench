@@ -3,13 +3,20 @@ import { BATCH_BOARDS, WALL_CLOCK_LIMIT_HOURS } from '@pcbbench/bench/runs';
 import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
+	DETOUR_ZERO_MM,
 	EDGE_REACH_MM,
 	RISE_FULL_C,
 	RISE_ZERO_C
 } from '@pcbbench/bench/audit';
+import { DRC_DEFECTS, DRC_ZERO_ERRORS } from '@pcbbench/bench/checks';
 import { POWER_PATH_AMPS } from '@pcbbench/bench/rp2350/audit';
 import { LOAD_CAP_TOLERANCE, STRAY_PF } from '@pcbbench/bench/rp2350/gates';
-import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
+import {
+	DRAIN_FULL_UA,
+	DRAIN_ZERO_UA,
+	FEATHER_MM,
+	ZERO_SIZE_FACTOR
+} from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { points } from '../data/format';
 import { submissions } from '../data/qualification';
@@ -118,8 +125,18 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				full points, falling linearly to zero at {RISE_ZERO_C} °C.
 			</p>
 			<p>
-				For USB, QSPI, microSD and crystal nets, a route is direct when its length is at most{' '}
-				{DETOUR_FACTOR} times the shortest tree joining its pads plus {DETOUR_ALLOWANCE_MM} mm.
+				Each USB, QSPI, microSD and crystal net may be up to {DETOUR_FACTOR} times the shortest tree
+				joining its pads plus {DETOUR_ALLOWANCE_MM} mm. The length beyond that, summed over the nets,
+				sets the route points: none extra earns full points, falling linearly to zero at{' '}
+				{DETOUR_ZERO_MM} mm.
+			</p>
+			<p>
+				DRC points fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any
+				error of type <code>{DRC_DEFECTS.join(', ')}</code> loses them all, since the built board
+				would fail. Battery drain earns full points up to{' '}
+				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
+			</p>
+			<p>
 				Connectors count as at the edge within {EDGE_REACH_MM} mm. Board size earns full points at
 				the Feather RP2350's {FEATHER_MM.width} × {FEATHER_MM.height} mm area, falling to zero at{' '}
 				{ZERO_SIZE_FACTOR} times that area.

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { RISE_ZERO_C } from '../../audit.ts';
+import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
+import { DRC_ZERO_ERRORS } from '../../checks.ts';
 import type { Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
@@ -12,7 +13,7 @@ const clean: Evidence = {
 	),
 	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
 	erc: { errors: 0 },
-	drc: { errors: 0, unconnectedItems: 0 },
+	drc: { errors: 0, unconnectedItems: 0, byType: {} },
 	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
 	fixes: [],
 	design: {
@@ -36,7 +37,7 @@ const clean: Evidence = {
 	missing3dModels: { count: 0 }
 };
 
-const route = { net: 'D', routedMm: 10, directMm: 9, vias: 0, direct: true };
+const route = { net: 'D', routedMm: 10, directMm: 9, vias: 0, allowedMm: 18.5 };
 
 const cleanAudit: Audit = {
 	parts: 40,
@@ -77,7 +78,27 @@ test('power points reach zero at the threshold', () => {
 		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed);
 	};
 
-	expect(atRise(RISE_ZERO_C).score).toBe(93);
+	expect(atRise(RISE_ZERO_C).score).toBe(91);
+});
+
+test('DRC points fall with the error count, and a short loses them all', () => {
+	const withDrc = (byType: Record<string, number>) => {
+		const errors = Object.values(byType).reduce((total, count) => total + count, 0);
+
+		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed);
+	};
+
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(96);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(92);
+});
+
+test('route points fall with the total length beyond the allowance', () => {
+	const routes = [
+		{ ...route, routedMm: route.allowedMm + DETOUR_ZERO_MM / 4 },
+		{ ...route, routedMm: route.allowedMm + DETOUR_ZERO_MM / 4 }
+	];
+
+	expect(rubric(clean, { ...cleanAudit, routes }, reviewed).score).toBe(96);
 });
 
 test('a blocked connector loses the mating points', () => {

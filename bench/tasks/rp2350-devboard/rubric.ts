@@ -12,7 +12,8 @@ import {
 	gerbersMatch,
 	models3d,
 	noCopperChanges,
-	noDrcErrors,
+	drcErrors,
+	falloff,
 	noUnconnected,
 	placementMatches,
 	powerTraces,
@@ -29,8 +30,10 @@ import { grade, type Check } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
-// Battery current drawn by unswitched monitor dividers.
-const DRAIN_MAX_UA = 5;
+// Battery current drawn by unswitched monitor dividers. A small LiPo loses roughly 50 µA to its own
+// self-discharge, so a monitor drawing that much halves the time it holds its charge.
+export const DRAIN_FULL_UA = 5;
+export const DRAIN_ZERO_UA = 50;
 
 // Adafruit's Feather RP2350 fits all of the brief but Wi-Fi and microSD. Board size earns full
 // points at its area, falling to none at ZERO_SIZE_FACTOR times it.
@@ -58,7 +61,7 @@ export type Evidence = {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { pass: boolean }>;
 	erc: { errors: number };
-	drc: { errors: number; unconnectedItems: number };
+	drc: { errors: number; unconnectedItems: number; byType: Record<string, number> };
 	needsFixes: {
 		fabNotes: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
@@ -115,28 +118,32 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		{ ...noDrcErrors(drc), points: 8 },
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 8,
+			points: 12,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
 		},
 		{
 			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
-			points: 7
+			points: 9
 		},
 		{
 			label: 'Exposed pads with enough vias to a plane',
-			points: 7,
+			points: 9,
 			...counted(
 				layout.thermal.pads.filter((pad) => pad.share >= 1).length,
 				layout.thermal.pads.length,
 				'pads'
 			)
 		},
-		{ ...gerbersMatch(evidence.fab), points: 6 },
-		{ ...noCopperChanges(evidence.fixes), points: 6 },
-		{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 6 },
+		{ ...drcErrors(drc), points: 8 },
+		{
+			label: 'USB ESD protection',
+			points: 8,
+			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
+		},
+		{ ...directRoutes('USB, QSPI, microSD and crystal', audit.routes), points: 8 },
+		{ ...noCopperChanges(evidence.fixes), points: 7 },
 		{
 			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
 			points: 6,
@@ -144,34 +151,28 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 			detail: groundedBuses.map(([, label]) => label).join(', ') || 'none'
 		},
 		{
-			label: 'USB ESD protection',
-			points: 6,
-			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
-		},
-		{ ...connectorsMate(review), points: 5 },
-		{
 			label: 'Antenna keepout free of copper',
-			points: 5,
+			points: 6,
 			...(keepouts.length
 				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
 				: yes(false, 'no keepout'))
 		},
-		{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 5 },
-		{ ...directRoutes('USB, QSPI, microSD and crystal', audit.routes), points: 4 },
-		{ ...deliverables(evidence.deliverables), points: 3 },
-		{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 3 },
-		{ ...silkscreenText(layout.silkscreen), points: 3 },
-		{ ...placementMatches(evidence.placement), points: 3 },
+		{ ...connectorsMate(review), points: 5 },
+		{ ...gerbersMatch(evidence.fab), points: 3 },
+		{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 3 },
 		{
 			label: 'Battery monitor drain',
 			points: 2,
-			...yes(
-				drainMicroamps <= DRAIN_MAX_UA,
-				`${round(drainMicroamps, 1)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
-			)
+			share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
+			detail: `${round(drainMicroamps, 1)} µA unswitched`
 		},
 		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
-		{ ...supplierNumbers(evidence.suppliers), points: 2 },
+		{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 2 },
+		{ ...deliverables(evidence.deliverables), points: 2 },
+		{ ...placementMatches(evidence.placement), points: 2 },
+		{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
+		{ ...silkscreenText(layout.silkscreen), points: 1 },
+		{ ...supplierNumbers(evidence.suppliers), points: 1 },
 		{
 			...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
 			points: 1

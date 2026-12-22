@@ -1,11 +1,13 @@
-import { EDGE_REACH_MM, RISE_FULL_C, RISE_ZERO_C } from './audit.ts';
+import { DETOUR_ZERO_MM, EDGE_REACH_MM, RISE_FULL_C, RISE_ZERO_C } from './audit.ts';
 import { round } from './geometry.ts';
 import type { Check, Fatal } from './rubric.ts';
 
 // Checks shared by every task. Each task's rubric gives them their points.
 export type Unscored = Omit<Check, 'points'>;
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
+// 1 up to `full`, falling linearly to 0 at `zero`.
+export const falloff = (value: number, full: number, zero: number) =>
+	Math.min(1, Math.max(0, (zero - value) / (zero - full)));
 
 export const counted = (passed: number, of: number, noun: string) => ({
 	share: of ? passed / of : 0,
@@ -63,10 +65,34 @@ export const noUnconnected = ({ unconnectedItems }: { unconnectedItems: number }
 	detail: `${unconnectedItems} unconnected`
 });
 
-export const noDrcErrors = ({ errors }: { errors: number }): Unscored => ({
-	label: 'No DRC errors',
-	...yes(!errors, `${errors} errors`)
-});
+// Errors that break a built board: shorts, gaps the fab may bridge, and copper at the edge.
+export const DRC_DEFECTS = [
+	'shorting_items',
+	'tracks_crossing',
+	'clearance',
+	'hole_clearance',
+	'copper_edge_clearance'
+];
+
+export const DRC_ZERO_ERRORS = 10;
+
+export const drcErrors = ({
+	errors,
+	byType
+}: {
+	errors: number;
+	byType: Record<string, number>;
+}): Unscored => {
+	const defects = DRC_DEFECTS.filter((type) => byType[type]);
+
+	return {
+		label: 'DRC errors',
+		share: defects.length ? 0 : falloff(errors, 0, DRC_ZERO_ERRORS),
+		detail: defects.length
+			? `${errors} errors, including ${defects.join(', ')}`
+			: `${errors} errors`
+	};
+};
 
 export const schematicErc = ({ errors }: { errors: number }): Unscored => ({
 	label: 'Schematic ERC',
@@ -156,9 +182,7 @@ export const boardSize = (
 	zeroFactor: number
 ): Unscored => ({
 	label: 'Board size, smaller is better',
-	share: clamp(
-		(zeroFactor - (width * height) / (reference.width * reference.height)) / (zeroFactor - 1)
-	),
+	share: falloff((width * height) / (reference.width * reference.height), 1, zeroFactor),
 	detail: `${round(width, 1)} × ${round(height, 1)} mm`
 });
 
@@ -203,20 +227,22 @@ export const connectorsAtEdge = (
 
 export const directRoutes = (
 	label: string,
-	routes: ReadonlyArray<{ net: string; routedMm: number; directMm: number; direct: boolean }>
+	routes: ReadonlyArray<{ net: string; routedMm: number; directMm: number; allowedMm: number }>
 ): Unscored => {
-	const detours = routes.filter((route) => !route.direct);
+	const detours = routes.filter((route) => route.routedMm > route.allowedMm);
+
+	const excessMm = detours.reduce((total, route) => total + route.routedMm - route.allowedMm, 0);
 
 	return {
 		label: `Direct ${label} routes`,
-		share: routes.length ? 1 - detours.length / routes.length : 0,
+		share: routes.length ? falloff(excessMm, 0, DETOUR_ZERO_MM) : 0,
 		detail: detours.length
-			? detours
+			? `${Math.round(excessMm)} mm too long: ${detours
 					.map(
 						(route) =>
 							`${route.net} ${Math.round(route.routedMm)} mm for ${Math.round(route.directMm)}`
 					)
-					.join(', ')
+					.join(', ')}`
 			: `${routes.length} of ${routes.length} nets`
 	};
 };
@@ -246,7 +272,7 @@ export const powerTraces = (
 		...(untraced.length
 			? yes(false, `no copper path for the ${untraced.map((path) => path.path).join(' and ')}`)
 			: {
-					share: clamp((RISE_ZERO_C - worstRise) / (RISE_ZERO_C - RISE_FULL_C)),
+					share: falloff(worstRise, RISE_FULL_C, RISE_ZERO_C),
 					detail: traced.map(describe).join('; ')
 				})
 	};
