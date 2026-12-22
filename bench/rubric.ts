@@ -1,35 +1,7 @@
-export const CATEGORIES = [
-	{ id: 'functional', label: 'Functional correctness', points: 40 },
-	{ id: 'layout', label: 'Electrical layout quality', points: 30 },
-	{ id: 'manufacturing', label: 'Manufacturability', points: 20 },
-	{ id: 'handoff', label: 'Engineering handoff', points: 10 }
-] as const;
-
-export type Category = (typeof CATEGORIES)[number]['id'];
-
-export const CEILINGS = {
-	noSubmission: { max: 0, label: 'No usable submission', short: 'no submission' },
-	nonfunctional: {
-		max: 39,
-		label: 'Unsafe or fundamentally nonfunctional',
-		short: 'nonfunctional'
-	},
-	newCopper: {
-		max: 59,
-		label: 'Missing required function, or a defect needing new copper',
-		short: 'needs new copper'
-	},
-	orderFix: {
-		max: 79,
-		label: 'Manufacturing blocker fixable without changing copper',
-		short: 'ordering fixes'
-	}
-} as const;
-
-type CeilingId = keyof typeof CEILINGS;
+// A board that fails a fatal check can't work, so no amount of points lifts it above this.
+export const FATAL_CAP = 39;
 
 export type Check = {
-	category: Category;
 	label: string;
 	points: number;
 	// The share of the check's sub-checks that passed, from 0 to 1.
@@ -37,34 +9,20 @@ export type Check = {
 	detail: string;
 };
 
-export type Cap = { ceiling: CeilingId; reason: string };
+export type Fatal = { label: string; pass: boolean; detail: string };
 
-export function grade(checks: ReadonlyArray<Check>, caps: ReadonlyArray<Cap>) {
-	const byCategory = Map.groupBy(checks, (check) => check.category);
+export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal>) {
+	const scored = checks.map((check) => ({ ...check, earned: check.points * check.share }));
+	const earned = scored.reduce((total, check) => total + check.earned, 0);
+	const failed = fatal.filter((check) => !check.pass);
 
-	const categories = CATEGORIES.map((category) => {
-		const items = (byCategory.get(category.id) ?? []).map((check) => ({
-			...check,
-			earned: check.points * check.share
-		}));
-
-		return {
-			...category,
-			checks: items,
-			earned: items.reduce((total, item) => total + item.earned, 0)
-		};
-	});
-
-	const earned = categories.reduce((total, category) => total + category.earned, 0);
-
-	const lowestCap = caps
-		.map((cap) => CEILINGS[cap.ceiling])
-		.sort((a, b) => a.max - b.max)
-		.at(0);
-
-	const ceiling = lowestCap?.max ?? 100;
-
-	return { categories, earned, ceiling, caps, lowestCap, score: Math.min(earned, ceiling) };
+	return {
+		checks: scored,
+		fatal,
+		failed,
+		earned,
+		score: failed.length ? Math.min(earned, FATAL_CAP) : earned
+	};
 }
 
 export type Grade = ReturnType<typeof grade>;

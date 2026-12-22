@@ -8,7 +8,7 @@ import { hottestOnPath } from './current-path.ts';
 export const POWER_PATH_AMPS = 1.5;
 
 export const RISE_FULL_C = 10;
-export const RISE_CAP_C = 30;
+export const RISE_ZERO_C = 30;
 
 // Copper thickness for a board without a stackup, as PCBWay builds by default.
 const DEFAULT_COPPER_MM = { outer: 0.035, inner: 0.0175 };
@@ -28,12 +28,30 @@ const SUPPLY = /VBUS|BAT|SYS|VIN|3V3|5V/i;
 
 const MM_PER_MIL = 0.0254;
 
-// IPC-2221: I = k·ΔT^0.44·A^0.725, with A in square mils.
-function riseC(widthMm: number, thicknessMm: number, outer: boolean) {
-	const k = outer ? 0.048 : 0.024;
-	const area = (widthMm / MM_PER_MIL) * (thicknessMm / MM_PER_MIL);
+const OZ_MM = 0.035;
 
-	return (POWER_PATH_AMPS / (k * area ** 0.725)) ** (1 / 0.44);
+// Brooks and Adam's fit to the IPC-2152 data, as KiCad's calculator uses: ΔT = K·I^a·W^b·Th^c, with W and
+// Th in mils. Inner coefficients come from the nearest copper weight.
+const IPC_2152 = {
+	outer: { K: 215.3, a: 2, b: -1.15, c: -1 },
+	inner: [
+		{ oz: 0.5, K: 120, a: 2, b: -1.1, c: -1.52 },
+		{ oz: 1, K: 200, a: 1.9, b: -1.1, c: -1.52 },
+		{ oz: 2, K: 300, a: 2, b: -1.15, c: -1.52 },
+		{ oz: 3, K: 262.5, a: 1.9, b: -1.15, c: -1.52 }
+	]
+};
+
+function riseC(widthMm: number, thicknessMm: number, outer: boolean) {
+	const oz = thicknessMm / OZ_MM;
+
+	const { K, a, b, c } = outer
+		? IPC_2152.outer
+		: IPC_2152.inner.reduce((best, fit) =>
+				Math.abs(fit.oz - oz) < Math.abs(best.oz - oz) ? fit : best
+			);
+
+	return K * POWER_PATH_AMPS ** a * (widthMm / MM_PER_MIL) ** b * (thicknessMm / MM_PER_MIL) ** c;
 }
 
 // Prim's algorithm over pad centers.

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parseBoard } from '@pcbbench/bench/board';
-import { decodeRunInfo, MODELS as MODEL_IDS, RUNS } from '@pcbbench/bench/runs';
+import { decodeRunInfo, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
@@ -170,24 +170,12 @@ const Metrics = z.object({
 		}),
 		antennaKeepout: z.object({ module: z.string(), keepouts: z.array(Keepout) })
 	}),
-	review: z.object({ judge: z.enum(MODEL_IDS) }),
 	suppliers: z.object({
 		lines: z.number(),
 		linesWithValidNumber: z.number(),
 		validPercent: z.record(z.string(), z.number())
 	})
 });
-
-const ReviewFindings = z.array(
-	z.object({
-		area: z.enum(['layout', 'routing', 'other']),
-		severity: z.enum(['minor', 'major', 'fatal']),
-		refs: z.array(z.string()),
-		nets: z.array(z.string()),
-		issue: z.string(),
-		evidence: z.string()
-	})
-);
 
 export type ScaledRender = {
 	image: ImageMetadata;
@@ -238,26 +226,6 @@ const textOnly = { link: () => null, image: () => null };
 
 export const textOnlyMarkdown = (markdown: string) => renderMarkdown(markdown, textOnly);
 
-// A judge's notes are its final message, then one `## Subagent: <task>` section per subagent.
-function judgeNotes(markdown: string) {
-	const sections = markdown.split(/^## /m).slice(1);
-	const final = sections.find((section) => section.startsWith('Final message'));
-
-	return {
-		final: textOnlyMarkdown(final?.replace(/^Final message\n/, '') ?? ''),
-		subagents: sections
-			.filter((section) => section.startsWith('Subagent: '))
-			.map((section) => {
-				const [heading, ...body] = section.split('\n');
-
-				return {
-					task: heading.replace(/^Subagent: /, ''),
-					report: textOnlyMarkdown(body.join('\n'))
-				};
-			})
-	};
-}
-
 async function loadRun(run: (typeof RUNS)[number]) {
 	if (run.task !== 'rp2350-devboard')
 		throw new Error(`${run.task} has no checks to score ${run.id}`);
@@ -265,11 +233,9 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const dir = `runs/${run.id}`;
 	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
-	const { judge } = metrics.review;
 	const harness = HARNESSES[run.harness];
 	const readme = await readText(`${dir}/output/README.md`);
 	const renders = renderEntries[run.id];
-	const findings = ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`));
 	const boardPath = `${dir}/output/${info.board}`;
 	const board = parseBoard(await readText(boardPath));
 
@@ -304,11 +270,6 @@ async function loadRun(run: (typeof RUNS)[number]) {
 				name: layer.name,
 				...scaledRender(run.id, `layers/${layer.file}`, layer, metrics.boardSizeMm)
 			}))
-		},
-		review: {
-			judge,
-			findings,
-			notes: judgeNotes(await readText(`${dir}/review/${judge}.md`))
 		},
 		readme: renderMarkdown(readme, {
 			link: (path) => outputUrl(run.id, path),

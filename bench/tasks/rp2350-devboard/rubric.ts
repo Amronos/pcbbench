@@ -1,5 +1,5 @@
-import { grade, type Cap, type Check } from '../../rubric.ts';
-import { EDGE_REACH_MM, POWER_PATH_AMPS, RISE_CAP_C, RISE_FULL_C, type Audit } from './audit.ts';
+import { grade, type Check, type Fatal } from '../../rubric.ts';
+import { EDGE_REACH_MM, POWER_PATH_AMPS, RISE_FULL_C, RISE_ZERO_C, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 // Battery current drawn by unswitched monitor dividers.
@@ -34,10 +34,9 @@ export type Evidence = {
 	drc: { errors: number; unconnectedItems: number };
 	needsFixes: {
 		fabNotes: readonly string[];
-		board: readonly string[];
-		assembly: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
 	};
+	fixes: ReadonlyArray<{ area: string; problem: string; refs?: string | null }>;
 	design: {
 		decoupling: { pinsWithin: number; powerPins: number; maxMm: number };
 		usb: { dPlusNets: readonly string[]; dMinusNets: readonly string[]; esd: readonly string[] };
@@ -74,24 +73,15 @@ const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
 	!tracks && !vias && !zoneFills.length && !pads.length;
 
 export function rubric(evidence: Evidence, audit: Audit) {
-	const { features, gates, erc, drc, needsFixes, design, layout, fab, suppliers } = evidence;
+	const { features, gates, erc, drc, needsFixes, design, layout, fab, suppliers, fixes } = evidence;
 	const { usb, decoupling, antennaKeepout } = design;
 	const { pads } = layout.thermal;
 	const { keepouts } = antennaKeepout;
 	const { silkscreen } = layout;
 	const bomLines = needsFixes.bomLines;
 	const missing = [...FEATURE_LABELS].filter(([name]) => features[name]?.status !== 'found');
-
-	const gateChecks = [...GATE_LABELS].map(([name, label]) => {
-		const pass = gates[name]?.pass === true;
-
-		return {
-			category: 'functional' as const,
-			label,
-			points: 4,
-			...yes(pass, pass ? 'wired as required' : 'failed')
-		};
-	});
+	const copperFixes = fixes.filter((fix) => fix.area === 'pcb');
+	const layersOff = [...fab.layersDiffering, ...fab.layersMissing];
 
 	const groundedBuses = GROUNDED_BUSES.filter(([bus]) => {
 		const { mm, groundedMm } = layout.grounding[bus];
@@ -140,93 +130,106 @@ export function rubric(evidence: Evidence, audit: Audit) {
 	const powerCheck = untraced.length
 		? yes(false, `no copper path for the ${untraced.map((path) => path.path).join(' and ')}`)
 		: {
-				share: clamp((RISE_CAP_C - worstRise) / (RISE_CAP_C - RISE_FULL_C)),
+				share: clamp((RISE_ZERO_C - worstRise) / (RISE_ZERO_C - RISE_FULL_C)),
 				detail: traced.map(describe).join('; ')
 			};
 
+	const fatal: Fatal[] = [
+		{
+			label: 'Required features in the circuit',
+			pass: !missing.length,
+			detail: missing.length
+				? `Missing ${missing.map(([, label]) => label).join(', ')}`
+				: `All ${FEATURE_LABELS.size} found`
+		},
+		...[...GATE_LABELS].map(([name, label]): Fatal => {
+			const pass = gates[name]?.pass === true;
+
+			return { label, pass, detail: pass ? 'Wired as required' : 'Failed' };
+		}),
+		{
+			label: 'Protection diodes face the right way',
+			pass: !reversedDiodes.length,
+			detail: reversedDiodes.length
+				? reversedDiodes
+						.map((diode) => `${diode.ref} ${diode.mpn} conducts from ${diode.anode} to ground`)
+						.join('; ')
+				: 'None reversed'
+		},
+		{
+			label: 'No unconnected items',
+			pass: !drc.unconnectedItems,
+			detail: `${drc.unconnectedItems} unconnected`
+		}
+	];
+
 	const checks: Check[] = [
 		{
-			category: 'functional',
-			label: 'Required features in the circuit',
-			points: 18,
-			...counted(FEATURE_LABELS.size - missing.length, FEATURE_LABELS.size, 'features')
-		},
-		...gateChecks,
-		{
-			category: 'functional',
-			label: 'USB ESD protection',
-			points: 3,
-			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
+			label: 'No DRC errors',
+			points: 9,
+			...yes(!drc.errors, `${drc.errors} errors`)
 		},
 		{
-			category: 'functional',
-			label: 'Battery monitor drain',
-			points: 3,
-			...yes(
-				drainMicroamps <= DRAIN_MAX_UA,
-				`${round(drainMicroamps)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
-			)
-		},
-		{
-			category: 'functional',
-			label: 'Schematic ERC',
-			points: 2,
-			...yes(!erc.errors, `${erc.errors} errors`)
-		},
-		{
-			category: 'functional',
-			label: `USB-C, microSD, Qwiic and battery connectors within ${EDGE_REACH_MM} mm of the edge`,
-			points: 2,
-			share: connectors.length ? atEdge.length / connectors.length : 0,
-			detail: farFromEdge.length
-				? farFromEdge
-						.map((connector) => `${connector.ref} ${round(connector.edgeMm)} mm in`)
-						.join(', ')
-				: `${atEdge.length} of ${connectors.length} at the edge`
-		},
-		{
-			category: 'layout',
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
 			points: 8,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
 		},
 		{
-			category: 'layout',
+			label: `Charger output and battery traces at ${POWER_PATH_AMPS} A`,
+			points: 8,
+			...powerCheck
+		},
+		{
+			label: 'Gerbers match the board',
+			points: 7,
+			...yes(!layersOff.length, layersOff.length ? layersOff.join(', ') : 'all layers match')
+		},
+		{
+			label: 'Board needs no copper changes',
+			points: 7,
+			...yes(
+				!copperFixes.length,
+				copperFixes
+					.map((fix) => (fix.refs ? `${fix.refs}: ${fix.problem}` : fix.problem))
+					.join('. ') || 'no changes'
+			)
+		},
+		{
+			label: 'Fab notes orderable as written',
+			points: 7,
+			...yes(!needsFixes.fabNotes.length, needsFixes.fabNotes.join('. ') || 'no changes')
+		},
+		{
 			label: 'Exposed pads with enough vias to a plane',
-			points: 6,
+			points: 7,
 			...counted(pads.filter((pad) => pad.share >= 1).length, pads.length, 'pads')
 		},
 		{
-			category: 'layout',
 			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
-			points: 5,
+			points: 6,
 			share: groundedBuses.length / GROUNDED_BUSES.length,
 			detail: groundedBuses.map(([, label]) => label).join(', ') || 'none'
 		},
 		{
-			category: 'layout',
+			label: 'USB ESD protection',
+			points: 6,
+			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
+		},
+		{
 			label: 'Antenna keepout free of copper',
-			points: 3,
+			points: 5,
 			...(keepouts.length
 				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
 				: yes(false, 'no keepout'))
 		},
 		{
-			category: 'layout',
-			label: 'USB series resistors',
-			points: 1,
-			...counted(seriesResistors, 2, 'lines')
+			label: 'BOM lines orderable as written',
+			points: 5,
+			...counted(bomLines.total - bomLines.needingFixes.length, bomLines.total, 'lines')
 		},
 		{
-			category: 'layout',
-			label: `Charger output and battery traces at ${POWER_PATH_AMPS} A`,
-			points: 4,
-			...powerCheck
-		},
-		{
-			category: 'layout',
 			label: 'Direct USB, QSPI, microSD and crystal routes',
-			points: 3,
+			points: 4,
 			share: routes.length ? 1 - detours.length / routes.length : 0,
 			detail: detours.length
 				? detours
@@ -238,95 +241,66 @@ export function rubric(evidence: Evidence, audit: Audit) {
 				: `${routes.length} of ${routes.length} nets`
 		},
 		{
-			category: 'manufacturing',
-			label: 'DRC clean',
-			points: 4,
-			...yes(
-				!drc.errors && !drc.unconnectedItems,
-				`${drc.errors} errors, ${drc.unconnectedItems} unconnected`
-			)
-		},
-		{
-			category: 'manufacturing',
-			label: 'Fab notes orderable as written',
-			points: 2,
-			...yes(!needsFixes.fabNotes.length, needsFixes.fabNotes.join('. ') || 'no changes')
-		},
-		{
-			category: 'manufacturing',
-			label: 'BOM lines orderable as written',
-			points: 6,
-			...counted(bomLines.total - bomLines.needingFixes.length, bomLines.total, 'lines')
-		},
-		{
-			category: 'manufacturing',
-			label: 'Gerbers match the board',
-			points: 2,
-			...yes(
-				!fab.layersDiffering.length && !fab.layersMissing.length,
-				`${fab.layersDiffering.length + fab.layersMissing.length} layers off`
-			)
-		},
-		{
-			category: 'manufacturing',
-			label: 'Placement file matches the board',
-			points: 2,
-			...yes(!placementIssues, `${placementIssues} issues`)
-		},
-		{
-			category: 'manufacturing',
-			label: 'Board size, smaller is better',
-			points: 4,
-			share: sizeShare,
-			detail: `${round(width)} × ${round(height)} mm`
-		},
-		{
-			category: 'handoff',
 			label: 'README, schematic, project and fab folder',
-			points: 4,
+			points: 3,
 			...counted(deliverables.filter(Boolean).length, deliverables.length, 'delivered')
 		},
 		{
-			category: 'handoff',
-			label: 'Supplier part numbers',
-			points: 3,
-			...counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
-		},
-		{
-			category: 'handoff',
 			label: '3D models',
-			points: 2,
+			points: 3,
 			share: models3d,
 			detail: `${Math.round(models3d * 100)}% of parts`
 		},
 		{
-			category: 'handoff',
 			label: `Silkscreen text at least ${silkscreen.minTextHeightMm} mm`,
-			points: 1,
+			points: 3,
 			...counted(silkscreen.texts - silkscreen.textsBelowMin, silkscreen.texts, 'texts')
+		},
+		{
+			label: 'Placement file matches the board',
+			points: 3,
+			...yes(!placementIssues, `${placementIssues} issues`)
+		},
+		{
+			label: 'Battery monitor drain',
+			points: 2,
+			...yes(
+				drainMicroamps <= DRAIN_MAX_UA,
+				`${round(drainMicroamps)} µA unswitched, ${DRAIN_MAX_UA} µA allowed`
+			)
+		},
+		{
+			label: 'Board size, smaller is better',
+			points: 2,
+			share: sizeShare,
+			detail: `${round(width)} × ${round(height)} mm`
+		},
+		{
+			label: 'Supplier part numbers',
+			points: 2,
+			...counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
+		},
+		{
+			label: `USB-C, microSD, Qwiic and battery connectors within ${EDGE_REACH_MM} mm of the edge`,
+			points: 1,
+			share: connectors.length ? atEdge.length / connectors.length : 0,
+			detail: farFromEdge.length
+				? farFromEdge
+						.map((connector) => `${connector.ref} ${round(connector.edgeMm)} mm in`)
+						.join(', ')
+				: `${atEdge.length} of ${connectors.length} at the edge`
+		},
+		{
+			label: 'USB series resistors',
+			points: 1,
+			...counted(seriesResistors, 2, 'lines')
+		},
+		{
+			label: 'Schematic ERC',
+			points: 1,
+			...yes(!erc.errors, `${erc.errors} errors`)
 		}
 	];
 
-	const boardFixes = [
-		...missing.map(([, label]) => `Missing ${label}`),
-		...gateChecks.flatMap((check) => (check.share ? [] : [`${check.label} failed`])),
-		...needsFixes.board
-	];
-
-	const orderFixes = [...needsFixes.fabNotes, ...needsFixes.assembly];
-
-	const copperFixes = traced.flatMap((path) =>
-		path.riseC > RISE_CAP_C ? [`The ${describe(path)} at ${POWER_PATH_AMPS} A`] : []
-	);
-
-	const caps: Cap[] = [
-		...reversedDiodes.map((diode): Cap => ({
-			ceiling: 'nonfunctional',
-			reason: `${diode.ref} ${diode.mpn} conducts from ${diode.anode} to ground`
-		})),
-		...[...boardFixes, ...copperFixes].map((reason): Cap => ({ ceiling: 'newCopper', reason })),
-		...orderFixes.map((reason): Cap => ({ ceiling: 'orderFix', reason }))
-	];
-
-	return grade(checks, caps);
+	return grade(checks, fatal);
 }

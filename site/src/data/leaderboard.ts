@@ -1,7 +1,6 @@
 import { getImage } from 'astro:assets';
 import { HARNESSES, MODELS } from './catalog';
 import { runs, tasks } from './runs';
-import { capLabel } from './scoring';
 
 // Everything the leaderboard island needs, small enough to serialise into the page.
 export const leaderboard = {
@@ -15,7 +14,7 @@ export const leaderboard = {
 			reasoning: run.effort,
 			attempt: run.attempt,
 			score: run.grade.score,
-			cap: capLabel(run.grade),
+			cap: run.grade.failed.map((check) => check.label).join(', ') || null,
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes
 		}))

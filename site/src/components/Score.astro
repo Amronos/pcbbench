@@ -1,5 +1,5 @@
 ---
-import { CEILINGS, type Grade } from '@pcbbench/bench/rubric';
+import { FATAL_CAP, type Grade } from '@pcbbench/bench/rubric';
 import { points } from '../data/format';
 
 type Props = { grade: Grade };
@@ -7,6 +7,19 @@ type Props = { grade: Grade };
 const { grade } = Astro.props;
 ---
 
+<h3>Fatal checks</h3>
+<p class="note">Failing any of these caps the score at {FATAL_CAP}.</p>
+<ul>
+	{
+		grade.fatal.map((check) => (
+			<li class={check.pass ? 'pass' : 'fail'}>
+				<strong>{check.label}</strong>: {check.detail}
+			</li>
+		))
+	}
+</ul>
+
+<h3>Scored checks</h3>
 <div class="scroll">
 	<table class="data">
 		<thead>
@@ -16,69 +29,39 @@ const { grade } = Astro.props;
 				<th scope="col" class="n">Points</th>
 			</tr>
 		</thead>
-		{
-			grade.categories.map((category) => (
-				<tbody>
-					<tr class="category">
-						<th scope="rowgroup" colspan="2">{category.label}</th>
+		<tbody>
+			{
+				grade.checks.map((check) => (
+					<tr>
+						<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+							{check.label}
+						</th>
+						<td>{check.detail}</td>
 						<td class="n">
-							{points(category.earned)} <span class="dim">of {category.points}</span>
+							{points(check.earned)} <span class="dim">of {check.points}</span>
 						</td>
 					</tr>
-					{category.checks.map((check) => (
-						<tr>
-							<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
-								{check.label}
-							</th>
-							<td>{check.detail}</td>
-							<td class="n">
-								{points(check.earned)} <span class="dim">of {check.points}</span>
-							</td>
-						</tr>
-					))}
-				</tbody>
-			))
-		}
+				))
+			}
+		</tbody>
 		<tfoot>
 			<tr>
 				<th scope="row" colspan="2">Earned</th>
 				<td class="n">{points(grade.earned)}</td>
 			</tr>
-			<tr>
-				<th scope="row" colspan="2">{grade.caps.length ? 'Lowest ceiling' : 'No ceiling'}</th>
-				<td class="n">{grade.ceiling}</td>
-			</tr>
-			<tr>
-				<th scope="row" colspan="2">Score, the lower of the two</th>
-				<td class="n">{points(grade.score)}</td>
-			</tr>
+			{
+				grade.failed.length > 0 && (
+					<tr>
+						<th scope="row" colspan="2">Score, capped by a failed fatal check</th>
+						<td class="n">{points(grade.score)}</td>
+					</tr>
+				)
+			}
 		</tfoot>
 	</table>
 </div>
 
-{
-	grade.caps.length > 0 && (
-		<>
-			<h3>Ceilings</h3>
-			<ul>
-				{grade.caps.map((cap) => (
-					<li>
-						<strong>{CEILINGS[cap.ceiling].max}</strong>
-						{` ${CEILINGS[cap.ceiling].short}: ${cap.reason}`}
-					</li>
-				))}
-			</ul>
-		</>
-	)
-}
-
 <style>
-	.category th,
-	.category td {
-		padding-top: 1.1rem;
-		font-weight: 600;
-	}
-
 	h3 {
 		margin-top: 1.5rem;
 		font-size: var(--step-1);

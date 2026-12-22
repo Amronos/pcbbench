@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { CATEGORIES } from '../../rubric.ts';
-import { RISE_CAP_C, type Audit } from './audit.ts';
+import { FATAL_CAP } from '../../rubric.ts';
+import { RISE_ZERO_C, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
@@ -13,7 +13,8 @@ const clean: Evidence = {
 	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0 },
-	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 40, needingFixes: [] } },
+	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
+	fixes: [],
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.2 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
@@ -48,13 +49,8 @@ const cleanAudit: Audit = {
 	reversedDiodes: []
 };
 
-test('a board passing every check earns each category in full', () => {
-	const result = rubric(clean, cleanAudit);
-
-	expect(result.categories.map((category) => category.earned)).toEqual(
-		CATEGORIES.map((category) => category.points)
-	);
-	expect(result.score).toBe(100);
+test('a board passing every check scores 100', () => {
+	expect(rubric(clean, cleanAudit).score).toBe(100);
 });
 
 test('only routed buses with enough ground coverage earn points', () => {
@@ -66,22 +62,10 @@ test('only routed buses with enough ground coverage earn points', () => {
 
 	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit);
 
-	expect(result.score).toBeCloseTo(100 - 5 * (2 / 3));
+	expect(result.score).toBeCloseTo(100 - 6 * (2 / 3));
 });
 
-test('the lowest ceiling caps the score', () => {
-	const needsFixes = {
-		...clean.needsFixes,
-		fabNotes: ['0.5 oz inner copper'],
-		board: ['3 DRC errors']
-	};
-
-	const capped = rubric({ ...clean, needsFixes }, cleanAudit);
-
-	expect(capped).toMatchObject({ ceiling: 59, score: 59 });
-});
-
-test('power points reach zero at the threshold, but only a higher rise caps the score', () => {
+test('power points reach zero at the threshold', () => {
 	const atRise = (riseC: number) => {
 		const powerPaths = cleanAudit.powerPaths.map((path) => ({
 			...path,
@@ -91,12 +75,13 @@ test('power points reach zero at the threshold, but only a higher rise caps the 
 		return rubric(clean, { ...cleanAudit, powerPaths });
 	};
 
-	expect(atRise(RISE_CAP_C)).toMatchObject({ earned: 96, score: 96 });
-	expect(atRise(RISE_CAP_C + 1)).toMatchObject({ earned: 96, score: 59 });
+	expect(atRise(RISE_ZERO_C).score).toBe(92);
 });
 
-test('a reversed diode across a supply caps the board as nonfunctional', () => {
+test('a failed fatal check caps the score', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
+	const features = { ...clean.features, psram: { status: 'missing' } };
 
-	expect(rubric(clean, { ...cleanAudit, reversedDiodes })).toMatchObject({ ceiling: 39 });
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes }).score).toBe(FATAL_CAP);
+	expect(rubric({ ...clean, features }, cleanAudit).score).toBe(FATAL_CAP);
 });

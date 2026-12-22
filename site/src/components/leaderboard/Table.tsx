@@ -97,7 +97,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
 									<Score score={row.score} />
-									{row.cap && <div class={styles.cap}>Capped at {row.cap}</div>}
+									{row.cap && <div class={styles.cap}>Capped: {row.cap}</div>}
 								</td>
 								{METRICS.map(({ key, format }) => (
 									<td key={key} class={styles.num}>

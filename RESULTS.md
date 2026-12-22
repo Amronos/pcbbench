@@ -5,7 +5,7 @@
 
 PCBBench compares AI models and agents on PCB design performance across 40+ metrics.
 
-See every board, score and review at [pcb-bench.vercel.app](https://pcb-bench.vercel.app).
+See every board and score at [pcb-bench.vercel.app](https://pcb-bench.vercel.app).
 
 ## The task
 
@@ -15,19 +15,19 @@ The results below use the [RP2350 devboard prompt](bench/tasks/rp2350-devboard/p
 
 ### Scores
 
-| Run                                                            | Functional (40) | Layout (30) | Manufacturing (20) | Handoff (10) | Earned | Lowest ceiling           | Score (100) |
-| -------------------------------------------------------------- | --------------- | ----------- | ------------------ | ------------ | ------ | ------------------------ | ----------- |
-| [`backplane--fable-5.2`][backplane]                            | 37              | 14          | 17.5               | 7.5          | 75.9   | 79, fab notes            | **75.9**    |
-| [`sprocket--opus-5.5`][sprocket]                               | 40              | 17          | 19.1               | 10           | 86.1   | 59, battery trace 76 °C  | **59**      |
-| [`backplane--opus-5.5`][backplane]                             | 37              | 22.4        | 12.4               | 9            | 80.7   | 59, 3 DRC errors         | **59**      |
-| [`sprocket--gpt-6.1-sol`][sprocket]                            | 38.5            | 17.1        | 16.2               | 7            | 78.8   | 59, charger trace 34 °C  | **59**      |
-| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | 39              | 16.7        | 13.7               | 6.9          | 76.2   | 59, footprint change     | **59**      |
-| [`codex-desktop--gpt-6.1-sol`][codex]                          | 36              | 16          | 16.2               | 4.4          | 72.5   | 59, battery trace 79 °C  | **59**      |
-| [`backplane--gpt-6.1-sol`][backplane]                          | 35.5            | 8.4         | 15.6               | 6.9          | 66.4   | 39, reversed TVS on VBUS | **39**      |
+| Run                                                            | Earned | Failed fatal check   | Score (100) |
+| -------------------------------------------------------------- | ------ | -------------------- | ----------- |
+| [`sprocket--opus-5.5`][sprocket]                               | 87.4   | none                 | **87.4**    |
+| [`sprocket--gpt-6.1-sol`][sprocket]                            | 78.8   | none                 | **78.8**    |
+| [`codex-desktop--gpt-6.1-sol`][codex]                          | 68.8   | none                 | **68.8**    |
+| [`backplane--opus-5.5`][backplane]                             | 68.7   | none                 | **68.7**    |
+| [`backplane--fable-5.2`][backplane]                            | 68     | none                 | **68**      |
+| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | 62     | none                 | **62**      |
+| [`backplane--gpt-6.1-sol`][backplane]                          | 64.8   | reversed TVS on VBUS | **39**      |
 
-The score covers the board only. Price, AI cost and time are left out of it. The site computes it at build time from each run's `metrics.json` and board file. The [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) award up to 40 points for functional correctness, 30 for electrical layout, 20 for manufacturability and 10 for handoff. Some award partial credit.
+The score covers the board only. Price, AI cost and time are left out of it. The site computes it at build time from each run's `metrics.json` and board file. Each of the [RP2350 checks](bench/tasks/rp2350-devboard/rubric.ts) is worth a set number of points, and the points add up to 100. Some award partial credit. The site's method page lists every check with its points.
 
-The [rubric](bench/rubric.ts) then applies the lowest ceiling. A unidirectional TVS fitted backwards from a supply to ground caps the score at 39. A missing feature, failed gate, DRC error, footprint change or a power trace rising more than 30 °C at 1.5 A caps it at 59. Fab note or BOM fixes cap it at 79. [Board checks](bench/tasks/rp2350-devboard/audit.ts) estimate trace heating, measure route detours and connector distances from the edge, and check diode polarity. AI review findings don't change the score.
+Fatal checks earn no points. They cover required features, the crystal, button and charger circuits, protection diode polarity and unconnected items. Failing one caps the score at 39, because the board can't work. [Board checks](bench/tasks/rp2350-devboard/audit.ts) estimate trace heating with Brooks and Adam's IPC-2152 fit, measure route detours and connector distances from the edge, and check diode polarity.
 
 ### Time, cost and price
 
@@ -155,26 +155,6 @@ To compare placement and routing on identical circuits, see the separate [fixed-
 - **Assembly:** a `fixes` entry for the BOM, lines not stocked for 5 boards, footprint pad counts that differ from the part, or BOM and placement file problems. Discontinued parts that are still stocked don't count.
 - `needsFixes` in `metrics.json` has the full list for each run.
 
-### Design review
-
-Review findings can suggest new checks. They don't affect the score or the pre-order checks.
-
-| Run                                                            | Layout minor / major | Routing minor / major | Fatal |
-| -------------------------------------------------------------- | -------------------- | --------------------- | ----- |
-| [`sprocket--opus-5.5`][sprocket]                               | 1 / 0                | 2 / 4                 | 0     |
-| [`sprocket--gpt-6.1-sol`][sprocket]                            | 3 / 0                | 3 / 3                 | 0     |
-| [`backplane--opus-5.5`][backplane]                             | 0 / 0                | 3 / 0                 | 0     |
-| [`backplane--fable-5.2`][backplane]                            | 0 / 0                | 4 / 0                 | 0     |
-| [`codex-desktop`][codex][`-texttocad--gpt-6.1-sol`][texttocad] | 2 / 0                | 3 / 2                 | 0     |
-| [`codex-desktop--gpt-6.1-sol`][codex]                          | 4 / 0                | 3 / 3                 | 1     |
-| [`backplane--gpt-6.1-sol`][backplane]                          | 1 / 0                | 2 / 7                 | 1     |
-
-- **Judge:** opus-5.5 on high reasoning in the Sprocket CLI with its KiCad connector reviews each board once, on its own machine. It sees only an anonymous copy of the board: the KiCad project, the BOM, and renders and layer images made with the run's KiCad version. It upgrades the project to the connector's KiCad before inspecting it. [bench/judge/README.md](bench/judge/README.md) has the details.
-- **Findings:** the judge lists layout and routing problems, each with its parts, nets and evidence, and rates each one `minor`, `major` or `fatal`. A fatal finding means the assembled board can't work, a part gets damaged or PCBWay can't build it, and it can come from any part of the design. The judge gives no scores. The rubric is in [bench/tasks/rp2350-devboard/judge-prompt.md](bench/tasks/rp2350-devboard/judge-prompt.md).
-- **Fatal findings:** `backplane--gpt-6.1-sol` fits a unidirectional SMF5.0A TVS on USB VBUS with its cathode on ground, so it conducts across the 5 V input. The microSD socket on `codex-desktop--gpt-6.1-sol` faces into the board, and resistors and capacitors sit where the card would go.
-- Most major findings are power traces too narrow for the charger's current and QSPI, microSD or USB lines that detour with many vias.
-- `runs/<run-id>/review/opus-5.5.json` has the findings, and `opus-5.5.md` has the judge's final message and the reports of the subagents it started.
-
 ## Repo layout
 
 Register each attempt in `RUNS` in `bench/runs.ts`. Keep the old entry and use the new id everywhere, including keys, harness commands and collection. For example:
@@ -208,7 +188,7 @@ bench/                   benchmark code (Bun + TypeScript)
   fab-match.ts           compares the delivered Gerbers and drill files with a fresh export
   board.ts               reads a run's board footprints, pads, tracks, zones and stackup
   judge/                 the design review: anonymous board packages and the driver, with a README
-  rubric.ts              score categories and ceilings shared by every task
+  rubric.ts              adds up check points and applies the fatal cap, for every task
   bom.ts                 reads a run's BOM CSV
   lcsc.ts                looks up LCSC parts
   digikey.ts             looks up Digi-Key stock and part status

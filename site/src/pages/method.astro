@@ -5,49 +5,27 @@ import {
 	MODELS as MODEL_IDS,
 	WALL_CLOCK_LIMIT_HOURS
 } from '@pcbbench/bench/runs';
-import { CATEGORIES, CEILINGS, type Category } from '@pcbbench/bench/rubric';
+import { FATAL_CAP } from '@pcbbench/bench/rubric';
 import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
 	EDGE_REACH_MM,
 	POWER_PATH_AMPS,
-	RISE_CAP_C,
-	RISE_FULL_C
+	RISE_FULL_C,
+	RISE_ZERO_C
 } from '@pcbbench/bench/rp2350/audit';
 import { FEATHER_MM, ZERO_SIZE_FACTOR } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { MODELS } from '../data/catalog';
 import { points } from '../data/format';
 import { GITHUB, runs } from '../data/runs';
-import { capLabel } from '../data/scoring';
 
-const judges = [...new Set(runs.map((run) => MODELS[run.review.judge].name))];
 const usualLimit = Math.min(...Object.values(COST_LIMIT_USD));
 const higherLimits = MODEL_IDS.filter((model) => COST_LIMIT_USD[model] !== usualLimit);
 const rp2350 = runs.filter((run) => run.task === 'rp2350-devboard');
+const [example] = rp2350;
 
-const CATEGORY_SCOPE: Record<Category, string> = {
-	functional:
-		'Required features, the crystal, button and charger circuits, USB ESD protection, battery monitor drain, ERC and connectors at the board edge.',
-	layout:
-		'Decoupling distance per RP2350 power pin, exposed pad vias, ground under the USB, QSPI and microSD buses, the antenna keepout, USB series resistors, power trace heating and direct signal routes.',
-	manufacturing:
-		'DRC, fab notes and BOM lines PCBWay can order as written, fab and placement files that match the board, and board size.',
-	handoff: 'Delivered files, supplier part numbers, 3D models and legible silkscreen.'
-};
-
-const CEILING_ROWS = [
-	{ ...CEILINGS.noSubmission, evidence: 'No board files delivered' },
-	{
-		...CEILINGS.nonfunctional,
-		evidence: 'A unidirectional TVS diode fitted backwards from a supply to ground'
-	},
-	{
-		...CEILINGS.newCopper,
-		evidence: `A missing feature, a failed circuit gate, DRC errors, a footprint change, or a power trace rising more than ${RISE_CAP_C} °C`
-	},
-	{ ...CEILINGS.orderFix, evidence: 'Fab note or BOM changes needed before ordering' }
-];
+if (!example) throw new Error('No RP2350 runs to list the checks from');
 ---
 
 <Base
@@ -106,10 +84,6 @@ const CEILING_ROWS = [
 					and check the BOM, placement file, parts, gates and layout.
 				</li>
 				<li>
-					{judges.join(' and ')} reviews an anonymous copy of the board. The findings don't affect
-					the score or the pre-order checks.
-				</li>
-				<li>
 					PCBWay quotes 1 and {BATCH_BOARDS} assembled boards, after any fixes needed to order them.
 				</li>
 			</ol>
@@ -117,37 +91,34 @@ const CEILING_ROWS = [
 
 		<section class="section" id="score">
 			<h2>How the RP2350 score works</h2>
-			<ol class="steps">
-				{
-					CATEGORIES.map((category) => (
-						<li>
-							<strong>{`${category.points} points for ${category.label.toLowerCase()}.`}</strong>
-							{` ${CATEGORY_SCOPE[category.id]}`}
-						</li>
-					))
-				}
-			</ol>
 			<p>
-				Every check reads the archived metrics or the board file. Some award partial credit. For
-				example, decoupling earns points in proportion to the power pins with a nearby capacitor.
-				Add the points, then apply the lowest ceiling below. There is no other deduction.
+				Every check reads the archived metrics or the board file. The score is the sum of the points
+				earned. Some checks award partial credit. For example, decoupling earns points in proportion
+				to the power pins with a nearby capacitor.
 			</p>
+			<p>
+				Fatal checks earn no points. A board that fails one can't work, so its score is capped at{' '}
+				{FATAL_CAP}.
+			</p>
+			<h3>Fatal checks</h3>
+			<ul class="facts">
+				{example.grade.fatal.map((check) => <li>{check.label}</li>)}
+			</ul>
+			<h3>Scored checks</h3>
 			<div class="scroll">
 				<table class="items">
 					<thead>
 						<tr>
-							<th scope="col">Condition</th>
-							<th scope="col">RP2350 evidence</th>
-							<th scope="col" class="n">Maximum</th>
+							<th scope="col">Check</th>
+							<th scope="col" class="n">Points</th>
 						</tr>
 					</thead>
 					<tbody>
 						{
-							CEILING_ROWS.map((row) => (
+							example.grade.checks.map((check) => (
 								<tr>
-									<td>{row.label}</td>
-									<td class="detail">{row.evidence}</td>
-									<td class="n">{row.max}</td>
+									<td>{check.label}</td>
+									<td class="n">{check.points}</td>
 								</tr>
 							))
 						}
@@ -155,10 +126,11 @@ const CEILING_ROWS = [
 				</table>
 			</div>
 			<p>
-				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A using IPC-2221.
+				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A with Brooks and Adam's
+				fit to the IPC-2152 data, the same one KiCad's calculator uses.
 				It finds the coolest path from the charger to the battery connector and to the regulator.
 				The hottest trace on either path sets the points. A rise of {RISE_FULL_C} °C or less earns
-				full points, falling linearly to zero at {RISE_CAP_C} °C.
+				full points, falling linearly to zero at {RISE_ZERO_C} °C.
 			</p>
 			<p>
 				For USB, QSPI, microSD and crystal nets, a route is direct when its length is at most{' '}
@@ -182,7 +154,7 @@ const CEILING_ROWS = [
 						<tr>
 							<th scope="col">Board</th>
 							<th scope="col" class="n">Earned</th>
-							<th scope="col">Ceiling</th>
+							<th scope="col">Failed fatal checks</th>
 							<th scope="col" class="n">Score</th>
 						</tr>
 					</thead>
@@ -194,7 +166,9 @@ const CEILING_ROWS = [
 										<a href={`/runs/${run.id}#score`}>{`${run.model.name} in ${run.harness.name}`}</a>
 									</th>
 									<td class="n">{points(run.grade.earned)}</td>
-									<td class="detail">{capLabel(run.grade) ?? 'None'}</td>
+									<td class="detail">
+										{run.grade.failed.map((check) => check.label).join(', ') || 'None'}
+									</td>
 									<td class="n">
 										<strong>{points(run.grade.score)}</strong>
 									</td>
@@ -208,7 +182,7 @@ const CEILING_ROWS = [
 
 		<section class="section">
 			<h2>Circuit gates</h2>
-			<p>Each gate is worth points, and a failed gate caps the score at {CEILINGS.newCopper.max}.</p>
+			<p>Each gate is a fatal check.</p>
 			<ul class="facts">
 				<li>
 					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
@@ -231,10 +205,6 @@ const CEILING_ROWS = [
 		<section class="section">
 			<h2>Not in the score</h2>
 			<ul class="facts">
-				<li>
-					<strong>AI review.</strong> {judges.join(' and ')} lists layout and routing problems with their
-					parts, nets and evidence. The notes point to checks worth adding.
-				</li>
 				<li><strong>AI cost.</strong> The run's API cost at market prices, including subagents.</li>
 				<li><strong>Time.</strong> How long the agent was working.</li>
 				<li>

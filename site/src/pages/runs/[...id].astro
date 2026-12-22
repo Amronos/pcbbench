@@ -1,5 +1,5 @@
 ---
-import { CEILINGS } from '@pcbbench/bench/rubric';
+import { FATAL_CAP } from '@pcbbench/bench/rubric';
 import BoardViewer from '../../components/BoardViewer.astro';
 import CircuitChecks from '../../components/CircuitChecks.astro';
 import Gates from '../../components/Gates.astro';
@@ -7,13 +7,11 @@ import LayoutChecks from '../../components/LayoutChecks.astro';
 import Ordering from '../../components/Ordering.astro';
 import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
-import Review from '../../components/Review.astro';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
 import { hours, points, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
-import { capLabel } from '../../data/scoring';
 
 export function getStaticPaths() {
 	return runs.map((run) => ({ params: { id: run.id }, props: { run } }));
@@ -23,7 +21,6 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics, grade } = run;
-const cap = capLabel(grade);
 const isRp2350 = run.task === 'rp2350-devboard';
 const placement = isRp2350 ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
@@ -76,18 +73,15 @@ const facts = [
 				<a href="#score">Score</a>
 				<span class="big">{points(grade.score)}</span>{' '}
 				<span class="of">of 100</span>
-				{cap ? <a class="fail" href="#score">Capped at {cap}</a> : <a href="#score">No ceiling</a>}
+				{
+					grade.failed.length > 0 && (
+						<a class="fail" href="#score">
+							Capped: {grade.failed.map((check) => check.label).join(', ')}
+						</a>
+					)
+				}
 			</p>
 		</header>
-
-		<nav class="groups" aria-label="Score by category">
-			{grade.categories.map((category) => (
-				<a href="#score" style={`border-color: var(--${category.id})`}>
-					{category.label}
-					<span><strong>{points(category.earned)}</strong> of {category.points}</span>
-				</a>
-			))}
-		</nav>
 
 		<div class="overview">
 			<BoardViewer run={run} />
@@ -125,7 +119,7 @@ const facts = [
 			<h2>Score breakdown</h2>
 			<p class="lede">
 				Each check earns points from this run's <a href={run.files.metrics}>archived metrics</a> and
-				board file. The lowest ceiling limits the total. <a href="/method#score">How scoring works</a>
+				board file. <a href="/method#score">How scoring works</a>
 			</p>
 			<Score grade={grade} />
 		</section>
@@ -133,7 +127,7 @@ const facts = [
 		<section class="section" id="gates">
 			<h2>Circuit gates</h2>
 			<p class="lede">
-				A failed gate or a missing prompt feature caps the score at {CEILINGS.newCopper.max}.
+				A failed gate is a failed fatal check, which caps the score at {FATAL_CAP}.
 			</p>
 			<Gates run={run} />
 		</section>
@@ -168,11 +162,6 @@ const facts = [
 		<section class="section" id="parts">
 			<h2>Parts data</h2>
 			<Parts run={run} />
-		</section>
-
-		<section class="section" id="review">
-			<h2>AI review notes</h2>
-			<Review run={run} />
 		</section>
 
 		<section class="section">
@@ -269,34 +258,6 @@ const facts = [
 	.score a {
 		grid-column: 1 / -1;
 		font-size: var(--step--1);
-	}
-
-	.groups {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-		gap: 1rem;
-		margin-bottom: 2rem;
-	}
-
-	.groups a {
-		border-top: 2px solid;
-		padding-top: 0.5rem;
-		font-size: var(--step--1);
-		text-decoration: none;
-	}
-
-	.groups a:hover {
-		text-decoration: underline;
-	}
-
-	.groups span {
-		display: block;
-		color: var(--dim);
-	}
-
-	.groups strong {
-		color: var(--ink);
-		font-size: var(--step-1);
 	}
 
 	.overview {
