@@ -18,7 +18,7 @@ const clean: Evidence = {
 	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [] },
 	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
 	design: {
-		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.2 },
+		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.7 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
 		battery: { dividers: [{ microampsAtFullCharge: 21, switchedBy: 'Q1' }] },
 		antennaKeepout: {

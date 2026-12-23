@@ -190,7 +190,7 @@
 	},
 	"design": {
 		"decoupling": {
-			"maxMm": 3.2,
+			"maxMm": 3.7,
 			"pinsWithin": 14,
 			"powerPins": 14,
 			"pins": [

@@ -55,9 +55,10 @@ const POWER_PINS = [
 	'VREG_AVDD'
 ];
 
-// Hardware design with RP2350 only asks for decoupling "close to the power pins". Its Minimal board, whose capacitors it
-// calls "slightly further away from the chip than is optimal", has one within 3.2 mm of every power pin, pad center to pad center.
-const DECOUPLING_MAX_MM = 3.2;
+// Hardware design with RP2350 only asks for decoupling "close to the power pins". Raspberry Pi's RP2350A and RP2350B
+// Minimal boards, whose capacitors it calls "slightly further away from the chip than is optimal", reach every power
+// pin within 3.19 and 3.63 mm, pad center to pad center. See bench/calibration.
+const DECOUPLING_MAX_MM = 3.7;
 const BATTERY_FULL_VOLTS = 4.2;
 
 // D+ and D- segments further apart than this don't count as running side by side.
