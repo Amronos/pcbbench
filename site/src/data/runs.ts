@@ -6,10 +6,11 @@ import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
 import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
+import { STATUSES } from '@pcbbench/bench/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
-import { ranks } from '../components/leaderboard/score';
+import { byScore, ranks } from '../components/leaderboard/score';
 import renderInfo from '../generated/renders.json';
 import { HARNESSES, MACHINES, MODELS } from './catalog';
 import { renderMarkdown } from './markdown';
@@ -83,7 +84,8 @@ const Metrics = z.object({
 		errors: z.number(),
 		warnings: z.number(),
 		unconnectedItems: z.number(),
-		byType: z.record(z.string(), z.number())
+		byType: z.record(z.string(), z.number()),
+		shorts: z.array(z.array(z.string()))
 	}),
 	erc: z.object({ errors: z.number(), warnings: z.number() }),
 	fab: z.object({ layersDiffering: z.array(z.string()), layersMissing: z.array(z.string()) }),
@@ -98,7 +100,11 @@ const Metrics = z.object({
 	features: z.record(z.string(), z.object({ status: z.string(), refs: z.array(z.string()) })),
 	gates: z.record(
 		z.string(),
-		z.object({ pass: z.boolean(), reason: z.string(), refs: z.array(z.string()) })
+		z.object({
+			status: z.enum(STATUSES),
+			reason: z.string(),
+			refs: z.array(z.string())
+		})
 	),
 	layout: z.object({
 		thermal: z.object({
@@ -280,7 +286,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	};
 }
 
-export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number };
+export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefined };
 
 // Ranked within their task, the same way as the leaderboard.
 export const runs: Run[] = [
@@ -289,9 +295,9 @@ export const runs: Run[] = [
 	.flatMap((group) => {
 		const positions = ranks(group.map((run) => ({ runId: run.id, score: run.grade.score })));
 
-		return group.map((run) => ({ ...run, rank: positions.get(run.id) ?? 0 }));
+		return group.map((run) => ({ ...run, rank: positions.get(run.id) }));
 	})
-	.toSorted((a, b) => b.grade.score - a.grade.score);
+	.toSorted((a, b) => byScore(a.grade, b.grade));
 
 export const tasks = await Promise.all(
 	catalog.map(async (task) => ({

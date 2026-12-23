@@ -2,7 +2,7 @@
 import Lineup from '../../components/Lineup.astro';
 import Qualification from '../../components/Qualification.astro';
 import Base from '../../layouts/Base.astro';
-import { points } from '../../data/format';
+import { scoreText } from '../../data/format';
 import { tasks, type Task } from '../../data/runs';
 
 export const getStaticPaths = () => tasks.map((task) => ({ params: { id: task.id }, props: { task } }));
@@ -11,7 +11,7 @@ type Props = { task: Task };
 
 const { task } = Astro.props;
 const isRp2350 = task.id === 'rp2350-devboard';
-const best = task.runs[0];
+const best = task.runs.find((run) => run.grade.score !== null);
 
 ---
 
@@ -22,12 +22,12 @@ const best = task.runs[0];
 		<p class="lede">{task.summary}</p>
 		{best && (
 			<p class="leader">
-				Top score: <strong>{points(best.grade.score)} of 100</strong> by{' '}
+				Top score: <strong>{scoreText(best.grade.score)} of 100</strong> by{' '}
 				<a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a>.
 			</p>
 		)}
 		<nav aria-label="Task sections">
-			{best && <a href="#scores">Scores ({task.runs.length})</a>}
+			{task.runs.length > 0 && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
 			<a href="#brief">Prompt</a>
 		</nav>

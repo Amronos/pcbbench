@@ -1,6 +1,6 @@
 import { DETOUR_ZERO_MM, EDGE_REACH_MM, RISE_FULL_C, RISE_ZERO_C } from './audit.ts';
 import { round } from './geometry.ts';
-import type { Check, Fatal } from './rubric.ts';
+import type { Check, Fatal, Status } from './rubric.ts';
 
 // Checks shared by every task. Each task's rubric gives them their points.
 type Unscored = Omit<Check, 'points'>;
@@ -16,40 +16,44 @@ export const counted = (passed: number, of: number, noun: string) => ({
 
 export const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, detail });
 
+const passedIf = (pass: boolean): Status => (pass ? 'passed' : 'failed');
+
 // Connectors a person found blocked in a run's renders. A connector can be mated when its plug or
 // card has a clear path in from the board edge or from above.
 export type ConnectorReview = { blocked: ReadonlyArray<{ ref: string; reason: string }> };
 
+// Features are found by matching part numbers, so one that isn't found may still be on the board
+// under a part number the list doesn't know.
 export const requiredFeatures = (
 	features: Record<string, { status: string }>,
 	labels: ReadonlyMap<string, string>
 ): Fatal => {
-	const missing = [...labels].filter(([name]) => features[name]?.status !== 'found');
+	const unknown = [...labels].filter(([name]) => features[name]?.status !== 'found');
 
 	return {
 		label: 'Required features in the circuit',
-		pass: !missing.length,
-		detail: missing.length
-			? `Missing ${missing.map(([, label]) => label).join(', ')}`
+		status: unknown.length ? 'unverified' : 'passed',
+		detail: unknown.length
+			? `No known part for ${unknown.map(([, label]) => label).join(', ')}`
 			: `All ${labels.size} found`
 	};
 };
 
 export const gates = (
-	results: Record<string, { pass: boolean }>,
+	results: Record<string, { status: Status; reason: string }>,
 	labels: ReadonlyMap<string, string>
 ) =>
 	[...labels].map(([name, label]): Fatal => {
-		const pass = results[name]?.pass === true;
+		const { status, reason } = results[name] ?? { status: 'unverified', reason: 'Not checked' };
 
-		return { label, pass, detail: pass ? 'Wired as required' : 'Failed' };
+		return { label, status, detail: reason };
 	});
 
 export const diodesFaceRightWay = (
 	reversed: ReadonlyArray<{ ref: string; mpn: string; anode: string }>
 ): Fatal => ({
 	label: 'Protection diodes face the right way',
-	pass: !reversed.length,
+	status: passedIf(!reversed.length),
 	detail: reversed.length
 		? reversed
 				.map((diode) => `${diode.ref} ${diode.mpn} conducts from ${diode.anode} to ground`)
@@ -59,8 +63,14 @@ export const diodesFaceRightWay = (
 
 export const noUnconnected = ({ unconnectedItems }: { unconnectedItems: number }): Fatal => ({
 	label: 'No unconnected items',
-	pass: !unconnectedItems,
+	status: passedIf(!unconnectedItems),
 	detail: `${unconnectedItems} unconnected`
+});
+
+export const noShorts = ({ shorts }: { shorts: ReadonlyArray<ReadonlyArray<string>> }): Fatal => ({
+	label: 'No shorts',
+	status: passedIf(!shorts.length),
+	detail: shorts.map((nets) => nets.join(' to ')).join('; ') || 'No nets touch'
 });
 
 // Errors that break a built board: shorts, gaps the fab may bridge, and copper at the edge.
@@ -189,7 +199,7 @@ export const requiredConnectorsMate = (
 
 	return {
 		label: 'Required connectors can be mated',
-		pass: !blocked.length,
+		status: passedIf(!blocked.length),
 		detail: blocked.map(({ ref }) => `${ref} is blocked`).join(', ') || 'All have a clear path in'
 	};
 };

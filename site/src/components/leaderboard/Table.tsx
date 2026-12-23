@@ -1,9 +1,15 @@
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
+import { scoreText } from '../../data/format';
 import styles from './Leaderboard.module.css';
-import { pairAverages } from './score';
+import { byScore, pairAverages } from './score';
 import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
+
+const fixed = (value: number) => value.toFixed(1);
+
+// Unscored boards show a dash; the row's note says which fatal checks are unverified.
+const shown = (score: number | null) => (score === null ? '–' : fixed(score));
 
 type Props = {
 	data: LeaderboardData;
@@ -24,12 +30,12 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 
 		if (sort === 'harness') return harness(a.harness).localeCompare(harness(b.harness));
 
+		if (sort === 'score') return byScore(b, a);
+
 		return a[sort] - b[sort];
 	};
 
-	const sorted = rows.toSorted(
-		(a, b) => (descending ? -1 : 1) * compare(a, b) || b.score - a.score
-	);
+	const sorted = rows.toSorted((a, b) => (descending ? -1 : 1) * compare(a, b) || byScore(a, b));
 
 	const header = (key: SortKey, label: string, className?: string, title?: string) => {
 		const active = sort === key;
@@ -71,11 +77,11 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 				</thead>
 				<tbody>
 					{sorted.map((row) => {
-						const rank = positions.get(row.runId) ?? 0;
+						const rank = positions.get(row.runId);
 
 						return (
 							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>
-								<td class={styles.rank}>{rank}</td>
+								<td class={styles.rank}>{rank ?? '–'}</td>
 								<th scope="row" class={styles.who}>
 									<a class={styles.modelName} href={reportUrl(row.runId)}>
 										<img src={row.thumbnail} alt="" width="72" height="48" />
@@ -97,8 +103,10 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
 									<Score score={row.score} />
-									{row.failedFatal && (
-										<div class={styles.failedFatal}>Failed: {row.failedFatal}</div>
+									{row.fatalNote && (
+										<div class={styles.fatalNote} data-status={row.status}>
+											{row.fatalNote}
+										</div>
 									)}
 								</td>
 								{METRICS.map(({ key, format }) => (
@@ -127,7 +135,7 @@ export function Averages({
 	entries: LeaderboardEntry[];
 }) {
 	const { harness, model } = lookup(data);
-	const pairs = pairAverages(entries).sort((a, b) => b.score - a.score);
+	const pairs = pairAverages(entries).sort(byScore);
 
 	return (
 		<div class={styles.averages}>
@@ -142,7 +150,7 @@ export function Averages({
 			</div>
 			<ol aria-label="Average scores out of 100">
 				{pairs.map((pair) => {
-					const score = pair.score.toFixed(1);
+					const score = shown(pair.score);
 					const board = pair.boards[0];
 					const single = pair.boards.length === 1;
 
@@ -161,14 +169,17 @@ export function Averages({
 								</span>
 							</span>
 							<span class={styles.track} aria-hidden="true">
-								<span style={{ width: `${pair.score}%` }} />
+								{pair.score !== null && <span style={{ width: `${pair.score}%` }} />}
 							</span>
 							<strong class={styles.average}>{score}</strong>
 						</>
 					);
 
 					return (
-						<li key={pair.key} data-leader={score === pairs[0].score.toFixed(1)}>
+						<li
+							key={pair.key}
+							data-leader={pair.score !== null && score === shown(pairs[0].score)}
+						>
 							{single ? (
 								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}
@@ -179,7 +190,7 @@ export function Averages({
 									{pair.boards.map((entry) => (
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
 											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
-											reasoning, attempt {entry.attempt}: {entry.score.toFixed(1)}
+											reasoning, attempt {entry.attempt}: {scoreText(entry.score, fixed)}
 										</a>
 									))}
 								</details>
@@ -192,10 +203,12 @@ export function Averages({
 	);
 }
 
-function Score({ score }: { score: number }) {
+function Score({ score }: { score: number | null }) {
+	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
+
 	return (
 		<span class={styles.score}>
-			<span class={styles.scoreNum}>{score.toFixed(1)}</span>
+			<span class={styles.scoreNum}>{fixed(score)}</span>
 			<span class={styles.bar} aria-hidden="true">
 				<span style={{ width: `${score}%` }} />
 			</span>

@@ -19,7 +19,7 @@ import {
 	ZERO_SIZE_FACTOR
 } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
-import { points } from '../data/format';
+import { fatalNote, points, scoreText } from '../data/format';
 import { submissions } from '../data/qualification';
 import { GITHUB } from '../data/runs';
 
@@ -85,8 +85,15 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				power pins with a nearby capacitor.
 			</p>
 			<p>
-				Fatal checks earn no points. If any fails, the final score is 0 even if the board earned
-				points elsewhere. This includes required features the checks couldn't verify.
+				Fatal checks earn no points. Each passes, fails or stays unverified. A check fails only on
+				proof that the board can't work, such as copper joining two nets after DRC refills the zones.
+				If any fails, the final score is 0 even if the board earned points elsewhere.
+			</p>
+			<p>
+				A check stays unverified when the evidence can't settle it, such as a feature whose part the
+				checks don't recognize or a crystal without a known load capacitance. A board with an
+				unverified check and no failed one has no score and isn't ranked or averaged until the check
+				is settled.
 			</p>
 			<p>
 				"Every connector can be mated" is checked by hand in each board's renders. A connector passes
@@ -161,7 +168,7 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 						<tr>
 							<th scope="col">Board</th>
 							<th scope="col" class="n">Earned</th>
-							<th scope="col">Failed fatal checks</th>
+							<th scope="col">Fatal checks</th>
 							<th scope="col" class="n">Score</th>
 						</tr>
 					</thead>
@@ -174,10 +181,10 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 									</th>
 									<td class="n">{points(run.grade.earned)}</td>
 									<td class="detail">
-										{run.grade.failed.map((check) => check.label).join(', ') || 'None'}
+										{fatalNote(run.grade) ?? 'All passed'}
 									</td>
 									<td class="n">
-										<strong>{points(run.grade.score)}</strong>
+										<strong>{scoreText(run.grade.score)}</strong>
 									</td>
 								</tr>
 							))

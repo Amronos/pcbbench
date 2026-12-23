@@ -1,3 +1,5 @@
+import { worst, type Status } from '../../rubric.ts';
+
 export const GATE_LABELS = new Map([
 	['crystal', 'Crystal and load capacitors'],
 	['buttons', 'BOOTSEL and RUN buttons'],
@@ -18,8 +20,6 @@ export const FEATURE_LABELS = new Map([
 ]);
 
 type Evidence = {
-	features: Record<string, { status: string }>;
-	gates: Record<string, { pass: boolean }>;
 	erc: { errors: number };
 	drc: { errors: number; unconnectedItems: number };
 	needsFixes: {
@@ -30,29 +30,17 @@ type Evidence = {
 	};
 };
 
-export function qualify({ features, gates, erc, drc, needsFixes }: Evidence) {
-	const incomplete =
-		[...FEATURE_LABELS.keys()].some((name) => features[name]?.status !== 'found') ||
-		[...GATE_LABELS.keys()].some((name) => !gates[name]);
-
-	const failed = Object.values(gates).some((gate) => !gate.pass);
+// Ready to order as delivered: no fatal check failed or unsettled, and nothing for the fab to fix.
+export function qualify({ erc, drc, needsFixes }: Evidence, grade: { status: Status }) {
 	const { fabNotes, board, assembly, bomLines } = needsFixes;
 
-	const checks = {
-		gates: failed ? 'failed' : incomplete ? 'unverified' : 'passed',
+	const checks: Record<'fatal' | 'rules' | 'order', Status> = {
+		fatal: grade.status,
 		rules: erc.errors || drc.errors || drc.unconnectedItems ? 'failed' : 'passed',
 		order: [fabNotes, board, assembly, bomLines.needingFixes].some((list) => list.length)
 			? 'failed'
 			: 'passed'
-	} as const;
+	};
 
-	const results = Object.values(checks);
-
-	const status = results.includes('failed')
-		? 'failed'
-		: results.includes('unverified')
-			? 'unverified'
-			: 'passed';
-
-	return { status, checks } as const;
+	return { status: worst(Object.values(checks)), checks };
 }

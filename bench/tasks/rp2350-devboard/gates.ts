@@ -9,10 +9,11 @@ import {
 	supplyNets,
 	terminals
 } from '../../netlist.ts';
+import type { Status } from '../../rubric.ts';
 import type { Features, Rp2350Run } from './measure.ts';
 import { CHARGER_PINS, rp2350Pin } from './pins.ts';
 
-type Gate = { pass: boolean; reason: string; refs: string[] };
+type Gate = { status: Status; reason: string; refs: string[] };
 
 type Netlist = {
 	footprints: Footprint[];
@@ -28,7 +29,14 @@ const CRYSTAL_LOAD_PF: [mpn: string, pf: number][] = [['ABM8-272-T3', 10]];
 export const STRAY_PF = 3;
 export const LOAD_CAP_TOLERANCE = 0.25;
 
-const fail = (reason: string, refs: string[] = []): Gate => ({ pass: false, reason, refs });
+const fail = (reason: string, refs: string[] = []): Gate => ({ status: 'failed', reason, refs });
+
+// The board may be right, but the check doesn't know a part it needs or can't find it by reference.
+const unknown = (reason: string, refs: string[] = []): Gate => ({
+	status: 'unverified',
+	reason,
+	refs
+});
 
 const PICOFARADS = new Map([
 	['p', 1],
@@ -53,7 +61,12 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 			onNet(footprint, xin)
 	);
 
-	if (!crystal) return fail(`No 2- or 4-pad crystal on XIN (${xin})`);
+	if (!crystal)
+		return footprints.filter((footprint) => onNet(footprint, xin)).length > 1
+			? unknown(
+					`No 2- or 4-pad Y crystal on XIN (${xin}); it may use an oscillator or another reference`
+				)
+			: fail(`Nothing drives XIN (${xin})`);
 
 	const outNet =
 		terminals(crystal)
@@ -75,7 +88,7 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 	const loadPf = CRYSTAL_LOAD_PF.find(([part]) => isSamePart(mpn, part))?.[1];
 
 	if (!loadPf)
-		return fail(
+		return unknown(
 			`Unknown crystal ${mpn || crystal.value}; add its load capacitance to CRYSTAL_LOAD_PF`,
 			[crystal.ref]
 		);
@@ -104,6 +117,10 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 
 	const wrong = sides.filter((side) => !(side.pf >= minPf && side.pf <= maxPf));
 
+	const unreadable = sides.flatMap((side) =>
+		side.caps.filter((cap) => Number.isNaN(parsePicofarads(cap.value)))
+	);
+
 	const described = sides
 		.map((side) =>
 			side.caps.length
@@ -113,10 +130,13 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 		.join('; ');
 
 	return {
-		pass: !wrong.length,
+		status: unreadable.length ? 'unverified' : wrong.length ? 'failed' : 'passed',
 		reason:
 			`${crystal.ref} ${mpn} (CL ${loadPf} pF) between XIN and XOUT${series ? ` via ${series.ref} ${series.value}` : ''}; ` +
-			`load caps ${described}; needs ${minPf}–${maxPf} pF per side for ${STRAY_PF} pF stray`,
+			`load caps ${described}; needs ${minPf}–${maxPf} pF per side for ${STRAY_PF} pF stray` +
+			(unreadable.length
+				? `; can't read ${unreadable.map((cap) => `${cap.ref} ${cap.value}`).join(', ')}`
+				: ''),
 		refs
 	};
 }
@@ -167,8 +187,10 @@ function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 		path: pressedToGround(pinNet(pin))
 	}));
 
+	if (!switches.length) return unknown('No fitted switch with an SW, S, K or BTN reference');
+
 	return {
-		pass: results.every((result) => result.path),
+		status: results.every((result) => result.path) ? 'passed' : 'failed',
 		reason: results
 			.map(({ pin, net, path }) =>
 				path
@@ -185,11 +207,12 @@ function checkPowerPath(
 	charger: Footprint | undefined,
 	rp2350: Footprint
 ): Gate {
-	if (!charger) return fail('No power-path charger in the BOM');
+	if (!charger) return unknown('No known power-path charger in the BOM');
 	const mpn = mpnOf(charger.ref);
 	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(mpn))?.[1];
 
-	if (!pins) return fail(`No pin table for charger ${mpn}; add it to CHARGER_PINS`, [charger.ref]);
+	if (!pins)
+		return unknown(`No pin table for charger ${mpn}; add it to CHARGER_PINS`, [charger.ref]);
 
 	const pinOf = (number: string) => charger.pads.find((pad) => pad.number === number)?.net ?? '';
 	const [input, system, battery] = [pinOf(pins.input), pinOf(pins.system), pinOf(pins.battery)];
@@ -249,7 +272,7 @@ function checkPowerPath(
 	];
 
 	return {
-		pass: !!usb && !!batteryConnector && !!regulator,
+		status: usb && batteryConnector && regulator ? 'passed' : 'failed',
 		reason: `${charger.ref} ${mpn}: ${findings.join('; ')}`,
 		refs: [charger.ref, usb?.ref, batteryConnector?.ref, regulator?.ref].filter(
 			(ref) => ref !== undefined
@@ -261,7 +284,7 @@ export function checkGates(run: Rp2350Run, features: Features) {
 	const rp2350 = run.rp2350s[0];
 
 	if (!rp2350) {
-		const missing = fail('No RP2350 on the board');
+		const missing = unknown('No known RP2350 part in the BOM');
 
 		return { crystal: missing, buttons: missing, powerPath: missing };
 	}

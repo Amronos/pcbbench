@@ -1,16 +1,14 @@
 ---
-import { points } from '../data/format';
+import { scoreText, STATUS } from '../data/format';
 import { submissions } from '../data/qualification';
 
 const passed = submissions.filter(({ status }) => status === 'passed').length;
 
 const columns = [
-	['gates', 'Circuit gates'],
-	['rules', 'ERC / DRC'],
-	['order', 'Ordering']
+	['fatal', 'Fatal checks', 'score'],
+	['rules', 'ERC / DRC', 'rules'],
+	['order', 'Ordering', 'order']
 ] as const;
-
-const labels = { failed: 'Fail', passed: 'Pass', unverified: 'Unverified' };
 ---
 
 <section class="page section" id="qualification">
@@ -35,10 +33,10 @@ const labels = { failed: 'Fail', passed: 'Pass', unverified: 'Unverified' };
 							<th scope="row">
 								<a href={`/runs/${run.id}`}>{name}</a>
 							</th>
-							<td><strong>{points(run.grade.score)}</strong></td>
-							{columns.map(([anchor]) => (
-								<td class={checks[anchor]}>
-									<a href={`/runs/${run.id}#${anchor}`}>{labels[checks[anchor]]}</a>
+							<td><strong>{scoreText(run.grade.score)}</strong></td>
+							{columns.map(([check, , anchor]) => (
+								<td class={STATUS[checks[check]].class}>
+									<a href={`/runs/${run.id}#${anchor}`}>{STATUS[checks[check]].label}</a>
 								</td>
 							))}
 						</tr>
@@ -48,9 +46,9 @@ const labels = { failed: 'Fail', passed: 'Pass', unverified: 'Unverified' };
 		</table>
 	</div>
 	<p class="lede">
-		A board must include every requested feature and pass all circuit checks. ERC and DRC must
-		show no errors or unconnected items. Any ordering fix or unverified result prevents a pass. An
-		engineer still needs to review the board and test a prototype under load.
+		A board must pass every fatal check, and ERC and DRC must show no errors or unconnected items.
+		Any ordering fix or unverified result prevents a pass. An engineer still needs to review the
+		board and test a prototype under load.
 	</p>
 </section>
 
@@ -67,12 +65,12 @@ const labels = { failed: 'Fail', passed: 'Pass', unverified: 'Unverified' };
 		color: var(--dim);
 	}
 
-	.failed {
+	.fail {
 		color: var(--fail);
 		font-weight: bold;
 	}
 
-	.unverified {
+	.warn {
 		color: var(--warn);
 	}
 </style>

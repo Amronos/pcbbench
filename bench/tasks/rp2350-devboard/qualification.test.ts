@@ -1,28 +1,27 @@
 import { expect, test } from 'bun:test';
-import { FEATURE_LABELS, GATE_LABELS, qualify } from './qualification.ts';
+import { qualify } from './qualification.ts';
 
 const clean = {
-	features: Object.fromEntries(
-		[...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])
-	),
-	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0 },
 	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { needingFixes: [] } }
 };
 
-test('an incomplete circuit check is unverified unless another check fails', () => {
-	const partial = { ...clean, gates: {} };
-	expect(qualify(partial).status).toBe('unverified');
-	expect(qualify({ ...partial, erc: { errors: 1 } }).status).toBe('failed');
-	expect(qualify({ ...clean, features: {} }).status).toBe('unverified');
-	expect(qualify(clean).status).toBe('passed');
+const passed = { status: 'passed' } as const;
+
+test('an unverified fatal check is unverified unless another check fails', () => {
+	const unverified = { status: 'unverified' } as const;
+
+	expect(qualify(clean, unverified).status).toBe('unverified');
+	expect(qualify({ ...clean, erc: { errors: 1 } }, unverified).status).toBe('failed');
+	expect(qualify(clean, passed).status).toBe('passed');
 });
 
-test('an open or assembly substitution fails an otherwise clean board', () => {
+test('a failed fatal check, an open or an assembly substitution fails the board', () => {
 	const drc = { errors: 0, unconnectedItems: 1 };
 	const needsFixes = { ...clean.needsFixes, assembly: ['U4 discontinued'] };
 
-	expect(qualify({ ...clean, drc }).status).toBe('failed');
-	expect(qualify({ ...clean, needsFixes }).status).toBe('failed');
+	expect(qualify(clean, { status: 'failed' }).status).toBe('failed');
+	expect(qualify({ ...clean, drc }, passed).status).toBe('failed');
+	expect(qualify({ ...clean, needsFixes }, passed).status).toBe('failed');
 });

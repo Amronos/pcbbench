@@ -9,7 +9,7 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { hours, points, tokens, usd } from '../../data/format';
+import { fatalNote, hours, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
 
@@ -33,6 +33,10 @@ const next = task.runs[index + 1];
 const title = (item: Run) =>
 	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
 
+const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
+const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
+const note = fatalNote(grade);
+
 const { oneBoard, fiveBoards } = metrics.boardCost;
 
 const facts = [
@@ -47,7 +51,7 @@ const facts = [
 
 <Base
 	title={`${title(run)} · PCBBench`}
-	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${points(grade.score)} of 100, rank ${run.rank} of ${task.runs.length}.`}
+	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${scoreText(grade.score)}${grade.score === null ? '' : ' of 100'}, ${rank.toLowerCase()}.`}
 >
 	<article class="page run">
 		<header class="head">
@@ -56,7 +60,7 @@ const facts = [
 					<a href={`/?task=${task.id}`}>Leaderboard</a>
 					{' / '}
 					<a href={`/tasks/${task.id}#scores`}>{task.name}</a>
-					{` / Rank ${run.rank} of ${task.runs.length}`}
+					{` / ${rank}`}
 				</p>
 				<h1>
 					{run.model.name}{' '}
@@ -70,12 +74,12 @@ const facts = [
 			</div>
 			<p class="score">
 				<a href="#score">Score</a>
-				<span class="big">{points(grade.score)}</span>{' '}
-				<span class="of">of 100</span>
+				<span class="big">{scoreText(grade.score)}</span>{' '}
+				{grade.score !== null && <span class="of">of 100</span>}
 				{
-					grade.failed.length > 0 && (
-						<a class="fail" href="#score">
-							Failed: {grade.failed.map((check) => check.label).join(', ')}
+					note && (
+						<a class={grade.status === 'failed' ? 'fail' : 'warn'} href="#score">
+							{note}
 						</a>
 					)
 				}
@@ -126,7 +130,8 @@ const facts = [
 		<section class="section" id="gates">
 			<h2>Circuit gates</h2>
 			<p class="lede">
-				A failed gate is a failed fatal check, which makes the score 0.
+				Each gate is a fatal check. A failed gate makes the score 0, and an unverified one leaves
+				the board unscored.
 			</p>
 			<Gates run={run} />
 		</section>
@@ -182,7 +187,7 @@ const facts = [
 			{
 				previous && (
 					<a href={`/runs/${previous.id}`} rel="prev">
-						<span class="dir">Rank {previous.rank}</span>
+						<span class="dir">{rankOf(previous)}</span>
 						<span>{title(previous)}</span>
 					</a>
 				)
@@ -190,7 +195,7 @@ const facts = [
 			{
 				next && (
 					<a href={`/runs/${next.id}`} rel="next" class="next">
-						<span class="dir">Rank {next.rank}</span>
+						<span class="dir">{rankOf(next)}</span>
 						<span>{title(next)}</span>
 					</a>
 				)
@@ -415,6 +420,10 @@ const facts = [
 
 	.run :global(.fail) {
 		color: var(--fail);
+	}
+
+	.run :global(.warn) {
+		color: var(--warn);
 	}
 
 	.run :global(.dim) {

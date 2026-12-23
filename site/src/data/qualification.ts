@@ -6,7 +6,7 @@ export const submissions = runs
 	.map((run) => ({
 		run,
 		name: `${run.model.name} in ${run.harness.name} · ${run.effort} #${run.attempt}`,
-		...qualify(run.metrics)
+		...qualify(run.metrics, run.grade)
 	}));
 
 function highlightedIssue({ board, fabNotes, assembly, bomLines }: Run['metrics']['needsFixes']) {

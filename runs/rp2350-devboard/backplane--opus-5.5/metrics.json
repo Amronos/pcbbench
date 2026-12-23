@@ -149,7 +149,8 @@
 		"schematicParityIssues": 0,
 		"byType": {
 			"connection_width": 3
-		}
+		},
+		"shorts": []
 	},
 	"erc": {
 		"errors": 0,
@@ -392,7 +393,7 @@
 	},
 	"gates": {
 		"crystal": {
-			"pass": true,
+			"status": "passed",
 			"reason": "Y1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R15 1k; load caps XIN: C22 15p; XOSC_R: C23 15p; needs 10.5–17.5 pF per side for 3 pF stray",
 			"refs": [
 				"Y1",
@@ -402,7 +403,7 @@
 			]
 		},
 		"buttons": {
-			"pass": true,
+			"status": "passed",
 			"reason": "QSPI_SS (QSPI_SS) → R18 → SW1 → GND; RUN (RUN) → SW2 → R20 → GND",
 			"refs": [
 				"R18",
@@ -412,7 +413,7 @@
 			]
 		},
 		"powerPath": {
-			"pass": true,
+			"status": "passed",
 			"reason": "U2 BQ24074RGTR: U2 IN (VBUS) is on J1 VBUS; BAT (VBAT) goes to J2; U3 TLV75733PDBVR makes +3V3 from OUT (VSYS)",
 			"refs": [
 				"U2",

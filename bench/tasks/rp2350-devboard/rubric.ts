@@ -13,6 +13,7 @@ import {
 	models3d,
 	drcErrors,
 	falloff,
+	noShorts,
 	noUnconnected,
 	placementMatches,
 	powerTraces,
@@ -25,7 +26,7 @@ import {
 	type ConnectorReview
 } from '../../checks.ts';
 import { round } from '../../geometry.ts';
-import { grade, type Check } from '../../rubric.ts';
+import { grade, type Check, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
@@ -60,9 +61,14 @@ type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
 
 export type Evidence = {
 	features: Record<string, { status: string }>;
-	gates: Record<string, { pass: boolean }>;
+	gates: Record<string, { status: Status; reason: string }>;
 	erc: { errors: number };
-	drc: { errors: number; unconnectedItems: number; byType: Record<string, number> };
+	drc: {
+		errors: number;
+		unconnectedItems: number;
+		byType: Record<string, number>;
+		shorts: ReadonlyArray<ReadonlyArray<string>>;
+	};
 	needsFixes: {
 		fabNotes: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
@@ -116,6 +122,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
 		diodesFaceRightWay(audit.reversedDiodes),
+		noShorts(drc),
 		noUnconnected(drc),
 		requiredConnectorsMate(review, audit.connectors)
 	];

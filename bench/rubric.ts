@@ -6,19 +6,35 @@ export type Check = {
 	detail: string;
 };
 
-export type Fatal = { label: string; pass: boolean; detail: string };
+// `unverified` means the evidence can't show either way, such as a part the checks don't know.
+export const STATUSES = ['passed', 'failed', 'unverified'] as const;
 
+export type Status = (typeof STATUSES)[number];
+
+export const worst = (statuses: ReadonlyArray<Status>): Status =>
+	statuses.includes('failed')
+		? 'failed'
+		: statuses.includes('unverified')
+			? 'unverified'
+			: 'passed';
+
+export type Fatal = { label: string; status: Status; detail: string };
+
+// A proven fatal failure scores 0. A board with an unverified fatal check gets no score, so it
+// can't be ranked until someone settles the check.
 export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal>) {
 	const scored = checks.map((check) => ({ ...check, earned: check.points * check.share }));
 	const earned = scored.reduce((total, check) => total + check.earned, 0);
-	const failed = fatal.filter((check) => !check.pass);
+	const status = worst(fatal.map((check) => check.status));
 
 	return {
 		checks: scored,
 		fatal,
-		failed,
+		failed: fatal.filter((check) => check.status === 'failed'),
+		unverified: fatal.filter((check) => check.status === 'unverified'),
 		earned,
-		score: failed.length ? 0 : earned
+		status,
+		score: { passed: earned, failed: 0, unverified: null }[status]
 	};
 }
 

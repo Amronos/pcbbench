@@ -5,6 +5,7 @@ import { ChildProcess } from 'effect/process';
 import { basename } from 'node:path';
 import { readRun, RENDER_SIZE, RENDERS, updateMetrics } from './board.ts';
 import { exec, run } from './command.ts';
+import { shortedNets } from './drc.ts';
 import { matchFab } from './fab-match.ts';
 import { runIdArgument } from './runs.ts';
 
@@ -12,9 +13,15 @@ const Violation = Schema.Struct({ severity: Schema.String, type: Schema.String }
 
 type Violation = typeof Violation.Type;
 
+const DrcViolation = Schema.Struct({
+	...Violation.fields,
+	description: Schema.String,
+	items: Schema.Array(Schema.Struct({ description: Schema.String, uuid: Schema.String }))
+});
+
 const Drc = Schema.fromJsonString(
 	Schema.Struct({
-		violations: Schema.Array(Violation),
+		violations: Schema.Array(DrcViolation),
 		unconnected_items: Schema.Array(Schema.Unknown),
 		schematic_parity: Schema.Array(Schema.Unknown)
 	})
@@ -49,6 +56,9 @@ const PCBWAY_MINIMUMS = [
 ] as const;
 
 const LAYER_IMAGES = ['F.Silkscreen', 'B.Silkscreen', 'F.Mask', 'B.Mask', 'F.Fab', 'B.Fab'];
+
+// Fatal checks read these, so the agent's settings can't lower them.
+const FATAL_DRC_CHECKS = ['shorting_items', 'tracks_crossing', 'unconnected_items'];
 
 class KicadVersionError extends Schema.TaggedError<KicadVersionError>()('KicadVersionError', {
 	message: Schema.String
@@ -115,8 +125,9 @@ const inspect = Effect.fn('inspect')(function* ({
 
 	const work = yield* fs.makeTempDirectoryScoped({ prefix: 'pcbbench-inspect-' });
 
-	// DRC runs on a copy whose board minimums are raised to PCBWay's, so loosening the rules
-	// doesn't hide copper the fab can't make. Board minimums apply over netclasses and custom rules.
+	// DRC runs on a copy whose board minimums are raised to PCBWay's and whose exclusions are
+	// cleared, so loosening or excluding rules doesn't hide copper the fab can't make. Board
+	// minimums apply over netclasses and custom rules.
 	yield* fs.copy(`${runDir}/output`, `${work}/output`);
 	const checkedBoard = `${work}/output/${info.board}`;
 	const projectPath = checkedBoard.replace(/\.kicad_pcb$/, '.kicad_pro');
@@ -129,6 +140,7 @@ const inspect = Effect.fn('inspect')(function* ({
 			...project.board,
 			design_settings: {
 				...settings,
+				drc_exclusions: [],
 				rules: {
 					...settings.rules,
 					...Object.fromEntries(
@@ -140,7 +152,12 @@ const inspect = Effect.fn('inspect')(function* ({
 				},
 				rule_severities: {
 					...settings.rule_severities,
-					...Object.fromEntries(PCBWAY_MINIMUMS.map(([, check]) => [check, 'error']))
+					...Object.fromEntries(
+						[...PCBWAY_MINIMUMS.map(([, check]) => check), ...FATAL_DRC_CHECKS].map((check) => [
+							check,
+							'error'
+						])
+					)
 				}
 			}
 		}
@@ -150,7 +167,7 @@ const inspect = Effect.fn('inspect')(function* ({
 
 	// Saved zone fills can be stale; refilling checks the design as KiCad would plot it.
 	yield* run(
-		ChildProcess.make`${kicadCli} pcb drc --format json --severity-error --severity-warning --schematic-parity --refill-zones -o ${work}/drc.json ${checkedBoard}`
+		ChildProcess.make`${kicadCli} pcb drc --format json --units mm --severity-error --severity-warning --schematic-parity --refill-zones -o ${work}/drc.json ${checkedBoard}`
 	);
 	const drc = yield* Schema.decodeEffect(Drc)(yield* fs.readFileString(`${work}/drc.json`));
 	yield* run(
@@ -224,7 +241,8 @@ const inspect = Effect.fn('inspect')(function* ({
 			...bySeverity(classifyDrc(drc.violations)),
 			unconnectedItems: drc.unconnected_items.length,
 			schematicParityIssues: drc.schematic_parity.length,
-			byType: countByType(drc.violations)
+			byType: countByType(drc.violations),
+			shorts: shortedNets(drc.violations)
 		},
 		erc: bySeverity(erc.sheets.flatMap((sheet) => sheet.violations)),
 		fab,

@@ -11,9 +11,11 @@ const clean: Evidence = {
 	features: Object.fromEntries(
 		[...FEATURE_LABELS.keys()].map((name) => [name, { status: 'found' }])
 	),
-	gates: Object.fromEntries([...GATE_LABELS.keys()].map((name) => [name, { pass: true }])),
+	gates: Object.fromEntries(
+		[...GATE_LABELS.keys()].map((name) => [name, { status: 'passed' as const, reason: '' }])
+	),
 	erc: { errors: 0 },
-	drc: { errors: 0, unconnectedItems: 0, byType: {} },
+	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [] },
 	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.2 },
@@ -93,7 +95,7 @@ test('exposed pads earn points for each via they have', () => {
 	).toBe(100 - 9 / 4);
 });
 
-test('DRC points fall with the error count, and a short loses them all', () => {
+test('DRC points fall with the error count, and a copper defect loses them all', () => {
 	const withDrc = (byType: Record<string, number>) => {
 		const errors = Object.values(byType).reduce((total, count) => total + count, 0);
 
@@ -121,10 +123,28 @@ test('a blocked connector loses the mating points', () => {
 
 test('a failed fatal check zeroes the score', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
-	const features = { ...clean.features, psram: { status: 'missing' } };
 	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
 
+	const drc = {
+		...clean.drc,
+		errors: 1,
+		byType: { tracks_crossing: 1 },
+		shorts: [['GND', 'VBUS']]
+	};
+
 	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(0);
-	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBe(0);
 	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(0);
+	expect(rubric({ ...clean, drc }, cleanAudit, reviewed).score).toBe(0);
+});
+
+test('an unverified fatal check leaves the board unscored unless another fails', () => {
+	const features = { ...clean.features, psram: { status: 'needsReview' } };
+	const crystal = { status: 'unverified', reason: 'Unknown crystal' } as const;
+	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
+
+	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBeNull();
+	expect(
+		rubric({ ...clean, gates: { ...clean.gates, crystal } }, cleanAudit, reviewed).score
+	).toBeNull();
+	expect(rubric({ ...clean, features }, cleanAudit, usbBlocked).score).toBe(0);
 });

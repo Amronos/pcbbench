@@ -455,9 +455,13 @@ a.modelName::after {
 	background: var(--bcu);
 }
 
-.failedFatal {
+.fatalNote {
 	color: var(--fail);
 	font-size: 0.8125rem;
+}
+
+.fatalNote[data-status='unverified'] {
+	color: var(--warn);
 }
 
 .columnsNote {
@@ -534,7 +538,7 @@ a.modelName::after {
 		height: 0.5rem;
 	}
 
-	.failedFatal {
+	.fatalNote {
 		text-align: right;
 	}
 }
