@@ -1,0 +1,921 @@
+{
+	"kicad": "11.0.0",
+	"references": [
+		{
+			"id": "raspberry-pi-rp2350a-minimal",
+			"title": "RP2350A Minimal KiCad design",
+			"publisher": "Raspberry Pi Ltd",
+			"revision": "RP-010328-CA-1, board R4, schematic S1",
+			"license": "MIT",
+			"page": "https://pip.raspberrypi.com/categories/1214-rp2350",
+			"files": [
+				{
+					"url": "https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-010328-CA-1-RP2350A%20Minimal%20KiCAD.zip",
+					"sha256": "c0b858d78f56fa271a827064198e8ee81e4ec246234ce6659be8a1fcd877d06b"
+				}
+			],
+			"drc": {
+				"published": {
+					"errors": 0,
+					"unconnectedItems": 0,
+					"byType": {
+						"lib_footprint_issues": 43
+					}
+				},
+				"defects": [
+					{
+						"id": "track-0.08mm",
+						"description": "One QSPI clock segment narrowed to 0.08 mm, below PCBWay's 0.1 mm",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0.9,
+						"errorsByType": {
+							"track_width": 1,
+							"lib_footprint_issues": 43
+						},
+						"outcome": "detected"
+					},
+					{
+						"id": "track-shorted-to-gnd",
+						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"tracks_crossing": 1,
+							"solder_mask_bridge": 1,
+							"lib_footprint_issues": 43
+						},
+						"outcome": "detected"
+					}
+				]
+			},
+			"published": {
+				"checks": {
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"RP2350 power pins decoupled within 3.2 mm": {
+						"share": 1,
+						"detail": "14 of 14 pins"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "1 of 1 pads"
+					},
+					"USB ESD protection": {
+						"share": 0,
+						"detail": "none on D+ and D−"
+					},
+					"Direct USB, QSPI and crystal routes": {
+						"share": 1,
+						"detail": "11 of 11 nets"
+					},
+					"Buses with at least 90% of their length over ground": {
+						"share": 0.667,
+						"detail": "USB, QSPI"
+					},
+					"Silkscreen text at least 0.8 mm": {
+						"share": 1,
+						"detail": "83 of 83 texts"
+					},
+					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+						"share": 1,
+						"detail": "1 of 1 at the edge"
+					},
+					"USB series resistors": {
+						"share": 1,
+						"detail": "2 of 2 lines"
+					}
+				},
+				"fatal": {
+					"Crystal and load capacitors": {
+						"pass": false,
+						"detail": "Failed"
+					},
+					"BOOTSEL and RUN buttons": {
+						"pass": true,
+						"detail": "Wired as required"
+					},
+					"Protection diodes face the right way": {
+						"pass": true,
+						"detail": "None reversed"
+					},
+					"No unconnected items": {
+						"pass": true,
+						"detail": "0 unconnected"
+					}
+				},
+				"measured": {
+					"decouplingWorstMm": 3.19,
+					"usbEsd": [],
+					"usbNets": ["/USB_D+", "Net-(U1-USB_DP)", "/USB_D-", "Net-(U1-USB_DM)"],
+					"thermal": [
+						{
+							"ref": "U1",
+							"vias": 9,
+							"minVias": 9
+						}
+					],
+					"groundedShare": {
+						"usb": 0.932,
+						"qspi": 0.99,
+						"microSd": null
+					},
+					"routeExcessMm": 0,
+					"routedNets": 11,
+					"gates": {
+						"crystal": "No 2- or 4-pad crystal on XIN (/XIN)",
+						"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+					}
+				}
+			},
+			"adapted": {
+				"adapters": ["crystal-as-y"],
+				"evaluation": {
+					"checks": {
+						"DRC errors": {
+							"share": 1,
+							"detail": "0 errors"
+						},
+						"RP2350 power pins decoupled within 3.2 mm": {
+							"share": 1,
+							"detail": "14 of 14 pins"
+						},
+						"Exposed pads with enough vias to a plane": {
+							"share": 1,
+							"detail": "1 of 1 pads"
+						},
+						"USB ESD protection": {
+							"share": 0,
+							"detail": "none on D+ and D−"
+						},
+						"Direct USB, QSPI and crystal routes": {
+							"share": 1,
+							"detail": "14 of 14 nets"
+						},
+						"Buses with at least 90% of their length over ground": {
+							"share": 0.667,
+							"detail": "USB, QSPI"
+						},
+						"Silkscreen text at least 0.8 mm": {
+							"share": 1,
+							"detail": "83 of 83 texts"
+						},
+						"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+							"share": 1,
+							"detail": "1 of 1 at the edge"
+						},
+						"USB series resistors": {
+							"share": 1,
+							"detail": "2 of 2 lines"
+						}
+					},
+					"fatal": {
+						"Crystal and load capacitors": {
+							"pass": true,
+							"detail": "Wired as required"
+						},
+						"BOOTSEL and RUN buttons": {
+							"pass": true,
+							"detail": "Wired as required"
+						},
+						"Protection diodes face the right way": {
+							"pass": true,
+							"detail": "None reversed"
+						},
+						"No unconnected items": {
+							"pass": true,
+							"detail": "0 unconnected"
+						}
+					},
+					"measured": {
+						"decouplingWorstMm": 3.19,
+						"usbEsd": [],
+						"usbNets": ["/USB_D+", "Net-(U1-USB_DP)", "/USB_D-", "Net-(U1-USB_DM)"],
+						"thermal": [
+							{
+								"ref": "U1",
+								"vias": 9,
+								"minVias": 9
+							}
+						],
+						"groundedShare": {
+							"usb": 0.932,
+							"qspi": 0.99,
+							"microSd": null
+						},
+						"routeExcessMm": 0,
+						"routedNets": 14,
+						"gates": {
+							"crystal": "Y1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray",
+							"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+						}
+					}
+				}
+			},
+			"defects": [
+				{
+					"id": "decoupling-cap-moved",
+					"description": "The nearest capacitor of the power pin with the furthest second capacitor moved 4 mm away from the RP2350",
+					"check": "RP2350 power pins decoupled",
+					"before": 1,
+					"after": 0.929,
+					"outcome": "detected"
+				},
+				{
+					"id": "thermal-vias-halved",
+					"description": "Half of the vias in the RP2350 exposed pad removed",
+					"check": "Exposed pads with enough vias",
+					"before": 1,
+					"after": 0.444,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-return-plane-removed",
+					"description": "Ground pours removed from every layer except the one carrying the USB traces",
+					"check": "Buses with at least",
+					"before": 0.667,
+					"after": 0,
+					"outcome": "detected",
+					"measured": {
+						"before": 0.932,
+						"after": 0
+					}
+				},
+				{
+					"id": "usb-stub-30mm",
+					"description": "A 30 mm out-and-back stub added to the connector side of D+",
+					"check": "Direct USB, QSPI and crystal routes",
+					"before": 1,
+					"after": 0.834,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-connector-inset",
+					"description": "USB connector moved 3 mm in from the board edge",
+					"check": "USB-C, microSD, Qwiic and battery connectors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "silkscreen-shrunk",
+					"description": "Every silkscreen text set to 0.6 mm",
+					"check": "Silkscreen text",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "crystal-load-caps-47p",
+					"description": "Both crystal load capacitors changed to 47 pF",
+					"check": "Crystal and load capacitors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "boot-button-removed",
+					"description": "BOOTSEL button removed",
+					"check": "BOOTSEL and RUN buttons",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-reversed",
+					"description": "A unidirectional SMF5.0A TVS added with its cathode on ground and anode on VBUS",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-correct",
+					"description": "The same SMF5.0A TVS added the right way round, as a control",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 1,
+					"outcome": "held"
+				}
+			]
+		},
+		{
+			"id": "raspberry-pi-rp2350b-minimal",
+			"title": "RP2350B Minimal KiCad design",
+			"publisher": "Raspberry Pi Ltd",
+			"revision": "RP-010329-CA-1, board R4, schematic S1",
+			"license": "MIT",
+			"page": "https://pip.raspberrypi.com/categories/1214-rp2350",
+			"files": [
+				{
+					"url": "https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-010329-CA-1-RP2350B%20Minimal%20KiCAD.zip",
+					"sha256": "586c6e0d55452cdda6354ffde964e9c3b11a9f91eb903f5b5f67e47788af3baa"
+				}
+			],
+			"drc": {
+				"published": {
+					"errors": 0,
+					"unconnectedItems": 0,
+					"byType": {
+						"lib_footprint_issues": 49
+					}
+				},
+				"defects": [
+					{
+						"id": "track-0.08mm",
+						"description": "One QSPI clock segment narrowed to 0.08 mm, below PCBWay's 0.1 mm",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0.9,
+						"errorsByType": {
+							"track_width": 1,
+							"lib_footprint_issues": 49
+						},
+						"outcome": "detected"
+					},
+					{
+						"id": "track-shorted-to-gnd",
+						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"shorting_items": 2,
+							"tracks_crossing": 4,
+							"solder_mask_bridge": 9,
+							"lib_footprint_issues": 49
+						},
+						"outcome": "detected"
+					}
+				]
+			},
+			"published": {
+				"checks": {
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"RP2350 power pins decoupled within 3.2 mm": {
+						"share": 0.938,
+						"detail": "15 of 16 pins"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "1 of 1 pads"
+					},
+					"USB ESD protection": {
+						"share": 0,
+						"detail": "none on D+ and D−"
+					},
+					"Direct USB, QSPI and crystal routes": {
+						"share": 1,
+						"detail": "11 of 11 nets"
+					},
+					"Buses with at least 90% of their length over ground": {
+						"share": 0.333,
+						"detail": "USB"
+					},
+					"Silkscreen text at least 0.8 mm": {
+						"share": 1,
+						"detail": "105 of 105 texts"
+					},
+					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+						"share": 1,
+						"detail": "1 of 1 at the edge"
+					},
+					"USB series resistors": {
+						"share": 1,
+						"detail": "2 of 2 lines"
+					}
+				},
+				"fatal": {
+					"Crystal and load capacitors": {
+						"pass": false,
+						"detail": "Failed"
+					},
+					"BOOTSEL and RUN buttons": {
+						"pass": true,
+						"detail": "Wired as required"
+					},
+					"Protection diodes face the right way": {
+						"pass": true,
+						"detail": "None reversed"
+					},
+					"No unconnected items": {
+						"pass": true,
+						"detail": "0 unconnected"
+					}
+				},
+				"measured": {
+					"decouplingWorstMm": 3.63,
+					"usbEsd": [],
+					"usbNets": ["/USB_D+", "Net-(U1-USB_DP)", "/USB_D-", "Net-(U1-USB_DM)"],
+					"thermal": [
+						{
+							"ref": "U1",
+							"vias": 9,
+							"minVias": 9
+						}
+					],
+					"groundedShare": {
+						"usb": 0.943,
+						"qspi": 0.6,
+						"microSd": null
+					},
+					"routeExcessMm": 0,
+					"routedNets": 11,
+					"gates": {
+						"crystal": "No 2- or 4-pad crystal on XIN (/XIN)",
+						"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+					}
+				}
+			},
+			"adapted": {
+				"adapters": ["crystal-as-y"],
+				"evaluation": {
+					"checks": {
+						"DRC errors": {
+							"share": 1,
+							"detail": "0 errors"
+						},
+						"RP2350 power pins decoupled within 3.2 mm": {
+							"share": 0.938,
+							"detail": "15 of 16 pins"
+						},
+						"Exposed pads with enough vias to a plane": {
+							"share": 1,
+							"detail": "1 of 1 pads"
+						},
+						"USB ESD protection": {
+							"share": 0,
+							"detail": "none on D+ and D−"
+						},
+						"Direct USB, QSPI and crystal routes": {
+							"share": 1,
+							"detail": "14 of 14 nets"
+						},
+						"Buses with at least 90% of their length over ground": {
+							"share": 0.333,
+							"detail": "USB"
+						},
+						"Silkscreen text at least 0.8 mm": {
+							"share": 1,
+							"detail": "105 of 105 texts"
+						},
+						"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+							"share": 1,
+							"detail": "1 of 1 at the edge"
+						},
+						"USB series resistors": {
+							"share": 1,
+							"detail": "2 of 2 lines"
+						}
+					},
+					"fatal": {
+						"Crystal and load capacitors": {
+							"pass": true,
+							"detail": "Wired as required"
+						},
+						"BOOTSEL and RUN buttons": {
+							"pass": true,
+							"detail": "Wired as required"
+						},
+						"Protection diodes face the right way": {
+							"pass": true,
+							"detail": "None reversed"
+						},
+						"No unconnected items": {
+							"pass": true,
+							"detail": "0 unconnected"
+						}
+					},
+					"measured": {
+						"decouplingWorstMm": 3.63,
+						"usbEsd": [],
+						"usbNets": ["/USB_D+", "Net-(U1-USB_DP)", "/USB_D-", "Net-(U1-USB_DM)"],
+						"thermal": [
+							{
+								"ref": "U1",
+								"vias": 9,
+								"minVias": 9
+							}
+						],
+						"groundedShare": {
+							"usb": 0.943,
+							"qspi": 0.6,
+							"microSd": null
+						},
+						"routeExcessMm": 0,
+						"routedNets": 14,
+						"gates": {
+							"crystal": "Y1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray",
+							"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+						}
+					}
+				}
+			},
+			"defects": [
+				{
+					"id": "decoupling-cap-moved",
+					"description": "The nearest capacitor of the power pin with the furthest second capacitor moved 4 mm away from the RP2350",
+					"check": "RP2350 power pins decoupled",
+					"before": 0.938,
+					"after": 0.875,
+					"outcome": "detected"
+				},
+				{
+					"id": "thermal-vias-halved",
+					"description": "Half of the vias in the RP2350 exposed pad removed",
+					"check": "Exposed pads with enough vias",
+					"before": 1,
+					"after": 0.444,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-return-plane-removed",
+					"description": "Ground pours removed from every layer except the one carrying the USB traces",
+					"check": "Buses with at least",
+					"before": 0.333,
+					"after": 0,
+					"outcome": "detected",
+					"measured": {
+						"before": 0.943,
+						"after": 0
+					}
+				},
+				{
+					"id": "usb-stub-30mm",
+					"description": "A 30 mm out-and-back stub added to the connector side of D+",
+					"check": "Direct USB, QSPI and crystal routes",
+					"before": 1,
+					"after": 0.829,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-connector-inset",
+					"description": "USB connector moved 3 mm in from the board edge",
+					"check": "USB-C, microSD, Qwiic and battery connectors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "silkscreen-shrunk",
+					"description": "Every silkscreen text set to 0.6 mm",
+					"check": "Silkscreen text",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "crystal-load-caps-47p",
+					"description": "Both crystal load capacitors changed to 47 pF",
+					"check": "Crystal and load capacitors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "boot-button-removed",
+					"description": "BOOTSEL button removed",
+					"check": "BOOTSEL and RUN buttons",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-reversed",
+					"description": "A unidirectional SMF5.0A TVS added with its cathode on ground and anode on VBUS",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-correct",
+					"description": "The same SMF5.0A TVS added the right way round, as a control",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 1,
+					"outcome": "held"
+				}
+			]
+		},
+		{
+			"id": "olimex-rp2350-pico2-bb48",
+			"title": "RP2350-PICO2-BB48",
+			"publisher": "Olimex Ltd",
+			"revision": "Rev A, commit 74b030363ca03eea5bfa6dac59cbcd9e4277e910",
+			"license": "MIT",
+			"page": "https://github.com/OLIMEX/RP2350-PICO2-BB48",
+			"files": [
+				{
+					"url": "https://raw.githubusercontent.com/OLIMEX/RP2350-PICO2-BB48/74b030363ca03eea5bfa6dac59cbcd9e4277e910/HARDWARE/RP2350-PICO2-BB48.REV.A/PICO2-BB48_Rev_A.kicad_pcb",
+					"sha256": "fdabaed8dc2027d94100deb2d7dc30c2ff95d1fbefdad8f1790b95cc8c9e2b27"
+				},
+				{
+					"url": "https://raw.githubusercontent.com/OLIMEX/RP2350-PICO2-BB48/74b030363ca03eea5bfa6dac59cbcd9e4277e910/HARDWARE/RP2350-PICO2-BB48.REV.A/PICO2-BB48_Rev_A.kicad_pro",
+					"sha256": "eeea940f8d77c992e2227a87af1917efdaae8c97c3b1814cafc4a7fdae8dbf67"
+				}
+			],
+			"drc": {
+				"published": {
+					"errors": 0,
+					"unconnectedItems": 0,
+					"byType": {
+						"lib_footprint_issues": 85,
+						"line_width": 62,
+						"silk_over_copper": 6
+					}
+				},
+				"defects": [
+					{
+						"id": "track-0.08mm",
+						"description": "One QSPI clock segment narrowed to 0.08 mm, below PCBWay's 0.1 mm",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0.9,
+						"errorsByType": {
+							"track_width": 1,
+							"lib_footprint_issues": 85,
+							"line_width": 62,
+							"silk_over_copper": 6
+						},
+						"outcome": "detected"
+					},
+					{
+						"id": "track-shorted-to-gnd",
+						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
+						"check": "DRC errors",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"shorting_items": 1,
+							"clearance": 2,
+							"tracks_crossing": 3,
+							"solder_mask_bridge": 1,
+							"lib_footprint_issues": 85,
+							"line_width": 62,
+							"silk_over_copper": 6
+						},
+						"outcome": "detected"
+					}
+				]
+			},
+			"published": {
+				"checks": {
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"RP2350 power pins decoupled within 3.2 mm": {
+						"share": 0.875,
+						"detail": "14 of 16 pins"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 0.556,
+						"detail": "U3 5 of 9 vias"
+					},
+					"USB ESD protection": {
+						"share": 1,
+						"detail": "RST1, BOOT1, L1, L2, U2, MICRO_SD1"
+					},
+					"Direct USB, QSPI and crystal routes": {
+						"share": 0,
+						"detail": "0 of 0 nets"
+					},
+					"Buses with at least 90% of their length over ground": {
+						"share": 0,
+						"detail": "none"
+					},
+					"Silkscreen text at least 0.8 mm": {
+						"share": 0.84,
+						"detail": "63 of 75 texts"
+					},
+					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+						"share": 0.5,
+						"detail": "MICRO_SD1 2.9 mm in"
+					},
+					"USB series resistors": {
+						"share": 0,
+						"detail": "0 of 2 lines"
+					}
+				},
+				"fatal": {
+					"Crystal and load capacitors": {
+						"pass": false,
+						"detail": "Failed"
+					},
+					"BOOTSEL and RUN buttons": {
+						"pass": false,
+						"detail": "Failed"
+					},
+					"Protection diodes face the right way": {
+						"pass": true,
+						"detail": "None reversed"
+					},
+					"No unconnected items": {
+						"pass": true,
+						"detail": "0 unconnected"
+					}
+				},
+				"measured": {
+					"decouplingWorstMm": 4.24,
+					"usbEsd": ["RST1", "BOOT1", "L1", "L2", "U2", "MICRO_SD1"],
+					"usbNets": ["", ""],
+					"thermal": [
+						{
+							"ref": "U3",
+							"vias": 5,
+							"minVias": 9
+						}
+					],
+					"groundedShare": {
+						"usb": null,
+						"qspi": null,
+						"microSd": 0.063
+					},
+					"routeExcessMm": 0,
+					"routedNets": 0,
+					"gates": {
+						"crystal": "No 2- or 4-pad crystal on XIN (Net-(U3-XIN))",
+						"buttons": "no fitted switch pulls QSPI_SS () to GND; no fitted switch pulls RUN () to GND"
+					}
+				}
+			},
+			"adapted": {
+				"adapters": ["plain-pin-names", "crystal-as-y", "buttons-as-sw"],
+				"evaluation": {
+					"checks": {
+						"DRC errors": {
+							"share": 1,
+							"detail": "0 errors"
+						},
+						"RP2350 power pins decoupled within 3.2 mm": {
+							"share": 0.875,
+							"detail": "14 of 16 pins"
+						},
+						"Exposed pads with enough vias to a plane": {
+							"share": 0.556,
+							"detail": "U3 5 of 9 vias"
+						},
+						"USB ESD protection": {
+							"share": 0,
+							"detail": "none on D+ and D−"
+						},
+						"Direct USB, QSPI and crystal routes": {
+							"share": 1,
+							"detail": "12 of 12 nets"
+						},
+						"Buses with at least 90% of their length over ground": {
+							"share": 0,
+							"detail": "none"
+						},
+						"Silkscreen text at least 0.8 mm": {
+							"share": 0.84,
+							"detail": "63 of 75 texts"
+						},
+						"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
+							"share": 0.5,
+							"detail": "MICRO_SD1 2.9 mm in"
+						},
+						"USB series resistors": {
+							"share": 1,
+							"detail": "2 of 2 lines"
+						}
+					},
+					"fatal": {
+						"Crystal and load capacitors": {
+							"pass": false,
+							"detail": "Failed"
+						},
+						"BOOTSEL and RUN buttons": {
+							"pass": true,
+							"detail": "Wired as required"
+						},
+						"Protection diodes face the right way": {
+							"pass": true,
+							"detail": "None reversed"
+						},
+						"No unconnected items": {
+							"pass": true,
+							"detail": "0 unconnected"
+						}
+					},
+					"measured": {
+						"decouplingWorstMm": 4.24,
+						"usbEsd": [],
+						"usbNets": ["/USB_D+", "/D+", "/USB_D-", "/D-"],
+						"thermal": [
+							{
+								"ref": "U3",
+								"vias": 5,
+								"minVias": 9
+							}
+						],
+						"groundedShare": {
+							"usb": 0.142,
+							"qspi": 0.589,
+							"microSd": 0.063
+						},
+						"routeExcessMm": 0,
+						"routedNets": 12,
+						"gates": {
+							"crystal": "Unknown crystal ABM8-12.000MHZ-D2Y-T; add its load capacitance to CRYSTAL_LOAD_PF",
+							"buttons": "QSPI_SS (/QSPI_CSn) → R11 → SW1 → GND; RUN (/RUN) → SW2 → GND"
+						}
+					}
+				}
+			},
+			"defects": [
+				{
+					"id": "decoupling-cap-moved",
+					"description": "The nearest capacitor of the power pin with the furthest second capacitor moved 4 mm away from the RP2350",
+					"check": "RP2350 power pins decoupled",
+					"before": 0.875,
+					"after": 0.813,
+					"outcome": "detected"
+				},
+				{
+					"id": "thermal-vias-halved",
+					"description": "Half of the vias in the RP2350 exposed pad removed",
+					"check": "Exposed pads with enough vias",
+					"before": 0.556,
+					"after": 0.222,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-return-plane-removed",
+					"description": "Ground pours removed from every layer except the one carrying the USB traces",
+					"check": "Buses with at least",
+					"before": 0,
+					"after": 0,
+					"outcome": "masked",
+					"measured": {
+						"before": 0.142,
+						"after": 0
+					}
+				},
+				{
+					"id": "usb-stub-30mm",
+					"description": "A 30 mm out-and-back stub added to the connector side of D+",
+					"check": "Direct USB, QSPI and crystal routes",
+					"before": 1,
+					"after": 0.713,
+					"outcome": "detected"
+				},
+				{
+					"id": "usb-connector-inset",
+					"description": "USB connector moved 3 mm in from the board edge",
+					"check": "USB-C, microSD, Qwiic and battery connectors",
+					"before": 0.5,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "silkscreen-shrunk",
+					"description": "Every silkscreen text set to 0.6 mm",
+					"check": "Silkscreen text",
+					"before": 0.84,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "crystal-load-caps-47p",
+					"description": "Both crystal load capacitors changed to 47 pF",
+					"check": "Crystal and load capacitors",
+					"before": 0,
+					"after": 0,
+					"outcome": "masked"
+				},
+				{
+					"id": "boot-button-removed",
+					"description": "BOOTSEL button removed",
+					"check": "BOOTSEL and RUN buttons",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-reversed",
+					"description": "A unidirectional SMF5.0A TVS added with its cathode on ground and anode on VBUS",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected"
+				},
+				{
+					"id": "tvs-correct",
+					"description": "The same SMF5.0A TVS added the right way round, as a control",
+					"check": "Protection diodes face the right way",
+					"before": 1,
+					"after": 1,
+					"outcome": "held"
+				}
+			]
+		}
+	]
+}
