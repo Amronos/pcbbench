@@ -9,7 +9,7 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { fatalNote, hours, points, scoreText, STATUS, tokens, usd } from '../../data/format';
+import { fatalNote, hours, points, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
 
@@ -36,7 +36,6 @@ const title = (item: Run) =>
 const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
 const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
 const note = fatalNote(grade);
-const success = STATUS[grade.success.status];
 
 const { oneBoard, fiveBoards } = metrics.boardCost;
 
@@ -52,7 +51,7 @@ const facts = [
 
 <Base
 	title={`${title(run)} · PCBBench`}
-	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Task ${success.label.toLowerCase()}, ${grade.score === null ? 'unscored' : `quality ${points(grade.score)} of 100`}, ${rank.toLowerCase()}.`}
+	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. ${grade.score === null ? 'Unscored' : `Score ${points(grade.score)} of 100`}, ${rank.toLowerCase()}.`}
 >
 	<article class="page run">
 		<header class="head">
@@ -74,9 +73,7 @@ const facts = [
 				<a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>
 			</div>
 			<p class="score">
-				<a href="/tasks/rp2350-devboard#qualification">Task</a>
-				<span class={`big ${success.class}`}>{success.label}</span>
-				<a href="#score">Quality</a>
+				<a href="#score">Score</a>
 				<span class="big">{scoreText(grade.score)}</span>{' '}
 				{grade.score !== null && <span class="of">of 100</span>}
 				{
@@ -407,14 +404,9 @@ const facts = [
 	}
 
 	.run :global(.data tfoot th),
-	.run :global(.data tfoot td),
-	.run :global(.data .category > *) {
+	.run :global(.data tfoot td) {
 		font-weight: 600;
 		border-bottom: 0;
-	}
-
-	.run :global(.data .category > *) {
-		padding-top: 1.25rem;
 	}
 
 	.run :global(.data .n) {

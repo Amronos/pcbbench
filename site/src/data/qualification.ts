@@ -1,3 +1,4 @@
+import { qualify } from '@pcbbench/bench/rp2350';
 import { runs, type Run } from './runs';
 
 export const submissions = runs
@@ -5,7 +6,7 @@ export const submissions = runs
 	.map((run) => ({
 		run,
 		name: `${run.model.name} in ${run.harness.name} · ${run.effort} #${run.attempt}`,
-		...run.grade.success
+		...qualify(run.metrics, run.grade)
 	}));
 
 function highlightedIssue({ board, fabNotes, assembly, bomLines }: Run['metrics']['needsFixes']) {

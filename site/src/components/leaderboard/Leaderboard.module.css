@@ -59,7 +59,7 @@
 .scale,
 .pair {
 	display: grid;
-	grid-template-columns: clamp(19rem, 33%, 25rem) 7rem 1fr 6rem;
+	grid-template-columns: clamp(19rem, 33%, 25rem) 1fr 6rem;
 	align-items: center;
 	gap: 1.5rem;
 	padding: 0.6rem 1rem;
@@ -182,11 +182,6 @@ summary.pair .identity strong::after {
 	font-size: var(--step-2);
 }
 
-.successRate {
-	font-size: var(--step-1);
-	font-variant-numeric: tabular-nums;
-}
-
 [data-leader='true'] .average {
 	color: var(--trace);
 }
@@ -201,7 +196,7 @@ summary.pair .identity strong::after {
 	.pair,
 	.scale {
 		padding-inline: 0.6rem;
-		grid-template-columns: 1fr auto auto;
+		grid-template-columns: 1fr auto;
 		gap: 0.6rem;
 	}
 	.ticks {
@@ -466,19 +461,6 @@ a.modelName::after {
 }
 
 .fatalNote[data-status='unverified'] {
-	color: var(--warn);
-}
-
-.success[data-status='passed'] {
-	color: var(--pass);
-}
-
-.success[data-status='failed'] {
-	color: var(--fail);
-	font-weight: bold;
-}
-
-.success[data-status='unverified'] {
 	color: var(--warn);
 }
 

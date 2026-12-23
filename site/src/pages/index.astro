@@ -12,8 +12,7 @@ import Base from '../layouts/Base.astro';
 	<section class="page" id="scores">
 		<h1>PCB design leaderboard</h1>
 		<p>
-			Boards rank by task success first, then by design quality. Each{' '}
-			<a href="/tasks">design task</a> counts equally toward the averages.{' '}
+			Each <a href="/tasks">design task</a> counts equally toward the average.{' '}
 			{leaderboard.tasks.length === 1 && `Only the ${leaderboard.tasks[0].name} has published scores so far. `}
 			<a href="/method#score">How scoring works</a>
 		</p>
@@ -23,7 +22,7 @@ import Base from '../layouts/Base.astro';
 				{submissions.every(({ status }) => status === 'failed') && 'Every board needs review before ordering. '}
 				No hardware has been tested.
 			</p>
-			<a href="/tasks/rp2350-devboard#qualification">Task success</a>
+			<a href="/tasks/rp2350-devboard#qualification">Pre-order checks</a>
 			<span>Latest run <time datetime={lastUpdated}>{lastUpdated}</time></span>
 		</aside>
 	</section>

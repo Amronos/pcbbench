@@ -30,7 +30,7 @@ import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '..
 import { grade, type Check, type Fatal, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
-import { FEATURE_LABELS, GATE_LABELS, qualify, type DeliveryEvidence } from './qualification.ts';
+import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 // Battery current drawn by unswitched monitor dividers. A small LiPo loses roughly 50 µA to its own
 // self-discharge, so a monitor drawing that much halves the time it holds its charge.
@@ -59,9 +59,10 @@ type Copper = {
 
 type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
 
-export type Evidence = DeliveryEvidence & {
+export type Evidence = {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { status: Status; reason: string }>;
+	erc: { errors: number };
 	drc: {
 		errors: number;
 		unconnectedItems: number;
@@ -69,6 +70,7 @@ export type Evidence = DeliveryEvidence & {
 		shorts: ReadonlyArray<ReadonlyArray<string>>;
 	};
 	needsFixes: {
+		fabNotes: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
 	};
 	design: {
@@ -83,6 +85,8 @@ export type Evidence = DeliveryEvidence & {
 		thermal: { pads: ReadonlyArray<ThermalPad> };
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
+	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
+	placement: Record<string, readonly unknown[]>;
 	deliverables: Record<string, boolean>;
 	suppliers: { lines: number; linesWithValidNumber: number };
 	boardSizeMm: { width: number; height: number };
@@ -124,9 +128,6 @@ export const busReturns = (returnPaths: Audit['returnPaths']) =>
 		};
 	});
 
-const category = (label: string, checks: ReadonlyArray<Omit<Check, 'category'>>): Check[] =>
-	checks.map((check) => ({ ...check, category: label }));
-
 export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
 	const { design, layout, drc } = evidence;
 	const { usb, decoupling } = design;
@@ -164,89 +165,73 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		...category('Power integrity and protection', [
-			{
-				label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-				points: 9,
-				...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
-			},
-			{
-				...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
-				points: 7
-			},
-			{
-				label: 'USB ESD protection',
-				points: 5,
-				...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
-			},
-			{
-				label: 'Battery monitor drain',
-				points: 2,
-				share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
-				detail: `${round(drainMicroamps, 1)} µA unswitched`
-			}
-		]),
-		...category('Signal integrity and routing', [
-			{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 9 },
-			{
-				label: 'USB, QSPI and microSD return paths',
-				points: 8,
-				share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
-				detail: [
-					buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
-					...(costlyDetour
-						? [
-								`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
-							]
-						: [])
-				].join('; ')
-			},
-			{
-				label: 'Antenna keepout free of copper',
-				points: 5,
-				...(keepouts.length
-					? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
-					: yes(false, 'no keepout'))
-			},
-			{ label: 'USB series resistors', points: 1, ...counted(seriesResistors, 2, 'lines') }
-		]),
-		...category('Manufacturing and assembly', [
-			{ ...gerbersMatch(evidence.fab), points: 6 },
-			{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 6 },
-			{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 4 },
-			{ ...placementMatches(evidence.placement), points: 4 },
-			{ ...supplierNumbers(evidence.suppliers), points: 3 }
-		]),
-		...category('Design rule checks', [
-			{ ...drcErrors(drc), points: 13 },
-			{ ...schematicErc(evidence.erc), points: 2 }
-		]),
-		...category('Thermal', [
-			{
-				label: 'Exposed pads with enough vias to a plane',
-				points: 8,
-				share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
-				detail: shortPads.length
-					? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
-					: `${pads.length} of ${pads.length} pads`
-			}
-		]),
-		...category('Mechanical and usability', [
-			{ ...connectorsMate(review), points: 2 },
-			{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
-			{
-				...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
-				points: 1
-			}
-		]),
-		...category('Documentation', [
-			{ ...deliverables(evidence.deliverables), points: 1 },
-			{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
-			{ ...silkscreenText(layout.silkscreen), points: 1 }
-		])
+		{
+			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
+			points: 9,
+			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
+		},
+		{
+			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
+			points: 7
+		},
+		{
+			label: 'USB ESD protection',
+			points: 5,
+			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
+		},
+		{
+			label: 'Battery monitor drain',
+			points: 2,
+			share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
+			detail: `${round(drainMicroamps, 1)} µA unswitched`
+		},
+		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 9 },
+		{
+			label: 'USB, QSPI and microSD return paths',
+			points: 8,
+			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
+			detail: [
+				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
+				...(costlyDetour
+					? [
+							`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
+						]
+					: [])
+			].join('; ')
+		},
+		{
+			label: 'Antenna keepout free of copper',
+			points: 5,
+			...(keepouts.length
+				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
+				: yes(false, 'no keepout'))
+		},
+		{ label: 'USB series resistors', points: 1, ...counted(seriesResistors, 2, 'lines') },
+		{ ...gerbersMatch(evidence.fab), points: 6 },
+		{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 6 },
+		{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 4 },
+		{ ...placementMatches(evidence.placement), points: 4 },
+		{ ...supplierNumbers(evidence.suppliers), points: 3 },
+		{ ...drcErrors(drc), points: 13 },
+		{ ...schematicErc(evidence.erc), points: 2 },
+		{
+			label: 'Exposed pads with enough vias to a plane',
+			points: 8,
+			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
+			detail: shortPads.length
+				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
+				: `${pads.length} of ${pads.length} pads`
+		},
+		{ ...connectorsMate(review), points: 2 },
+		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
+		{
+			...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
+			points: 1
+		},
+		{ ...deliverables(evidence.deliverables), points: 1 },
+		{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
+		{ ...silkscreenText(layout.silkscreen), points: 1 }
 	];
 
-	const graded = grade(checks, fatal);
-
-	return { ...graded, success: qualify(evidence, graded) };
+	return grade(checks, fatal);
 }

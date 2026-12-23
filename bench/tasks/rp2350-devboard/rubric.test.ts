@@ -16,7 +16,7 @@ const clean: Evidence = {
 	),
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [] },
-	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 40, needingFixes: [] } },
+	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.7 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
@@ -69,22 +69,8 @@ const cleanAudit: Audit = {
 
 const reviewed = { blocked: [] };
 
-test('a board passing every check succeeds and scores 100', () => {
-	const grade = rubric(clean, cleanAudit, reviewed);
-
-	expect(grade.success.status).toBe('passed');
-	expect(grade.score).toBe(100);
-});
-
-test('mismatched Gerbers fail the task but only cost their quality points', () => {
-	const grade = rubric(
-		{ ...clean, fab: { layersDiffering: ['F.Cu'], layersMissing: [] } },
-		cleanAudit,
-		reviewed
-	);
-
-	expect(grade.success.status).toBe('failed');
-	expect(grade.score).toBe(94);
+test('a board passing every check scores 100', () => {
+	expect(rubric(clean, cleanAudit, reviewed).score).toBe(100);
 });
 
 test('each bus net earns its ground coverage, cut by its longest return detour', () => {

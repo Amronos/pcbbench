@@ -5,15 +5,6 @@ import { points, scoreText, STATUS } from '../data/format';
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
-
-const categories = [...Map.groupBy(grade.checks, (check) => check.category)].map(
-	([label, checks]) => ({
-		label,
-		checks,
-		earned: checks.reduce((total, check) => total + check.earned, 0),
-		points: checks.reduce((total, check) => total + check.points, 0)
-	})
-);
 ---
 
 <h3>Fatal checks</h3>
@@ -31,7 +22,7 @@ const categories = [...Map.groupBy(grade.checks, (check) => check.category)].map
 	}
 </ul>
 
-<h3>Quality checks</h3>
+<h3>Scored checks</h3>
 <div class="scroll">
 	<table class="data">
 		<thead>
@@ -41,31 +32,21 @@ const categories = [...Map.groupBy(grade.checks, (check) => check.category)].map
 				<th scope="col" class="n">Points</th>
 			</tr>
 		</thead>
-		{
-			categories.map((category) => (
-				<tbody>
-					<tr class="category">
-						<th scope="rowgroup" colspan="2">
-							{category.label}
+		<tbody>
+			{
+				grade.checks.map((check) => (
+					<tr>
+						<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+							{check.label}
 						</th>
+						<td>{check.detail}</td>
 						<td class="n">
-							{points(category.earned)} <span class="dim">of {category.points}</span>
+							{points(check.earned)} <span class="dim">of {check.points}</span>
 						</td>
 					</tr>
-					{category.checks.map((check) => (
-						<tr>
-							<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
-								{check.label}
-							</th>
-							<td>{check.detail}</td>
-							<td class="n">
-								{points(check.earned)} <span class="dim">of {check.points}</span>
-							</td>
-						</tr>
-					))}
-				</tbody>
-			))
-		}
+				))
+			}
+		</tbody>
 		<tfoot>
 			<tr>
 				<th scope="row" colspan="2">Earned</th>

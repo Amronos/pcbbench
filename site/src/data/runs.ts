@@ -10,7 +10,7 @@ import { STATUSES } from '@pcbbench/bench/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
-import { byResult, ranks } from '../components/leaderboard/score';
+import { byScore, ranks } from '../components/leaderboard/score';
 import renderInfo from '../generated/renders.json';
 import { HARNESSES, MACHINES, MODELS } from './catalog';
 import { renderMarkdown } from './markdown';
@@ -286,22 +286,16 @@ async function loadRun(run: (typeof RUNS)[number]) {
 
 export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefined };
 
-const result = ({ id, grade }: Pick<Run, 'id' | 'grade'>) => ({
-	runId: id,
-	score: grade.score,
-	success: grade.success.status
-});
-
 // Ranked within their task, the same way as the leaderboard.
 export const runs: Run[] = [
 	...Map.groupBy(await Promise.all(RUNS.map(loadRun)), (run) => run.task).values()
 ]
 	.flatMap((group) => {
-		const positions = ranks(group.map(result));
+		const positions = ranks(group.map((run) => ({ runId: run.id, score: run.grade.score })));
 
 		return group.map((run) => ({ ...run, rank: positions.get(run.id) }));
 	})
-	.toSorted((a, b) => byResult(result(a), result(b)));
+	.toSorted((a, b) => byScore(a.grade, b.grade));
 
 export const tasks = await Promise.all(
 	catalog.map(async (task) => ({

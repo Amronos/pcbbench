@@ -20,15 +20,13 @@ import {
 	ZERO_SIZE_FACTOR
 } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
-import { fatalNote, points, scoreText, STATUS } from '../data/format';
+import { fatalNote, points, scoreText } from '../data/format';
 import { submissions } from '../data/qualification';
 import { GITHUB } from '../data/runs';
 
 const example = submissions[0]?.run;
 
 if (!example) throw new Error('No RP2350 runs to list the checks from');
-
-const categories = [...Map.groupBy(example.grade.checks, (check) => check.category)];
 ---
 
 <Base
@@ -40,23 +38,21 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 			<h1>Method</h1>
 			<p class="lede">
 				Each <a href="/tasks">task</a> defines the prompt and evidence needed for review.
-				Only the RP2350 task has published submissions. Each board gets two results: whether it
-				completed the task, and a 100-point design quality score.
+				Only the RP2350 task has published submissions. Its 100-point score compares boards within
+				that task.
 			</p>
 		</header>
 
 		<section class="section">
-			<h2>Task success</h2>
+			<h2>What counts as evidence?</h2>
 			<ol class="steps">
 				<li>
-					We check the saved files offline. To succeed, a board must pass every fatal check, have
-					no ERC or DRC errors or unconnected items, ship Gerbers and a placement file that match
-					the board, and need no ordering fixes.
+					We check the saved files offline. To pass, a board must pass every fatal check, have
+					no ERC or DRC errors or unconnected items, and need no ordering fixes.
 				</li>
 				<li>
-					Boards and model and harness pairs <a href="/tasks/rp2350-devboard#qualification">rank by task success</a>
-					first. Design quality orders boards with the same result. An unverified result counts as
-					not succeeding.
+					We apply the <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> separately from the
+					score. Even a high-scoring board can need fixes before ordering.
 				</li>
 				<li>
 					The published results cover design files only. Have an engineer review the design before
@@ -83,7 +79,7 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 		</section>
 
 		<section class="section" id="score">
-			<h2>How the RP2350 quality score works</h2>
+			<h2>How the RP2350 score works</h2>
 			<p>
 				We add up the points earned from the archived metrics, board file and connector review.
 				Some checks award partial credit. For example, decoupling earns points in proportion to the
@@ -108,7 +104,7 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 			<ul class="facts">
 				{example.grade.fatal.map((check) => <li>{check.label}</li>)}
 			</ul>
-			<h3>Quality checks</h3>
+			<h3>Scored checks</h3>
 			<div class="scroll">
 				<table class="items">
 					<thead>
@@ -117,29 +113,18 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 							<th scope="col" class="n">Points</th>
 						</tr>
 					</thead>
-					{
-						categories.map(([category, checks]) => (
-							<tbody>
+					<tbody>
+						{
+							example.grade.checks.map((check) => (
 								<tr>
-									<th scope="rowgroup">{category}</th>
-									<th class="n">{checks.reduce((total, check) => total + check.points, 0)}</th>
+									<td>{check.label}</td>
+									<td class="n">{check.points}</td>
 								</tr>
-								{checks.map((check) => (
-									<tr>
-										<td>{check.label}</td>
-										<td class="n">{check.points}</td>
-									</tr>
-								))}
-							</tbody>
-						))
-					}
+							))
+						}
+					</tbody>
 				</table>
 			</div>
-			<p>
-				Circuit wiring earns no points. Each wiring check above is a fatal check, because each
-				covers something the prompt asks the board to do. A confirmed fault makes the score 0, and a
-				wiring check the audit can't follow leaves the board unscored.
-			</p>
 			<p>
 				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A with Brooks and Adam's
 				fit to the IPC-2152 data, the same one KiCad's calculator uses.
@@ -154,6 +139,11 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 				joining its pads plus {DETOUR_ALLOWANCE_MM} mm. The length beyond that, summed over the nets,
 				sets the route points: none extra earns full points, falling linearly to zero at{' '}
 				{DETOUR_ZERO_MM} mm.
+			</p>
+			<p>
+				Each of the ten wiring checks is a fatal check, because each covers something the prompt
+				asks the board to do. A confirmed fault makes the score 0, and wiring the audit can't follow
+				leaves the board unscored.
 			</p>
 			<p>
 				Each USB, QSPI and microSD net earns its share of ground under it, with full credit at 90%.
@@ -186,32 +176,29 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 			</p>
 			<p>
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
-				Repeated attempts get separate rows. Boards with the same task result and displayed score
-				share a rank. For <a href="/">model and harness averages</a>, we take the pair's success
-				rate and average quality score within each task, then average the tasks with equal weight.
-				Unscored boards count toward the success rate but not the quality average.
+				Repeated attempts get separate rows. Boards with the same displayed score share a rank. For
+				<a href="/">model and harness averages</a>, we average the pair's board scores within each
+				task, then average the tasks with equal weight.
 			</p>
 
-			<h3>RP2350 results</h3>
+			<h3>RP2350 scores</h3>
 			<div class="scroll">
 				<table class="items">
 					<thead>
 						<tr>
 							<th scope="col">Board</th>
-							<th scope="col">Task</th>
 							<th scope="col" class="n">Earned</th>
 							<th scope="col">Fatal checks</th>
-							<th scope="col" class="n">Quality</th>
+							<th scope="col" class="n">Score</th>
 						</tr>
 					</thead>
 					<tbody>
 						{
-							submissions.map(({ run, name, status }) => (
+							submissions.map(({ run, name }) => (
 								<tr>
 									<th scope="row">
 										<a href={`/runs/${run.id}#score`}>{name}</a>
 									</th>
-									<td>{STATUS[status].label}</td>
 									<td class="n">{points(run.grade.earned)}</td>
 									<td class="detail">
 										{fatalNote(run.grade) ?? 'All passed'}

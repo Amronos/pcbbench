@@ -112,7 +112,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		gates,
 		erc: { errors: 0 },
 		drc,
-		needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 0, needingFixes: [] } },
+		needsFixes: { fabNotes: [], bomLines: { total: 0, needingFixes: [] } },
 		design: {
 			decoupling,
 			usb,

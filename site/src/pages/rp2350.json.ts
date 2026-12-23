@@ -2,7 +2,7 @@ import { submissions } from '../data/qualification';
 
 export function GET() {
 	return Response.json({
-		policy: 'rp2350-task-success',
+		policy: 'rp2350-preorder',
 		submissions: submissions.map(({ run, ...result }) => ({
 			id: run.id,
 			score: run.grade.score,
