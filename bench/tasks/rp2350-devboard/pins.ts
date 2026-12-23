@@ -69,7 +69,7 @@ export const rp2350Pin = (pad: Pad) =>
 		.split('/')
 		.filter((name, index) => index === 0 || /^ADC\d/.test(name))
 		.join('/')
-		.replace(/\(.*\)$/, '')
+		.replace(/^([^(]*)\(.*\)$/, '$1')
 		.replace(/_\d+$/, '')
 		.replace(/~\{|\}/g, '')
 		.replace(/^QSPI_SSn$/, 'QSPI_SS') ||
