@@ -42,7 +42,7 @@ export const DRAIN_ZERO_UA = 50;
 export const FEATHER_MM = { width: 50.8, height: 22.8 };
 export const ZERO_SIZE_FACTOR = 5;
 
-const GROUNDED_SHARE = 0.9;
+export const GROUNDED_SHARE = 0.9;
 
 const GROUNDED_BUSES = [
 	['usb', 'USB'],

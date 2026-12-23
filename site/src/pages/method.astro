@@ -17,6 +17,7 @@ import {
 	DRAIN_FULL_UA,
 	DRAIN_ZERO_UA,
 	FEATHER_MM,
+	GROUNDED_SHARE,
 	ZERO_SIZE_FACTOR
 } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
@@ -44,21 +45,14 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 		</header>
 
 		<section class="section">
-			<h2>What counts as evidence?</h2>
-			<ol class="steps">
-				<li>
-					We check the saved files offline. To pass, a board must pass every fatal check, have
-					no ERC or DRC errors or unconnected items, and need no ordering fixes.
-				</li>
-				<li>
-					We apply the <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> separately from the
-					score. Even a high-scoring board can need fixes before ordering.
-				</li>
-				<li>
-					The published results cover design files only. Have an engineer review the design before
-					ordering.
-				</li>
-			</ol>
+			<h2>Can the board be ordered as delivered?</h2>
+			<p>
+				The <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> are separate
+				from the score. A board must pass every fatal check, have no schematic (ERC) or board (DRC)
+				errors or unconnected items, and need no ordering fixes. One DRC error can prevent a pass
+				even when the score is high.
+			</p>
+			<p>We check design files only. Have an engineer review the design before ordering.</p>
 		</section>
 		<section class="section">
 			<h2>How the RP2350 runs worked</h2>
@@ -86,9 +80,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				power pins with a nearby capacitor.
 			</p>
 			<p>
-				Fatal checks earn no points. Each passes, fails or stays unverified. A check fails only on
-				proof that the board can't work, such as copper joining two nets after DRC refills the zones.
-				If any fails, the final score is 0 even if the board earned points elsewhere.
+				Fatal checks include ten wiring checks for required features. They earn no points.
+				Any confirmed failure, such as a short between two nets, sets the final score to 0.
 			</p>
 			<p>
 				A fatal check can stay unverified, for example if the crystal's load capacitance is unknown.
@@ -141,12 +134,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				{DETOUR_ZERO_MM} mm.
 			</p>
 			<p>
-				Each of the ten wiring checks is a fatal check, because each covers something the prompt
-				asks the board to do. A confirmed fault makes the score 0, and wiring the audit can't follow
-				leaves the board unscored.
-			</p>
-			<p>
-				Each USB, QSPI and microSD net earns its share of ground under it, with full credit at 90%.
+				Each USB, QSPI and microSD net earns full coverage credit when at least {GROUNDED_SHARE * 100}%
+				of its length runs over ground. Shorter coverage earns proportional credit.
 				That share is cut by the longest extra path its return current takes around a gap in the
 				ground or to a stitching via where it changes layers: full credit up to{' '}
 				{RETURN_DETOUR_FULL_MM} mm, falling to zero at {RETURN_DETOUR_ZERO_MM} mm. Each bus earns
@@ -178,7 +167,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
 				Repeated attempts get separate rows. Boards with the same displayed score share a rank. For
 				<a href="/">model and harness averages</a>, we average the pair's board scores within each
-				task, then average the tasks with equal weight.
+				task, then give each scored task equal weight. A zero counts in the average. An unverified
+				board does not.
 			</p>
 
 			<h3>RP2350 scores</h3>
