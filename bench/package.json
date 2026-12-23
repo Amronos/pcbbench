@@ -17,6 +17,7 @@
 		"./audit": "./audit.ts",
 		"./checks": "./checks.ts",
 		"./current-path": "./current-path.ts",
+		"./return-path": "./return-path.ts",
 		"./rubric": "./rubric.ts",
 		"./runs": "./runs.ts"
 	},

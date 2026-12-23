@@ -10,6 +10,7 @@ import {
 } from '@pcbbench/bench/audit';
 import { DRC_DEFECTS, DRC_ZERO_ERRORS } from '@pcbbench/bench/checks';
 import { SHORT_RUN_MM } from '@pcbbench/bench/current-path';
+import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '@pcbbench/bench/return-path';
 import { POWER_PATH_AMPS } from '@pcbbench/bench/rp2350/audit';
 import { LOAD_CAP_TOLERANCE, STRAY_PF } from '@pcbbench/bench/rp2350/gates';
 import {
@@ -141,6 +142,18 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				{DETOUR_ZERO_MM} mm.
 			</p>
 			<p>
+				Circuit wiring follows the board's pads for the USB-C connector, RP2350 supplies and core
+				regulator, flash, PSRAM, charger, Qwiic and RGB LED. A sub-check that finds a miswiring
+				loses its share of the points. One the checks can't follow, such as a PD controller on CC,
+				stays unverified and keeps its share.
+			</p>
+			<p>
+				Each USB, QSPI and microSD net earns its share of ground under it, with full credit at 90%.
+				That share is cut by the longest extra path its return current takes around a gap in the
+				ground or to a stitching via where it changes layers: full credit up to{' '}
+				{RETURN_DETOUR_FULL_MM} mm, falling to zero at {RETURN_DETOUR_ZERO_MM} mm.
+			</p>
+			<p>
 				DRC runs with the board's minimum track width, clearance, drill, annular ring, edge
 				clearance and hole spacing raised to PCBWay's where the agent set them lower. DRC points
 				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any violation
@@ -153,6 +166,11 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				the Feather RP2350's {FEATHER_MM.width} × {FEATHER_MM.height} mm area, falling to zero at{' '}
 				{ZERO_SIZE_FACTOR} times that area. Each exposed pad earns its share of the via count its
 				package needs, and the pads are averaged.
+			</p>
+			<p>
+				The decoupling distance, DRC floor and fatal checks were run on Raspberry Pi's RP2350A and
+				RP2350B Minimal boards and Olimex's RP2350-PICO2-BB48, with one defect injected at a time.
+				The <a href={`${GITHUB}/tree/main/bench/calibration`}>calibration</a> has the results.
 			</p>
 			<p>
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
