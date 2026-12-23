@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { parseBoard } from '@pcbbench/bench/board';
 import { decodeRunInfo, RUNS } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
-import { audit, auditContext } from '@pcbbench/bench/rp2350/audit';
+import { audit } from '@pcbbench/bench/rp2350/audit';
 import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
 import { STATUSES } from '@pcbbench/bench/rubric';
@@ -242,7 +242,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const renders = renderEntries[run.id];
 	const boardPath = `${dir}/output/${info.board}`;
 	const board = parseBoard(await readText(boardPath));
-	const audited = audit(board, auditContext(metrics));
+	const audited = audit(board, metrics);
 
 	return {
 		id: run.id,

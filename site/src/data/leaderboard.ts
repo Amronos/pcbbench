@@ -9,6 +9,7 @@ export const leaderboard = {
 		runs.map(async (run) => ({
 			thumbnail: (await getImage({ src: run.renders.iso, width: 160, format: 'webp' })).src,
 			runId: run.id,
+			rank: run.rank,
 			task: run.task,
 			harness: run.harness.id,
 			model: run.model.id,

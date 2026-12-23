@@ -11,13 +11,12 @@ const shown = (score: number | null) => (score === null ? '–' : score.toFixed(
 type Props = {
 	data: LeaderboardData;
 	rows: ReadonlyArray<LeaderboardEntry>;
-	positions: Map<string, number>;
 	sort: SortKey;
 	descending: boolean;
 	onSort: (sort: SortKey, descending: boolean) => void;
 };
 
-export default function Table({ data, rows, positions, sort, descending, onSort }: Props) {
+export default function Table({ data, rows, sort, descending, onSort }: Props) {
 	const { harness, model } = lookup(data);
 	const attempts = rows.some((row) => row.attempt > 1);
 	const efforts = new Set(rows.map((row) => row.effort));
@@ -74,7 +73,7 @@ export default function Table({ data, rows, positions, sort, descending, onSort 
 				</thead>
 				<tbody>
 					{sorted.map((row) => {
-						const rank = positions.get(row.runId);
+						const { rank } = row;
 
 						return (
 							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>

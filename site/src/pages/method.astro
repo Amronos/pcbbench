@@ -47,8 +47,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<h2>What counts as evidence?</h2>
 			<ol class="steps">
 				<li>
-					We check the saved files offline. If we can't verify a required feature or circuit,
-					the board can't pass the pre-order checks.
+					We check the saved files offline. To pass, a board must pass every fatal check, have
+					no ERC or DRC errors or unconnected items, and need no ordering fixes.
 				</li>
 				<li>
 					We apply the <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> separately from the
@@ -91,10 +91,9 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				If any fails, the final score is 0 even if the board earned points elsewhere.
 			</p>
 			<p>
-				A check stays unverified when the evidence can't settle it, such as a feature whose part the
-				checks don't recognize or a crystal without a known load capacitance. A board with an
-				unverified check and no failed one has no score and isn't ranked or averaged until the check
-				is settled.
+				A fatal check can stay unverified, for example if the crystal's load capacitance is unknown.
+				If no fatal check fails but one remains unverified, we leave the board out of the rankings
+				and averages until we can score it.
 			</p>
 			<p>
 				"Every connector can be mated" is checked by hand in each board's renders. A connector passes

@@ -8,8 +8,6 @@ import { CHARGER_PINS } from './pins.ts';
 // Power-path chargers such as the BQ24074 let up to 1.5 A in from USB.
 export const POWER_PATH_AMPS = 1.5;
 
-type AuditContext = ReturnType<typeof auditContext>;
-
 type Refs = { refs: readonly string[] };
 
 type Bus = { nets: readonly string[] };
@@ -20,7 +18,7 @@ type AuditMetrics = {
 	layout: { grounding: { usb: Bus; qspi: Bus; microSd: Bus } };
 };
 
-export function auditContext({ features, gates, layout }: AuditMetrics) {
+function auditContext({ features, gates, layout }: AuditMetrics) {
 	const { usb: usbBus, qspi, microSd } = layout.grounding;
 	const usb = features.usbC?.refs[0];
 	const charger = features.chargerWithPowerPath?.refs[0];
@@ -48,7 +46,8 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 	};
 }
 
-export function audit(board: Board, context: AuditContext) {
+export function audit(board: Board, metrics: AuditMetrics) {
+	const context = auditContext(metrics);
 	const byRef = new Map(board.footprints.map((footprint) => [footprint.ref, footprint]));
 	const charger = byRef.get(context.chargerRef ?? '');
 	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];

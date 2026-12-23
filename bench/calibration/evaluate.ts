@@ -11,7 +11,7 @@ import {
 	type Features,
 	type Rp2350Run
 } from '../tasks/rp2350-devboard/measure.ts';
-import { FEATURE_LABELS, GATE_LABELS } from '../tasks/rp2350-devboard/qualification.ts';
+import { GATE_LABELS } from '../tasks/rp2350-devboard/qualification.ts';
 import { busReturns, rubric, type Evidence } from '../tasks/rp2350-devboard/rubric.ts';
 import type { DrcSummary } from './drc.ts';
 import { referencePaths, type Reference } from './references.ts';
@@ -38,11 +38,9 @@ const FATAL = [
 	'No unconnected items'
 ];
 
-const found = { status: 'found' };
 const absent = { status: 'needsReview', refs: [] };
 
-// A reference board dressed as an agent run. It has no fixes, order files or delivered BOM, so the BOM is one line
-// per part with the published MPNs.
+// Reference boards have no agent BOM. Use the published MPNs, one line per part.
 function referenceRun(board: Board, reference: Reference, drc: DrcSummary): Rp2350Run {
 	const byReference = new Map(board.footprints.map((footprint) => [footprint.ref, footprint]));
 	const paths = referencePaths(reference);
@@ -87,16 +85,15 @@ export const evaluate = Effect.fn('evaluate')(function* (
 			`${reference.id} has no ${reference.roles.rp2350} or ${reference.roles.usb}`
 		);
 
-	const microSdRefs = reference.roles.microSd ? [reference.roles.microSd] : [];
-
-	// checkLayout and checkGates read only the microSD and charger entries.
 	const features: Features = {
-		rp2350: absent,
+		rp2350: { status: 'found', refs: [rp2350.ref] },
 		qspiFlash: absent,
 		psram: absent,
-		usbC: absent,
+		usbC: { status: 'found', refs: [usbConnector.ref] },
 		wifiBle: absent,
-		microSd: { status: 'found', refs: microSdRefs },
+		microSd: reference.roles.microSd
+			? { status: 'found', refs: [reference.roles.microSd] }
+			: absent,
 		qwiic: absent,
 		rgbLed: absent,
 		chargerWithPowerPath: absent,
@@ -108,31 +105,10 @@ export const evaluate = Effect.fn('evaluate')(function* (
 	const layout = checkLayout(run, features, [...usb.dPlusNets, ...usb.dMinusNets]);
 	const gates = checkGates(run, features);
 
-	// A minimal board has no charger, battery or regulator path; audit treats an empty ref as no part.
-	const audited = audit(board, {
-		chargerRef: '',
-		batteryRef: '',
-		regulatorRef: '',
-		edgeRefs: [reference.roles.usb, ...microSdRefs],
-		crystalRefs: gates.crystal.refs,
-		buses: {
-			usb: layout.grounding.usb.nets,
-			qspi: layout.grounding.qspi.nets,
-			microSd: layout.grounding.microSd.nets
-		},
-		circuit: {
-			rp2350: reference.roles.rp2350,
-			usbC: reference.roles.usb,
-			charger: '',
-			flash: [],
-			psram: [],
-			qwiic: [],
-			rgbLed: []
-		}
-	});
+	const audited = audit(board, { features, gates, layout });
 
 	const evidence: Evidence = {
-		features: Object.fromEntries([...FEATURE_LABELS.keys()].map((name) => [name, found])),
+		features,
 		gates,
 		erc: { errors: 0 },
 		drc,

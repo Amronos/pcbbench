@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import { ranks } from './score';
 import { DEFAULT_STATE, parseState, stateQuery, type State } from './state';
 import Table, { Averages } from './Table';
 
@@ -128,7 +127,6 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 				<Table
 					data={data}
 					rows={shown}
-					positions={ranks(inScope)}
 					sort={state.sort}
 					descending={state.descending}
 					onSort={(sort, descending) => update({ sort, descending })}
