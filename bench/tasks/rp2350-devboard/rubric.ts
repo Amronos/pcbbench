@@ -26,6 +26,7 @@ import {
 	type ConnectorReview
 } from '../../checks.ts';
 import { round } from '../../geometry.ts';
+import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
 import { grade, type Check, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
@@ -56,8 +57,6 @@ type Copper = {
 	pads: readonly string[];
 };
 
-type Bus = { mm: number; groundedMm: number };
-
 type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
 
 export type Evidence = {
@@ -84,7 +83,6 @@ export type Evidence = {
 	};
 	layout: {
 		thermal: { pads: ReadonlyArray<ThermalPad> };
-		grounding: Record<(typeof GROUNDED_BUSES)[number][0], Bus>;
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
 	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
@@ -98,17 +96,35 @@ export type Evidence = {
 const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
 	!tracks && !vias && !zoneFills.length && !pads.length;
 
+// A net earns its share of length over ground, full at GROUNDED_SHARE, cut by the longest detour its return
+// current takes, so one gap counts however much of the net is over ground.
+const returnShare = ({ mm, referencedMm, detour }: NetReturn) =>
+	Math.min(1, referencedMm / mm / GROUNDED_SHARE) *
+	falloff(detour?.mm ?? 0, RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM);
+
 export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
 	const { design, layout, drc } = evidence;
 	const { usb, decoupling } = design;
 	const { keepouts } = design.antennaKeepout;
 	const keepoutClear = keepouts.every((keepout) => isEmpty(keepout.copperInside));
 
-	const groundedBuses = GROUNDED_BUSES.filter(([bus]) => {
-		const { mm, groundedMm } = layout.grounding[bus];
+	const buses = GROUNDED_BUSES.map(([bus, label]) => {
+		const nets = audit.returnPaths[bus];
 
-		return mm > 0 && groundedMm >= GROUNDED_SHARE * mm;
+		return {
+			label,
+			share: nets.length
+				? nets.reduce((total, net) => total + returnShare(net), 0) / nets.length
+				: 0
+		};
 	});
+
+	const longest = GROUNDED_BUSES.flatMap(([bus]) =>
+		audit.returnPaths[bus].flatMap(({ net, detour }) => (detour ? [{ net, ...detour }] : []))
+	).reduce<(NonNullable<NetReturn['detour']> & { net: string }) | null>(
+		(most, next) => (next.mm > (most?.mm ?? RETURN_DETOUR_FULL_MM) ? next : most),
+		null
+	);
 
 	const drainMicroamps = design.battery.dividers
 		.filter((divider) => !divider.switchedBy)
@@ -174,10 +190,17 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		},
 		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 8 },
 		{
-			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
+			label: 'USB, QSPI and microSD return paths',
 			points: 6,
-			share: groundedBuses.length / GROUNDED_BUSES.length,
-			detail: groundedBuses.map(([, label]) => label).join(', ') || 'none'
+			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
+			detail: [
+				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
+				...(longest
+					? [
+							`${longest.net} ${Number.isFinite(longest.mm) ? `${longest.mm} mm detour` : 'no ground path'} at ${longest.at.x}, ${longest.at.y}`
+						]
+					: [])
+			].join('; ')
 		},
 		{
 			label: 'Antenna keepout free of copper',

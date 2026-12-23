@@ -1,12 +1,11 @@
 import { expect, test } from 'bun:test';
 import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
 import { DRC_ZERO_ERRORS } from '../../checks.ts';
+import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '../../return-path.ts';
 import type { Audit } from './audit.ts';
 import type { Finding } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
-
-const bus = { mm: 10, groundedMm: 10 };
 
 const clean: Evidence = {
 	features: Object.fromEntries(
@@ -28,7 +27,6 @@ const clean: Evidence = {
 	},
 	layout: {
 		thermal: { pads: [{ ref: 'U1', vias: 9, minVias: 9, share: 1 }] },
-		grounding: { usb: bus, qspi: bus, microSd: bus },
 		silkscreen: { texts: 20, textsBelowMin: 0, minTextHeightMm: 0.8 }
 	},
 	fab: { layersDiffering: [], layersMissing: [] },
@@ -43,6 +41,8 @@ const route = { net: 'D', routedMm: 10, directMm: 9, allowedMm: 18.5 };
 
 const ok: Finding = { status: 'pass', detail: '' };
 
+const net = { net: 'D', mm: 10, referencedMm: 10, detour: null };
+
 const cleanAudit: Audit = {
 	parts: 40,
 	powerPaths: [
@@ -50,6 +50,7 @@ const cleanAudit: Audit = {
 		{ path: 'charger output', hottest: { riseC: 0, track: undefined } }
 	],
 	routes: [route],
+	returnPaths: { usb: [net], qspi: [net], microSd: [net] },
 	connectors: [{ ref: 'J1', edgeMm: 0 }],
 	reversedDiodes: [],
 	circuit: {
@@ -72,16 +73,22 @@ test('a board passing every check scores 100', () => {
 	expect(rubric(clean, cleanAudit, reviewed).score).toBe(100);
 });
 
-test('only routed buses with enough ground coverage earn points', () => {
-	const grounding = {
-		usb: { mm: 10, groundedMm: 9 },
-		qspi: { mm: 10, groundedMm: 8 },
-		microSd: { mm: 0, groundedMm: 0 }
+test('each bus net earns its ground coverage, cut by its longest return detour', () => {
+	const returnPaths = {
+		usb: [net, { ...net, referencedMm: 4.5 }],
+		qspi: [
+			net,
+			{
+				...net,
+				detour: { mm: (RETURN_DETOUR_FULL_MM + RETURN_DETOUR_ZERO_MM) / 2, at: { x: 0, y: 0 } }
+			}
+		],
+		microSd: []
 	};
 
-	const result = rubric({ ...clean, layout: { ...clean.layout, grounding } }, cleanAudit, reviewed);
-
-	expect(result.score).toBeCloseTo(100 - 6 * (2 / 3));
+	expect(rubric(clean, { ...cleanAudit, returnPaths }, reviewed).score).toBeCloseTo(
+		100 - 6 * ((0.25 + 0.25 + 1) / 3)
+	);
 });
 
 test('power points reach zero at the threshold', () => {

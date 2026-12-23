@@ -1,6 +1,7 @@
 import { edgeDistances, powerPath, reversedDiodes, routes } from '../../audit.ts';
 import type { Board } from '../../board.ts';
 import { isGround } from '../../netlist.ts';
+import { returnPaths } from '../../return-path.ts';
 import { checkCircuit } from './circuit.ts';
 import { CHARGER_PINS } from './pins.ts';
 
@@ -11,13 +12,16 @@ type AuditContext = ReturnType<typeof auditContext>;
 
 type Refs = { refs: readonly string[] };
 
+type Bus = { nets: readonly string[] };
+
 type AuditMetrics = {
 	features: Record<string, Refs>;
 	gates: Record<string, Refs>;
-	layout: { grounding: Record<'usb' | 'qspi', { nets: readonly string[] }> };
+	layout: { grounding: { usb: Bus; qspi: Bus; microSd: Bus } };
 };
 
 export function auditContext({ features, gates, layout }: AuditMetrics) {
+	const { usb: usbBus, qspi, microSd } = layout.grounding;
 	const usb = features.usbC?.refs[0];
 	const charger = features.chargerWithPowerPath?.refs[0];
 	const powerPath = gates.powerPath?.refs ?? [];
@@ -31,7 +35,8 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 			(ref) => ref !== undefined
 		),
 		crystalRefs: gates.crystal?.refs ?? [],
-		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets],
+		busNets: [...usbBus.nets, ...qspi.nets],
+		buses: { usb: usbBus.nets, qspi: qspi.nets, microSd: microSd.nets },
 		circuit: {
 			rp2350: features.rp2350?.refs[0],
 			usbC: usb,
@@ -72,6 +77,7 @@ export function audit(board: Board, context: AuditContext) {
 			chargerPath('charger output', pins?.system, context.regulatorRef)
 		],
 		routes: routes(board, routeNets),
+		returnPaths: returnPaths(board, context.buses),
 		connectors: edgeDistances(board, context.edgeRefs),
 		reversedDiodes: reversedDiodes(board),
 		circuit: checkCircuit(board, context.circuit)

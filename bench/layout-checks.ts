@@ -91,14 +91,14 @@ export function checkThermal(copper: Copper, rated: { part: Footprint; minVias: 
 }
 
 // Physical order from the top: F.Cu, In1.Cu, In2.Cu, ..., B.Cu.
-const depth = (layer: string) =>
+export const depth = (layer: string) =>
 	Match.value(layer).pipe(
 		Match.when('F.Cu', () => 0),
 		Match.when('B.Cu', () => Infinity),
 		Match.orElse(() => Number(layer.match(/\d+/)?.[0]))
 	);
 
-function samples({ start, mid, end }: Copper['tracks'][number]) {
+export function samples({ start, mid, end }: Copper['tracks'][number]) {
 	const path = mid ? arcThrough(start, mid, end) : [start, end];
 
 	return path.slice(1).flatMap((to, i) => {
