@@ -4,7 +4,7 @@ import { Argument, Command } from 'effect/cli';
 import { FetchHttpClient } from 'effect/http';
 import { ChildProcess } from 'effect/process';
 import { parseBoard } from '../board.ts';
-import { drcErrors } from '../checks.ts';
+import { drcErrors, noShorts } from '../checks.ts';
 import { round } from '../geometry.ts';
 import { run } from '../command.ts';
 import { injectDefects, outcome, TEXT_DEFECTS } from './defects.ts';
@@ -13,7 +13,10 @@ import { fetchReference, REFERENCES, type Reference } from './references.ts';
 
 const RESULTS = `${import.meta.dir}/results.json`;
 
-const drcShare = (drc: DrcSummary) => round(drcErrors(drc).share, 3);
+const drcShare = (drc: DrcSummary, check: string) =>
+	check === 'No shorts'
+		? Number(noShorts(drc).status !== 'failed')
+		: round(drcErrors(drc).share, 3);
 
 const calibrateReference = Effect.fn('calibrateReference')(function* (
 	reference: Reference,
@@ -23,12 +26,12 @@ const calibrateReference = Effect.fn('calibrateReference')(function* (
 	const paths = yield* fetchReference(reference, kicadCli);
 	const board = parseBoard(yield* fs.readFileString(paths.board));
 	const drc = yield* flooredDrc(paths, kicadCli);
-	const before = drcShare(drc);
 
 	const drcDefects = yield* Effect.forEach(TEXT_DEFECTS, (defect) =>
 		flooredDrc(paths, kicadCli, (pcb) => defect.edit(pcb, board)).pipe(
 			Effect.map((broken) => {
-				const after = drcShare(broken);
+				const before = drcShare(drc, defect.check);
+				const after = drcShare(broken, defect.check);
 
 				return {
 					id: defect.id,
@@ -37,6 +40,7 @@ const calibrateReference = Effect.fn('calibrateReference')(function* (
 					before,
 					after,
 					errorsByType: broken.byType,
+					shorts: broken.shorts,
 					outcome: outcome(defect.expect, before, after)
 				};
 			})

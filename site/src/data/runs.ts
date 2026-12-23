@@ -24,11 +24,7 @@ export const GITHUB = `https://github.com/${REPO}`;
 
 const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
 
-const GroundedNets = z.object({
-	nets: z.array(z.string()),
-	mm: z.number(),
-	groundedMm: z.number()
-});
+const BusNets = z.object({ nets: z.array(z.string()) });
 
 const Keepout = z.object({
 	owner: z.string(),
@@ -120,9 +116,9 @@ const Metrics = z.object({
 			)
 		}),
 		grounding: z.object({
-			usb: GroundedNets,
-			qspi: GroundedNets,
-			microSd: GroundedNets
+			usb: BusNets,
+			qspi: BusNets,
+			microSd: BusNets
 		}),
 		silkscreen: z.object({
 			minTextHeightMm: z.number(),
@@ -246,6 +242,7 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	const renders = renderEntries[run.id];
 	const boardPath = `${dir}/output/${info.board}`;
 	const board = parseBoard(await readText(boardPath));
+	const audited = audit(board, auditContext(metrics));
 
 	return {
 		id: run.id,
@@ -267,7 +264,8 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
-		grade: rubric(metrics, audit(board, auditContext(metrics)), connectorReview),
+		audit: audited,
+		grade: rubric(metrics, audited, connectorReview),
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),

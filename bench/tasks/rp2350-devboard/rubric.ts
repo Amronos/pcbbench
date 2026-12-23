@@ -27,7 +27,7 @@ import {
 } from '../../checks.ts';
 import { round } from '../../geometry.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
-import { grade, type Check, type Status } from '../../rubric.ts';
+import { grade, type Check, type Fatal, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
@@ -44,7 +44,11 @@ export const ZERO_SIZE_FACTOR = 5;
 
 const GROUNDED_SHARE = 0.9;
 
-export const GROUNDED_BUSES = [
+// A confirmed miswiring here stops the RP2350 from powering up or booting, so it fails a fatal check.
+// An unverified one doesn't, since the audit can't follow every valid design.
+const BOOT_WIRING = new Set(['usbPower', 'supplies', 'coreRegulator', 'flash']);
+
+const GROUNDED_BUSES = [
 	['usb', 'USB'],
 	['qspi', 'QSPI'],
 	['microSd', 'microSD']
@@ -102,29 +106,41 @@ const returnShare = ({ mm, referencedMm, detour }: NetReturn) =>
 	Math.min(1, referencedMm / mm / GROUNDED_SHARE) *
 	falloff(detour?.mm ?? 0, RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM);
 
-export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
-	const { design, layout, drc } = evidence;
-	const { usb, decoupling } = design;
-	const { keepouts } = design.antennaKeepout;
-	const keepoutClear = keepouts.every((keepout) => isEmpty(keepout.copperInside));
+const longestDetour = (nets: ReadonlyArray<NetReturn>) =>
+	nets
+		.flatMap(({ net, detour }) => (detour ? [{ net, ...detour }] : []))
+		.reduce<(NonNullable<NetReturn['detour']> & { net: string }) | null>(
+			(most, next) => (next.mm > (most?.mm ?? 0) ? next : most),
+			null
+		);
 
-	const buses = GROUNDED_BUSES.map(([bus, label]) => {
-		const nets = audit.returnPaths[bus];
+// Each bus's return-path measurements and share, as the rubric scores them. A bus without nets earns nothing.
+export const busReturns = (returnPaths: Audit['returnPaths']) =>
+	GROUNDED_BUSES.map(([bus, label]) => {
+		const nets = returnPaths[bus];
+		const sum = (key: 'mm' | 'referencedMm') => nets.reduce((total, net) => total + net[key], 0);
 
 		return {
 			label,
+			nets,
+			mm: sum('mm'),
+			referencedMm: sum('referencedMm'),
+			longest: longestDetour(nets),
 			share: nets.length
 				? nets.reduce((total, net) => total + returnShare(net), 0) / nets.length
 				: 0
 		};
 	});
 
-	const longest = GROUNDED_BUSES.flatMap(([bus]) =>
-		audit.returnPaths[bus].flatMap(({ net, detour }) => (detour ? [{ net, ...detour }] : []))
-	).reduce<(NonNullable<NetReturn['detour']> & { net: string }) | null>(
-		(most, next) => (next.mm > (most?.mm ?? RETURN_DETOUR_FULL_MM) ? next : most),
-		null
-	);
+export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
+	const { design, layout, drc } = evidence;
+	const { usb, decoupling } = design;
+	const { keepouts } = design.antennaKeepout;
+	const keepoutClear = keepouts.every((keepout) => isEmpty(keepout.copperInside));
+
+	const buses = busReturns(audit.returnPaths);
+	const longest = longestDetour(buses.flatMap((bus) => bus.nets));
+	const costlyDetour = longest && longest.mm > RETURN_DETOUR_FULL_MM ? longest : null;
 
 	const drainMicroamps = design.battery.dividers
 		.filter((divider) => !divider.switchedBy)
@@ -136,16 +152,26 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	const shortPads = pads.filter((pad) => pad.share < 1);
 
 	const circuit = Object.entries(audit.circuit).map(([name, finding]) => ({
+		name,
 		label: CIRCUIT_LABELS.get(name) ?? name,
 		...finding
 	}));
 
+	const verified = circuit.filter((check) => check.status === 'passed');
 	const miswired = circuit.filter((check) => check.status === 'failed');
 	const unverified = circuit.filter((check) => check.status === 'unverified');
+	const bootMiswired = miswired.filter((check) => BOOT_WIRING.has(check.name));
 
 	const fatal = [
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
+		{
+			label: 'No confirmed power or boot miswiring',
+			status: bootMiswired.length ? 'failed' : 'passed',
+			detail:
+				bootMiswired.map((check) => `${check.label}: ${check.detail}`).join('; ') ||
+				'None confirmed in USB-C power, RP2350 supplies, core regulator or QSPI flash'
+		} satisfies Fatal,
 		diodesFaceRightWay(audit.reversedDiodes),
 		noShorts(drc),
 		noUnconnected(drc),
@@ -157,14 +183,14 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		{
 			label: 'Circuit wiring',
 			points: 10,
-			...counted(circuit.length - miswired.length, circuit.length, 'checks'),
+			...counted(verified.length, circuit.length, 'checks'),
 			detail:
 				[
 					...miswired.map((check) => `${check.label}: ${check.detail}`),
 					...(unverified.length
-						? [`unverified: ${unverified.map((check) => check.label).join(', ')}`]
+						? [`unverified, no points: ${unverified.map((check) => check.label).join(', ')}`]
 						: [])
-				].join('; ') || `${circuit.length} of ${circuit.length} checks`
+				].join('; ') || `${circuit.length} of ${circuit.length} checks verified`
 		},
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
@@ -195,9 +221,9 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
 			detail: [
 				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
-				...(longest
+				...(costlyDetour
 					? [
-							`${longest.net} ${Number.isFinite(longest.mm) ? `${longest.mm} mm detour` : 'no ground path'} at ${longest.at.x}, ${longest.at.y}`
+							`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
 						]
 					: [])
 			].join('; ')

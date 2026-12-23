@@ -193,18 +193,23 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 			.map((pad) => pad.net);
 
 	function checkUsbPower(): Finding {
-		const vbus = new Set(['A4', 'A9', 'B4', 'B9'].flatMap(usbNets));
+		const vbusPads = ['A4', 'A9', 'B4', 'B9'].flatMap(usbNets);
+		const vbus = new Set(vbusPads);
 		const ground = ['A1', 'A12', 'B1', 'B12'].flatMap(usbNets);
-		const [net = ''] = vbus;
 
-		return worst([
-			vbus.size === 1 && connected(net)
-				? pass(`VBUS pads on ${net}`)
-				: fail(`VBUS pads on ${[...vbus].join(', ') || 'nothing'}`),
-			ground.length && ground.every(isGround)
-				? pass('GND pads on ground')
-				: fail(`GND pads on ${[...new Set(ground)].join(', ') || 'nothing'}`)
-		]);
+		if (vbusPads.some(isGround)) return fail('USB-C VBUS tied to ground');
+
+		if (ground.some((net) => !isGround(net) || !connected(net)))
+			return fail(`GND pads on ${[...new Set(ground)].join(', ')}`);
+
+		if (vbusPads.some((net) => !connected(net))) return fail('USB-C VBUS pad unconnected');
+
+		if (!vbusPads.length || !ground.length)
+			return unverified(`missing USB-C VBUS or GND pad numbers on ${refs.usbC ?? 'connector'}`);
+
+		if (vbus.size > 1) return unverified(`VBUS pads split across ${[...vbus].join(', ')}`);
+
+		return pass(`VBUS pads on ${vbusPads[0]}; GND pads on ground`);
 	}
 
 	function checkCc(pin: string, net: string): Finding {
@@ -288,7 +293,7 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 		);
 
 		if (coreNets.size > 1)
-			findings.push(fail(`DVDD pads split across ${[...coreNets].join(', ')}`));
+			findings.push(unverified(`DVDD pads split across ${[...coreNets].join(', ')}`));
 
 		if (shorted.length)
 			findings.push(fail(`${[...new Set(shorted)].join(', ')} share the 1.1 V DVDD net`));
@@ -299,6 +304,8 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 	}
 
 	function checkCoreRegulator(): Finding {
+		if (coreNets.size !== 1 || !rpPads('VREG_FB').length)
+			return unverified('Cannot identify a single DVDD net and feedback pin');
 		const [lx, fb] = [rpNet('VREG_LX'), rpNet('VREG_FB')];
 		const [core = ''] = coreNets;
 
@@ -317,17 +324,14 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 					: fail(`VREG_FB on ${fb || 'no net'}, not DVDD (${core})`)
 			]);
 
-		if (connected(lx)) return fail(`VREG_LX (${lx}) has no inductor`);
+		if (connected(lx)) return unverified(`no L inductor on VREG_LX (${lx})`);
 		const external = chipsOn(new Set([core]), [rp2350]);
 
-		if (!external.length) return fail('VREG_LX floats and no regulator supplies DVDD');
-
-		// The datasheet's external core supply leaves VREG_LX open and grounds VREG_FB.
-		return isGround(fb)
-			? unverified(`external core supply: DVDD (${core}) from ${external.join(', ')}`)
-			: fail(
-					`DVDD comes from ${external.join(', ')}, but VREG_FB is on ${fb || 'no net'}, not GND`
-				);
+		return unverified(
+			external.length
+				? `external core supply: DVDD (${core}) from ${external.join(', ')}, VREG_FB on ${fb || 'no net'}`
+				: 'VREG_LX floats and no U part supplies DVDD'
+		);
 	}
 
 	const memoryPads = (memory: Footprint) => {

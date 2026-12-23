@@ -1,5 +1,6 @@
+import { Record } from 'effect';
 import { refsMatching } from '../../bom.ts';
-import { checkGrounding, checkSilkscreen, checkThermal } from '../../layout-checks.ts';
+import { checkSilkscreen, checkThermal } from '../../layout-checks.ts';
 import { signalNets } from '../../netlist.ts';
 import type { Features, Rp2350Run } from './measure.ts';
 import { rp2350Pin } from './pins.ts';
@@ -44,7 +45,7 @@ export function checkLayout(run: Rp2350Run, features: Features, usbNets: string[
 
 	return {
 		thermal: checkThermal(run.copper, rated),
-		grounding: checkGrounding(run, buses),
+		grounding: Record.map(buses, (nets) => ({ nets })),
 		silkscreen: checkSilkscreen(run)
 	};
 }

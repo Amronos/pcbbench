@@ -128,14 +128,14 @@ test('DRC points fall with the error count, and a copper defect loses them all',
 	expect(withDrc({ shorting_items: 1 }).score).toBe(88);
 });
 
-test('a miswired circuit check loses its share, an unverified one keeps it', () => {
+test('circuit wiring earns points only for verified checks', () => {
 	const circuit = {
 		...cleanAudit.circuit,
 		usbCc: { status: 'failed', detail: 'CC1 floats' },
 		qwiic: { status: 'unverified', detail: 'needs PIO' }
 	} satisfies Audit['circuit'];
 
-	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed).score).toBe(99);
+	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed).score).toBe(98);
 });
 
 test('route points fall with the total length beyond the allowance', () => {
@@ -168,6 +168,20 @@ test('a failed fatal check zeroes the score', () => {
 	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(0);
 	expect(rubric({ ...clean, drc }, cleanAudit, reviewed).score).toBe(0);
 });
+
+test.each(['usbPower', 'supplies', 'coreRegulator', 'flash'])(
+	'%s must be confirmed wrong to zero the board',
+	(name) => {
+		const score = (status: Finding['status']) => {
+			const circuit = { ...cleanAudit.circuit, [name]: { status, detail: name } };
+
+			return rubric(clean, { ...cleanAudit, circuit }, reviewed).score;
+		};
+
+		expect(score('failed')).toBe(0);
+		expect(score('unverified')).toBe(99);
+	}
+);
 
 test('an unverified fatal check leaves the board unscored unless another fails', () => {
 	const features = { ...clean.features, psram: { status: 'needsReview' } };

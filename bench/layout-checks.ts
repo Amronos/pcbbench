@@ -1,4 +1,4 @@
-import { Match, Record } from 'effect';
+import { Match } from 'effect';
 import type { Board, Copper, Footprint, Point } from './board.ts';
 import {
 	arcThrough,
@@ -8,7 +8,7 @@ import {
 	polygonsOverlap,
 	segmentToPolygon
 } from './geometry.ts';
-import { isGround, terminals } from './netlist.ts';
+import { terminals } from './netlist.ts';
 
 const SAMPLE_MM = 0.1;
 
@@ -17,8 +17,6 @@ const MIN_TEXT_HEIGHT_MM = 0.8;
 
 const fraction = (count: number, total: number) =>
 	total ? Math.round((count / total) * 1000) / 1000 : 0;
-
-const mm = (value: number) => Math.round(value * 10) / 10;
 
 const center = (points: Point[]) => {
 	const [topLeft, , bottomRight] = boundingBox(points);
@@ -111,57 +109,6 @@ export function samples({ start, mid, end }: Copper['tracks'][number]) {
 			mm: distance(from, to) / steps
 		}));
 	});
-}
-
-export function checkGrounding<K extends string>(
-	{ copper, copperLayers }: Board,
-	buses: Record<K, string[]>
-) {
-	const stack = copperLayers.toSorted((a, b) => depth(a) - depth(b));
-
-	// An outer layer's return current runs on the next layer in; an inner layer's on whichever neighbor is ground.
-	const references = (layer: string) => {
-		const index = stack.indexOf(layer);
-
-		return [stack[index - 1], stack[index + 1]].filter((neighbor) => neighbor !== undefined);
-	};
-
-	const groundFills = copper.zones
-		.filter((zone) => isGround(zone.net))
-		.flatMap((zone) => zone.fills)
-		.map((fill) => ({ ...fill, box: boundingBox(fill.outline) }));
-
-	const overGround = (point: Point, layers: string[]) =>
-		groundFills.some(
-			({ layer: fillLayer, box: [topLeft, , bottomRight], outline }) =>
-				layers.includes(fillLayer) &&
-				point.x >= topLeft!.x &&
-				point.x <= bottomRight!.x &&
-				point.y >= topLeft!.y &&
-				point.y <= bottomRight!.y &&
-				isInside(point, outline)
-		);
-
-	const measured = Record.map(buses, (nets) => {
-		let [total, grounded] = [0, 0];
-
-		for (const track of copper.tracks.filter((track) => nets.includes(track.net))) {
-			const layers = references(track.layer);
-
-			for (const sample of samples(track)) {
-				total += sample.mm;
-
-				if (overGround(sample, layers)) grounded += sample.mm;
-			}
-		}
-
-		return { nets, mm: mm(total), groundedMm: mm(grounded) };
-	});
-
-	const sum = (key: 'mm' | 'groundedMm') =>
-		Record.values(measured).reduce((total, bus) => total + bus[key], 0);
-
-	return { fraction: fraction(sum('groundedMm'), sum('mm')), ...measured };
 }
 
 // Only text height is checked: PCBWay clips the legend off exposed copper, and reference designators are left off on purpose.

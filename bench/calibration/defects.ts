@@ -233,7 +233,7 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 		description: 'Ground pours removed from every layer except the one carrying the USB traces',
 		check: 'USB, QSPI and microSD return paths',
 		expect: 'lower',
-		measure: (evaluation) => evaluation.measured.groundedShare.usb ?? null,
+		measure: (evaluation) => evaluation.measured.returnPaths.USB?.coverage ?? null,
 		apply: (variant) => {
 			const usb = footprint(variant, variant.reference.roles.usb);
 
@@ -476,8 +476,8 @@ export const TEXT_DEFECTS: ReadonlyArray<TextDefect> = [
 	{
 		id: 'track-shorted-to-gnd',
 		description: 'A ground track added from the QSPI clock to the nearest ground pad on its layer',
-		check: 'DRC errors',
-		expect: 'lower',
+		check: 'No shorts',
+		expect: 'fail',
 		edit: shortToGround
 	}
 ];

@@ -35,12 +35,13 @@
 							"track_width": 1,
 							"lib_footprint_issues": 43
 						},
+						"shorts": [],
 						"outcome": "detected"
 					},
 					{
 						"id": "track-shorted-to-gnd",
 						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
-						"check": "DRC errors",
+						"check": "No shorts",
 						"before": 1,
 						"after": 0,
 						"errorsByType": {
@@ -48,6 +49,7 @@
 							"solder_mask_bridge": 1,
 							"lib_footprint_issues": 43
 						},
+						"shorts": [["/QSPI_SCLK", "GND"]],
 						"outcome": "detected"
 					}
 				]
@@ -104,6 +106,10 @@
 						"status": "passed",
 						"detail": "None reversed"
 					},
+					"No shorts": {
+						"status": "passed",
+						"detail": "No nets touch"
+					},
 					"No unconnected items": {
 						"status": "passed",
 						"detail": "0 unconnected"
@@ -120,10 +126,22 @@
 							"minVias": 9
 						}
 					],
-					"groundedShare": {
-						"usb": 0.932,
-						"qspi": 0.99,
-						"microSd": null
+					"returnPaths": {
+						"USB": {
+							"coverage": 0.932,
+							"longestDetourMm": null,
+							"share": 0.846
+						},
+						"QSPI": {
+							"coverage": 0.991,
+							"longestDetourMm": null,
+							"share": 1
+						},
+						"microSD": {
+							"coverage": null,
+							"longestDetourMm": null,
+							"share": 0
+						}
 					},
 					"routeExcessMm": 0,
 					"routedNets": 14,
@@ -254,12 +272,13 @@
 							"track_width": 1,
 							"lib_footprint_issues": 49
 						},
+						"shorts": [],
 						"outcome": "detected"
 					},
 					{
 						"id": "track-shorted-to-gnd",
 						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
-						"check": "DRC errors",
+						"check": "No shorts",
 						"before": 1,
 						"after": 0,
 						"errorsByType": {
@@ -268,6 +287,7 @@
 							"solder_mask_bridge": 9,
 							"lib_footprint_issues": 49
 						},
+						"shorts": [["+1V1", "+3V3", "/QSPI_SCLK", "/QSPI_SD3", "GND"]],
 						"outcome": "detected"
 					}
 				]
@@ -324,6 +344,10 @@
 						"status": "passed",
 						"detail": "None reversed"
 					},
+					"No shorts": {
+						"status": "passed",
+						"detail": "No nets touch"
+					},
 					"No unconnected items": {
 						"status": "passed",
 						"detail": "0 unconnected"
@@ -340,10 +364,22 @@
 							"minVias": 9
 						}
 					],
-					"groundedShare": {
-						"usb": 0.943,
-						"qspi": 0.6,
-						"microSd": null
+					"returnPaths": {
+						"USB": {
+							"coverage": 0.943,
+							"longestDetourMm": null,
+							"share": 0.888
+						},
+						"QSPI": {
+							"coverage": 0.608,
+							"longestDetourMm": null,
+							"share": 0.575
+						},
+						"microSD": {
+							"coverage": null,
+							"longestDetourMm": null,
+							"share": 0
+						}
 					},
 					"routeExcessMm": 0,
 					"routedNets": 14,
@@ -482,12 +518,13 @@
 							"line_width": 62,
 							"silk_over_copper": 6
 						},
+						"shorts": [],
 						"outcome": "detected"
 					},
 					{
 						"id": "track-shorted-to-gnd",
 						"description": "A ground track added from the QSPI clock to the nearest ground pad on its layer",
-						"check": "DRC errors",
+						"check": "No shorts",
 						"before": 1,
 						"after": 0,
 						"errorsByType": {
@@ -499,6 +536,7 @@
 							"line_width": 62,
 							"silk_over_copper": 6
 						},
+						"shorts": [["/QSPI_CLK", "/SW1", "GND"]],
 						"outcome": "detected"
 					}
 				]
@@ -555,6 +593,10 @@
 						"status": "passed",
 						"detail": "None reversed"
 					},
+					"No shorts": {
+						"status": "passed",
+						"detail": "No nets touch"
+					},
 					"No unconnected items": {
 						"status": "passed",
 						"detail": "0 unconnected"
@@ -571,10 +613,22 @@
 							"minVias": 9
 						}
 					],
-					"groundedShare": {
-						"usb": 0.142,
-						"qspi": 0.589,
-						"microSd": 0.063
+					"returnPaths": {
+						"USB": {
+							"coverage": 0.116,
+							"longestDetourMm": null,
+							"share": 0.192
+						},
+						"QSPI": {
+							"coverage": 0.583,
+							"longestDetourMm": 0.5,
+							"share": 0.667
+						},
+						"microSD": {
+							"coverage": 0.058,
+							"longestDetourMm": null,
+							"share": 0.041
+						}
 					},
 					"routeExcessMm": 0,
 					"routedNets": 13,
@@ -609,7 +663,7 @@
 					"after": 0.118,
 					"outcome": "detected",
 					"measured": {
-						"before": 0.142,
+						"before": 0.116,
 						"after": 0
 					}
 				},

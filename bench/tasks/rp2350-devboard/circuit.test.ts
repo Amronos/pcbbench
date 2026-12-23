@@ -57,6 +57,8 @@ test('both archived boards pass every circuit check', () => {
 });
 
 test.each([
+	['usbPower', 'failed', { 'J1.A4': 'GND' }],
+	['usbPower', 'failed', { 'J1.A1': '+3V3' }],
 	[
 		'usbData',
 		'failed',
@@ -66,6 +68,8 @@ test.each([
 	['usbCc', 'failed', { 'J1.B5': '/USB & Power/CC1' }],
 	['usbCc', 'unverified', { 'U7.2': '/USB & Power/CC1' }],
 	['supplies', 'failed', { 'U1.6': '+3V3' }],
+	['supplies', 'unverified', { 'U1.23': '+1V1_B', 'C8.1': '+1V1_B' }],
+	['coreRegulator', 'unverified', { 'L1.2': 'unconnected-(L1-Pad2)' }],
 	['flash', 'failed', { 'U2.2': 'QSPI_SD2', 'U2.3': 'QSPI_SD1' }],
 	['psram', 'failed', { 'U3.1': 'SD_DET' }],
 	['charger', 'failed', { 'U5.4': 'VSYS' }],

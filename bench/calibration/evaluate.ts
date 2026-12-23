@@ -12,7 +12,7 @@ import {
 	type Rp2350Run
 } from '../tasks/rp2350-devboard/measure.ts';
 import { FEATURE_LABELS, GATE_LABELS } from '../tasks/rp2350-devboard/qualification.ts';
-import { rubric, type Evidence } from '../tasks/rp2350-devboard/rubric.ts';
+import { busReturns, rubric, type Evidence } from '../tasks/rp2350-devboard/rubric.ts';
 import type { DrcSummary } from './drc.ts';
 import { referencePaths, type Reference } from './references.ts';
 
@@ -34,6 +34,7 @@ const FATAL = [
 	GATE_LABELS.get('crystal'),
 	GATE_LABELS.get('buttons'),
 	'Protection diodes face the right way',
+	'No shorts',
 	'No unconnected items'
 ];
 
@@ -169,12 +170,15 @@ export const evaluate = Effect.fn('evaluate')(function* (
 			usbEsd: usb.esd,
 			usbNets: [...usb.dPlusNets, ...usb.dMinusNets],
 			thermal: layout.thermal.pads.map(({ ref, vias, minVias }) => ({ ref, vias, minVias })),
-			groundedShare: Object.fromEntries(
-				(['usb', 'qspi', 'microSd'] as const).map((bus) => {
-					const { mm, groundedMm } = layout.grounding[bus];
-
-					return [bus, mm ? round(groundedMm / mm, 3) : null];
-				})
+			returnPaths: Object.fromEntries(
+				busReturns(audited.returnPaths).map((bus) => [
+					bus.label,
+					{
+						coverage: bus.mm ? round(bus.referencedMm / bus.mm, 3) : null,
+						longestDetourMm: bus.longest?.mm ?? null,
+						share: round(bus.share, 3)
+					}
+				])
 			),
 			routeExcessMm: round(
 				audited.routes.reduce(

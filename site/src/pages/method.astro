@@ -142,23 +142,25 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				{DETOUR_ZERO_MM} mm.
 			</p>
 			<p>
-				Circuit wiring follows the board's pads for the USB-C connector, RP2350 supplies and core
-				regulator, flash, PSRAM, charger, Qwiic and RGB LED. A sub-check that finds a miswiring
-				loses its share of the points. One the checks can't follow, such as a PD controller on CC,
-				stays unverified and keeps its share.
+				Each of ten wiring checks earns one point only if it passes. A confirmed fault in USB-C
+				VBUS or ground, RP2350 supplies, the core regulator or QSPI flash makes the board score 0.
+				An unverified wiring check costs only its point. The other six checks cover USB-C CC and
+				data, PSRAM, charger configuration, Qwiic and the RGB LED. They only affect points.
 			</p>
 			<p>
 				Each USB, QSPI and microSD net earns its share of ground under it, with full credit at 90%.
 				That share is cut by the longest extra path its return current takes around a gap in the
 				ground or to a stitching via where it changes layers: full credit up to{' '}
-				{RETURN_DETOUR_FULL_MM} mm, falling to zero at {RETURN_DETOUR_ZERO_MM} mm.
+				{RETURN_DETOUR_FULL_MM} mm, falling to zero at {RETURN_DETOUR_ZERO_MM} mm. Each bus earns
+				up to two points from the average of its net scores. A missing bus earns zero. The coverage
+				column shows the fraction of total track length over ground, not the score.
 			</p>
 			<p>
 				DRC runs with the board's minimum track width, clearance, drill, annular ring, edge
 				clearance and hole spacing raised to PCBWay's where the agent set them lower. DRC points
 				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any violation
-				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points but does not by
-				itself zero the board's score. Battery drain earns full points up to{' '}
+				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points. If touching copper
+				joins distinct nets, the confirmed short makes the board score 0. Battery drain earns full points up to{' '}
 				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
 			</p>
 			<p>
@@ -170,7 +172,9 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<p>
 				The decoupling distance, DRC floor and fatal checks were run on Raspberry Pi's RP2350A and
 				RP2350B Minimal boards and Olimex's RP2350-PICO2-BB48, with one defect injected at a time.
-				The <a href={`${GITHUB}/tree/main/bench/calibration`}>calibration</a> has the results.
+				The <a href={`${GITHUB}/tree/main/bench/calibration`}>calibration</a> detected all 33 defects,
+				including three shorts. All three correctly wired controls passed. These boards don't cover
+				the full ten-check wiring test.
 			</p>
 			<p>
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.

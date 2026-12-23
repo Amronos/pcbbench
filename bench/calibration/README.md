@@ -21,7 +21,7 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 
 ## Method
 
-- Only checks a minimal board can be held to are scored: DRC, decoupling, thermal vias, USB ESD and series resistors, direct routes, bus return paths, silkscreen, edge connectors, and the crystal, button, diode and unconnected fatal checks. The charger, Wi-Fi, battery, circuit wiring, order-file and render-review checks are left out.
+- Only checks a minimal board can be held to are scored: DRC, decoupling, thermal vias, USB ESD and series resistors, direct routes, bus return paths, silkscreen, edge connectors, and the crystal, button, diode, short and unconnected fatal checks. The charger, Wi-Fi, battery, circuit wiring, order-file and render-review checks are left out.
 - [`evaluate.ts`](evaluate.ts) runs `checkDecoupling`, `checkUsb`, `checkLayout`, `checkGates`, `audit` and `rubric` unchanged on each board as published. [`drc.ts`](drc.ts) runs DRC with the PCBWay floor from `bench/drc.ts`, as `inspect.ts` does.
 - Each defect names the check it should lower or fail, and is either detected or missed. It is masked when the board already scores 0 on that check. A fatal check counts as 0 only when it fails, so a defect that leaves it unverified is missed. A control either holds or raises a false alarm.
 
@@ -30,7 +30,7 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 | Defect                                                | RP2350A Minimal | RP2350B Minimal | Olimex BB48   |
 | ----------------------------------------------------- | --------------- | --------------- | ------------- |
 | QSPI clock segment narrowed to 0.08 mm (DRC)          | 1 → 0.9         | 1 → 0.9         | 1 → 0.9       |
-| GND track from QSPI clock to a ground pad (DRC)       | 1 → 0           | 1 → 0           | 1 → 0         |
+| GND track from QSPI clock to a ground pad (No shorts) | pass → fail     | pass → fail     | pass → fail   |
 | Only decoupling cap of a power pin moved 4 mm         | 1 → 0.929       | 1 → 0.938       | 0.938 → 0.875 |
 | Half the RP2350 exposed-pad vias removed              | 1 → 0.444       | 1 → 0.444       | 0.556 → 0.222 |
 | Ground pours removed from every layer but the USB one | 0.615 → 0       | 0.488 → 0.004   | 0.3 → 0.118   |
@@ -42,7 +42,7 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 | VBUS TVS reversed                                     | pass → fail     | pass → fail     | pass → fail   |
 | VBUS TVS fitted correctly (control)                   | held            | held            | held          |
 
-Result: all 33 defects are detected and all 3 controls hold. Every published board passes all four fatal checks it can be held to.
+Result: all 33 defects are detected and all 3 controls hold. Every published board passes all five fatal checks it can be held to. The short injections must trip the fatal check, not just lose DRC points. `drc.defects[].shorts` lists the connected nets.
 
 ## Evaluator fixes
 
@@ -56,22 +56,22 @@ The first calibration run found five naming bugs that made these known-good boar
 | `checkButtons` accepted only `SW`, `S`, `K`, `BTN` refs | Olimex's BOOT1 and RST1 were not seen                                                                     | Also accept `BOOT`, `RST` and `RESET`                                               |
 | `CRYSTAL_LOAD_PF` had one crystal                       | Olimex's ABM8-12.000MHZ-D2Y-T was unknown                                                                 | Add it at 18 pF, from Abracon's listing. Its 27 pF caps fall inside 22.5–37.5 pF    |
 
-Rerunning `bench/check.ts`'s RP2350 measurements on both archived runs gives the same results as their `metrics.json`.
+The audit uses the archived bus net lists but recomputes return paths from each board. The old aggregate grounding lengths in `metrics.json` are no longer used or emitted.
 
 ## Threshold changes
 
-| Threshold             | Evidence                                                                                                           | Change                                                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DECOUPLING_MAX_MM`   | 3.2 mm sat just above the RP2350A Minimal's worst pin at 3.19 mm. The RP2350B Minimal has IOVDD pad 76 at 3.63 mm. | Raised to 3.7 mm so both official boards pass. Archived runs keep their counts: backplane 14/14, sprocket 9/14 with its failing pins at 4.5–7.1 mm |
-| 90% grounded bus      | The RP2350B Minimal's QSPI is 60% grounded on 2 layers. Olimex's USB is 14%, with B.Cu USB over a +3.3V plane.     | Already graded as `min(1, grounded / 0.9)` per net by the return-path check, which also cuts each net's share by its longest return detour         |
-| 9 RP2350 thermal vias | Olimex ships 5 and gets 0.556.                                                                                     | No change: the share is already proportional, and one board isn't enough evidence for a lower count                                                |
-| 0.8 mm silkscreen     | Olimex sizes 12 of 75 texts at 30 mil, which is 0.762 mm, and gets 0.84.                                           | No change: 0.8 mm is PCBWay's stated minimum, and the deduction is proportional                                                                    |
+| Threshold             | Evidence                                                                                                                    | Change                                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DECOUPLING_MAX_MM`   | 3.2 mm sat just above the RP2350A Minimal's worst pin at 3.19 mm. The RP2350B Minimal has IOVDD pad 76 at 3.63 mm.          | Raised to 3.7 mm so both official boards pass. Archived runs keep their counts: backplane 14/14, sprocket 9/14 with its failing pins at 4.5–7.1 mm |
+| 90% grounded net      | The RP2350B Minimal's QSPI coverage is 60.8% on 2 layers. Olimex's USB coverage is 11.6%, with B.Cu USB over a +3.3V plane. | No change. Each net earns `min(1, coverage / 0.9)` times a detour factor that falls linearly from 1 at 10.16 mm to 0 at 20.32 mm.                  |
+| 9 RP2350 thermal vias | Olimex ships 5 and gets 0.556.                                                                                              | No change: the share is already proportional, and one board isn't enough evidence for a lower count                                                |
+| 0.8 mm silkscreen     | Olimex sizes 12 of 75 texts at 30 mil, which is 0.762 mm, and gets 0.84.                                                    | No change: 0.8 mm is PCBWay's stated minimum, and the deduction is proportional                                                                    |
 
 ## Limits
 
 - The object-level defects edit the parsed board, so they test measurement and scoring, not KiCad's file parsing. DRC defects edit the file and go through KiCad.
 - KiCad reassigns a track's net from the pads it touches when it loads a board. A short therefore has to join two pads, which is why the DRC short adds a track instead of renaming a net.
 - The reversed TVS is a synthetic part, because none of the references has VBUS protection.
-- A minimal board has no microSD, so its return-path score tops out at 0.667. The per-bus grounded shares in `results.json` show the measurement itself.
+- Neither Raspberry Pi Minimal board has microSD, so its return-path score tops out at 0.667. In `measured.returnPaths`, coverage is the fraction of bus length over ground. Share is the mean of individual net scores. Each bus contributes equally.
 - The circuit wiring check isn't calibrated here. The minimal boards have no USB-C, charger, PSRAM, Qwiic or RGB LED.
 - Olimex's microSD socket sits 2.9 mm inboard. The files don't show whether that is intended.
