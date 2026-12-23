@@ -1,4 +1,5 @@
 ---
+import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import { usd } from '../data/format';
 import type { Run } from '../data/runs';
 
@@ -40,7 +41,7 @@ const checks = [
 					<tr>
 						<th scope="col"></th>
 						<th scope="col" class="n">1 board</th>
-						<th scope="col" class="n">5 boards</th>
+						<th scope="col" class="n">{BATCH_BOARDS} boards</th>
 					</tr>
 				</thead>
 				<tbody>

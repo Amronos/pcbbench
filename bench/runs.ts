@@ -44,7 +44,7 @@ export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
 };
 
 // USD per million tokens, from the Anthropic and OpenAI API pricing pages in December 2026.
-export type Rates = { input: number; cacheRead: number; cacheWrite: number; output: number };
+type Rates = { input: number; cacheRead: number; cacheWrite: number; output: number };
 
 export type ListPrices = Rates & {
 	cacheWrite1h?: number;

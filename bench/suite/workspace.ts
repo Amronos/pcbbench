@@ -38,14 +38,8 @@ export const prepare = Effect.fn('prepare')(function* (
 	if (yield* fs.exists(directory))
 		return yield* new SuiteError({ message: `Destination already exists: ${directory}` });
 
-	const template = yield* Schema.decodeUnknownEffect(Schema.NonEmptyString)(
-		yield* fs.readFileString(join(root, task.prompt))
-	);
-
+	const template = yield* fs.readFileString(join(root, task.prompt));
 	const prompt = fillPrompt(template, options.model, options.effort);
-
-	if (prompt.includes('{{'))
-		return yield* new SuiteError({ message: `Unresolved placeholder in ${task.id} prompt` });
 
 	yield* fs.makeDirectory(directory);
 

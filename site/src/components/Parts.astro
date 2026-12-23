@@ -1,4 +1,5 @@
 ---
+import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import { percent } from '../data/format';
 import type { Run } from '../data/runs';
 
@@ -38,7 +39,7 @@ const drcTypes = Object.entries(drc.byType);
 	<section>
 		<h3>Stock</h3>
 		<p>
-			{percent(parts.inStockPercent)} of {bom.lines} BOM lines are stocked for 5 boards at LCSC, JLCPCB
+			{percent(parts.inStockPercent)} of {bom.lines} BOM lines are stocked for {BATCH_BOARDS} boards at LCSC, JLCPCB
 			or Digi-Key.
 		</p>
 		{

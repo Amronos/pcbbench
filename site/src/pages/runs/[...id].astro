@@ -1,4 +1,5 @@
 ---
+import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import BoardViewer from '../../components/BoardViewer.astro';
 import CircuitChecks from '../../components/CircuitChecks.astro';
 import Gates from '../../components/Gates.astro';
@@ -39,7 +40,7 @@ const facts = [
 	{ label: 'Time', value: hours(metrics.minutes) },
 	{ label: 'Tokens, incl. cache reads', value: tokens(run.totalTokens) },
 	{ label: '1 board', value: usd(oneBoard.totalUsd) },
-	{ label: '5 boards, per board', value: usd(fiveBoards.perBoardUsd) },
+	{ label: `${BATCH_BOARDS} boards, per board`, value: usd(fiveBoards.perBoardUsd) },
 	{ label: 'Board size', value: `${metrics.boardSizeMm.width} × ${metrics.boardSizeMm.height} mm` }
 ];
 ---
