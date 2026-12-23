@@ -182,7 +182,7 @@ table {
 	white-space: nowrap;
 }
 
-/* Rendered Markdown from agents and judges. */
+/* Rendered Markdown from agents. */
 .prose {
 	max-width: var(--measure);
 	overflow-wrap: break-word;

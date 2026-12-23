@@ -56,6 +56,8 @@ type Copper = {
 
 type Bus = { mm: number; groundedMm: number };
 
+type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
+
 export type Evidence = {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { pass: boolean }>;
@@ -74,7 +76,7 @@ export type Evidence = {
 		antennaKeepout: { keepouts: ReadonlyArray<{ copperInside: Copper }> };
 	};
 	layout: {
-		thermal: { pads: ReadonlyArray<{ share: number }> };
+		thermal: { pads: ReadonlyArray<ThermalPad> };
 		grounding: Record<(typeof GROUNDED_BUSES)[number][0], Bus>;
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
@@ -107,6 +109,9 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 
 	const seriesResistors = [usb.dPlusNets, usb.dMinusNets].filter((nets) => nets.length > 1).length;
 
+	const { pads } = layout.thermal;
+	const shortPads = pads.filter((pad) => pad.share < 1);
+
 	const fatal = [
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
@@ -129,18 +134,17 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		{
 			label: 'Exposed pads with enough vias to a plane',
 			points: 9,
-			...counted(
-				layout.thermal.pads.filter((pad) => pad.share >= 1).length,
-				layout.thermal.pads.length,
-				'pads'
-			)
+			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
+			detail: shortPads.length
+				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
+				: `${pads.length} of ${pads.length} pads`
 		},
 		{
 			label: 'USB ESD protection',
 			points: 8,
 			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
 		},
-		{ ...directRoutes('USB, QSPI, microSD and crystal', audit.routes), points: 8 },
+		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 8 },
 		{
 			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
 			points: 6,

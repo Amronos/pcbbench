@@ -24,7 +24,7 @@ const clean: Evidence = {
 		}
 	},
 	layout: {
-		thermal: { pads: [{ share: 1 }] },
+		thermal: { pads: [{ ref: 'U1', vias: 9, minVias: 9, share: 1 }] },
 		grounding: { usb: bus, qspi: bus, microSd: bus },
 		silkscreen: { texts: 20, textsBelowMin: 0, minTextHeightMm: 0.8 }
 	},
@@ -78,6 +78,19 @@ test('power points reach zero at the threshold', () => {
 	};
 
 	expect(atRise(RISE_ZERO_C).score).toBe(91);
+});
+
+test('exposed pads earn points for each via they have', () => {
+	const thermal = {
+		pads: [
+			{ ref: 'U1', vias: 9, minVias: 9, share: 1 },
+			{ ref: 'U2', vias: 4, minVias: 8, share: 0.5 }
+		]
+	};
+
+	expect(
+		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed).score
+	).toBe(100 - 9 / 4);
 });
 
 test('DRC points fall with the error count, and a short loses them all', () => {

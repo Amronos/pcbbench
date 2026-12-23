@@ -25,15 +25,6 @@ nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work --model NA
 
 `prepare` writes the brief to a new directory outside the repository. Replace `NAME` with the model under test. Every brief uses the same subagent rule, with `--effort` defaulting to `medium`.
 
-Run `nix develop -c bun bench/suite/cli.ts check TASK DIRECTORY` on the returned workspace. For RP2350, use a saved run directory containing `metrics.json` instead.
-
-| Exit | Meaning                                         |
-| ---- | ----------------------------------------------- |
-| 0    | Passed the automated checks for this task       |
-| 1    | Failed a design check                           |
-| 2    | Tool or input error                             |
-| 3    | Unverified, including outstanding manual checks |
-
 Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs. The RP2350 score is separate from the pre-order checks and does not apply across tasks.
 
 Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing. The [harnesses](bench/harnesses/) start agent runs. You don't need them for offline evaluation.

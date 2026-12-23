@@ -3,7 +3,7 @@ import type { Board } from '../../board.ts';
 import { isGround } from '../../netlist.ts';
 import { CHARGER_PINS } from './pins.ts';
 
-// The judge prompt takes the charger output and battery path at 1.5 A.
+// Power-path chargers such as the BQ24074 let up to 1.5 A in from USB.
 export const POWER_PATH_AMPS = 1.5;
 
 // Card detect is a static signal, so its route length doesn't matter.
@@ -16,7 +16,7 @@ type Refs = { refs: readonly string[] };
 type AuditMetrics = {
 	features: Record<string, Refs>;
 	gates: Record<string, Refs>;
-	layout: { grounding: Record<'usb' | 'qspi' | 'microSd', { nets: readonly string[] }> };
+	layout: { grounding: Record<'usb' | 'qspi', { nets: readonly string[] }> };
 };
 
 export function auditContext({ features, gates, layout }: AuditMetrics) {
@@ -33,7 +33,8 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 			(ref) => ref !== undefined
 		),
 		crystalRefs: gates.crystal?.refs ?? [],
-		busNets: [layout.grounding.usb.nets, layout.grounding.qspi.nets, layout.grounding.microSd.nets]
+		// microSD runs at 50 MHz at most, so detours on it barely matter.
+		busNets: [layout.grounding.usb.nets, layout.grounding.qspi.nets]
 	};
 }
 

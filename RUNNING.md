@@ -10,7 +10,7 @@ Results are on [the website](https://pcb-bench.vercel.app). Agents run on a Clau
    bun collect.ts <run-id> [user@host]
    ```
 
-4. Save the PCBWay quote as `runs/<run-id>/pcbway-quote.json`, then price and check the board. `inspect.ts` needs the `kicad-cli` of the run's KiCad version. `check.ts` needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET`.
+4. Save the PCBWay quote as `runs/<run-id>/pcbway-quote.json`, then price and check the board. `inspect.ts` needs the `kicad-cli` of the run's KiCad version. It runs DRC with the board's minimums raised to PCBWay's and writes the renders and layer images. `check.ts` needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET`.
 
    ```shell
    bun price.ts <run-id>
@@ -19,4 +19,3 @@ Results are on [the website](https://pcb-bench.vercel.app). Agents run on a Clau
    ```
 
 5. Check every connector in the renders and add the run to [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts).
-6. Run the [design review](bench/judge/README.md).

@@ -3,7 +3,7 @@ import { Console, Effect, Option, Schema } from 'effect';
 import { Argument, Command, Flag } from 'effect/cli';
 import { ReasoningEffort } from '../runs.ts';
 import { tasks } from './catalog.ts';
-import { check, findTask, prepare } from './workspace.ts';
+import { findTask, prepare } from './workspace.ts';
 
 const json = <A>(value: A) => Console.log(JSON.stringify(value, null, 2));
 const id = Argument.String('id');
@@ -38,22 +38,8 @@ const stage = Command.make(
 	(options) => prepare(options).pipe(Effect.flatMap(json))
 ).pipe(Command.withDescription('Stage prompt.md in a new directory outside the repository'));
 
-const verify = Command.make(
-	'check',
-	workspace,
-	Effect.fn(function* (options) {
-		const result = yield* check(options);
-		yield* json({ id: options.id, ...result });
-		process.exitCode = { passed: 0, failed: 1, unverified: 3 }[result.status];
-	})
-).pipe(
-	Command.withDescription(
-		'Check a workspace or saved RP2350 run. Exit 0 passed, 1 failed, 2 tool/input error, 3 unverified.'
-	)
-);
-
 Command.make('suite').pipe(
-	Command.withSubcommands([list, show, stage, verify]),
+	Command.withSubcommands([list, show, stage]),
 	Command.run({ version: '0.0.0' }),
 	Effect.catch((error) => {
 		process.exitCode = 2;

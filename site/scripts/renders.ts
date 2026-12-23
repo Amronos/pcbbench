@@ -28,7 +28,7 @@ export type LayerInfo = RenderInfo & { name: string; file: string };
 
 export type RunRenders = Record<View, RenderInfo> & { layers: ReadonlyArray<LayerInfo> };
 
-// The judge's layer images are KiCad SVG plots on white. The Edge.Cuts outline plots as a slightly
+// Layer images are KiCad SVG plots on white. The Edge.Cuts outline plots as a slightly
 // green gray (208,210,205), and thin outlines blend with the white, so only the tint is checked.
 const OUTLINE_MAX_TINT = 10;
 const PLOT_WHITE_MIN = 250;
@@ -142,7 +142,7 @@ async function cutOut(source: URL, target: URL, measureBoard: boolean): Promise<
 
 // Names come from KiCad's plot file names, like board-In1_Cu.png or board-f_silkscreen.png.
 function parseLayer(file: string) {
-	const match = file.match(/^board-(F|B|In(\d+))_([a-z]+)\.png$/i);
+	const match = file.match(/^(F|B|In(\d+))_([a-z]+)\.png$/i);
 	const kind = LAYER_KINDS.find((known) => known.toLowerCase() === match?.[3].toLowerCase());
 
 	if (!match || !kind) throw new Error(`Unknown layer image ${file}`);

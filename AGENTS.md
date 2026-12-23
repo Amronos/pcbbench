@@ -15,4 +15,4 @@
 ## Benchmark data
 
 - `runs/<task>/<harness>--<model>/output` is what each agent delivered. Never edit it.
-- `bench/tasks/<task>/prompt.md`, `bench/tasks/<task>/judge-prompt.md`, and the harness `smoke.md` files are sent to models verbatim. Change them only on purpose, since that changes the benchmark.
+- `bench/tasks/<task>/prompt.md` and the harness `smoke.md` files are sent to models verbatim. Change them only on purpose, since that changes the benchmark.

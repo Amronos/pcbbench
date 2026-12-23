@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { Effect, FileSystem } from 'effect';
 import { fillPrompt } from '../runs.ts';
 import { tasks } from './catalog.ts';
-import { check, prepare } from './workspace.ts';
+import { prepare } from './workspace.ts';
 
 test('task briefs share the RP2350 closing instructions and render the default effort', async () => {
 	const program = Effect.gen(function* () {
@@ -31,7 +31,7 @@ test('task briefs share the RP2350 closing instructions and render the default e
 	await Effect.runPromise(program.pipe(Effect.provide(BunServices.layer)));
 });
 
-test('prepare renders the RP2350 brief once and leaves a fresh workspace unverified', async () => {
+test('prepare renders the RP2350 brief once', async () => {
 	const program = Effect.gen(function* () {
 		const fs = yield* FileSystem.FileSystem;
 		const root = yield* fs.makeTempDirectoryScoped();
@@ -42,7 +42,6 @@ test('prepare renders the RP2350 brief once and leaves a fresh workspace unverif
 		expect(yield* fs.readFileString(prompt)).toContain(
 			'`model` to example and `reasoning` to high'
 		);
-		expect((yield* check(options)).status).toBe('unverified');
 	});
 
 	await Effect.runPromise(program.pipe(Effect.scoped, Effect.provide(BunServices.layer)));

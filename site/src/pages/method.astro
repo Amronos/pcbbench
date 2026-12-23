@@ -127,13 +127,15 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				vias, pours and wider traces. Connected pieces of a trace are measured together.
 			</p>
 			<p>
-				Each USB, QSPI, microSD and crystal net may be up to {DETOUR_FACTOR} times the shortest tree
+				Each USB, QSPI and crystal net may be up to {DETOUR_FACTOR} times the shortest tree
 				joining its pads plus {DETOUR_ALLOWANCE_MM} mm. The length beyond that, summed over the nets,
 				sets the route points: none extra earns full points, falling linearly to zero at{' '}
 				{DETOUR_ZERO_MM} mm.
 			</p>
 			<p>
-				DRC points fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any
+				DRC runs with the board's minimum track width, clearance, drill, annular ring, edge
+				clearance and hole spacing raised to PCBWay's where the agent set them lower. DRC points
+				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any
 				error of type <code>{DRC_DEFECTS.join(', ')}</code> loses them all, since the built board
 				would fail. Battery drain earns full points up to{' '}
 				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
@@ -141,7 +143,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<p>
 				Connectors count as at the edge within {EDGE_REACH_MM} mm. Board size earns full points at
 				the Feather RP2350's {FEATHER_MM.width} × {FEATHER_MM.height} mm area, falling to zero at{' '}
-				{ZERO_SIZE_FACTOR} times that area.
+				{ZERO_SIZE_FACTOR} times that area. Each exposed pad earns its share of the via count its
+				package needs, and the pads are averaged.
 			</p>
 			<p>
 				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
