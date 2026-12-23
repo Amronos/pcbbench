@@ -8,7 +8,7 @@ const first = run(...config);
 const repeat = run(...config, { attempt: 2 });
 const high = run(...config, { effort: 'high' });
 
-test('legacy and repeated attempts keep distinct ids across registry order and smoke suffixes', () => {
+test('original and repeated attempts keep distinct ids across registry order and smoke suffixes', () => {
 	expect(first.id).toBe('rp2350-devboard/sprocket--opus-5.5');
 	expect(repeat.id).toBe(`${first.id}--medium--2`);
 	expect(high.id).toBe(`${first.id}--high--1`);

@@ -42,16 +42,15 @@ export function audit(board: Board, context: AuditContext) {
 	const charger = byRef.get(context.chargerRef ?? '');
 	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];
 
-	const chargerPath = (path: string, pin: string | undefined, ref: string | undefined) => {
-		const from = charger?.pads.filter((pad) => pad.number === pin) ?? [];
-
-		return {
-			path,
-			net: from[0]?.net ?? '',
-			to: ref,
-			hottest: powerPath(board, POWER_PATH_AMPS, from, byRef.get(ref ?? ''))
-		};
-	};
+	const chargerPath = (path: string, pin: string | undefined, ref: string | undefined) => ({
+		path,
+		hottest: powerPath(
+			board,
+			POWER_PATH_AMPS,
+			charger?.pads.filter((pad) => pad.number === pin) ?? [],
+			byRef.get(ref ?? '')
+		)
+	});
 
 	const crystalNets = context.crystalRefs.flatMap((ref) =>
 		(byRef.get(ref)?.pads ?? []).map((pad) => pad.net)

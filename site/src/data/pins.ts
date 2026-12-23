@@ -1,5 +1,5 @@
 import { parseFootprints, type Point } from '@pcbbench/bench/board';
-import { distance } from '@pcbbench/bench/geometry';
+import { distance, round } from '@pcbbench/bench/geometry';
 import { isGround, isTwoTerminal, terminals } from '@pcbbench/bench/netlist';
 import { rp2350Pin } from '@pcbbench/bench/rp2350/pins';
 import { readText, type Run } from './runs';
@@ -44,7 +44,7 @@ export async function pinMap(run: Run) {
 		if (
 			!supply ||
 			!ends.some((end) => isGround(end.net)) ||
-			Math.round(distance(nearest, pad) * 100) / 100 !== pin.mm
+			round(distance(nearest, pad)) !== pin.mm
 		)
 			return null;
 

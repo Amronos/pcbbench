@@ -249,7 +249,6 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		machine: MACHINES[run.machine],
 		effort: run.effort,
 		attempt: run.attempt,
-		setup: run,
 		boardPath,
 		versions: info.versions,
 		files: {

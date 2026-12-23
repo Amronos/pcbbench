@@ -39,20 +39,20 @@ export function qualify({ features, gates, erc, drc, needsFixes }: Evidence) {
 	const { fabNotes, board, assembly, bomLines } = needsFixes;
 
 	const checks = {
-		gates: failed ? 'fail' : incomplete ? 'unknown' : 'pass',
-		rules: erc.errors || drc.errors || drc.unconnectedItems ? 'fail' : 'pass',
+		gates: failed ? 'failed' : incomplete ? 'unverified' : 'passed',
+		rules: erc.errors || drc.errors || drc.unconnectedItems ? 'failed' : 'passed',
 		order: [fabNotes, board, assembly, bomLines.needingFixes].some((list) => list.length)
-			? 'fail'
-			: 'pass'
+			? 'failed'
+			: 'passed'
 	} as const;
 
 	const results = Object.values(checks);
 
-	const status = results.includes('fail')
-		? 'blocked'
-		: results.includes('unknown')
-			? 'unknown'
-			: 'pass';
+	const status = results.includes('failed')
+		? 'failed'
+		: results.includes('unverified')
+			? 'unverified'
+			: 'passed';
 
 	return { status, checks } as const;
 }

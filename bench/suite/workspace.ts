@@ -73,8 +73,6 @@ const Metrics = Schema.fromJsonString(
 	})
 );
 
-const qualificationStatus = { blocked: 'failed', unknown: 'unverified', pass: 'passed' } as const;
-
 const qualification = Effect.fn('qualification')(function* (directory: string) {
 	const fs = yield* FileSystem.FileSystem;
 	const path = join(directory, 'metrics.json');
@@ -86,9 +84,8 @@ const qualification = Effect.fn('qualification')(function* (directory: string) {
 		} as const;
 
 	const metrics = yield* Schema.decodeUnknownEffect(Metrics)(yield* fs.readFileString(path));
-	const { status, checks } = qualify(metrics);
 
-	return { status: qualificationStatus[status], checks } as const;
+	return qualify(metrics);
 });
 
 export const check = Effect.fn('check')(function* (options: Workspace) {

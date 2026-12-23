@@ -37,13 +37,13 @@ const clean: Evidence = {
 	missing3dModels: { count: 0 }
 };
 
-const route = { net: 'D', routedMm: 10, directMm: 9, vias: 0, allowedMm: 18.5 };
+const route = { net: 'D', routedMm: 10, directMm: 9, allowedMm: 18.5 };
 
 const cleanAudit: Audit = {
 	parts: 40,
 	powerPaths: [
-		{ path: 'battery', net: 'VBAT', to: 'J4', hottest: { riseC: 0, track: undefined } },
-		{ path: 'charger output', net: 'VSYS', to: 'U3', hottest: { riseC: 0, track: undefined } }
+		{ path: 'battery', hottest: { riseC: 0, track: undefined } },
+		{ path: 'charger output', hottest: { riseC: 0, track: undefined } }
 	],
 	routes: [route],
 	connectors: [{ ref: 'J1', edgeMm: 0 }],

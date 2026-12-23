@@ -11,18 +11,18 @@ const clean = {
 	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { needingFixes: [] } }
 };
 
-test('an incomplete circuit check is unknown unless another check blocks the board', () => {
+test('an incomplete circuit check is unverified unless another check fails', () => {
 	const partial = { ...clean, gates: {} };
-	expect(qualify(partial).status).toBe('unknown');
-	expect(qualify({ ...partial, erc: { errors: 1 } }).status).toBe('blocked');
-	expect(qualify({ ...clean, features: {} }).status).toBe('unknown');
-	expect(qualify(clean).status).toBe('pass');
+	expect(qualify(partial).status).toBe('unverified');
+	expect(qualify({ ...partial, erc: { errors: 1 } }).status).toBe('failed');
+	expect(qualify({ ...clean, features: {} }).status).toBe('unverified');
+	expect(qualify(clean).status).toBe('passed');
 });
 
-test('an open or assembly substitution blocks an otherwise clean board', () => {
+test('an open or assembly substitution fails an otherwise clean board', () => {
 	const drc = { errors: 0, unconnectedItems: 1 };
 	const needsFixes = { ...clean.needsFixes, assembly: ['U4 discontinued'] };
 
-	expect(qualify({ ...clean, drc }).status).toBe('blocked');
-	expect(qualify({ ...clean, needsFixes }).status).toBe('blocked');
+	expect(qualify({ ...clean, drc }).status).toBe('failed');
+	expect(qualify({ ...clean, needsFixes }).status).toBe('failed');
 });

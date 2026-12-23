@@ -2,7 +2,7 @@
 import { points } from '../data/format';
 import { submissions } from '../data/qualification';
 
-const passed = submissions.filter(({ status }) => status === 'pass').length;
+const passed = submissions.filter(({ status }) => status === 'passed').length;
 
 const columns = [
 	['gates', 'Circuit gates'],
@@ -10,7 +10,7 @@ const columns = [
 	['order', 'Ordering']
 ] as const;
 
-const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
+const labels = { failed: 'Fail', passed: 'Pass', unverified: 'Unverified' };
 ---
 
 <section class="page section" id="qualification">
@@ -49,7 +49,7 @@ const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
 	</div>
 	<p class="lede">
 		A board must include every requested feature and pass all circuit checks. ERC and DRC must
-		show no errors or unconnected items. Any ordering fix or unknown result prevents a pass. An
+		show no errors or unconnected items. Any ordering fix or unverified result prevents a pass. An
 		engineer still needs to review the board and test a prototype under load.
 	</p>
 </section>
@@ -67,12 +67,12 @@ const labels = { fail: 'Fail', pass: 'Pass', unknown: 'Unknown' };
 		color: var(--dim);
 	}
 
-	.fail {
+	.failed {
 		color: var(--fail);
 		font-weight: bold;
 	}
 
-	.unknown {
+	.unverified {
 		color: var(--warn);
 	}
 </style>

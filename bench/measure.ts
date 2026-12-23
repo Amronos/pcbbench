@@ -92,7 +92,7 @@ export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: stri
 
 export type CheckedRun = Effect.Success<ReturnType<typeof readCheckedRun>>;
 
-export function checkBom({ bom, parts, byReference, fixedBomLines }: CheckedRun) {
+function checkBom({ bom, parts, byReference, fixedBomLines }: CheckedRun) {
 	const bomRefs = new Set(bom.lines.flatMap((line) => splitRefs(line.refs)));
 
 	return {
@@ -220,7 +220,7 @@ function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
 	return best.deviations;
 }
 
-export const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
+const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
 	const { parts, byReference } = run;
 	const placed = yield* readPlacement(run);
 	const placedRefs = placed.map((entry) => entry.ref);
@@ -348,7 +348,7 @@ type Checks = {
 	parts: Effect.Success<ReturnType<typeof checkParts>>;
 };
 
-export function needsFixes(
+function needsFixes(
 	{ bom, fittedLines, fixes, fixedBomLines, drc, fab }: CheckedRun,
 	{ bom: bomCheck, placement, parts: partsCheck }: Checks
 ) {

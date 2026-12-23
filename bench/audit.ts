@@ -84,7 +84,6 @@ function spanningTreeMm(points: ReadonlyArray<Point>) {
 export function routes({ footprints, copper }: Board, nets: ReadonlyArray<string>) {
 	const padsByNet = Map.groupBy(footprints.flatMap(terminals), (pad) => pad.net);
 	const tracksByNet = Map.groupBy(copper.tracks, (track) => track.net);
-	const viasByNet = Map.groupBy(copper.vias, (via) => via.net);
 
 	return [...new Set(nets)].flatMap((net) => {
 		const pads = padsByNet.get(net) ?? [];
@@ -99,7 +98,6 @@ export function routes({ footprints, copper }: Board, nets: ReadonlyArray<string
 				net,
 				routedMm,
 				directMm,
-				vias: viasByNet.get(net)?.length ?? 0,
 				allowedMm: DETOUR_FACTOR * directMm + DETOUR_ALLOWANCE_MM
 			}
 		];

@@ -5,7 +5,7 @@ export const METRICS = [
 	{
 		key: 'costUsd',
 		label: 'AI cost',
-		title: "The run's API cost at market prices, including subagents",
+		title: "The run's token usage at API list prices, including subagents",
 		format: usd
 	},
 	{

@@ -63,8 +63,7 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<ol class="steps">
 				<li>
 					The agent gets the task prompt with its model and reasoning effort filled in, a clean
-					machine with KiCad, and up to {WALL_CLOCK_LIMIT_HOURS} hours. AI cost is the run's token
-					usage at API list prices.
+					machine with KiCad, and up to {WALL_CLOCK_LIMIT_HOURS} hours.
 				</li>
 				<li>The run's work folder, logs, tokens and AI cost are collected.</li>
 				<li>
@@ -206,7 +205,9 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 		<section class="section">
 			<h2>Not in the score</h2>
 			<ul class="facts">
-				<li><strong>AI cost.</strong> The run's API cost at market prices, including subagents.</li>
+				<li>
+					<strong>AI cost.</strong> The run's token usage at API list prices, including subagents.
+				</li>
 				<li><strong>Time.</strong> How long the agent was working.</li>
 				<li>
 					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,

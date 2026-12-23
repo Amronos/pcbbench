@@ -19,7 +19,7 @@ import Base from '../layouts/Base.astro';
 		<Leaderboard client:load data={leaderboard} />
 		<aside>
 			<p>
-				{submissions.every(({ status }) => status === 'blocked') && 'Every board needs review before ordering. '}
+				{submissions.every(({ status }) => status === 'failed') && 'Every board needs review before ordering. '}
 				No hardware has been tested.
 			</p>
 			<a href="/tasks/rp2350-devboard#qualification">Pre-order checks</a>
