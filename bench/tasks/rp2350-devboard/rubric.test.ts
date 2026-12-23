@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
 import { DRC_ZERO_ERRORS } from '../../checks.ts';
 import type { Audit } from './audit.ts';
+import type { Finding } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
@@ -40,6 +41,8 @@ const clean: Evidence = {
 
 const route = { net: 'D', routedMm: 10, directMm: 9, allowedMm: 18.5 };
 
+const ok: Finding = { status: 'pass', detail: '' };
+
 const cleanAudit: Audit = {
 	parts: 40,
 	powerPaths: [
@@ -48,7 +51,19 @@ const cleanAudit: Audit = {
 	],
 	routes: [route],
 	connectors: [{ ref: 'J1', edgeMm: 0 }],
-	reversedDiodes: []
+	reversedDiodes: [],
+	circuit: {
+		usbPower: ok,
+		usbCc: ok,
+		usbData: ok,
+		supplies: ok,
+		coreRegulator: ok,
+		flash: ok,
+		psram: ok,
+		charger: ok,
+		qwiic: ok,
+		rgbLed: ok
+	}
 };
 
 const reviewed = { blocked: [] };

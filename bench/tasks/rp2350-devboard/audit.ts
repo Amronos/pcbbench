@@ -1,6 +1,7 @@
 import { edgeDistances, powerPath, reversedDiodes, routes } from '../../audit.ts';
 import type { Board } from '../../board.ts';
 import { isGround } from '../../netlist.ts';
+import { checkCircuit } from './circuit.ts';
 import { CHARGER_PINS } from './pins.ts';
 
 // Power-path chargers such as the BQ24074 let up to 1.5 A in from USB.
@@ -30,7 +31,16 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 			(ref) => ref !== undefined
 		),
 		crystalRefs: gates.crystal?.refs ?? [],
-		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets]
+		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets],
+		circuit: {
+			rp2350: features.rp2350?.refs[0],
+			usbC: usb,
+			charger,
+			flash: features.qspiFlash?.refs ?? [],
+			psram: features.psram?.refs ?? [],
+			qwiic: features.qwiic?.refs ?? [],
+			rgbLed: features.rgbLed?.refs ?? []
+		}
 	};
 }
 
@@ -63,7 +73,8 @@ export function audit(board: Board, context: AuditContext) {
 		],
 		routes: routes(board, routeNets),
 		connectors: edgeDistances(board, context.edgeRefs),
-		reversedDiodes: reversedDiodes(board)
+		reversedDiodes: reversedDiodes(board),
+		circuit: checkCircuit(board, context.circuit)
 	};
 }
 

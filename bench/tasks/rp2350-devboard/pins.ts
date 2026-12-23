@@ -1,8 +1,26 @@
 import type { Pad } from '../../board.ts';
 
+type ChargerPins = Record<
+	'input' | 'system' | 'battery' | 'ts' | 'ce' | 'en1' | 'en2' | 'ilim' | 'iset',
+	string
+>;
+
 // Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
-export const CHARGER_PINS: [RegExp, { input: string; system: string; battery: string }][] = [
-	[/^BQ2407[2-59]RGT/i, { input: '13', system: '10', battery: '2' }]
+export const CHARGER_PINS: [RegExp, ChargerPins][] = [
+	[
+		/^BQ2407[2-59]RGT/i,
+		{
+			input: '13',
+			system: '10',
+			battery: '2',
+			ts: '1',
+			ce: '4',
+			en2: '5',
+			en1: '6',
+			ilim: '12',
+			iset: '16'
+		}
+	]
 ];
 
 // RP2350A (QFN-60) pins by pad number, from the RP2350 datasheet, for footprints whose pads don't name their pin functions.
@@ -26,7 +44,10 @@ const RP2350A_PINS = new Map(
 		44: 'ADC_AVDD',
 		45: 'IOVDD',
 		46: 'VREG_AVDD',
+		47: 'VREG_PGND',
+		48: 'VREG_LX',
 		49: 'VREG_VIN',
+		50: 'VREG_FB',
 		51: 'USB_DM',
 		52: 'USB_DP',
 		53: 'USB_OTP_VDD',

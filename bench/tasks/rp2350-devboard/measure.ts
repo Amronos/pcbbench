@@ -15,7 +15,15 @@ import {
 	trackLength
 } from '../../geometry.ts';
 import { CheckError, type CheckedRun } from '../../measure.ts';
-import { isGround, isResistor, isTwoTerminal, onNet, otherNet, terminals } from '../../netlist.ts';
+import {
+	isGround,
+	isResistor,
+	isTwoTerminal,
+	onNet,
+	otherNet,
+	readOhms,
+	terminals
+} from '../../netlist.ts';
 import { checkGates } from './gates.ts';
 import { checkLayout } from './layout.ts';
 import { rp2350Pin } from './pins.ts';
@@ -118,14 +126,12 @@ function checkDecoupling({ footprints }: CheckedRun, rp2350: Footprint) {
 }
 
 const parseOhms = Effect.fnUntraced(function* (value: string) {
-	const match = value.match(/^([\d.]+)\s*([RkKM]?)(\d*)/);
+	const ohms = readOhms(value);
 
-	if (!match) return yield* new CheckError({ message: `Can't read a resistance from "${value}"` });
-	const [, whole, unit = '', fraction] = match;
+	if (ohms === undefined)
+		return yield* new CheckError({ message: `Can't read a resistance from "${value}"` });
 
-	return (
-		Number(fraction ? `${whole}.${fraction}` : whole) * ({ k: 1e3, K: 1e3, M: 1e6 }[unit] ?? 1)
-	);
+	return ohms;
 });
 
 const checkBatteryDivider = Effect.fnUntraced(function* (

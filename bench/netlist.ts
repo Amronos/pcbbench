@@ -16,6 +16,24 @@ export const isResistor = (footprint: Footprint) => isTwoTerminal(footprint, 'R'
 export const otherNet = (footprint: Footprint, net: string) =>
 	terminals(footprint).find((pad) => pad.net !== net)?.net ?? '';
 
+export function readOhms(value: string) {
+	const [, whole, unit = '', fraction] = value.match(/^([\d.]+)\s*([RkKM]?)(\d*)/) ?? [];
+
+	return whole
+		? Number(fraction ? `${whole}.${fraction}` : whole) * ({ k: 1e3, K: 1e3, M: 1e6 }[unit] ?? 1)
+		: undefined;
+}
+
+// Ground, or a net decoupled to ground.
+export const isPower = (footprints: readonly Footprint[], net: string) =>
+	isGround(net) ||
+	footprints.some(
+		(footprint) =>
+			isTwoTerminal(footprint, 'C') &&
+			onNet(footprint, net) &&
+			footprint.pads.some((pad) => isGround(pad.net))
+	);
+
 // Pads that a supply passes straight through: both ends of a fuse, ferrite, inductor or diode, or a
 // transistor's non-gate pads.
 export function passThroughPads(footprint: Footprint) {
@@ -41,26 +59,17 @@ export function supplyNets(footprints: readonly Footprint[], start: Iterable<str
 
 // Signal nets plus the far side of any series resistor that leads on to another chip.
 export function signalNets(footprints: Footprint[], nets: string[]) {
-	const isPower = (net: string) =>
-		isGround(net) ||
-		footprints.some(
-			(footprint) =>
-				isTwoTerminal(footprint, 'C') &&
-				onNet(footprint, net) &&
-				footprint.pads.some((pad) => isGround(pad.net))
-		);
-
 	const onChip = (net: string) =>
 		footprints.some((footprint) => /^U\d/.test(footprint.ref) && onNet(footprint, net));
 
-	const own = nets.filter((net) => net && !isPower(net));
+	const own = nets.filter((net) => net && !isPower(footprints, net));
 
 	const beyond = own.flatMap((net) =>
 		footprints
 			.flatMap((footprint) =>
 				isResistor(footprint) && onNet(footprint, net) ? [otherNet(footprint, net)] : []
 			)
-			.filter((other) => onChip(other) && !isPower(other))
+			.filter((other) => onChip(other) && !isPower(footprints, other))
 	);
 
 	return [...new Set([...own, ...beyond])];
