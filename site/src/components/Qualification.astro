@@ -12,17 +12,17 @@ const columns = [
 ---
 
 <section class="page section" id="qualification">
-	<h2 id="checks-title">Pre-order checks</h2>
+	<h2 id="checks-title">Task success</h2>
 	<p>
-		{passed} of {submissions.length} boards passed every check. Select a result to see the evidence
-		or <a href="/rp2350.json" download>download the results as JSON</a>.
+		{passed} of {submissions.length} boards completed the task. Select a result to see the evidence or
+		<a href="/rp2350.json" download>download the results as JSON</a>.
 	</p>
 	<div class="results" role="region" tabindex="0" aria-labelledby="checks-title">
 		<table>
 			<thead>
 				<tr>
 					<th scope="col">Submission</th>
-					<th scope="col">Score / 100</th>
+					<th scope="col">Quality / 100</th>
 					{columns.map(([, label]) => <th scope="col">{label}</th>)}
 				</tr>
 			</thead>
@@ -46,9 +46,10 @@ const columns = [
 		</table>
 	</div>
 	<p class="lede">
-		A board must pass every fatal check, and ERC and DRC must show no errors or unconnected items.
-		Any ordering fix or unverified result prevents a pass. An engineer still needs to review the
-		board and test a prototype under load.
+		A board must pass every fatal check, including each required circuit, and ERC and DRC must show
+		no errors or unconnected items. Its Gerbers and placement file must match the board, and PCBWay
+		must be able to build it with no ordering fixes. Any unverified result prevents a pass. An
+		engineer still needs to review the board and test a prototype under load.
 	</p>
 </section>
 

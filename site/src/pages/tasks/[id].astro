@@ -22,13 +22,13 @@ const best = task.runs.find((run) => run.grade.score !== null);
 		<p class="lede">{task.summary}</p>
 		{best && (
 			<p class="leader">
-				Top score: <strong>{scoreText(best.grade.score)} of 100</strong> by{' '}
+				Top board: <strong>{scoreText(best.grade.score)} of 100</strong> by{' '}
 				<a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a>.
 			</p>
 		)}
 		<nav aria-label="Task sections">
 			{task.runs.length > 0 && <a href="#scores">Scores ({task.runs.length})</a>}
-			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
+			{isRp2350 && <a href="#qualification">Task success</a>}
 			<a href="#brief">Prompt</a>
 		</nav>
 		{!task.runs.length && <p class="crumb">No published submissions</p>}

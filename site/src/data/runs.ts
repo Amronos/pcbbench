@@ -10,7 +10,7 @@ import { STATUSES } from '@pcbbench/bench/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
-import { byScore, ranks } from '../components/leaderboard/score';
+import { byResult, ranks } from '../components/leaderboard/score';
 import renderInfo from '../generated/renders.json';
 import { HARNESSES, MACHINES, MODELS } from './catalog';
 import { renderMarkdown } from './markdown';
@@ -291,11 +291,22 @@ export const runs: Run[] = [
 	...Map.groupBy(await Promise.all(RUNS.map(loadRun)), (run) => run.task).values()
 ]
 	.flatMap((group) => {
-		const positions = ranks(group.map((run) => ({ runId: run.id, score: run.grade.score })));
+		const positions = ranks(
+			group.map(({ id, grade }) => ({
+				runId: id,
+				score: grade.score,
+				success: grade.success.status
+			}))
+		);
 
 		return group.map((run) => ({ ...run, rank: positions.get(run.id) }));
 	})
-	.toSorted((a, b) => byScore(a.grade, b.grade));
+	.toSorted((a, b) =>
+		byResult(
+			{ score: a.grade.score, success: a.grade.success.status },
+			{ score: b.grade.score, success: b.grade.success.status }
+		)
+	);
 
 export const tasks = await Promise.all(
 	catalog.map(async (task) => ({

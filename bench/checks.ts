@@ -3,7 +3,7 @@ import { round } from './geometry.ts';
 import type { Check, Fatal, Status } from './rubric.ts';
 
 // Checks shared by every task. Each task's rubric gives them their points.
-type Unscored = Omit<Check, 'points'>;
+type Unscored = Omit<Check, 'points' | 'category'>;
 
 // 1 up to `full`, falling linearly to 0 at `zero`.
 export const falloff = (value: number, full: number, zero: number) =>

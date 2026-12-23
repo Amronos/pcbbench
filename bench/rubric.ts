@@ -1,4 +1,5 @@
 export type Check = {
+	category: string;
 	label: string;
 	points: number;
 	// The share of the check's sub-checks that passed, from 0 to 1.

@@ -56,17 +56,9 @@
 			},
 			"published": {
 				"checks": {
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
-					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 1,
 						"detail": "14 of 14 pins"
-					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 1,
-						"detail": "1 of 1 pads"
 					},
 					"USB ESD protection": {
 						"share": 0,
@@ -80,17 +72,25 @@
 						"share": 0.615,
 						"detail": "USB 85%, QSPI 100%, microSD 0%"
 					},
-					"Silkscreen text at least 0.8 mm": {
+					"USB series resistors": {
 						"share": 1,
-						"detail": "83 of 83 texts"
+						"detail": "2 of 2 lines"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "1 of 1 pads"
 					},
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
 						"share": 1,
 						"detail": "1 of 1 at the edge"
 					},
-					"USB series resistors": {
+					"Silkscreen text at least 0.8 mm": {
 						"share": 1,
-						"detail": "2 of 2 lines"
+						"detail": "83 of 83 texts"
 					}
 				},
 				"fatal": {
@@ -294,17 +294,9 @@
 			},
 			"published": {
 				"checks": {
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
-					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 1,
 						"detail": "16 of 16 pins"
-					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 1,
-						"detail": "1 of 1 pads"
 					},
 					"USB ESD protection": {
 						"share": 0,
@@ -318,17 +310,25 @@
 						"share": 0.488,
 						"detail": "USB 89%, QSPI 57%, microSD 0%"
 					},
-					"Silkscreen text at least 0.8 mm": {
+					"USB series resistors": {
 						"share": 1,
-						"detail": "105 of 105 texts"
+						"detail": "2 of 2 lines"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "1 of 1 pads"
 					},
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
 						"share": 1,
 						"detail": "1 of 1 at the edge"
 					},
-					"USB series resistors": {
+					"Silkscreen text at least 0.8 mm": {
 						"share": 1,
-						"detail": "2 of 2 lines"
+						"detail": "105 of 105 texts"
 					}
 				},
 				"fatal": {
@@ -543,17 +543,9 @@
 			},
 			"published": {
 				"checks": {
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
-					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 0.938,
 						"detail": "15 of 16 pins"
-					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 0.556,
-						"detail": "U3 5 of 9 vias"
 					},
 					"USB ESD protection": {
 						"share": 0,
@@ -567,17 +559,25 @@
 						"share": 0.3,
 						"detail": "USB 19%, QSPI 67%, microSD 4%"
 					},
-					"Silkscreen text at least 0.8 mm": {
-						"share": 0.84,
-						"detail": "63 of 75 texts"
+					"USB series resistors": {
+						"share": 1,
+						"detail": "2 of 2 lines"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
+					},
+					"Exposed pads with enough vias to a plane": {
+						"share": 0.556,
+						"detail": "U3 5 of 9 vias"
 					},
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
 						"share": 0.5,
 						"detail": "MICRO_SD1 2.9 mm in"
 					},
-					"USB series resistors": {
-						"share": 1,
-						"detail": "2 of 2 lines"
+					"Silkscreen text at least 0.8 mm": {
+						"share": 0.84,
+						"detail": "63 of 75 texts"
 					}
 				},
 				"fatal": {

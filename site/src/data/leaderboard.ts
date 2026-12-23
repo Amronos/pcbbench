@@ -17,6 +17,7 @@ export const leaderboard = {
 			attempt: run.attempt,
 			score: run.grade.score,
 			status: run.grade.status,
+			success: run.grade.success.status,
 			fatalNote: fatalNote(run.grade),
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes

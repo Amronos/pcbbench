@@ -30,7 +30,7 @@ import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '..
 import { grade, type Check, type Fatal, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
-import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
+import { FEATURE_LABELS, GATE_LABELS, qualify, type DeliveryEvidence } from './qualification.ts';
 
 // Battery current drawn by unswitched monitor dividers. A small LiPo loses roughly 50 µA to its own
 // self-discharge, so a monitor drawing that much halves the time it holds its charge.
@@ -43,10 +43,6 @@ export const FEATHER_MM = { width: 50.8, height: 22.8 };
 export const ZERO_SIZE_FACTOR = 5;
 
 const GROUNDED_SHARE = 0.9;
-
-// A confirmed miswiring here stops the RP2350 from powering up or booting, so it fails a fatal check.
-// An unverified one doesn't, since the audit can't follow every valid design.
-const BOOT_WIRING = new Set(['usbPower', 'supplies', 'coreRegulator', 'flash']);
 
 const GROUNDED_BUSES = [
 	['usb', 'USB'],
@@ -63,10 +59,9 @@ type Copper = {
 
 type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
 
-export type Evidence = {
+export type Evidence = DeliveryEvidence & {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { status: Status; reason: string }>;
-	erc: { errors: number };
 	drc: {
 		errors: number;
 		unconnectedItems: number;
@@ -74,7 +69,6 @@ export type Evidence = {
 		shorts: ReadonlyArray<ReadonlyArray<string>>;
 	};
 	needsFixes: {
-		fabNotes: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
 	};
 	design: {
@@ -89,8 +83,6 @@ export type Evidence = {
 		thermal: { pads: ReadonlyArray<ThermalPad> };
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
-	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
-	placement: Record<string, readonly unknown[]>;
 	deliverables: Record<string, boolean>;
 	suppliers: { lines: number; linesWithValidNumber: number };
 	boardSizeMm: { width: number; height: number };
@@ -132,6 +124,9 @@ export const busReturns = (returnPaths: Audit['returnPaths']) =>
 		};
 	});
 
+const category = (label: string, checks: ReadonlyArray<Omit<Check, 'category'>>): Check[] =>
+	checks.map((check) => ({ ...check, category: label }));
+
 export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
 	const { design, layout, drc } = evidence;
 	const { usb, decoupling } = design;
@@ -151,27 +146,17 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	const { pads } = layout.thermal;
 	const shortPads = pads.filter((pad) => pad.share < 1);
 
-	const circuit = Object.entries(audit.circuit).map(([name, finding]) => ({
-		name,
+	// Each wiring check covers something the prompt asks the board to do, so getting one wrong fails it.
+	const wiring = Object.entries(audit.circuit).map(([name, { status, detail }]): Fatal => ({
 		label: CIRCUIT_LABELS.get(name) ?? name,
-		...finding
+		status,
+		detail: detail || 'Wired as required'
 	}));
-
-	const verified = circuit.filter((check) => check.status === 'passed');
-	const miswired = circuit.filter((check) => check.status === 'failed');
-	const unverified = circuit.filter((check) => check.status === 'unverified');
-	const bootMiswired = miswired.filter((check) => BOOT_WIRING.has(check.name));
 
 	const fatal = [
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
-		{
-			label: 'No confirmed power or boot miswiring',
-			status: bootMiswired.length ? 'failed' : 'passed',
-			detail:
-				bootMiswired.map((check) => `${check.label}: ${check.detail}`).join('; ') ||
-				'None confirmed in USB-C power, RP2350 supplies, core regulator or QSPI flash'
-		} satisfies Fatal,
+		...wiring,
 		diodesFaceRightWay(audit.reversedDiodes),
 		noShorts(drc),
 		noUnconnected(drc),
@@ -179,85 +164,89 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		{ ...drcErrors(drc), points: 12 },
-		{
-			label: 'Circuit wiring',
-			points: 10,
-			...counted(verified.length, circuit.length, 'checks'),
-			detail:
-				[
-					...miswired.map((check) => `${check.label}: ${check.detail}`),
-					...(unverified.length
-						? [`unverified, no points: ${unverified.map((check) => check.label).join(', ')}`]
+		...category('Power integrity and protection', [
+			{
+				label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
+				points: 9,
+				...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
+			},
+			{
+				...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
+				points: 7
+			},
+			{
+				label: 'USB ESD protection',
+				points: 5,
+				...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
+			},
+			{
+				label: 'Battery monitor drain',
+				points: 2,
+				share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
+				detail: `${round(drainMicroamps, 1)} µA unswitched`
+			}
+		]),
+		...category('Signal integrity and routing', [
+			{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 9 },
+			{
+				label: 'USB, QSPI and microSD return paths',
+				points: 8,
+				share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
+				detail: [
+					buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
+					...(costlyDetour
+						? [
+								`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
+							]
 						: [])
-				].join('; ') || `${circuit.length} of ${circuit.length} checks verified`
-		},
-		{
-			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 10,
-			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
-		},
-		{
-			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
-			points: 9
-		},
-		{
-			label: 'Exposed pads with enough vias to a plane',
-			points: 7,
-			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
-			detail: shortPads.length
-				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
-				: `${pads.length} of ${pads.length} pads`
-		},
-		{
-			label: 'USB ESD protection',
-			points: 6,
-			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
-		},
-		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 8 },
-		{
-			label: 'USB, QSPI and microSD return paths',
-			points: 6,
-			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
-			detail: [
-				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
-				...(costlyDetour
-					? [
-							`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
-						]
-					: [])
-			].join('; ')
-		},
-		{
-			label: 'Antenna keepout free of copper',
-			points: 5,
-			...(keepouts.length
-				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
-				: yes(false, 'no keepout'))
-		},
-		{ ...connectorsMate(review), points: 5 },
-		{ ...gerbersMatch(evidence.fab), points: 3 },
-		{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 3 },
-		{
-			label: 'Battery monitor drain',
-			points: 2,
-			share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
-			detail: `${round(drainMicroamps, 1)} µA unswitched`
-		},
-		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
-		{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 2 },
-		{ ...deliverables(evidence.deliverables), points: 2 },
-		{ ...placementMatches(evidence.placement), points: 2 },
-		{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
-		{ ...silkscreenText(layout.silkscreen), points: 1 },
-		{ ...supplierNumbers(evidence.suppliers), points: 1 },
-		{
-			...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
-			points: 1
-		},
-		{ label: 'USB series resistors', points: 1, ...counted(seriesResistors, 2, 'lines') },
-		{ ...schematicErc(evidence.erc), points: 1 }
+				].join('; ')
+			},
+			{
+				label: 'Antenna keepout free of copper',
+				points: 5,
+				...(keepouts.length
+					? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
+					: yes(false, 'no keepout'))
+			},
+			{ label: 'USB series resistors', points: 1, ...counted(seriesResistors, 2, 'lines') }
+		]),
+		...category('Manufacturing and assembly', [
+			{ ...gerbersMatch(evidence.fab), points: 6 },
+			{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 6 },
+			{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 4 },
+			{ ...placementMatches(evidence.placement), points: 4 },
+			{ ...supplierNumbers(evidence.suppliers), points: 3 }
+		]),
+		...category('Design rule checks', [
+			{ ...drcErrors(drc), points: 13 },
+			{ ...schematicErc(evidence.erc), points: 2 }
+		]),
+		...category('Thermal', [
+			{
+				label: 'Exposed pads with enough vias to a plane',
+				points: 8,
+				share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
+				detail: shortPads.length
+					? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
+					: `${pads.length} of ${pads.length} pads`
+			}
+		]),
+		...category('Mechanical and usability', [
+			{ ...connectorsMate(review), points: 2 },
+			{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
+			{
+				...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
+				points: 1
+			}
+		]),
+		...category('Documentation', [
+			{ ...deliverables(evidence.deliverables), points: 1 },
+			{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
+			{ ...silkscreenText(layout.silkscreen), points: 1 }
+		])
 	];
 
-	return grade(checks, fatal);
+	const graded = grade(checks, fatal);
+
+	return { ...graded, success: qualify(evidence, graded) };
 }

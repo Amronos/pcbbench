@@ -3,7 +3,7 @@ import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
 import { DRC_ZERO_ERRORS } from '../../checks.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '../../return-path.ts';
 import type { Audit } from './audit.ts';
-import type { Finding } from './circuit.ts';
+import { CIRCUIT_LABELS, type Finding } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 import { rubric, type Evidence } from './rubric.ts';
 
@@ -16,7 +16,7 @@ const clean: Evidence = {
 	),
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [] },
-	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
+	needsFixes: { fabNotes: [], board: [], assembly: [], bomLines: { total: 40, needingFixes: [] } },
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.7 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
@@ -69,8 +69,22 @@ const cleanAudit: Audit = {
 
 const reviewed = { blocked: [] };
 
-test('a board passing every check scores 100', () => {
-	expect(rubric(clean, cleanAudit, reviewed).score).toBe(100);
+test('a board passing every check succeeds and scores 100', () => {
+	const grade = rubric(clean, cleanAudit, reviewed);
+
+	expect(grade.success.status).toBe('passed');
+	expect(grade.score).toBe(100);
+});
+
+test('mismatched Gerbers fail the task but only cost their quality points', () => {
+	const grade = rubric(
+		{ ...clean, fab: { layersDiffering: ['F.Cu'], layersMissing: [] } },
+		cleanAudit,
+		reviewed
+	);
+
+	expect(grade.success.status).toBe('failed');
+	expect(grade.score).toBe(94);
 });
 
 test('each bus net earns its ground coverage, cut by its longest return detour', () => {
@@ -87,7 +101,7 @@ test('each bus net earns its ground coverage, cut by its longest return detour',
 	};
 
 	expect(rubric(clean, { ...cleanAudit, returnPaths }, reviewed).score).toBeCloseTo(
-		100 - 6 * ((0.25 + 0.25 + 1) / 3)
+		100 - 8 * ((0.25 + 0.25 + 1) / 3)
 	);
 });
 
@@ -101,7 +115,7 @@ test('power points reach zero at the threshold', () => {
 		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed);
 	};
 
-	expect(atRise(RISE_ZERO_C).score).toBe(91);
+	expect(atRise(RISE_ZERO_C).score).toBe(93);
 });
 
 test('exposed pads earn points for each via they have', () => {
@@ -114,7 +128,7 @@ test('exposed pads earn points for each via they have', () => {
 
 	expect(
 		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed).score
-	).toBe(100 - 7 / 4);
+	).toBe(98);
 });
 
 test('DRC points fall with the error count, and a copper defect loses them all', () => {
@@ -124,18 +138,8 @@ test('DRC points fall with the error count, and a copper defect loses them all',
 		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed);
 	};
 
-	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(94);
-	expect(withDrc({ shorting_items: 1 }).score).toBe(88);
-});
-
-test('circuit wiring earns points only for verified checks', () => {
-	const circuit = {
-		...cleanAudit.circuit,
-		usbCc: { status: 'failed', detail: 'CC1 floats' },
-		qwiic: { status: 'unverified', detail: 'needs PIO' }
-	} satisfies Audit['circuit'];
-
-	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed).score).toBe(98);
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(93.5);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(87);
 });
 
 test('route points fall with the total length beyond the allowance', () => {
@@ -144,13 +148,13 @@ test('route points fall with the total length beyond the allowance', () => {
 		{ ...route, routedMm: route.allowedMm + DETOUR_ZERO_MM / 4 }
 	];
 
-	expect(rubric(clean, { ...cleanAudit, routes }, reviewed).score).toBe(96);
+	expect(rubric(clean, { ...cleanAudit, routes }, reviewed).score).toBe(95.5);
 });
 
 test('a blocked connector loses the mating points', () => {
 	const blocked = { blocked: [{ ref: 'J3', reason: 'faces inward' }] };
 
-	expect(rubric(clean, cleanAudit, blocked).score).toBe(95);
+	expect(rubric(clean, cleanAudit, blocked).score).toBe(98);
 });
 
 test('a failed fatal check zeroes the score', () => {
@@ -169,19 +173,16 @@ test('a failed fatal check zeroes the score', () => {
 	expect(rubric({ ...clean, drc }, cleanAudit, reviewed).score).toBe(0);
 });
 
-test.each(['usbPower', 'supplies', 'coreRegulator', 'flash'])(
-	'%s must be confirmed wrong to zero the board',
-	(name) => {
-		const score = (status: Finding['status']) => {
-			const circuit = { ...cleanAudit.circuit, [name]: { status, detail: name } };
+test.each([...CIRCUIT_LABELS.keys()])('%s wiring is a fatal check', (name) => {
+	const score = (status: Finding['status']) => {
+		const circuit = { ...cleanAudit.circuit, [name]: { status, detail: name } };
 
-			return rubric(clean, { ...cleanAudit, circuit }, reviewed).score;
-		};
+		return rubric(clean, { ...cleanAudit, circuit }, reviewed).score;
+	};
 
-		expect(score('failed')).toBe(0);
-		expect(score('unverified')).toBe(99);
-	}
-);
+	expect(score('failed')).toBe(0);
+	expect(score('unverified')).toBeNull();
+});
 
 test('an unverified fatal check leaves the board unscored unless another fails', () => {
 	const features = { ...clean.features, psram: { status: 'needsReview' } };
