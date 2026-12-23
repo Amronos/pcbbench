@@ -61,7 +61,8 @@ export function hottestOnPath(
 		nets.has(track.net) ? [{ ...track, riseC: riseC(track) }] : []
 	);
 
-	// Length of the touching tracks at least as hot as this one, outside pads, vias, pours and cooler tracks.
+	// Length of the touching tracks at least as hot as this one, outside pads, vias, pours and
+	// cooler tracks.
 	const runMm = (track: (typeof rated)[number]) => {
 		const run = new Set([track]);
 

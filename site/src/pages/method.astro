@@ -123,8 +123,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				It finds the coolest path from the charger to the battery connector and to the regulator.
 				The hottest trace on either path sets the points. A rise of {RISE_FULL_C} °C or less earns
 				full points, falling linearly to zero at {RISE_ZERO_C} °C.
-				A narrow stretch with less than {SHORT_RUN_MM} mm outside pads, vias, pours and wider traces
-				counts as cool. Connected pieces of a trace are measured together.
+				A narrow stretch counts as cool when less than {SHORT_RUN_MM} mm of it lies outside pads,
+				vias, pours and wider traces. Connected pieces of a trace are measured together.
 			</p>
 			<p>
 				Each USB, QSPI, microSD and crystal net may be up to {DETOUR_FACTOR} times the shortest tree
