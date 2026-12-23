@@ -15,7 +15,6 @@ const clean: Evidence = {
 	erc: { errors: 0 },
 	drc: { errors: 0, unconnectedItems: 0, byType: {} },
 	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
-	fixes: [],
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.2 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
@@ -88,8 +87,8 @@ test('DRC points fall with the error count, and a short loses them all', () => {
 		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed);
 	};
 
-	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(96);
-	expect(withDrc({ shorting_items: 1 }).score).toBe(92);
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(92.5);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(85);
 });
 
 test('route points fall with the total length beyond the allowance', () => {

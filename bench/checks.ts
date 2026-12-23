@@ -16,8 +16,6 @@ export const counted = (passed: number, of: number, noun: string) => ({
 
 export const yes = (pass: boolean, detail: string) => ({ share: pass ? 1 : 0, detail });
 
-type Fix = { area: string; problem: string; refs?: string | null };
-
 // Connectors a person found blocked in a run's renders. A connector can be mated when its plug or
 // card has a clear path in from the board edge or from above.
 export type ConnectorReview = { blocked: ReadonlyArray<{ ref: string; reason: string }> };
@@ -108,19 +106,6 @@ export const gerbersMatch = (fab: {
 	return {
 		label: 'Gerbers match the board',
 		...yes(!off.length, off.length ? off.join(', ') : 'all layers match')
-	};
-};
-
-export const noCopperChanges = (fixes: ReadonlyArray<Fix>): Unscored => {
-	const copper = fixes.filter((fix) => fix.area === 'pcb');
-
-	return {
-		label: 'Board needs no copper changes',
-		...yes(
-			!copper.length,
-			copper.map((fix) => (fix.refs ? `${fix.refs}: ${fix.problem}` : fix.problem)).join('. ') ||
-				'no changes'
-		)
 	};
 };
 

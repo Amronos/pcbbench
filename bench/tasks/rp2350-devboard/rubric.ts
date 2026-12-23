@@ -11,7 +11,6 @@ import {
 	gates,
 	gerbersMatch,
 	models3d,
-	noCopperChanges,
 	drcErrors,
 	falloff,
 	noUnconnected,
@@ -66,7 +65,6 @@ export type Evidence = {
 		fabNotes: readonly string[];
 		bomLines: { total: number; needingFixes: readonly string[] };
 	};
-	fixes: ReadonlyArray<{ area: string; problem: string; refs?: string | null }>;
 	design: {
 		decoupling: { pinsWithin: number; powerPins: number; maxMm: number };
 		usb: { dPlusNets: readonly string[]; dMinusNets: readonly string[]; esd: readonly string[] };
@@ -118,6 +116,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
+		{ ...drcErrors(drc), points: 15 },
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
 			points: 12,
@@ -136,14 +135,12 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 				'pads'
 			)
 		},
-		{ ...drcErrors(drc), points: 8 },
 		{
 			label: 'USB ESD protection',
 			points: 8,
 			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
 		},
 		{ ...directRoutes('USB, QSPI, microSD and crystal', audit.routes), points: 8 },
-		{ ...noCopperChanges(evidence.fixes), points: 7 },
 		{
 			label: `Buses with at least ${GROUNDED_SHARE * 100}% of their length over ground`,
 			points: 6,

@@ -16,6 +16,7 @@
 		"./rp2350/connector-review": "./tasks/rp2350-devboard/connector-review.ts",
 		"./audit": "./audit.ts",
 		"./checks": "./checks.ts",
+		"./current-path": "./current-path.ts",
 		"./rubric": "./rubric.ts",
 		"./runs": "./runs.ts"
 	},
