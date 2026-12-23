@@ -35,7 +35,7 @@ export const LOAD_CAP_TOLERANCE = 0.25;
 const fail = (reason: string, refs: string[] = []): Gate => ({ status: 'failed', reason, refs });
 
 // The board may be right, but the check doesn't know a part it needs or can't find it by reference.
-const unknown = (reason: string, refs: string[] = []): Gate => ({
+const unverified = (reason: string, refs: string[] = []): Gate => ({
 	status: 'unverified',
 	reason,
 	refs
@@ -85,7 +85,7 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 
 	if (!crystal)
 		return footprints.filter((footprint) => onNet(footprint, xin)).length > 1
-			? unknown(
+			? unverified(
 					`No 2- or 4-pad crystal on XIN (${xin}); it may use an oscillator or another reference`
 				)
 			: fail(`Nothing drives XIN (${xin})`);
@@ -103,7 +103,7 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 	const loadPf = CRYSTAL_LOAD_PF.find(([part]) => isSamePart(mpn, part))?.[1];
 
 	if (!loadPf)
-		return unknown(
+		return unverified(
 			`Unknown crystal ${mpn || crystal.value}; add its load capacitance to CRYSTAL_LOAD_PF`,
 			[crystal.ref]
 		);
@@ -165,7 +165,7 @@ function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 	);
 
 	if (!switches.length)
-		return unknown('No fitted switch with an SW, S, K, BTN, BOOT, RST or RESET reference');
+		return unverified('No fitted switch with an SW, S, K, BTN, BOOT, RST or RESET reference');
 
 	const resistorsOn = (net: string) =>
 		footprints.filter((footprint) => isResistor(footprint) && onNet(footprint, net));
@@ -225,12 +225,12 @@ function checkPowerPath(
 	charger: Footprint | undefined,
 	rp2350: Footprint
 ): Gate {
-	if (!charger) return unknown('No known power-path charger in the BOM');
+	if (!charger) return unverified('No known power-path charger in the BOM');
 	const mpn = mpnOf(charger.ref);
 	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(mpn))?.[1];
 
 	if (!pins)
-		return unknown(`No pin table for charger ${mpn}; add it to CHARGER_PINS`, [charger.ref]);
+		return unverified(`No pin table for charger ${mpn}; add it to CHARGER_PINS`, [charger.ref]);
 
 	const pinOf = (number: string) => charger.pads.find((pad) => pad.number === number)?.net ?? '';
 	const [input, system, battery] = [pinOf(pins.input), pinOf(pins.system), pinOf(pins.battery)];
@@ -302,7 +302,7 @@ export function checkGates(run: Rp2350Run, features: Features) {
 	const rp2350 = run.rp2350s[0];
 
 	if (!rp2350) {
-		const missing = unknown('No known RP2350 part in the BOM');
+		const missing = unverified('No known RP2350 part in the BOM');
 
 		return { crystal: missing, buttons: missing, powerPath: missing };
 	}

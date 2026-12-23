@@ -16,8 +16,7 @@ export const mm = (value: number) => `${Number(value.toFixed(2))} mm`;
 
 export const points = (value: number) => Number(value.toFixed(1)).toString();
 
-export const scoreText = (score: number | null, format = points) =>
-	score === null ? 'Unverified' : format(score);
+export const scoreText = (score: number | null) => (score === null ? 'Unverified' : points(score));
 
 export const STATUS = {
 	passed: { class: 'pass', label: 'Pass' },

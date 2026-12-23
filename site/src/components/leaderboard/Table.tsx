@@ -1,15 +1,12 @@
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
-import { scoreText } from '../../data/format';
 import styles from './Leaderboard.module.css';
 import { byScore, pairAverages } from './score';
 import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
 
-const fixed = (value: number) => value.toFixed(1);
-
 // Unscored boards show a dash; the row's note says which fatal checks are unverified.
-const shown = (score: number | null) => (score === null ? '–' : fixed(score));
+const shown = (score: number | null) => (score === null ? '–' : score.toFixed(1));
 
 type Props = {
 	data: LeaderboardData;
@@ -187,7 +184,7 @@ export function Averages({
 									{pair.boards.map((entry) => (
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
 											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
-											reasoning, attempt {entry.attempt}: {scoreText(entry.score, fixed)}
+											reasoning, attempt {entry.attempt}: {shown(entry.score)}
 										</a>
 									))}
 								</details>
@@ -201,11 +198,11 @@ export function Averages({
 }
 
 function Score({ score }: { score: number | null }) {
-	if (score === null) return <span class={styles.scoreNum}>–</span>;
+	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
 
 	return (
 		<span class={styles.score}>
-			<span class={styles.scoreNum}>{fixed(score)}</span>
+			<span class={styles.scoreNum}>{shown(score)}</span>
 			<span class={styles.bar} aria-hidden="true">
 				<span style={{ width: `${score}%` }} />
 			</span>

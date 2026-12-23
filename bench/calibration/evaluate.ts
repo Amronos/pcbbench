@@ -114,7 +114,6 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		regulatorRef: '',
 		edgeRefs: [reference.roles.usb, ...microSdRefs],
 		crystalRefs: gates.crystal.refs,
-		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets],
 		buses: {
 			usb: layout.grounding.usb.nets,
 			qspi: layout.grounding.qspi.nets,

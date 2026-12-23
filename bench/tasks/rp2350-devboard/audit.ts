@@ -35,7 +35,6 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 			(ref) => ref !== undefined
 		),
 		crystalRefs: gates.crystal?.refs ?? [],
-		busNets: [...usbBus.nets, ...qspi.nets],
 		buses: { usb: usbBus.nets, qspi: qspi.nets, microSd: microSd.nets },
 		circuit: {
 			rp2350: features.rp2350?.refs[0],
@@ -68,7 +67,9 @@ export function audit(board: Board, context: AuditContext) {
 		(byRef.get(ref)?.pads ?? []).map((pad) => pad.net)
 	);
 
-	const routeNets = [...context.busNets, ...crystalNets].filter((net) => net && !isGround(net));
+	const routeNets = [...context.buses.usb, ...context.buses.qspi, ...crystalNets].filter(
+		(net) => net && !isGround(net)
+	);
 
 	return {
 		parts: board.parts.length,

@@ -24,7 +24,6 @@ export type Reference = {
 		usb: string;
 		crystal: string;
 		bootButton: string;
-		runButton: string;
 		microSd?: string;
 	};
 	// Manufacturer part numbers from the published BOM where the footprint value isn't one.
@@ -57,7 +56,7 @@ const raspberryPiMinimal = (variant: 'A' | 'B', document: string, sha256: string
 		board: `${name}_public/${name}.kicad_pcb`,
 		project: `${name}_public/${name}.kicad_pro`,
 		upgrade: false,
-		roles: { rp2350: 'U1', usb: 'J1', crystal: 'X1', bootButton: 'SW1', runButton: 'SW2' },
+		roles: { rp2350: 'U1', usb: 'J1', crystal: 'X1', bootButton: 'SW1' },
 		mpns: { X1: 'ABM8-272-T3' },
 		unfitted: /^NO-FIT$/
 	};
@@ -100,7 +99,6 @@ export const REFERENCES: ReadonlyArray<Reference> = [
 			usb: 'USB-C1',
 			crystal: 'Q1',
 			bootButton: 'BOOT1',
-			runButton: 'RST1',
 			microSd: 'MICRO_SD1'
 		},
 		mpns: { Q1: 'ABM8-12.000MHZ-D2Y-T' },

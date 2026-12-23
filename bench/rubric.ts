@@ -6,17 +6,15 @@ export type Check = {
 	detail: string;
 };
 
-// `unverified` means the evidence can't show either way, such as a part the checks don't know.
-export const STATUSES = ['passed', 'failed', 'unverified'] as const;
+// From best to worst. `unverified` means the evidence can't show either way, such as a part the checks don't know.
+export const STATUSES = ['passed', 'unverified', 'failed'] as const;
 
 export type Status = (typeof STATUSES)[number];
 
+export const severity = (status: Status) => STATUSES.indexOf(status);
+
 export const worst = (statuses: ReadonlyArray<Status>): Status =>
-	statuses.includes('failed')
-		? 'failed'
-		: statuses.includes('unverified')
-			? 'unverified'
-			: 'passed';
+	STATUSES[Math.max(0, ...statuses.map(severity))]!;
 
 export type Fatal = { label: string; status: Status; detail: string };
 

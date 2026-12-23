@@ -34,7 +34,7 @@ const title = (item: Run) =>
 	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
 
 const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
-const rank = run.rank ? `Rank ${run.rank} of ${task.runs.length}` : 'Unranked';
+const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
 const note = fatalNote(grade);
 
 const { oneBoard, fiveBoards } = metrics.boardCost;

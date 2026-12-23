@@ -15,13 +15,7 @@ test('each scored board ranks separately, with ties at displayed precision', () 
 });
 
 test('each model and harness pair averages tasks equally across attempts and efforts', () => {
-	const base = {
-		model: 'a',
-		harness: 'one',
-		task: 'layout',
-		effort: 'medium',
-		score: 80
-	};
+	const base = { model: 'a', harness: 'one', task: 'layout', effort: 'medium', score: 80 };
 
 	const boards = [
 		base,

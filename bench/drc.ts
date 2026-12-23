@@ -2,7 +2,7 @@ import { Schema } from 'effect';
 
 export const Violation = Schema.Struct({ severity: Schema.String, type: Schema.String });
 
-type Severity = typeof Violation.Type;
+type Rated = typeof Violation.Type;
 
 const DrcViolation = Schema.Struct({
 	...Violation.fields,
@@ -10,9 +10,7 @@ const DrcViolation = Schema.Struct({
 	items: Schema.Array(Schema.Struct({ description: Schema.String, uuid: Schema.String }))
 });
 
-type Item = { description: string; uuid: string };
-
-type Violation = { type: string; description: string; items: ReadonlyArray<Item> };
+type Located = Omit<typeof DrcViolation.Type, 'severity'>;
 
 export const DrcReport = Schema.Struct({
 	violations: Schema.Array(DrcViolation),
@@ -81,7 +79,7 @@ export function floorRules(project: typeof Project.Type) {
 	};
 }
 
-export const bySeverity = (violations: ReadonlyArray<Severity>) => ({
+export const bySeverity = (violations: ReadonlyArray<Rated>) => ({
 	errors: violations.filter((violation) => violation.severity === 'error').length,
 	warnings: violations.filter((violation) => violation.severity === 'warning').length
 });
@@ -92,7 +90,7 @@ const DRC_MANUFACTURING_ERRORS = ['connection_width'];
 // The footprint differs from its library copy. That's an edit to the footprint, not a design fault.
 const DRC_IGNORED = ['lib_footprint_mismatch'];
 
-const classifyDrc = (violations: ReadonlyArray<Severity>) =>
+const classifyDrc = (violations: ReadonlyArray<Rated>) =>
 	violations.flatMap((violation) =>
 		DRC_IGNORED.includes(violation.type)
 			? []
@@ -103,7 +101,7 @@ const classifyDrc = (violations: ReadonlyArray<Severity>) =>
 				]
 	);
 
-const countByType = (violations: ReadonlyArray<Severity>) =>
+const countByType = (violations: ReadonlyArray<Rated>) =>
 	Object.fromEntries(
 		[...Map.groupBy(violations, (violation) => violation.type)].map(([type, group]) => [
 			type,
@@ -120,20 +118,20 @@ export const summarizeDrc = ({ violations, unconnected_items }: typeof DrcReport
 
 // KiCad reports touching copper as a short, a track crossing, or a clearance violation of 0 mm,
 // such as a track over a teardrop.
-const touches = ({ type, description }: Violation) =>
+const touches = ({ type, description }: Located) =>
 	type === 'shorting_items' ||
 	type === 'tracks_crossing' ||
 	(type === 'clearance' && /actual 0\.0+ mm\)/.test(description));
 
 // Items name their net in brackets. Copper without a net joins every net it touches.
-const copperNode = ({ description, uuid }: Item) => {
+const copperNode = ({ description, uuid }: Located['items'][number]) => {
 	const net = description.match(/\[([^\]]+)\]/)?.[1];
 
 	return net && net !== '<no net>' ? `net:${net}` : `item:${uuid}`;
 };
 
 // Groups of nets joined by touching copper, each sorted.
-export function shortedNets(violations: ReadonlyArray<Violation>) {
+export function shortedNets(violations: ReadonlyArray<Located>) {
 	let groups: Set<string>[] = [];
 
 	for (const violation of violations.filter(touches)) {
