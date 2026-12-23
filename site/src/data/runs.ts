@@ -286,27 +286,22 @@ async function loadRun(run: (typeof RUNS)[number]) {
 
 export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefined };
 
+const result = ({ id, grade }: Pick<Run, 'id' | 'grade'>) => ({
+	runId: id,
+	score: grade.score,
+	success: grade.success.status
+});
+
 // Ranked within their task, the same way as the leaderboard.
 export const runs: Run[] = [
 	...Map.groupBy(await Promise.all(RUNS.map(loadRun)), (run) => run.task).values()
 ]
 	.flatMap((group) => {
-		const positions = ranks(
-			group.map(({ id, grade }) => ({
-				runId: id,
-				score: grade.score,
-				success: grade.success.status
-			}))
-		);
+		const positions = ranks(group.map(result));
 
 		return group.map((run) => ({ ...run, rank: positions.get(run.id) }));
 	})
-	.toSorted((a, b) =>
-		byResult(
-			{ score: a.grade.score, success: a.grade.success.status },
-			{ score: b.grade.score, success: b.grade.success.status }
-		)
-	);
+	.toSorted((a, b) => byResult(result(a), result(b)));
 
 export const tasks = await Promise.all(
 	catalog.map(async (task) => ({

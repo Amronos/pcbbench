@@ -11,14 +11,15 @@ export const byScore = (a: { score: Score }, b: { score: Score }) =>
 	(b.score ?? -1) - (a.score ?? -1);
 
 // Only a proven success counts, so an unverified board counts against the rate.
+const succeeded = (board: { success: Status }) => Number(board.success === 'passed');
+
 export const successRate = (boards: ReadonlyArray<{ success: Status }>) =>
-	boards.filter((board) => board.success === 'passed').length / boards.length;
+	mean(boards.map(succeeded));
 
 // Task success ranks first and design quality breaks ties.
 type Result = { score: Score; success: Status };
 
-export const byResult = (a: Result, b: Result) =>
-	successRate([b]) - successRate([a]) || byScore(a, b);
+export const byResult = (a: Result, b: Result) => succeeded(b) - succeeded(a) || byScore(a, b);
 
 export const pairsByResult = (
 	a: { successRate: number; score: Score },

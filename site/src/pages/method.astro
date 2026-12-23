@@ -136,11 +136,9 @@ const categories = [...Map.groupBy(example.grade.checks, (check) => check.catego
 				</table>
 			</div>
 			<p>
-				Circuit correctness has no points. Each of the ten wiring checks is a fatal check, because
-				each covers something the prompt asks the board to do: USB-C power, CC and data, RP2350
-				supplies, the core regulator, QSPI flash, PSRAM, charger configuration, Qwiic and the RGB
-				LED. A confirmed fault makes the score 0, and a wiring check the audit can't follow leaves
-				the board unscored.
+				Circuit wiring earns no points. Each wiring check above is a fatal check, because each
+				covers something the prompt asks the board to do. A confirmed fault makes the score 0, and a
+				wiring check the audit can't follow leaves the board unscored.
 			</p>
 			<p>
 				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A with Brooks and Adam's
