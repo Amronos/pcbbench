@@ -8,24 +8,25 @@ import {
 	supplyNets,
 	terminals
 } from '../../netlist.ts';
+import type { Status } from '../../rubric.ts';
 import { CHARGER_PINS, rp2350Pin } from './pins.ts';
 
 // A confirmed miswiring fails; a design the audit can't follow, such as a PD controller on CC, is unverified.
-const STATUSES = ['pass', 'unverified', 'fail'] as const;
+const SEVERITY: ReadonlyArray<Status> = ['passed', 'unverified', 'failed'];
 
-export type Finding = { status: (typeof STATUSES)[number]; detail: string };
+export type Finding = { status: Status; detail: string };
 
-const pass = (detail: string): Finding => ({ status: 'pass', detail });
-const fail = (detail: string): Finding => ({ status: 'fail', detail });
+const pass = (detail: string): Finding => ({ status: 'passed', detail });
+const fail = (detail: string): Finding => ({ status: 'failed', detail });
 const unverified = (detail: string): Finding => ({ status: 'unverified', detail });
 
-const rank = (finding: Finding) => STATUSES.indexOf(finding.status);
+const rank = (finding: Finding) => SEVERITY.indexOf(finding.status);
 
 const worst = (findings: Finding[]): Finding => {
 	const sorted = findings.toSorted((a, b) => rank(b) - rank(a));
 
 	return {
-		status: sorted[0]?.status ?? 'pass',
+		status: sorted[0]?.status ?? 'passed',
 		detail: sorted.map((finding) => finding.detail).join('; ')
 	};
 };

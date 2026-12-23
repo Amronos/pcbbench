@@ -140,7 +140,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		...finding
 	}));
 
-	const miswired = circuit.filter((check) => check.status === 'fail');
+	const miswired = circuit.filter((check) => check.status === 'failed');
 	const unverified = circuit.filter((check) => check.status === 'unverified');
 
 	const fatal = [

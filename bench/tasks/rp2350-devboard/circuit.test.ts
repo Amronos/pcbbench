@@ -50,7 +50,7 @@ const rewired = (nets: Record<string, string>) => ({
 });
 
 test('both archived boards pass every circuit check', () => {
-	const passing = Array(CIRCUIT_LABELS.size).fill('pass');
+	const passing = Array(CIRCUIT_LABELS.size).fill('passed');
 
 	expect(statuses(sprocket)).toEqual(passing);
 	expect(statuses(backplane)).toEqual(passing);
@@ -59,19 +59,19 @@ test('both archived boards pass every circuit check', () => {
 test.each([
 	[
 		'usbData',
-		'fail',
+		'failed',
 		{ 'J1.A6': 'USB_DM', 'J1.B6': 'USB_DM', 'J1.A7': 'USB_DP', 'J1.B7': 'USB_DP' }
 	],
-	['usbData', 'fail', { 'J1.B6': 'unconnected-(J1-D+-PadB6)' }],
-	['usbCc', 'fail', { 'J1.B5': '/USB & Power/CC1' }],
+	['usbData', 'failed', { 'J1.B6': 'unconnected-(J1-D+-PadB6)' }],
+	['usbCc', 'failed', { 'J1.B5': '/USB & Power/CC1' }],
 	['usbCc', 'unverified', { 'U7.2': '/USB & Power/CC1' }],
-	['supplies', 'fail', { 'U1.6': '+3V3' }],
-	['flash', 'fail', { 'U2.2': 'QSPI_SD2', 'U2.3': 'QSPI_SD1' }],
-	['psram', 'fail', { 'U3.1': 'SD_DET' }],
-	['charger', 'fail', { 'U5.4': 'VSYS' }],
-	['charger', 'fail', { 'U5.1': 'unconnected-(U5-TS-Pad1)' }],
+	['supplies', 'failed', { 'U1.6': '+3V3' }],
+	['flash', 'failed', { 'U2.2': 'QSPI_SD2', 'U2.3': 'QSPI_SD1' }],
+	['psram', 'failed', { 'U3.1': 'SD_DET' }],
+	['charger', 'failed', { 'U5.4': 'VSYS' }],
+	['charger', 'failed', { 'U5.1': 'unconnected-(U5-TS-Pad1)' }],
 	['qwiic', 'unverified', { 'J4.3': 'GP5_SCL', 'J4.4': 'GP4_SDA' }],
-	['rgbLed', 'fail', { 'D3.1': 'RGB_DIN', 'D3.3': 'unconnected-(D3-DIN-Pad3)' }]
+	['rgbLed', 'failed', { 'D3.1': 'RGB_DIN', 'D3.3': 'unconnected-(D3-DIN-Pad3)' }]
 ] as const)('%s is %s after rewiring %o', (check, status, nets) => {
 	const { board, refs } = rewired(nets);
 

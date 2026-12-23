@@ -39,7 +39,7 @@ const clean: Evidence = {
 
 const route = { net: 'D', routedMm: 10, directMm: 9, allowedMm: 18.5 };
 
-const ok: Finding = { status: 'pass', detail: '' };
+const ok: Finding = { status: 'passed', detail: '' };
 
 const net = { net: 'D', mm: 10, referencedMm: 10, detour: null };
 
@@ -131,7 +131,7 @@ test('DRC points fall with the error count, and a copper defect loses them all',
 test('a miswired circuit check loses its share, an unverified one keeps it', () => {
 	const circuit = {
 		...cleanAudit.circuit,
-		usbCc: { status: 'fail', detail: 'CC1 floats' },
+		usbCc: { status: 'failed', detail: 'CC1 floats' },
 		qwiic: { status: 'unverified', detail: 'needs PIO' }
 	} satisfies Audit['circuit'];
 
