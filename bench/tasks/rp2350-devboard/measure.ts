@@ -92,7 +92,7 @@ function checkFeatures({ bom, footprints, adcNets }: Rp2350Run) {
 
 export type Features = ReturnType<typeof checkFeatures>;
 
-function checkDecoupling({ footprints }: CheckedRun, rp2350: Footprint) {
+export function checkDecoupling({ footprints }: CheckedRun, rp2350: Footprint) {
 	const capacitors = footprints.filter(
 		(footprint) => isTwoTerminal(footprint, 'C') && footprint.pads.some((pad) => isGround(pad.net))
 	);
@@ -279,7 +279,7 @@ function differentialImpedance(
 	);
 }
 
-const checkUsb = Effect.fnUntraced(function* (
+export const checkUsb = Effect.fnUntraced(function* (
 	{ footprints, copper }: CheckedRun,
 	rp2350: Footprint,
 	connector: Footprint
