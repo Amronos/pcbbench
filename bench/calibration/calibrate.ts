@@ -7,9 +7,8 @@ import { parseBoard } from '../board.ts';
 import { drcErrors } from '../checks.ts';
 import { round } from '../geometry.ts';
 import { run } from '../command.ts';
-import { adapt, injectDefects, outcome, TEXT_DEFECTS } from './defects.ts';
+import { injectDefects, outcome, TEXT_DEFECTS } from './defects.ts';
 import { flooredDrc, type DrcSummary } from './drc.ts';
-import { evaluate } from './evaluate.ts';
 import { fetchReference, REFERENCES, type Reference } from './references.ts';
 
 const RESULTS = `${import.meta.dir}/results.json`;
@@ -44,8 +43,7 @@ const calibrateReference = Effect.fn('calibrateReference')(function* (
 		)
 	);
 
-	const { adapters, adapted } = adapt({ board, reference });
-	const injected = yield* injectDefects(adapted, drc);
+	const injected = yield* injectDefects({ board, reference }, drc);
 
 	return {
 		id: reference.id,
@@ -56,8 +54,7 @@ const calibrateReference = Effect.fn('calibrateReference')(function* (
 		page: reference.page,
 		files: reference.files,
 		drc: { published: drc, defects: drcDefects },
-		published: yield* evaluate(board, reference, drc),
-		adapted: { adapters, evaluation: injected.before },
+		published: injected.before,
 		defects: injected.defects
 	};
 });

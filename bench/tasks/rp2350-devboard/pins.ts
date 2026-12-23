@@ -61,6 +61,17 @@ const RP2350A_PINS = new Map(
 	})
 );
 
-// KiCad writes active-low pin names with an overbar, as in ~{QSPI_SS}_60 or QSPI_~{SS}_60.
+// KiCad writes active-low pin names with an overbar, as in ~{QSPI_SS}_60 or QSPI_~{SS}_60. Some
+// libraries list alternate functions or notes, as in USB_DP/UART1_TX or RUN(RESET#), or write QSPI_SSn.
+// Only the ADC alternate is kept, as in GPIO26/ADC0.
 export const rp2350Pin = (pad: Pad) =>
-	pad.pinFunction.replace(/_\d+$/, '').replace(/~\{|\}/g, '') || RP2350A_PINS.get(pad.number) || '';
+	pad.pinFunction
+		.split('/')
+		.filter((name, index) => index === 0 || /^ADC\d/.test(name))
+		.join('/')
+		.replace(/\(.*\)$/, '')
+		.replace(/_\d+$/, '')
+		.replace(/~\{|\}/g, '')
+		.replace(/^QSPI_SSn$/, 'QSPI_SS') ||
+	RP2350A_PINS.get(pad.number) ||
+	'';

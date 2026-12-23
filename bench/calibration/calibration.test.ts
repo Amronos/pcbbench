@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { Effect } from 'effect';
 import { existsSync } from 'node:fs';
 import { parseBoard } from '../board.ts';
-import { adapt, DEFECTS, injectDefects } from './defects.ts';
+import { DEFECTS, injectDefects } from './defects.ts';
 import { REFERENCES, referencePaths } from './references.ts';
 
 const CLEAN_DRC = { errors: 0, warnings: 0, unconnectedItems: 0, byType: {}, shorts: [] };
@@ -16,9 +16,7 @@ for (const reference of REFERENCES) {
 		async () => {
 			const board = parseBoard(await Bun.file(paths.board).text());
 
-			const { defects } = await Effect.runPromise(
-				injectDefects(adapt({ board, reference }).adapted, CLEAN_DRC)
-			);
+			const { defects } = await Effect.runPromise(injectDefects({ board, reference }, CLEAN_DRC));
 
 			const wanted = DEFECTS.map(({ id, expect }, index) => [
 				id,

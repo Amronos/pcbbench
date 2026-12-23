@@ -23,7 +23,10 @@ type Netlist = {
 };
 
 // Load capacitance in pF, from each crystal's datasheet.
-const CRYSTAL_LOAD_PF: [mpn: string, pf: number][] = [['ABM8-272-T3', 10]];
+const CRYSTAL_LOAD_PF: [mpn: string, pf: number][] = [
+	['ABM8-272-T3', 10],
+	['ABM8-12.000MHZ-D2Y-T', 18]
+];
 
 // Hardware design with RP2350 assumes 3 pF of PCB and pin capacitance; its 15 pF caps give 10.5 pF for a 10 pF crystal.
 export const STRAY_PF = 3;
@@ -54,29 +57,41 @@ const parsePicofarads = (value: string) => {
 function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 	const [xin, xout] = [pinNet('XIN'), pinNet('XOUT')];
 
-	const crystal = footprints.find(
+	const outNetOf = (footprint: Footprint) =>
+		terminals(footprint)
+			.map((pad) => pad.net)
+			.find((net) => net !== xin && !isGround(net)) ?? '';
+
+	const seriesTo = (net: string) =>
+		footprints.find(
+			(footprint) =>
+				isResistor(footprint) && onNet(footprint, xout) && otherNet(footprint, xout) === net
+		);
+
+	// Libraries name crystals X, Y or Q, so a part between XIN and XOUT is found by its wiring first.
+	const candidates = footprints.filter(
 		(footprint) =>
-			/^Y\d/.test(footprint.ref) &&
+			!/^[RC]\d/.test(footprint.ref) &&
 			[2, 4].includes(terminals(footprint).length) &&
 			onNet(footprint, xin)
 	);
 
+	const crystal =
+		candidates.find((footprint) => {
+			const out = outNetOf(footprint);
+
+			return out === xout || !!seriesTo(out);
+		}) ?? candidates.find((footprint) => /^[XY]\d/.test(footprint.ref));
+
 	if (!crystal)
 		return footprints.filter((footprint) => onNet(footprint, xin)).length > 1
 			? unknown(
-					`No 2- or 4-pad Y crystal on XIN (${xin}); it may use an oscillator or another reference`
+					`No 2- or 4-pad crystal on XIN (${xin}); it may use an oscillator or another reference`
 				)
 			: fail(`Nothing drives XIN (${xin})`);
 
-	const outNet =
-		terminals(crystal)
-			.map((pad) => pad.net)
-			.find((net) => net !== xin && !isGround(net)) ?? '';
-
-	const series = footprints.find(
-		(footprint) =>
-			isResistor(footprint) && onNet(footprint, xout) && otherNet(footprint, xout) === outNet
-	);
+	const outNet = outNetOf(crystal);
+	const series = seriesTo(outNet);
 
 	if (outNet !== xout && !series)
 		return fail(
@@ -144,10 +159,13 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 	const switches = footprints.filter(
 		(footprint) =>
-			/^(SW|S|K|BTN)\d/.test(footprint.ref) && footprint.isPart && isFitted(footprint.ref)
+			/^(SW|S|K|BTN|BOOT|RST|RESET)\d/.test(footprint.ref) &&
+			footprint.isPart &&
+			isFitted(footprint.ref)
 	);
 
-	if (!switches.length) return unknown('No fitted switch with an SW, S, K or BTN reference');
+	if (!switches.length)
+		return unknown('No fitted switch with an SW, S, K, BTN, BOOT, RST or RESET reference');
 
 	const resistorsOn = (net: string) =>
 		footprints.filter((footprint) => isResistor(footprint) && onNet(footprint, net));

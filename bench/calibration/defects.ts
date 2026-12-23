@@ -78,71 +78,6 @@ const footprint = ({ board }: Variant, ref: string) => {
 	return found;
 };
 
-// KiCad libraries name RP2350 pins with every alternate function (USB_DP/UART1_TX/I2C0_SDA/SIO) or a note
-// (RUN(RESET#)) and mark active-low pins with a trailing n (QSPI_SSn). rp2350Pin reads only the plain name.
-const plainPinName = (name: string) =>
-	name
-		.split('/')[0]!
-		.replace(/\(.*\)$/, '')
-		.replace(/^QSPI_SSn$/, 'QSPI_SS');
-
-type Role = keyof Reference['roles'];
-
-// Gives a role's part the first free reference with the prefix the evaluator expects, unless it already has one.
-const renameRole =
-	(role: Role, prefix: string, accepted: RegExp): Transform =>
-	(variant) => {
-		const ref = variant.reference.roles[role];
-
-		if (!ref || accepted.test(ref)) return variant;
-		const taken = new Set(variant.board.footprints.map((part) => part.ref));
-		let number = 1;
-
-		while (taken.has(`${prefix}${number}`)) number++;
-		const renamed = `${prefix}${number}`;
-
-		return {
-			board: replaceFootprint(variant, ref, (part) => ({ ...part, ref: renamed })).board,
-			reference: {
-				...variant.reference,
-				roles: { ...variant.reference.roles, [role]: renamed },
-				mpns: Object.fromEntries(
-					Object.entries(variant.reference.mpns).map(([key, mpn]) => [
-						key === ref ? renamed : key,
-						mpn
-					])
-				)
-			}
-		};
-	};
-
-const SWITCH_REF = /^(SW|S|K|BTN)\d/;
-
-// Counterfactual evaluator fixes. They change how a published board is named, never its copper, so the
-// subsystems behind a naming false positive can still be measured.
-const ADAPTERS: ReadonlyArray<{ id: string; description: string; apply: Transform }> = [
-	{
-		id: 'plain-pin-names',
-		description: 'RP2350 pin functions cut to the first name, as rp2350Pin would need to read them',
-		apply: (variant) =>
-			replaceFootprint(variant, variant.reference.roles.rp2350, (rp2350) => ({
-				...rp2350,
-				pads: rp2350.pads.map((pad) => ({ ...pad, pinFunction: plainPinName(pad.pinFunction) }))
-			}))
-	},
-	{
-		id: 'crystal-as-y',
-		description: 'Crystal renamed to a Y reference, the only prefix checkCrystal accepts',
-		apply: renameRole('crystal', 'Y', /^Y\d/)
-	},
-	{
-		id: 'buttons-as-sw',
-		description: 'BOOTSEL and RUN buttons renamed to SW references, which checkButtons requires',
-		apply: (variant) =>
-			renameRole('runButton', 'SW', SWITCH_REF)(renameRole('bootButton', 'SW', SWITCH_REF)(variant))
-	}
-];
-
 const powerPins = (rp2350: Footprint) =>
 	rp2350.pads.filter((pad) =>
 		/^(IOVDD|DVDD|QSPI_IOVDD|USB_OTP_VDD|ADC_AVDD|VREG_VIN|VREG_AVDD)$/.test(rp2350Pin(pad))
@@ -462,29 +397,14 @@ const valueOf = (evaluation: Evaluation, check: string) => {
 	throw new Error(`No check ${check}`);
 };
 
-// The published board with every adapter applied, and the adapters that changed it.
-export const adapt = (published: Variant) =>
-	ADAPTERS.reduce<{ adapters: string[]; adapted: Variant }>(
-		({ adapters, adapted }, adapter) => {
-			const next = adapter.apply(adapted);
-
-			const changed =
-				next.reference !== adapted.reference ||
-				JSON.stringify(next.board) !== JSON.stringify(adapted.board);
-
-			return { adapters: changed ? [...adapters, adapter.id] : adapters, adapted: next };
-		},
-		{ adapters: [], adapted: published }
-	);
-
 export const injectDefects = Effect.fn('injectDefects')(function* (
-	adapted: Variant,
+	published: Variant,
 	drc: DrcSummary
 ) {
-	const before = yield* evaluate(adapted.board, adapted.reference, drc);
+	const before = yield* evaluate(published.board, published.reference, drc);
 
 	const defects = yield* Effect.forEach(DEFECTS, (defect) => {
-		const broken = defect.apply(adapted);
+		const broken = defect.apply(published);
 
 		return evaluate(broken.board, broken.reference, drc).pipe(
 			Effect.map((after) => {

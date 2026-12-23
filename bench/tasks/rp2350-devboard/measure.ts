@@ -291,6 +291,8 @@ export const checkUsb = Effect.fnUntraced(function* (
 	const line = Effect.fnUntraced(function* (pin: string) {
 		const net = rp2350.pads.find((pad) => rp2350Pin(pad) === pin)?.net ?? '';
 
+		if (!net) return yield* new CheckError({ message: `${rp2350.ref} has no ${pin} net` });
+
 		if (onConnector(net)) return [net];
 
 		const series = footprints.find(
