@@ -176,10 +176,7 @@ export function Averages({
 					);
 
 					return (
-						<li
-							key={pair.key}
-							data-leader={pair.score !== null && score === shown(pairs[0].score)}
-						>
+						<li key={pair.key} data-leader={pair.score !== null && score === shown(pairs[0].score)}>
 							{single ? (
 								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}
@@ -204,7 +201,7 @@ export function Averages({
 }
 
 function Score({ score }: { score: number | null }) {
-	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
+	if (score === null) return <span class={styles.scoreNum}>–</span>;
 
 	return (
 		<span class={styles.score}>

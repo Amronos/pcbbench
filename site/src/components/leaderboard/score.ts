@@ -1,6 +1,6 @@
 const sum = (values: ReadonlyArray<number>) => values.reduce((total, value) => total + value, 0);
 
-const mean = (values: ReadonlyArray<number>) => (values.length ? sum(values) / values.length : 0);
+const mean = (values: ReadonlyArray<number>) => sum(values) / values.length;
 
 // A board with an unverified fatal check has no score. It sorts last and isn't ranked or averaged.
 type Score = number | null;

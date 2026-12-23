@@ -9,7 +9,7 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { fatalNote, hours, scoreText, tokens, usd } from '../../data/format';
+import { fatalNote, hours, points, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
 
@@ -34,7 +34,7 @@ const title = (item: Run) =>
 	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
 
 const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
-const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
+const rank = run.rank ? `Rank ${run.rank} of ${task.runs.length}` : 'Unranked';
 const note = fatalNote(grade);
 
 const { oneBoard, fiveBoards } = metrics.boardCost;
@@ -51,7 +51,7 @@ const facts = [
 
 <Base
 	title={`${title(run)} · PCBBench`}
-	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${scoreText(grade.score)}${grade.score === null ? '' : ' of 100'}, ${rank.toLowerCase()}.`}
+	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. ${grade.score === null ? 'Unscored' : `Score ${points(grade.score)} of 100`}, ${rank.toLowerCase()}.`}
 >
 	<article class="page run">
 		<header class="head">

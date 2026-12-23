@@ -147,6 +147,8 @@ function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 			/^(SW|S|K|BTN)\d/.test(footprint.ref) && footprint.isPart && isFitted(footprint.ref)
 	);
 
+	if (!switches.length) return unknown('No fitted switch with an SW, S, K or BTN reference');
+
 	const resistorsOn = (net: string) =>
 		footprints.filter((footprint) => isResistor(footprint) && onNet(footprint, net));
 
@@ -186,8 +188,6 @@ function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 		net: pinNet(pin),
 		path: pressedToGround(pinNet(pin))
 	}));
-
-	if (!switches.length) return unknown('No fitted switch with an SW, S, K or BTN reference');
 
 	return {
 		status: results.every((result) => result.path) ? 'passed' : 'failed',
