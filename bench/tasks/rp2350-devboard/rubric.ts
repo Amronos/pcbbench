@@ -28,6 +28,7 @@ import {
 import { round } from '../../geometry.ts';
 import { grade, type Check, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
+import { CIRCUIT_LABELS } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
 
 // Battery current drawn by unswitched monitor dividers. A small LiPo loses roughly 50 µA to its own
@@ -118,6 +119,14 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	const { pads } = layout.thermal;
 	const shortPads = pads.filter((pad) => pad.share < 1);
 
+	const circuit = Object.entries(audit.circuit).map(([name, finding]) => ({
+		label: CIRCUIT_LABELS.get(name) ?? name,
+		...finding
+	}));
+
+	const miswired = circuit.filter((check) => check.status === 'fail');
+	const unverified = circuit.filter((check) => check.status === 'unverified');
+
 	const fatal = [
 		requiredFeatures(evidence.features, FEATURE_LABELS),
 		...gates(evidence.gates, GATE_LABELS),
@@ -128,10 +137,22 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		{ ...drcErrors(drc), points: 15 },
+		{ ...drcErrors(drc), points: 12 },
+		{
+			label: 'Circuit wiring',
+			points: 10,
+			...counted(circuit.length - miswired.length, circuit.length, 'checks'),
+			detail:
+				[
+					...miswired.map((check) => `${check.label}: ${check.detail}`),
+					...(unverified.length
+						? [`unverified: ${unverified.map((check) => check.label).join(', ')}`]
+						: [])
+				].join('; ') || `${circuit.length} of ${circuit.length} checks`
+		},
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 12,
+			points: 10,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
 		},
 		{
@@ -140,7 +161,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		},
 		{
 			label: 'Exposed pads with enough vias to a plane',
-			points: 9,
+			points: 7,
 			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
 			detail: shortPads.length
 				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
@@ -148,7 +169,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		},
 		{
 			label: 'USB ESD protection',
-			points: 8,
+			points: 6,
 			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
 		},
 		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 8 },
@@ -160,7 +181,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		},
 		{
 			label: 'Antenna keepout free of copper',
-			points: 6,
+			points: 5,
 			...(keepouts.length
 				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
 				: yes(false, 'no keepout'))

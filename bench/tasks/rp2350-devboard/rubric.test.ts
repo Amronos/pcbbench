@@ -107,7 +107,7 @@ test('exposed pads earn points for each via they have', () => {
 
 	expect(
 		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed).score
-	).toBe(100 - 9 / 4);
+	).toBe(100 - 7 / 4);
 });
 
 test('DRC points fall with the error count, and a copper defect loses them all', () => {
@@ -117,8 +117,18 @@ test('DRC points fall with the error count, and a copper defect loses them all',
 		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed);
 	};
 
-	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(92.5);
-	expect(withDrc({ shorting_items: 1 }).score).toBe(85);
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(94);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(88);
+});
+
+test('a miswired circuit check loses its share, an unverified one keeps it', () => {
+	const circuit = {
+		...cleanAudit.circuit,
+		usbCc: { status: 'fail', detail: 'CC1 floats' },
+		qwiic: { status: 'unverified', detail: 'needs PIO' }
+	} satisfies Audit['circuit'];
+
+	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed).score).toBe(99);
 });
 
 test('route points fall with the total length beyond the allowance', () => {
