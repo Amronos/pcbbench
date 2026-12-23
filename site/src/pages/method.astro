@@ -46,8 +46,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<h2>What counts as evidence?</h2>
 			<ol class="steps">
 				<li>
-					We check the saved files offline against the task inputs. Missing evidence or a tool
-					error leaves a check unresolved.
+					We check the saved files offline. If we can't verify a required feature or circuit,
+					the board can't pass the pre-order checks.
 				</li>
 				<li>
 					We apply the <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> separately from the
@@ -80,12 +80,13 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 		<section class="section" id="score">
 			<h2>How the RP2350 score works</h2>
 			<p>
-				Every check reads the archived metrics or the board file. The score is the sum of the points
-				earned. Some checks award partial credit. For example, decoupling earns points in proportion
-				to the power pins with a nearby capacitor.
+				We add up the points earned from the archived metrics, board file and connector review.
+				Some checks award partial credit. For example, decoupling earns points in proportion to the
+				power pins with a nearby capacitor.
 			</p>
 			<p>
-				Fatal checks earn no points. A board that fails one can't work, so its score is 0.
+				Fatal checks earn no points. If any fails, the final score is 0 even if the board earned
+				points elsewhere. This includes required features the checks couldn't verify.
 			</p>
 			<p>
 				"Every connector can be mated" is checked by hand in each board's renders. A connector passes
@@ -135,9 +136,9 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			<p>
 				DRC runs with the board's minimum track width, clearance, drill, annular ring, edge
 				clearance and hole spacing raised to PCBWay's where the agent set them lower. DRC points
-				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any
-				error of type <code>{DRC_DEFECTS.join(', ')}</code> loses them all, since the built board
-				would fail. Battery drain earns full points up to{' '}
+				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any violation
+				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points but does not by
+				itself zero the board's score. Battery drain earns full points up to{' '}
 				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
 			</p>
 			<p>

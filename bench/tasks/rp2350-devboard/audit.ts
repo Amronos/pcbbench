@@ -6,9 +6,6 @@ import { CHARGER_PINS } from './pins.ts';
 // Power-path chargers such as the BQ24074 let up to 1.5 A in from USB.
 export const POWER_PATH_AMPS = 1.5;
 
-// Card detect is a static signal, so its route length doesn't matter.
-const CARD_DETECT = /DET|_CD$/i;
-
 type AuditContext = ReturnType<typeof auditContext>;
 
 type Refs = { refs: readonly string[] };
@@ -33,8 +30,7 @@ export function auditContext({ features, gates, layout }: AuditMetrics) {
 			(ref) => ref !== undefined
 		),
 		crystalRefs: gates.crystal?.refs ?? [],
-		// microSD runs at 50 MHz at most, so detours on it barely matter.
-		busNets: [layout.grounding.usb.nets, layout.grounding.qspi.nets]
+		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets]
 	};
 }
 
@@ -57,9 +53,7 @@ export function audit(board: Board, context: AuditContext) {
 		(byRef.get(ref)?.pads ?? []).map((pad) => pad.net)
 	);
 
-	const routeNets = [...context.busNets.flat(), ...crystalNets].filter(
-		(net) => net && !isGround(net) && !CARD_DETECT.test(net)
-	);
+	const routeNets = [...context.busNets, ...crystalNets].filter((net) => net && !isGround(net));
 
 	return {
 		parts: board.parts.length,
