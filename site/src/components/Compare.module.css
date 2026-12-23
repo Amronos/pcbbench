@@ -1,0 +1,194 @@
+.compare {
+	margin-top: 1.5rem;
+	font-size: var(--step--1);
+}
+
+.tools {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	padding-bottom: 0.75rem;
+}
+
+.tools a {
+	margin-left: auto;
+}
+
+.tools button {
+	font: inherit;
+	color: var(--ink);
+	cursor: pointer;
+	background: transparent;
+	border: none;
+	padding: 0.45rem 0.8rem;
+}
+
+.tools button:hover {
+	background: var(--raised);
+}
+
+.tools button[aria-pressed='true'] {
+	color: var(--canvas);
+	background: var(--ink);
+}
+
+.pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	border: 1px solid var(--rule);
+}
+
+.board + .board {
+	border-left: 1px solid var(--rule);
+}
+
+.board {
+	min-width: 0;
+	display: grid;
+	grid-row: span 3;
+	grid-template-rows: subgrid;
+}
+
+.picker {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	font-size: var(--step-0);
+	font-weight: 650;
+	background: var(--raised);
+}
+
+.picker strong {
+	font-size: var(--step-2);
+	color: var(--accent);
+	white-space: nowrap;
+}
+
+.picker small {
+	font-size: var(--step--1);
+	font-weight: normal;
+}
+
+.picker::after {
+	margin-left: auto;
+	content: '▾';
+}
+
+.picker:focus-within {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+/* Native selects truncate the harness name when two boards share a narrow screen. */
+.picker select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+	font: inherit;
+}
+
+.stage {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: clamp(15rem, 26vw, 22rem);
+	padding: 1rem 1rem 2rem;
+	background: radial-gradient(#32465b 0.8px, transparent 1px) center / 16px 16px #0a1827;
+	cursor: zoom-in;
+}
+
+.stage img {
+	position: absolute;
+	width: 92%;
+	height: 83%;
+	top: 5%;
+	object-fit: contain;
+	filter: drop-shadow(0 8px 9px #0006);
+}
+
+.stage span {
+	position: absolute;
+	bottom: 0.45rem;
+	color: #d0dae4;
+	font-family: var(--font-iso);
+}
+
+.report {
+	display: grid;
+	align-content: start;
+	gap: 1rem;
+	padding: 1rem 1.25rem;
+}
+
+.report dl {
+	display: grid;
+	grid-template-columns: repeat(4, auto);
+	gap: 0.5rem;
+	margin: 0;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.report dt {
+	color: var(--dim);
+}
+
+.report dd {
+	font-size: var(--step-0);
+	font-weight: 600;
+	margin: 0;
+}
+
+.issue {
+	color: var(--fail);
+	font-weight: 650;
+	display: inline-block;
+}
+
+.issue::first-letter {
+	text-transform: uppercase;
+}
+
+@media (width < 60rem) {
+	.report dl {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (width < 40rem) {
+	.tools button {
+		padding-inline: 0.45rem;
+	}
+	.picker {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		font-size: var(--step--1);
+		padding-inline: 0.6rem;
+	}
+	.picker strong {
+		grid-column: 1 / -1;
+	}
+	.stage {
+		height: 11rem;
+	}
+	.stage img {
+		height: 76%;
+	}
+	.report {
+		padding: 0.7rem;
+		overflow-wrap: anywhere;
+	}
+	.report dl {
+		grid-template-columns: 1fr;
+	}
+	.report dd {
+		font-size: inherit;
+	}
+}

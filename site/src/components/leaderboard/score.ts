@@ -1,87 +1,51 @@
-import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
-
-type Scoring = Pick<LeaderboardData, 'groups' | 'gatePenalty'>;
-
-// Weights are in the same order as `groups`.
-export type Weights = ReadonlyArray<number>;
-
 const sum = (values: ReadonlyArray<number>) => values.reduce((total, value) => total + value, 0);
 
-const mean = (values: ReadonlyArray<number>) => (values.length ? sum(values) / values.length : 0);
+const mean = (values: ReadonlyArray<number>) => sum(values) / values.length;
 
-export const isOfficialMix = (weights: Weights, groups: Scoring['groups']) =>
-	groups.every((group, index) => weights[index] === group.points);
+// A board with an unverified fatal check has no score. It sorts last and isn't ranked or averaged.
+type Score = number | null;
 
-export function weightedScore(entry: LeaderboardEntry, scoring: Scoring, weights: Weights) {
-	const totalWeight = sum(weights);
+export const byScore = (a: { score: Score }, b: { score: Score }) =>
+	(b.score ?? -1) - (a.score ?? -1);
 
-	const parts = scoring.groups.map((group, index) =>
-		totalWeight ? (weights[index] * entry.shares[group.id] * 100) / totalWeight : 0
-	);
+type Submission = { model: string; harness: string; task: string; score: Score };
 
-	const raw = sum(parts);
-	const score = entry.failedGates.length ? Math.max(0, raw - scoring.gatePenalty) : raw;
+export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
+	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
-	return { parts, raw, score };
-}
+	return [...pairs].map(([key, boards]) => {
+		const tasks = Map.groupBy(boards, (board) => board.task);
 
-// The bench rounds its total from unrounded fractions, so the default mix shows that exact number.
-function runScore(entry: LeaderboardEntry, scoring: Scoring, weights: Weights) {
-	const result = weightedScore(entry, scoring, weights);
+		const scores = [...tasks.values()].flatMap((group) => {
+			const values = group.flatMap((board) => (board.score === null ? [] : [board.score]));
 
-	return isOfficialMix(weights, scoring.groups) ? { ...result, score: entry.score } : result;
-}
-
-export type ScoredRun = ReturnType<typeof runScore> & { entry: LeaderboardEntry };
-
-// Each task counts once, however many times a config ran it.
-function meanOverTasks(runs: ReadonlyArray<ScoredRun>, value: (run: ScoredRun) => number) {
-	const byTask = Map.groupBy(runs, (run) => run.entry.task);
-
-	return mean([...byTask.values()].map((taskRuns) => mean(taskRuns.map(value))));
-}
-
-// A row is one config: a harness and a model at one reasoning effort.
-export function configRows(
-	entries: ReadonlyArray<LeaderboardEntry>,
-	scoring: Scoring,
-	weights: Weights
-) {
-	const scored = entries.map((entry) => ({ entry, ...runScore(entry, scoring, weights) }));
-
-	const byConfig = Map.groupBy(scored, ({ entry }) =>
-		[entry.harness, entry.model, entry.reasoning].join(' ')
-	);
-
-	return [...byConfig].map(([key, runs]) => {
-		const [{ entry }] = runs;
+			return values.length ? [mean(values)] : [];
+		});
 
 		return {
 			key,
-			harness: entry.harness,
-			model: entry.model,
-			reasoning: entry.reasoning,
-			runs: runs.toSorted((a, b) => b.score - a.score),
-			score: meanOverTasks(runs, (run) => run.score),
-			raw: meanOverTasks(runs, (run) => run.raw),
-			parts: scoring.groups.map((_, index) => meanOverTasks(runs, (run) => run.parts[index])),
-			costUsd: meanOverTasks(runs, (run) => run.entry.costUsd),
-			minutes: meanOverTasks(runs, (run) => run.entry.minutes),
-			tokens: meanOverTasks(runs, (run) => run.entry.tokens),
-			boardUsd: meanOverTasks(runs, (run) => run.entry.boardUsd),
-			tasks: new Set(runs.map((run) => run.entry.task)).size
+			boards,
+			harness: boards[0].harness,
+			model: boards[0].model,
+			scoredTasks: scores.length,
+			score: scores.length ? mean(scores) : null
 		};
 	});
 }
 
-export type ConfigRow = ReturnType<typeof configRows>[number];
-
 // Scores that print the same to one decimal share a rank.
-export function ranks(rows: ReadonlyArray<ConfigRow>) {
-	const shown = (row: ConfigRow) => Math.round(row.score * 10);
-	const ordered = rows.toSorted((a, b) => b.score - a.score);
+export function ranks(rows: ReadonlyArray<{ runId: string; score: Score }>) {
+	const ordered = rows
+		.flatMap(({ runId, score }) => (score === null ? [] : [{ runId, score }]))
+		.toSorted(byScore);
 
-	return new Map(
-		ordered.map((row) => [row.key, ordered.findIndex((other) => shown(other) === shown(row)) + 1])
-	);
+	const result = new Map<string, number>();
+	let rank = 0;
+
+	for (const [index, row] of ordered.entries()) {
+		if (ordered[index - 1]?.score.toFixed(1) !== row.score.toFixed(1)) rank = index + 1;
+		result.set(row.runId, rank);
+	}
+
+	return result;
 }

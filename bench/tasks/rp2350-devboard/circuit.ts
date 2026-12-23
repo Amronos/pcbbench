@@ -1,0 +1,598 @@
+import type { Board, Footprint } from '../../board.ts';
+import {
+	isGround,
+	isPower,
+	onNet,
+	otherNet,
+	readOhms,
+	supplyNets,
+	terminals
+} from '../../netlist.ts';
+import { severity, worst as worstStatus, type Status } from '../../rubric.ts';
+import { CHARGER_PINS, rp2350Pin } from './pins.ts';
+
+// A confirmed miswiring fails; a design the audit can't follow, such as a PD controller on CC, is unverified.
+export type Finding = { status: Status; detail: string };
+
+const pass = (detail: string): Finding => ({ status: 'passed', detail });
+const fail = (detail: string): Finding => ({ status: 'failed', detail });
+const unverified = (detail: string): Finding => ({ status: 'unverified', detail });
+
+const worst = (findings: Finding[]): Finding => ({
+	status: worstStatus(findings.map((finding) => finding.status)),
+	detail: findings
+		.toSorted((a, b) => severity(b.status) - severity(a.status))
+		.map((finding) => finding.detail)
+		.join('; ')
+});
+
+export const CIRCUIT_LABELS = new Map([
+	['usbPower', 'USB-C VBUS and GND'],
+	['usbCc', 'USB-C CC pull-downs'],
+	['usbData', 'USB-C data lines'],
+	['supplies', 'RP2350 supply pins'],
+	['coreRegulator', 'RP2350 core regulator'],
+	['flash', 'QSPI flash wiring'],
+	['psram', 'PSRAM wiring'],
+	['charger', 'Charger configuration'],
+	['qwiic', 'Qwiic connector'],
+	['rgbLed', 'RGB LED data and supply']
+]);
+
+type OhmRange = readonly [min: number, max: number];
+
+// USB Type-C Rd is 5.1 kΩ ±20%, or ±10% for a sink that reads the source's current advertisement.
+const RD_OHMS: OhmRange = [4080, 6120];
+
+// QMI chip select 1 (function F9) is only on these GPIOs; GPIO47 is RP2350B only.
+const QMI_CS1_GPIOS = [0, 8, 19, 47];
+
+// Every 8-pin SPI/QSPI flash and PSRAM the feature list accepts shares this SOIC-8/WSON-8/USON-8 pinout.
+const MEMORY_PADS = {
+	cs: '1',
+	io1: '2',
+	io2: '3',
+	gnd: '4',
+	io0: '5',
+	clk: '6',
+	io3: '7',
+	vcc: '8'
+};
+
+const QSPI_LINES = [
+	['clk', 'QSPI_SCLK'],
+	['io0', 'QSPI_SD0'],
+	['io1', 'QSPI_SD1'],
+	['io2', 'QSPI_SD2'],
+	['io3', 'QSPI_SD3']
+] as const;
+
+// Board-side header numbering, as Adafruit and SparkFun boards use it.
+const QWIIC_PADS = { gnd: '1', vcc: '2', sda: '3', scl: '4' };
+
+const LED_FUNCTIONS = {
+	dataOut: /^DO(UT)?$/i,
+	vss: /^(VSS|GND)$/i,
+	dataIn: /^DIN?$/i,
+	vdd: /^(VDD|VCC)$/i
+};
+
+type LedRole = keyof typeof LED_FUNCTIONS;
+
+// Pad numbers from each LED's datasheet, for footprints whose pads don't name their pin functions.
+const LED_PADS: [RegExp, Record<LedRole, string>][] = [
+	[/^WS2812B-2020/i, { dataOut: '1', vss: '2', dataIn: '3', vdd: '4' }],
+	[/^WS2812B(?!-2020)/i, { vdd: '1', dataOut: '2', vss: '3', dataIn: '4' }]
+];
+
+const RP2350_SUPPLIES = ['IOVDD', 'QSPI_IOVDD', 'USB_OTP_VDD', 'ADC_AVDD', 'VREG_VIN', 'VREG_AVDD'];
+
+// BQ2407x programming constants and valid resistor ranges, from its datasheet's electrical characteristics.
+const BQ2407X = {
+	kIset: 890,
+	isetOhms: [590, 8900],
+	kIlim: 1610,
+	ilimOhms: [1100, 8000]
+} satisfies Record<string, number | OhmRange>;
+
+// BQ2407x input current limit for each EN2, EN1 level.
+const INPUT_MODES = new Map([
+	['low low', unverified('EN1 and EN2 low limit the input to 100 mA (USB100)')],
+	['low high', pass('input limit 500 mA (USB500)')],
+	['high low', pass('input limit set by ILIM')],
+	['high high', fail('EN1 and EN2 high hold the input in USB suspend')]
+]);
+
+const NTC = /^(R|TH|RT|NTC)\d/;
+
+export type CircuitRefs = {
+	rp2350?: string;
+	usbC?: string;
+	charger?: string;
+	flash: readonly string[];
+	psram: readonly string[];
+	qwiic: readonly string[];
+	rgbLed: readonly string[];
+};
+
+export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
+	const byRef = new Map(footprints.map((footprint) => [footprint.ref, footprint]));
+	const rp2350 = byRef.get(refs.rp2350 ?? '');
+	const padsByNet = Map.groupBy(footprints.flatMap(terminals), (pad) => pad.net);
+
+	const connected = (net: string) =>
+		!!net && !net.startsWith('unconnected-') && (padsByNet.get(net)?.length ?? 0) >= 2;
+
+	const inSeries = footprints.filter(
+		(footprint) => /^(R|FB)\d/.test(footprint.ref) && terminals(footprint).length === 2
+	);
+
+	// The net and the far side of any series resistor or ferrite on it.
+	const reach = (net: string) =>
+		new Set([
+			net,
+			...inSeries
+				.filter((part) => onNet(part, net))
+				.map((part) => otherNet(part, net))
+				.filter((other) => other && !isPower(footprints, other))
+		]);
+
+	const chipsOn = (nets: Set<string>, except: ReadonlyArray<Footprint | undefined>) =>
+		footprints
+			.filter(
+				(footprint) =>
+					/^U\d/.test(footprint.ref) &&
+					!except.includes(footprint) &&
+					footprint.pads.some((pad) => nets.has(pad.net))
+			)
+			.map((footprint) => footprint.ref);
+
+	const resistorsTo = (net: string, far: (other: string) => boolean, refs = /^R\d/) =>
+		footprints.filter(
+			(part) =>
+				refs.test(part.ref) &&
+				terminals(part).length === 2 &&
+				onNet(part, net) &&
+				far(otherNet(part, net))
+		);
+
+	const resistorsToGround = (net: string, refs?: RegExp) => resistorsTo(net, isGround, refs);
+
+	const inRange = (ohms: number | undefined, [min, max]: OhmRange) =>
+		ohms !== undefined && ohms >= min && ohms <= max;
+
+	const padNet = (footprint: Footprint, number: string) =>
+		terminals(footprint).find((pad) => pad.number === number)?.net ?? '';
+
+	const rpTerminals = rp2350 ? terminals(rp2350) : [];
+	const rpPads = (pin: string) => rpTerminals.filter((pad) => rp2350Pin(pad) === pin);
+
+	const rpNet = (pin: string) => rpPads(pin)[0]?.net ?? '';
+
+	const gpioOn = (net: string) => {
+		if (!connected(net)) return undefined;
+		const nets = reach(net);
+
+		const gpio = rpTerminals
+			.filter((pad) => nets.has(pad.net))
+			.map((pad) => rp2350Pin(pad).match(/^GPIO(\d+)/)?.[1])
+			.find((number) => number !== undefined);
+
+		return gpio === undefined ? undefined : Number(gpio);
+	};
+
+	const coreNets = new Set(rpPads('DVDD').map((pad) => pad.net));
+	const io = rpNet('IOVDD');
+	const ioSupply = supplyNets(footprints, [io]);
+
+	const connector = byRef.get(refs.usbC ?? '');
+
+	const usbNets = (id: string) =>
+		(connector ? terminals(connector) : [])
+			.filter((pad) => pad.number.match(/[AB]\d+/g)?.includes(id))
+			.map((pad) => pad.net);
+
+	function checkUsbPower(): Finding {
+		const vbusPads = ['A4', 'A9', 'B4', 'B9'].flatMap(usbNets);
+		const vbus = new Set(vbusPads);
+		const ground = ['A1', 'A12', 'B1', 'B12'].flatMap(usbNets);
+
+		if (vbusPads.some(isGround)) return fail('USB-C VBUS tied to ground');
+
+		if (ground.some((net) => !isGround(net) || !connected(net)))
+			return fail(`GND pads on ${[...new Set(ground)].join(', ')}`);
+
+		if (vbusPads.some((net) => !connected(net))) return fail('USB-C VBUS pad unconnected');
+
+		if (!vbusPads.length || !ground.length)
+			return unverified(`missing USB-C VBUS or GND pad numbers on ${refs.usbC ?? 'connector'}`);
+
+		if (vbus.size > 1) return unverified(`VBUS pads split across ${[...vbus].join(', ')}`);
+
+		return pass(`VBUS pads on ${vbusPads[0]}; GND pads on ground`);
+	}
+
+	function checkCc(pin: string, net: string): Finding {
+		if (!connected(net)) return fail(`${pin} floats, so USB-C chargers leave VBUS off`);
+		const chips = chipsOn(new Set([net]), [connector]);
+
+		if (chips.length) return unverified(`${pin} goes to ${chips.join(', ')}`);
+		const pullDowns = resistorsToGround(net);
+		const ohms = pullDowns.map((part) => readOhms(part.value));
+		const named = pullDowns.map((part) => `${part.ref} ${part.value}`).join(', ');
+
+		if (ohms.some((value) => inRange(value, RD_OHMS))) return pass(`${pin} → ${named} → GND`);
+
+		if (ohms.includes(undefined)) return unverified(`${pin} → ${named} → GND, value unreadable`);
+
+		return fail(
+			pullDowns.length
+				? `${pin} → ${named} → GND, but Rd must be 5.1 kΩ ±20%`
+				: `${pin} (${net}) has no 5.1 kΩ pull-down to GND`
+		);
+	}
+
+	function checkUsbCc(): Finding {
+		const [cc1 = '', cc2 = ''] = ['A5', 'B5'].map((id) => usbNets(id)[0]);
+
+		if (cc1 === cc2 && connected(cc1))
+			return fail(
+				`CC1 and CC2 share ${cc1}; each needs its own Rd, or chargers with e-marked cables leave VBUS off`
+			);
+
+		return worst([checkCc('CC1', cc1), checkCc('CC2', cc2)]);
+	}
+
+	function checkUsbData(): Finding {
+		const plus = new Set(['A6', 'B6'].flatMap(usbNets));
+		const minus = new Set(['A7', 'B7'].flatMap(usbNets));
+		const [dPlus = '', dMinus = ''] = [[...plus][0], [...minus][0]];
+
+		if (plus.size !== 1 || minus.size !== 1 || !connected(dPlus) || !connected(dMinus))
+			return fail(
+				`D+ pads on ${[...plus].join(', ') || 'nothing'} and D− pads on ${[...minus].join(', ') || 'nothing'}; ` +
+					'A6 must join B6 and A7 must join B7 for both plug orientations'
+			);
+
+		const [mcuPlus, mcuMinus] = [rpNet('USB_DP'), rpNet('USB_DM')];
+		const reaches = (mcu: string, net: string) => connected(mcu) && reach(mcu).has(net);
+
+		if (reaches(mcuPlus, dPlus) && reaches(mcuMinus, dMinus))
+			return pass(`connector D+ (${dPlus}) reaches USB_DP and D− (${dMinus}) reaches USB_DM`);
+
+		if (reaches(mcuPlus, dMinus) && reaches(mcuMinus, dPlus))
+			return fail(`connector D+ (${dPlus}) reaches USB_DM and D− (${dMinus}) reaches USB_DP`);
+
+		const between = chipsOn(reach(dPlus), [rp2350, connector]).filter((ref) =>
+			chipsOn(reach(mcuPlus), [rp2350]).includes(ref)
+		);
+
+		return between.length
+			? unverified(`USB data passes through ${between.join(', ')}`)
+			: fail(
+					`D+ (${dPlus}) and D− (${dMinus}) don't reach USB_DP (${mcuPlus}) and USB_DM (${mcuMinus})`
+				);
+	}
+
+	function checkSupplies(): Finding {
+		const findings = [...RP2350_SUPPLIES, 'DVDD', 'VREG_PGND'].flatMap((pin) => {
+			const pads = rpPads(pin);
+			const ground = pin === 'VREG_PGND';
+
+			if (!pads.length) return [unverified(`no ${pin} pad found`)];
+
+			return pads
+				.filter((pad) => (ground ? !isGround(pad.net) : !connected(pad.net) || isGround(pad.net)))
+				.map((pad) => fail(`${pin} pad ${pad.number} is on ${pad.net || 'no net'}`));
+		});
+
+		const shorted = RP2350_SUPPLIES.flatMap((pin) =>
+			rpPads(pin)
+				.filter((pad) => coreNets.has(pad.net))
+				.map(() => pin)
+		);
+
+		if (coreNets.size > 1)
+			findings.push(unverified(`DVDD pads split across ${[...coreNets].join(', ')}`));
+
+		if (shorted.length)
+			findings.push(fail(`${[...new Set(shorted)].join(', ')} share the 1.1 V DVDD net`));
+
+		return findings.length
+			? worst(findings)
+			: pass('every supply pin connected, DVDD on its own net');
+	}
+
+	function checkCoreRegulator(): Finding {
+		if (coreNets.size !== 1 || !rpPads('VREG_FB').length)
+			return unverified('Cannot identify a single DVDD net and feedback pin');
+		const [lx, fb] = [rpNet('VREG_LX'), rpNet('VREG_FB')];
+		const [core = ''] = coreNets;
+
+		const inductor = footprints.find(
+			(footprint) =>
+				/^L\d/.test(footprint.ref) && terminals(footprint).length === 2 && onNet(footprint, lx)
+		);
+
+		if (inductor && connected(lx))
+			return worst([
+				otherNet(inductor, lx) === core
+					? pass(`VREG_LX → ${inductor.ref} → DVDD (${core})`)
+					: fail(`${inductor.ref} takes VREG_LX to ${otherNet(inductor, lx)}, not DVDD (${core})`),
+				fb === core
+					? pass('VREG_FB on DVDD')
+					: fail(`VREG_FB on ${fb || 'no net'}, not DVDD (${core})`)
+			]);
+
+		if (connected(lx)) return unverified(`no L inductor on VREG_LX (${lx})`);
+		const external = chipsOn(new Set([core]), [rp2350]);
+
+		return unverified(
+			external.length
+				? `external core supply: DVDD (${core}) from ${external.join(', ')}, VREG_FB on ${fb || 'no net'}`
+				: 'VREG_LX floats and no U part supplies DVDD'
+		);
+	}
+
+	const memoryPads = (memory: Footprint) => {
+		const numbers = new Set(terminals(memory).map((pad) => pad.number));
+
+		return Object.values(MEMORY_PADS).every((number) => numbers.has(number)) &&
+			[...numbers].every((number) => /^[1-9]$/.test(number))
+			? (role: keyof typeof MEMORY_PADS) => padNet(memory, MEMORY_PADS[role])
+			: undefined;
+	};
+
+	function checkMemoryPower(net: (role: keyof typeof MEMORY_PADS) => string) {
+		const [vcc, gnd, qspiVdd] = [net('vcc'), net('gnd'), rpNet('QSPI_IOVDD')];
+
+		return [
+			isGround(gnd) ? pass('GND grounded') : fail(`GND (pad 4) on ${gnd || 'no net'}`),
+			!connected(vcc) || isGround(vcc)
+				? fail(`VCC (pad 8) on ${vcc || 'no net'}`)
+				: supplyNets(footprints, [qspiVdd]).has(vcc)
+					? pass(`VCC on QSPI_IOVDD (${vcc})`)
+					: unverified(`VCC on ${vcc}, QSPI_IOVDD on ${qspiVdd}; check they match`)
+		];
+	}
+
+	function checkMemory(ref: string, kind: 'flash' | 'psram'): Finding {
+		const memory = byRef.get(ref);
+		const net = memory && memoryPads(memory);
+
+		if (!memory || !net) return unverified(`${ref} pinout unknown`);
+		const wrong = QSPI_LINES.filter(([role, pin]) => !reach(net(role)).has(rpNet(pin)));
+
+		const lines =
+			wrong.length === QSPI_LINES.length && kind === 'psram'
+				? unverified(`${ref} isn't on the QSPI bus, so it needs a PIO driver`)
+				: wrong.length
+					? fail(
+							wrong
+								.map(
+									([role, pin]) => `${role.toUpperCase()} on ${net(role) || 'no net'}, not ${pin}`
+								)
+								.join(', ')
+						)
+					: pass(`${ref} clock and data on the QSPI bus`);
+
+		const cs = net('cs');
+
+		const select = () => {
+			if (kind === 'flash')
+				return reach(cs).has(rpNet('QSPI_SS'))
+					? pass('CS on QSPI_SS')
+					: fail(`CS on ${cs || 'no net'}, not QSPI_SS (${rpNet('QSPI_SS')})`);
+
+			if (lines.status === 'unverified') return lines;
+			const gpio = gpioOn(cs);
+
+			if (gpio === undefined) return fail(`CS (${cs || 'no net'}) reaches no GPIO`);
+
+			if (!QMI_CS1_GPIOS.includes(gpio))
+				return fail(
+					`CS on GPIO${gpio}; QMI chip select 1 is only on GPIO${QMI_CS1_GPIOS.join(', ')}`
+				);
+
+			return resistorsTo(cs, (other) => ioSupply.has(other)).length
+				? pass(`CS on GPIO${gpio} (QMI CS1), pulled up`)
+				: unverified(`CS on GPIO${gpio} (QMI CS1) has no pull-up, so it may power up selected`);
+		};
+
+		return worst([lines, select(), ...checkMemoryPower(net)]);
+	}
+
+	const checkMemories = (refList: readonly string[], kind: 'flash' | 'psram') =>
+		refList.length
+			? worst(refList.map((ref) => checkMemory(ref, kind)))
+			: unverified(`no ${kind === 'flash' ? 'QSPI flash' : 'PSRAM'} found`);
+
+	function checkCharger(): Finding {
+		const charger = byRef.get(refs.charger ?? '');
+		const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];
+
+		if (!charger || !pins) return unverified(`no pin table for charger ${charger?.mpn ?? ''}`);
+		const net = (pin: keyof typeof pins) => padNet(charger, pins[pin]);
+		const high = supplyNets(footprints, [net('input'), net('system'), net('battery'), io]);
+
+		// CE, EN1 and EN2 have internal pull-downs, so an open pin reads low.
+		const level = (pin: 'ce' | 'en1' | 'en2'): 'low' | 'gpio' | 'high' | 'unknown' => {
+			const pinNet = net(pin);
+
+			if (isGround(pinNet) || !connected(pinNet)) return 'low';
+
+			if (gpioOn(pinNet) !== undefined) return 'gpio';
+
+			if (high.has(pinNet) || resistorsTo(pinNet, (other) => high.has(other)).length) return 'high';
+
+			return resistorsToGround(pinNet).length ? 'low' : 'unknown';
+		};
+
+		const [ce, en2, en1] = [level('ce'), level('en2'), level('en1')];
+
+		const enable = {
+			low: pass('CE low'),
+			gpio: pass('CE driven by a GPIO'),
+			high: fail('CE is high, so the battery never charges'),
+			unknown: unverified(`CE on ${net('ce')}`)
+		}[ce];
+
+		const input =
+			INPUT_MODES.get(`${en2} ${en1}`) ??
+			(en1 === 'unknown' || en2 === 'unknown' ? unverified : pass)(`EN2 ${en2}, EN1 ${en1}`);
+
+		const tsNet = net('ts');
+		const sensor = resistorsToGround(tsNet, NTC)[0];
+
+		const thermistor = sensor
+			? pass(`TS → ${sensor.ref} ${sensor.value} → GND`)
+			: !connected(tsNet)
+				? fail('TS floats, so the charger reads a cold fault and never charges')
+				: isGround(tsNet)
+					? fail('TS is grounded, so the charger reads a hot fault and never charges')
+					: unverified(`TS on ${tsNet}`);
+
+		const program = (pin: 'iset' | 'ilim', label: string, ohms: OhmRange, k: number) => {
+			const [resistor] = resistorsToGround(net(pin));
+
+			if (!resistor) return fail(`${label} has no resistor to GND`);
+			const value = readOhms(resistor.value);
+
+			if (value === undefined)
+				return unverified(`${label} → ${resistor.ref} ${resistor.value}, value unreadable`);
+
+			return inRange(value, ohms)
+				? pass(
+						`${label} → ${resistor.ref} ${resistor.value} (${Math.round((k / value) * 1000)} mA)`
+					)
+				: fail(`${label} → ${resistor.ref} ${resistor.value}, outside ${ohms.join('–')} Ω`);
+		};
+
+		const ilimUsed = en2 !== 'low' && en1 !== 'high';
+
+		return worst([
+			enable,
+			input,
+			thermistor,
+			program('iset', 'ISET', BQ2407X.isetOhms, BQ2407X.kIset),
+			...(ilimUsed ? [program('ilim', 'ILIM', BQ2407X.ilimOhms, BQ2407X.kIlim)] : [])
+		]);
+	}
+
+	function checkQwiic(ref: string): Finding {
+		const qwiic = byRef.get(ref);
+
+		if (!qwiic) return unverified(`${ref} not on the board`);
+		const net = (role: keyof typeof QWIIC_PADS) => padNet(qwiic, QWIIC_PADS[role]);
+		const vcc = net('vcc');
+
+		// STEMMA QT accepts 3–5 V on pin 2; only Qwiic needs 3.3 V.
+		const supply =
+			!connected(vcc) || isGround(vcc)
+				? fail(`pin 2 on ${vcc || 'no net'}`)
+				: ioSupply.has(vcc)
+					? pass(`pin 2 on ${vcc}`)
+					: unverified(`pin 2 on ${vcc}, not the RP2350's IOVDD rail`);
+
+		const [sda, scl] = [gpioOn(net('sda')), gpioOn(net('scl'))];
+
+		const bus = () => {
+			if (sda === undefined || scl === undefined) {
+				const chips = chipsOn(new Set([...reach(net('sda')), ...reach(net('scl'))]), [qwiic]);
+
+				return chips.length
+					? unverified(`SDA and SCL go through ${chips.join(', ')}`)
+					: fail(
+							`SDA (${net('sda') || 'no net'}) or SCL (${net('scl') || 'no net'}) reaches no GPIO`
+						);
+			}
+
+			return sda % 2 === 0 && scl % 4 === (sda % 4) + 1
+				? pass(`SDA on GPIO${sda}, SCL on GPIO${scl} (I2C${(sda % 4) / 2})`)
+				: unverified(
+						`SDA on GPIO${sda}, SCL on GPIO${scl}; no I²C block pairs them, so it needs PIO`
+					);
+		};
+
+		return worst([
+			isGround(net('gnd')) ? pass('pin 1 grounded') : fail(`pin 1 on ${net('gnd') || 'no net'}`),
+			supply,
+			bus()
+		]);
+	}
+
+	const leds = refs.rgbLed.flatMap((ref) => byRef.get(ref) ?? []);
+
+	const ledPads = (led: Footprint) => {
+		const table = LED_PADS.find(([pattern]) => pattern.test(led.mpn))?.[1];
+
+		const pinName = (pad: { pinFunction: string }) => pad.pinFunction.replace(/_\d+$/, '');
+
+		const byFunction = (role: LedRole) =>
+			terminals(led).find((pad) => LED_FUNCTIONS[role].test(pinName(pad)))?.net ?? '';
+
+		const named = Object.values(LED_FUNCTIONS).every((pattern) =>
+			terminals(led).some((pad) => pattern.test(pinName(pad)))
+		);
+
+		if (named) return byFunction;
+
+		return table ? (role: LedRole) => padNet(led, table[role]) : undefined;
+	};
+
+	function checkLed(led: Footprint): Finding {
+		const net = ledPads(led);
+
+		if (!net) return unverified(`${led.ref} pinout unknown`);
+		const [dataIn, dataOut, vdd, vss] = [net('dataIn'), net('dataOut'), net('vdd'), net('vss')];
+		const gpio = gpioOn(dataIn);
+		const chained = leds.some((other) => other !== led && ledPads(other)?.('dataOut') === dataIn);
+
+		const data = () => {
+			if (gpio !== undefined) return pass(`${led.ref} DIN on GPIO${gpio}`);
+
+			if (chained && connected(dataIn)) return pass(`${led.ref} DIN chained from another LED`);
+			const outGpio = gpioOn(dataOut);
+
+			if (outGpio !== undefined)
+				return fail(`${led.ref} data out is on GPIO${outGpio}, DIN on ${dataIn}`);
+			const chips = chipsOn(reach(dataIn), [led]);
+
+			return chips.length
+				? unverified(`${led.ref} DIN comes from ${chips.join(', ')}`)
+				: fail(`${led.ref} DIN (${dataIn || 'no net'}) reaches no GPIO`);
+		};
+
+		return worst([
+			data(),
+			isGround(vss) ? pass('VSS grounded') : fail(`${led.ref} VSS on ${vss || 'no net'}`),
+			connected(vdd) && !isGround(vdd)
+				? pass(`VDD on ${vdd}`)
+				: fail(`${led.ref} VDD on ${vdd || 'no net'}`)
+		]);
+	}
+
+	const needs = (found: boolean, check: () => Finding, missing: string) =>
+		found ? check() : unverified(missing);
+
+	return {
+		usbPower: needs(!!connector, checkUsbPower, 'no USB-C connector found'),
+		usbCc: needs(!!connector, checkUsbCc, 'no USB-C connector found'),
+		usbData: needs(!!connector && !!rp2350, checkUsbData, 'no USB-C connector or RP2350 found'),
+		supplies: needs(!!rp2350, checkSupplies, 'no RP2350 found'),
+		coreRegulator: needs(!!rp2350, checkCoreRegulator, 'no RP2350 found'),
+		flash: needs(!!rp2350, () => checkMemories(refs.flash, 'flash'), 'no RP2350 found'),
+		psram: needs(!!rp2350, () => checkMemories(refs.psram, 'psram'), 'no RP2350 found'),
+		charger: checkCharger(),
+		qwiic: needs(
+			!!rp2350 && refs.qwiic.length > 0,
+			() => worst(refs.qwiic.map(checkQwiic)),
+			'no Qwiic connector or RP2350 found'
+		),
+		rgbLed: needs(
+			!!rp2350 && leds.length > 0,
+			() => worst(leds.map(checkLed)),
+			'no RGB LED or RP2350 found'
+		)
+	};
+}

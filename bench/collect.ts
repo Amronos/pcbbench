@@ -6,31 +6,36 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
 import { runDirectory } from './board.ts';
 import { run as runCommand, type CommandError } from './command.ts';
-import { readBudget, readRunKey, spentUsd } from './gateway.ts';
 import {
 	BACKPLANE_CLI,
-	REASONING_EFFORT,
 	kicadFullVersion,
+	LIST_PRICES,
 	minutesBetween,
 	parseVersions,
+	resultIdentity,
 	runArgument,
 	type Run
 } from './runs.ts';
-import { claudeCodeUsage, codexUsage, type TokenUsage } from './usage.ts';
+import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
 
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
-const SSH_OPTIONS = ['-i', `${homedir()}/.ssh/pcbbench.pem`, '-o', 'BatchMode=yes'];
+const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
 const FIND_LARGE = `find pcbbench-run -type f -size +${MAX_FILE_SIZE}`;
 
-const CREDENTIALS =
-	'vck_[A-Za-z0-9]{20,}|gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}';
+const CREDENTIALS = 'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}';
 
 class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 	message: Schema.String
 }) {}
 
-type Timing = { startedAt: string; finishedAt: string; minutes: number; endedBy: string };
+type Timing = {
+	startedAt: string;
+	finishedAt: string;
+	minutes: number;
+	endedBy: string;
+	promptSha256: string;
+};
 
 type Shell = (
 	script: string
@@ -44,8 +49,9 @@ type Read<A> = Effect.Effect<
 
 type CollectedHarness = {
 	logs: (runId: string, source: string) => [from: string, local: string][];
-	timing: (logsDir: string) => Read<Timing>;
-	tokens: (logsDir: string, run: Run) => Read<TokenUsage | null>;
+	timing: (logsDir: string, run: Run) => Read<Timing>;
+	// Null when the harness keeps usage out of reach, so it is added to metrics.json by hand.
+	usage: (logsDir: string, run: Run) => Read<PricedUsage | null>;
 	// Linux boxes are asked directly; the Codex driver records the Mac's versions when the run starts.
 	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
 };
@@ -87,45 +93,50 @@ const SprocketResult = Schema.Struct({
 	exitCode: Schema.Number
 });
 
-// The Codex driver copies the Mac's results to this machine, so Mac runs are collected from that local folder.
-const codexDesktop: CollectedHarness = {
-	logs: (runId, source) => [
-		[source, 'codex-desktop'],
-		[`${import.meta.dir}/.state/${runId}.driver.log`, 'driver.log']
-	],
-	timing: (logsDir) =>
-		readJson(`${logsDir}/codex-desktop/result.json`, CodexResult).pipe(
-			Effect.map((result) => ({
-				startedAt: result.startedAt,
-				finishedAt: result.finishedAt,
-				minutes: minutesBetween(Date.parse(result.startedAt), Date.parse(result.finishedAt)),
-				endedBy: result.outcome === 'task_complete' ? 'done' : result.outcome
-			}))
-		),
-	tokens: (logsDir) => codexUsage(logsDir),
-	versions: (logsDir) =>
-		readJson(`${logsDir}/codex-desktop/result.json`, CodexResult).pipe(
-			Effect.map((result) => result.versions)
-		)
-};
+const results = (runId: string, source: string) => `${source}pcbbench-results/${runId}/`;
 
 const HARNESSES: Record<Run['harness'], CollectedHarness> = {
+	'codex-desktop': {
+		logs: (runId, source) => [[results(runId, source), 'codex-desktop']],
+		timing: (logsDir, run) =>
+			readJson(
+				`${logsDir}/codex-desktop/result.json`,
+				resultIdentity(run, CodexResult.fields)
+			).pipe(
+				Effect.map((result) => ({
+					promptSha256: result.promptSha256,
+					startedAt: result.startedAt,
+					finishedAt: result.finishedAt,
+					minutes: minutesBetween(Date.parse(result.startedAt), Date.parse(result.finishedAt)),
+					endedBy: result.outcome === 'task_complete' ? 'done' : result.outcome
+				}))
+			),
+		usage: (logsDir, run) => codexUsage(logsDir, LIST_PRICES[run.model]),
+		versions: (logsDir) =>
+			readJson(`${logsDir}/codex-desktop/result.json`, CodexResult).pipe(
+				Effect.map((result) => result.versions)
+			)
+	},
 	backplane: {
-		logs: (runId, source) => [
-			[`${source}pcbbench-logs/${runId}/`, 'backplane'],
-			[`${source}driver.log`, 'driver.log']
-		],
-		timing: (logsDir) =>
-			readJson(`${logsDir}/backplane/summary.json`, BackplaneSummary).pipe(
+		logs: (runId, source) => [[results(runId, source), 'backplane']],
+		timing: (logsDir, run) =>
+			readJson(
+				`${logsDir}/backplane/summary.json`,
+				resultIdentity(run, BackplaneSummary.fields)
+			).pipe(
 				Effect.map((summary) => ({
+					promptSha256: summary.promptSha256,
 					startedAt: summary.startedAt,
 					finishedAt: summary.endedAt,
 					minutes: summary.minutes,
 					endedBy: summary.status
 				}))
 			),
-		tokens: (logsDir, run) =>
-			BACKPLANE_CLI[run.model] === 'claude' ? claudeCodeUsage(logsDir) : codexUsage(logsDir),
+		usage: (logsDir, run) =>
+			(BACKPLANE_CLI[run.model] === 'claude' ? claudeCodeUsage : codexUsage)(
+				logsDir,
+				LIST_PRICES[run.model]
+			),
 		versions: (_, shell) =>
 			shell(`echo "backplane=$(~/.local/share/backplane/builds/*/backplane-hub --version)"
 echo "claudeCode=$(~/.local/bin/claude --version)"
@@ -135,13 +146,13 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 	},
 	sprocket: {
 		logs: (runId, source) => [
-			[`${source}pcbbench-results/${runId}/`, 'sprocket'],
-			[`${source}.sprocket/transcripts/`, 'sprocket-transcripts'],
-			[`${source}driver.log`, 'driver.log']
+			[results(runId, source), 'sprocket'],
+			[`${source}.sprocket/transcripts/`, 'sprocket-transcripts']
 		],
-		timing: (logsDir) =>
-			readJson(`${logsDir}/sprocket/result.json`, SprocketResult).pipe(
+		timing: (logsDir, run) =>
+			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
 				Effect.map((result) => ({
+					promptSha256: result.promptSha256,
 					startedAt: result.startedAt,
 					finishedAt: result.finishedAt,
 					// Runs resumed after server errors record only the time a turn was running.
@@ -151,40 +162,31 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 					endedBy: result.exitCode === 0 ? 'done' : `exit ${result.exitCode}`
 				}))
 			),
-		// Sprocket keeps token usage in its cloud; it is read from the thread in the web UI and added to metrics.json by hand.
-		tokens: () => Effect.succeed(null),
+		// Sprocket keeps token usage and cost in its cloud, shown on the thread in the web UI.
+		usage: () => Effect.succeed(null),
 		versions: (_, shell) =>
 			shell(`echo "sprocket=$(sprocket --version)"
 echo "kicadConnector=$(ls ~/.sprocket/connectors/kicad | grep '^v')"
-echo "kicad=${kicadFullVersion('~/.sprocket/connectors/kicad/bin/kicad-cli')}"`).pipe(
+echo "kicad=${kicadFullVersion('~/.sprocket/connectors/kicad/v*/bin/kicad-cli')}"`).pipe(
 				Effect.map(parseVersions)
 			)
-	},
-	'codex-desktop': codexDesktop,
-	'codex-desktop-texttocad': codexDesktop
-};
-
-const machine = (run: Run, host: Option.Option<string>) => {
-	if (run.machine === 'mac') {
-		const source = `${homedir()}/pcbbench-results/${run.id}/`;
-
-		return Effect.succeed({
-			source,
-			shell: (script: string) => runCommand(ChildProcess.make(script, { cwd: source, shell: true }))
-		});
 	}
-
-	return Option.match(host, {
-		onNone: () =>
-			Effect.fail(new CollectError({ message: `${run.id} is a Linux run; pass its user@host` })),
-		onSome: (host) =>
-			Effect.succeed({
-				source: `${host}:`,
-				shell: (script: string) =>
-					runCommand(ChildProcess.make('ssh', [...SSH_OPTIONS, host, script], { stdin: 'ignore' }))
-			})
-	});
 };
+
+// Without a host, the run happened on this machine.
+const machine = (host: Option.Option<string>) =>
+	Option.match(host, {
+		onNone: () => ({
+			source: `${homedir()}/`,
+			shell: (script: string) =>
+				runCommand(ChildProcess.make(script, { cwd: homedir(), shell: true }))
+		}),
+		onSome: (host) => ({
+			source: `${host}:`,
+			shell: (script: string) =>
+				runCommand(ChildProcess.make('ssh', [...SSH_OPTIONS, host, script], { stdin: 'ignore' }))
+		})
+	});
 
 const rsync = (args: ReadonlyArray<string>) =>
 	runCommand(
@@ -205,7 +207,7 @@ const FinalFiles = Schema.Struct({
 const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<string>) {
 	const fs = yield* FileSystem.FileSystem;
 	const harness = HARNESSES[run.harness];
-	const { source, shell } = yield* machine(run, host);
+	const { source, shell } = machine(host);
 	const runDir = runDirectory(run.id);
 
 	// Logs hold account ids and transcripts, so they stay on this machine and out of the public repo.
@@ -213,6 +215,19 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	const ssh = ['ssh', ...SSH_OPTIONS].join(' ');
 
 	yield* fs.makeDirectory(logsDir, { recursive: true });
+
+	for (const [from, local] of harness.logs(run.id, source)) {
+		yield* rsync(['-e', ssh, from, `${logsDir}/${local}`]);
+	}
+
+	const { promptSha256, ...timing } = yield* harness.timing(logsDir, run);
+	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
+
+	if (previous.startedAt && previous.startedAt !== timing.startedAt)
+		return yield* new CollectError({
+			message: `${run.id} already has a different start time. Register a new attempt.`
+		});
+
 	yield* fs.makeDirectory(runDir, { recursive: true });
 
 	// Agents clone reference repos into their folder; a nested .git would become a gitlink here.
@@ -231,25 +246,13 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	]);
 
 	const skipped = yield* shell(FIND_LARGE);
-
-	for (const [from, local] of harness.logs(run.id, source)) {
-		yield* rsync(['--exclude=/pcbbench-run', '-e', ssh, from, `${logsDir}/${local}`]);
-	}
-
-	const usesGateway = run.harness !== 'sprocket';
-
-	// A revoked key's budget can no longer be read, so a re-collect keeps the cost recorded before revocation.
-	const budget = usesGateway
-		? yield* readBudget(yield* readRunKey(run.id)).pipe(Effect.option)
-		: Option.none();
-
-	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
+	const usage = yield* harness.usage(logsDir, run);
 
 	const collected = {
-		...(yield* harness.timing(logsDir)),
-		tokens: (yield* harness.tokens(logsDir, run)) ?? previous.tokens ?? null,
-		costUsd: Option.isSome(budget) ? spentUsd(budget.value) : (previous.costUsd ?? null),
-		costSource: usesGateway ? 'API cost at market prices' : 'Sprocket thread usage in the web UI',
+		...timing,
+		tokens: usage?.tokens ?? previous.tokens ?? null,
+		costUsd: usage?.costUsd ?? previous.costUsd ?? null,
+		costSource: usage ? 'Token usage at API list prices' : 'Sprocket thread usage in the web UI',
 		boardCost: previous.boardCost ?? null
 	};
 
@@ -268,7 +271,9 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		runId: run.id,
 		harness: run.harness,
 		model: run.model,
-		reasoning: REASONING_EFFORT,
+		reasoning: run.effort,
+		attempt: run.attempt,
+		promptSha256,
 		machine: run.machine,
 		versions: yield* harness.versions(logsDir, shell),
 		skippedLargeFiles: skipped.split('\n').filter(Boolean),

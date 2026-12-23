@@ -1,12 +1,18 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { MODELS as MODEL_IDS, RUNS, TASKS } from '@pcbbench/bench/runs';
-import { GROUPS, ITEMS } from '@pcbbench/bench/scoring';
+import { parseBoard } from '@pcbbench/bench/board';
+import { decodeRunInfo, RUNS } from '@pcbbench/bench/runs';
+import { tasks as catalog } from '@pcbbench/bench/suite';
+import { audit } from '@pcbbench/bench/rp2350/audit';
+import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
+import { rubric } from '@pcbbench/bench/rp2350/rubric';
+import { STATUSES } from '@pcbbench/bench/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
+import { byScore, ranks } from '../components/leaderboard/score';
 import renderInfo from '../generated/renders.json';
-import { HARNESSES, MACHINES, MODELS, TASK_INFO } from './catalog';
+import { HARNESSES, MACHINES, MODELS } from './catalog';
 import { renderMarkdown } from './markdown';
 
 // The build bundles this module elsewhere, so paths start from the site folder it runs in.
@@ -16,24 +22,9 @@ const REPO = 'Amronos/pcbbench';
 
 export const GITHUB = `https://github.com/${REPO}`;
 
-const Info = z.object({
-	reasoning: z.string(),
-	versions: z.record(z.string(), z.string()),
-	board: z.string(),
-	bom: z.string(),
-	placement: z.string(),
-	fabZip: z.string()
-});
-
 const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
 
-const Findings = z.object({ minor: z.number(), major: z.number() });
-
-const GroundedNets = z.object({
-	nets: z.array(z.string()),
-	mm: z.number(),
-	groundedMm: z.number()
-});
+const BusNets = z.object({ nets: z.array(z.string()) });
 
 const Keepout = z.object({
 	owner: z.string(),
@@ -89,9 +80,13 @@ const Metrics = z.object({
 		errors: z.number(),
 		warnings: z.number(),
 		unconnectedItems: z.number(),
-		byType: z.record(z.string(), z.number())
+		byType: z.record(z.string(), z.number()),
+		shorts: z.array(z.array(z.string()))
 	}),
 	erc: z.object({ errors: z.number(), warnings: z.number() }),
+	fab: z.object({ layersDiffering: z.array(z.string()), layersMissing: z.array(z.string()) }),
+	placement: z.record(z.string(), z.array(z.unknown())),
+	deliverables: z.record(z.string(), z.boolean()),
 	needsFixes: z.object({
 		fabNotes: z.array(z.string()),
 		board: z.array(z.string()),
@@ -101,11 +96,14 @@ const Metrics = z.object({
 	features: z.record(z.string(), z.object({ status: z.string(), refs: z.array(z.string()) })),
 	gates: z.record(
 		z.string(),
-		z.object({ pass: z.boolean(), reason: z.string(), refs: z.array(z.string()) })
+		z.object({
+			status: z.enum(STATUSES),
+			reason: z.string(),
+			refs: z.array(z.string())
+		})
 	),
 	layout: z.object({
 		thermal: z.object({
-			fraction: z.number(),
 			pads: z.array(
 				z.object({
 					ref: z.string(),
@@ -118,13 +116,11 @@ const Metrics = z.object({
 			)
 		}),
 		grounding: z.object({
-			fraction: z.number(),
-			usb: GroundedNets,
-			qspi: GroundedNets,
-			microSd: GroundedNets
+			usb: BusNets,
+			qspi: BusNets,
+			microSd: BusNets
 		}),
 		silkscreen: z.object({
-			fraction: z.number(),
 			minTextHeightMm: z.number(),
 			texts: z.number(),
 			textsBelowMin: z.number(),
@@ -178,33 +174,12 @@ const Metrics = z.object({
 		}),
 		antennaKeepout: z.object({ module: z.string(), keepouts: z.array(Keepout) })
 	}),
-	review: z.object({
-		judge: z.enum(MODEL_IDS),
-		findings: z.object({ layout: Findings, routing: Findings, fatal: z.number() })
-	}),
 	suppliers: z.object({
 		lines: z.number(),
 		linesWithValidNumber: z.number(),
 		validPercent: z.record(z.string(), z.number())
-	}),
-	score: z.object({
-		total: z.number(),
-		groups: z.record(z.enum(GROUPS), z.number()),
-		fractions: z.record(z.enum(ITEMS.map((item) => item.name)), z.number()),
-		failedGates: z.array(z.string())
 	})
 });
-
-const ReviewFindings = z.array(
-	z.object({
-		area: z.enum(['layout', 'routing', 'other']),
-		severity: z.enum(['minor', 'major', 'fatal']),
-		refs: z.array(z.string()),
-		nets: z.array(z.string()),
-		issue: z.string(),
-		evidence: z.string()
-	})
-);
 
 export type ScaledRender = {
 	image: ImageMetadata;
@@ -219,7 +194,7 @@ const renderImages = import.meta.glob<{ default: ImageMetadata }>('../generated/
 
 const renderEntries: Record<string, RunRenders> = renderInfo;
 
-const readText = (path: string) => readFile(new URL(path, REPO_ROOT), 'utf8');
+export const readText = (path: string) => readFile(new URL(path, REPO_ROOT), 'utf8');
 
 const readJson = async (path: string) => JSON.parse(await readText(path));
 
@@ -251,38 +226,23 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-const textOnly = { link: () => null, image: () => null };
-
-export const textOnlyMarkdown = (markdown: string) => renderMarkdown(markdown, textOnly);
-
-// A judge's notes are its final message, then one `## Subagent: <task>` section per subagent.
-function judgeNotes(markdown: string) {
-	const sections = markdown.split(/^## /m).slice(1);
-	const final = sections.find((section) => section.startsWith('Final message'));
-
-	return {
-		final: textOnlyMarkdown(final?.replace(/^Final message\n/, '') ?? ''),
-		subagents: sections
-			.filter((section) => section.startsWith('Subagent: '))
-			.map((section) => {
-				const [heading, ...body] = section.split('\n');
-
-				return {
-					task: heading.replace(/^Subagent: /, ''),
-					report: textOnlyMarkdown(body.join('\n'))
-				};
-			})
-	};
-}
-
 async function loadRun(run: (typeof RUNS)[number]) {
+	if (run.task !== 'rp2350-devboard')
+		throw new Error(`${run.task} has no checks to score ${run.id}`);
+
+	const connectorReview = CONNECTOR_REVIEW.get(run.id);
+
+	if (!connectorReview) throw new Error(`${run.id} has no entry in connector-review.ts`);
+
 	const dir = `runs/${run.id}`;
-	const info = Info.parse(await readJson(`${dir}/info.json`));
+	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
-	const { judge } = metrics.review;
 	const harness = HARNESSES[run.harness];
 	const readme = await readText(`${dir}/output/README.md`);
 	const renders = renderEntries[run.id];
+	const boardPath = `${dir}/output/${info.board}`;
+	const board = parseBoard(await readText(boardPath));
+	const audited = audit(board, metrics);
 
 	return {
 		id: run.id,
@@ -290,10 +250,13 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		model: { id: run.model, ...MODELS[run.model] },
 		harness: { id: run.harness, ...harness, about: harness.about(run.model) },
 		machine: MACHINES[run.machine],
-		reasoning: info.reasoning,
+		effort: run.effort,
+		attempt: run.attempt,
+		boardPath,
 		versions: info.versions,
 		files: {
-			output: `${GITHUB}/tree/main/runs/${run.id}/output`,
+			info: `${GITHUB}/blob/main/${dir}/info.json`,
+			output: `${GITHUB}/tree/main/${dir}/output`,
 			board: outputUrl(run.id, info.board),
 			bom: outputUrl(run.id, info.bom),
 			placement: outputUrl(run.id, info.placement),
@@ -301,6 +264,8 @@ async function loadRun(run: (typeof RUNS)[number]) {
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},
 		metrics,
+		audit: audited,
+		grade: rubric(metrics, audited, connectorReview),
 		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),
@@ -311,11 +276,6 @@ async function loadRun(run: (typeof RUNS)[number]) {
 				...scaledRender(run.id, `layers/${layer.file}`, layer, metrics.boardSizeMm)
 			}))
 		},
-		review: {
-			judge,
-			findings: ReviewFindings.parse(await readJson(`${dir}/review/${judge}.json`)),
-			notes: judgeNotes(await readText(`${dir}/review/${judge}.md`))
-		},
 		readme: renderMarkdown(readme, {
 			link: (path) => outputUrl(run.id, path),
 			image: (path) =>
@@ -324,22 +284,24 @@ async function loadRun(run: (typeof RUNS)[number]) {
 	};
 }
 
-export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number };
+export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefined };
 
-// Ranked within their task.
-export const runs: Run[] = (await Promise.all(RUNS.map(loadRun)))
-	.toSorted((a, b) => b.metrics.score.total - a.metrics.score.total)
-	.map((run, _, all) => ({
-		...run,
-		rank: all.filter((other) => other.task === run.task).indexOf(run) + 1
-	}));
+// Ranked within their task, the same way as the leaderboard.
+export const runs: Run[] = [
+	...Map.groupBy(await Promise.all(RUNS.map(loadRun)), (run) => run.task).values()
+]
+	.flatMap((group) => {
+		const positions = ranks(group.map((run) => ({ runId: run.id, score: run.grade.score })));
+
+		return group.map((run) => ({ ...run, rank: positions.get(run.id) }));
+	})
+	.toSorted((a, b) => byScore(a.grade, b.grade));
 
 export const tasks = await Promise.all(
-	TASKS.map(async (id) => ({
-		id,
-		...TASK_INFO[id],
-		prompt: await readText(`bench/tasks/${id}/prompt.md`),
-		runs: runs.filter((run) => run.task === id)
+	catalog.map(async (task) => ({
+		...task,
+		brief: await readText(task.prompt),
+		runs: runs.filter((run) => run.task === task.id)
 	}))
 );
 

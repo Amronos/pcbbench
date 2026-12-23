@@ -1,58 +1,37 @@
-import { useState } from 'preact/hooks';
-import { points } from '../../data/format';
-import type { LeaderboardData } from '../../data/leaderboard';
+import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import type { ConfigRow, ScoredRun } from './score';
-import {
-	METRIC_KEYS,
-	METRICS,
-	descendingFirst,
-	lookup,
-	type MetricKey,
-	type SortKey
-} from './state';
+import { byScore, pairAverages } from './score';
+import { METRICS, descendingFirst, lookup, type SortKey } from './state';
+
+const reportUrl = (id: string) => `/runs/${id}`;
+
+// Unscored boards show a dash; the row's note says which fatal checks are unverified.
+const shown = (score: number | null) => (score === null ? '–' : score.toFixed(1));
 
 type Props = {
 	data: LeaderboardData;
-	rows: ReadonlyArray<ConfigRow>;
-	ranks: Map<string, number>;
-	// Ranks under the official weights, shown as movement while the mix is changed.
-	officialRanks: Map<string, number> | null;
+	rows: ReadonlyArray<LeaderboardEntry>;
 	sort: SortKey;
 	descending: boolean;
 	onSort: (sort: SortKey, descending: boolean) => void;
-	showTasks: boolean;
 };
 
-const LOW_PRIORITY: ReadonlyArray<MetricKey> = ['minutes', 'tokens'];
+export default function Table({ data, rows, sort, descending, onSort }: Props) {
+	const { harness, model } = lookup(data);
+	const attempts = rows.some((row) => row.attempt > 1);
+	const efforts = new Set(rows.map((row) => row.effort));
 
-const metricClass = (key: MetricKey) =>
-	[styles.num, LOW_PRIORITY.includes(key) && styles.lowPriority].filter(Boolean).join(' ');
+	const compare = (a: LeaderboardEntry, b: LeaderboardEntry) => {
+		if (sort === 'model') return model(a.model).localeCompare(model(b.model));
 
-export default function Table({
-	data,
-	rows,
-	ranks,
-	officialRanks,
-	sort,
-	descending,
-	onSort,
-	showTasks
-}: Props) {
-	const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-	const { harness: harnessName, model: modelName, maker, task: taskName } = lookup(data);
+		if (sort === 'harness') return harness(a.harness).localeCompare(harness(b.harness));
 
-	const compare = (a: ConfigRow, b: ConfigRow) => {
-		if (sort === 'model') return modelName(a.model).localeCompare(modelName(b.model));
-
-		if (sort === 'harness') return harnessName(a.harness).localeCompare(harnessName(b.harness));
+		if (sort === 'score') return byScore(b, a);
 
 		return a[sort] - b[sort];
 	};
 
-	const sorted = rows.toSorted(
-		(a, b) => (descending ? -1 : 1) * compare(a, b) || b.score - a.score
-	);
+	const sorted = rows.toSorted((a, b) => (descending ? -1 : 1) * compare(a, b) || byScore(a, b));
 
 	const header = (key: SortKey, label: string, className?: string, title?: string) => {
 		const active = sort === key;
@@ -78,179 +57,154 @@ export default function Table({
 		);
 	};
 
-	const toggle = (key: string) =>
-		setExpanded((current) => {
-			const next = new Set(current);
-
-			if (!next.delete(key)) next.add(key);
-
-			return next;
-		});
-
 	return (
 		<div class={styles.tableWrap}>
 			<table class={styles.table}>
 				<thead>
 					<tr>
 						<th scope="col" class={styles.rank}>
-							<span class="visually-hidden">Rank</span>
+							#
 						</th>
 						{header('model', 'Model')}
 						{header('harness', 'Harness', styles.harnessCol)}
-						{header('score', 'Score', styles.scoreCol)}
-						{showTasks && header('tasks', 'Tasks', styles.num, 'Tasks this config ran')}
-						{METRIC_KEYS.map((key) =>
-							header(key, METRICS[key].label, metricClass(key), METRICS[key].title)
-						)}
+						{header('score', 'Score / 100', styles.scoreCol)}
+						{METRICS.map(({ key, label, title }) => header(key, label, styles.num, title))}
 					</tr>
 				</thead>
 				<tbody>
 					{sorted.map((row) => {
-						const rank = ranks.get(row.key) ?? 0;
-						const move = (officialRanks?.get(row.key) ?? rank) - rank;
-						const onlyRun = row.runs.length === 1 ? row.runs[0] : undefined;
-						const open = expanded.has(row.key);
+						const { rank } = row;
 
-						return [
-							<tr key={row.key} class={styles.row}>
-								<td class={styles.rank}>
-									{rank}
-									{move !== 0 && (
-										<span
-											class={move > 0 ? styles.up : styles.down}
-											title={`${Math.abs(move)} ${move > 0 ? 'up' : 'down'} from the official mix`}
-										>
-											{move > 0 ? '▲' : '▼'}
-											{Math.abs(move)}
+						return (
+							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>
+								<td class={styles.rank}>{rank ?? '–'}</td>
+								<th scope="row" class={styles.who}>
+									<a class={styles.modelName} href={reportUrl(row.runId)}>
+										<img src={row.thumbnail} alt="" width="72" height="48" />
+										{model(row.model)}
+										<span class="visually-hidden">
+											{' '}
+											in {harness(row.harness)}, {row.effort} reasoning, attempt {row.attempt}
+										</span>
+									</a>
+									<span class={`${styles.meta} ${styles.harnessInline}`}>
+										{harness(row.harness)}
+									</span>
+									{(attempts || efforts.size > 1) && (
+										<span class={styles.meta}>
+											{row.effort} · attempt {row.attempt}
 										</span>
 									)}
-								</td>
-								<th scope="row" class={styles.who}>
-									{onlyRun ? (
-										<a class={styles.modelName} href={`/runs/${onlyRun.entry.runId}`}>
-											{modelName(row.model)}
-										</a>
-									) : (
-										<button
-											type="button"
-											class={styles.expand}
-											aria-expanded={open}
-											onClick={() => toggle(row.key)}
-										>
-											<span class={styles.modelName}>{modelName(row.model)}</span>
-											<span class={styles.runCount}>
-												{row.runs.length} runs {open ? '▴' : '▾'}
-											</span>
-										</button>
-									)}
-									<span class={styles.meta}>
-										<span class={styles.maker}>{maker(row.model)}, </span>
-										{row.reasoning} reasoning
-									</span>
-									<span class={`${styles.meta} ${styles.harnessInline}`}>
-										{harnessName(row.harness)}
-									</span>
 								</th>
-								<td class={styles.harnessCol}>{harnessName(row.harness)}</td>
+								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
-									<ScoreBar data={data} scored={row} runs={row.runs} />
+									<Score score={row.score} />
+									{row.fatalNote && (
+										<div class={styles.fatalNote} data-status={row.status}>
+											{row.fatalNote}
+										</div>
+									)}
 								</td>
-								{showTasks && <td class={styles.num}>{row.tasks}</td>}
-								{METRIC_KEYS.map((key) => (
-									<td key={key} class={metricClass(key)}>
-										{METRICS[key].format(row[key])}
+								{METRICS.map(({ key, format }) => (
+									<td key={key} class={styles.num}>
+										{format(row[key])}
 									</td>
 								))}
-							</tr>,
-							...(open
-								? row.runs.map((run) => {
-										const repeats = row.runs.filter((other) => other.entry.task === run.entry.task);
-
-										return (
-											<tr key={run.entry.runId} class={styles.subRow}>
-												<td class={styles.rank} />
-												<th scope="row" class={styles.who}>
-													<a href={`/runs/${run.entry.runId}`}>
-														{taskName(run.entry.task)}
-														{repeats.length > 1 && `, run ${repeats.indexOf(run) + 1}`}
-													</a>
-												</th>
-												<td class={styles.harnessCol} />
-												<td class={styles.scoreCol}>
-													<ScoreBar data={data} scored={run} runs={[run]} />
-												</td>
-												{showTasks && <td />}
-												{METRIC_KEYS.map((key) => (
-													<td key={key} class={metricClass(key)}>
-														{METRICS[key].format(run.entry[key])}
-													</td>
-												))}
-											</tr>
-										);
-									})
-								: [])
-						];
+							</tr>
+						);
 					})}
 				</tbody>
 			</table>
 			<p class={styles.columnsNote}>
-				{rows.some((row) => row.runs.length > 1) &&
-					"A row with several runs shows the mean over tasks of each task's mean. "}
-				Board price is for one assembled board when ordering 5 from PCBWay, without shipping.
+				{efforts.size === 1 && `All boards shown used ${rows[0].effort} reasoning. `}
+				<a href="/method#score">How scoring works</a>
 			</p>
 		</div>
 	);
 }
 
-type BarProps = {
+export function Averages({
+	data,
+	entries
+}: {
 	data: LeaderboardData;
-	scored: Pick<ScoredRun, 'parts' | 'raw' | 'score'>;
-	runs: ReadonlyArray<ScoredRun>;
-};
-
-function ScoreBar({ data, scored: { parts, raw, score }, runs }: BarProps) {
-	// Under the default mix the score is the bench's own rounded total, so tiny gaps are rounding.
-	const penalty = raw - score > 0.5 ? raw - score : 0;
-
-	const label = [
-		...data.groups.map((group, index) => `${group.label} ${points(parts[index])}`),
-		...(penalty ? [`minus ${points(penalty)} for a failed gate`] : [])
-	].join(', ');
+	entries: LeaderboardEntry[];
+}) {
+	const { harness, model } = lookup(data);
+	const pairs = pairAverages(entries).sort(byScore);
 
 	return (
-		<span class={styles.score}>
-			<span class={styles.scoreNum}>{points(score)}</span>
-			<span class={styles.bar} role="img" aria-label={label} title={label}>
-				{data.groups.map((group, index) => (
-					<span
-						key={group.id}
-						class={styles.segment}
-						style={{
-							width: `${parts[index].toFixed(2)}%`,
-							background: `var(--${group.id})`
-						}}
-					/>
-				))}
-				{penalty > 0 && (
-					<span class={styles.penalty} style={{ left: `${score}%`, width: `${penalty}%` }} />
-				)}
-			</span>
-			<GateNote data={data} runs={runs} />
-		</span>
+		<div class={styles.averages}>
+			<div class={styles.scale} aria-hidden="true">
+				<span>Model and harness</span>
+				<span class={styles.ticks}>
+					{[0, 25, 50, 75, 100].map((tick) => (
+						<span key={tick}>{tick}</span>
+					))}
+				</span>
+				<span>Avg. / 100</span>
+			</div>
+			<ol aria-label="Average scores out of 100">
+				{pairs.map((pair) => {
+					const score = shown(pair.score);
+					const board = pair.boards[0];
+					const single = pair.boards.length === 1;
+
+					const content = (
+						<>
+							<span class={styles.identity}>
+								<img src={board.thumbnail} width="88" height="54" alt="" />
+								<span>
+									<strong>{model(pair.model)}</strong>
+									<span>{harness(pair.harness)}</span>
+									{data.tasks.length > 1 && (
+										<small>
+											{pair.scoredTasks} of {data.tasks.length} tasks scored
+										</small>
+									)}
+								</span>
+							</span>
+							<span class={styles.track} aria-hidden="true">
+								{pair.score !== null && <span style={{ width: `${pair.score}%` }} />}
+							</span>
+							<strong class={styles.average}>{score}</strong>
+						</>
+					);
+
+					return (
+						<li key={pair.key} data-leader={pair.score !== null && score === shown(pairs[0].score)}>
+							{single ? (
+								<a class={styles.pair} href={reportUrl(board.runId)}>
+									{content}
+								</a>
+							) : (
+								<details>
+									<summary class={styles.pair}>{content}</summary>
+									{pair.boards.map((entry) => (
+										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
+											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
+											reasoning, attempt {entry.attempt}: {shown(entry.score)}
+										</a>
+									))}
+								</details>
+							)}
+						</li>
+					);
+				})}
+			</ol>
+		</div>
 	);
 }
 
-function GateNote({ data, runs }: { data: LeaderboardData; runs: ReadonlyArray<ScoredRun> }) {
-	const failed = runs.filter((run) => run.entry.failedGates.length);
-
-	if (!failed.length) return null;
-
-	const gates = [...new Set(failed.flatMap((run) => run.entry.failedGates))].join(', ');
+function Score({ score }: { score: number | null }) {
+	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
 
 	return (
-		<span class={styles.gate}>
-			−{data.gatePenalty}
-			{runs.length > 1 && ` on ${failed.length} of ${runs.length} runs`}, gate failed: {gates}
+		<span class={styles.score}>
+			<span class={styles.scoreNum}>{shown(score)}</span>
+			<span class={styles.bar} aria-hidden="true">
+				<span style={{ width: `${score}%` }} />
+			</span>
 		</span>
 	);
 }

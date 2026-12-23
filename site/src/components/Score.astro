@@ -1,0 +1,83 @@
+---
+import type { Grade } from '@pcbbench/bench/rubric';
+import { points, scoreText, STATUS } from '../data/format';
+
+type Props = { grade: Grade };
+
+const { grade } = Astro.props;
+---
+
+<h3>Fatal checks</h3>
+<p class="note">
+	Failing any of these makes the score 0. An unverified one leaves the board unscored and unranked
+	until someone settles it.
+</p>
+<ul>
+	{
+		grade.fatal.map((check) => (
+			<li class={STATUS[check.status].class}>
+				<strong>{check.label}</strong>: {check.detail}
+			</li>
+		))
+	}
+</ul>
+
+<h3>Scored checks</h3>
+<div class="scroll">
+	<table class="data">
+		<thead>
+			<tr>
+				<th scope="col">Check</th>
+				<th scope="col">Evidence</th>
+				<th scope="col" class="n">Points</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				grade.checks.map((check) => (
+					<tr>
+						<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+							{check.label}
+						</th>
+						<td>{check.detail}</td>
+						<td class="n">
+							{points(check.earned)} <span class="dim">of {check.points}</span>
+						</td>
+					</tr>
+				))
+			}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th scope="row" colspan="2">Earned</th>
+				<td class="n">{points(grade.earned)}</td>
+			</tr>
+			{
+				grade.status !== 'passed' && (
+					<tr>
+						<th scope="row" colspan="2">
+							{grade.status === 'failed'
+								? 'Score, 0 because a fatal check failed'
+								: 'Score, none until the unverified fatal checks are settled'}
+						</th>
+						<td class="n">{scoreText(grade.score)}</td>
+					</tr>
+				)
+			}
+		</tfoot>
+	</table>
+</div>
+
+<style>
+	h3 {
+		margin-top: 1.5rem;
+		font-size: var(--step-1);
+	}
+
+	ul {
+		display: grid;
+		gap: 0.5rem;
+		padding-left: 1.2rem;
+		font-size: var(--step--1);
+	}
+</style>

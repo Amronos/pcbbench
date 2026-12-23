@@ -38,7 +38,8 @@
 		"schematicParityIssues": 0,
 		"byType": {
 			"lib_footprint_mismatch": 1
-		}
+		},
+		"shorts": []
 	},
 	"erc": {
 		"errors": 0,
@@ -189,7 +190,7 @@
 	},
 	"design": {
 		"decoupling": {
-			"maxMm": 3.2,
+			"maxMm": 3.7,
 			"pinsWithin": 9,
 			"powerPins": 14,
 			"pins": [
@@ -365,51 +366,9 @@
 		"projectFile": true,
 		"fabFolder": true
 	},
-	"review": {
-		"judge": "opus-5.5",
-		"findings": {
-			"layout": {
-				"minor": 1,
-				"major": 0
-			},
-			"routing": {
-				"minor": 2,
-				"major": 4
-			},
-			"fatal": 0
-		}
-	},
-	"score": {
-		"total": 81.2,
-		"groups": {
-			"designReview": 9,
-			"circuitChecks": 18.2,
-			"layoutChecks": 24.1,
-			"orderable": 20,
-			"partsData": 9.9
-		},
-		"fractions": {
-			"layout": 0.9,
-			"routing": 0,
-			"decoupling": 0.6429,
-			"usbProtection": 1,
-			"antennaKeepout": 1,
-			"batteryDrain": 1,
-			"thermal": 0.933,
-			"grounding": 0.589,
-			"silkscreen": 1,
-			"boardSize": 0.7753,
-			"fabNotesWithoutFixes": 1,
-			"boardWithoutRework": 1,
-			"bomLinesWithoutFixes": 1,
-			"models3d": 0.9878,
-			"supplierNumbers": 1
-		},
-		"failedGates": []
-	},
 	"gates": {
 		"crystal": {
-			"pass": true,
+			"status": "passed",
 			"reason": "Y1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1 kΩ; load caps /MCU/XIN: C15 15 pF; /MCU/XOUT_X: C16 15 pF; needs 10.5–17.5 pF per side for 3 pF stray",
 			"refs": [
 				"Y1",
@@ -419,7 +378,7 @@
 			]
 		},
 		"buttons": {
-			"pass": true,
+			"status": "passed",
 			"reason": "QSPI_SS (QSPI_SS) → R5 → SW1 → GND; RUN (RUN) → SW2 → GND",
 			"refs": [
 				"R5",
@@ -428,7 +387,7 @@
 			]
 		},
 		"powerPath": {
-			"pass": true,
+			"status": "passed",
 			"reason": "U5 BQ24074RGTR: U5 IN (VBUS) is on J1 VBUS; BAT (VBAT) goes to J2; U6 TPS63001DRCR makes +3V3 from OUT (VSYS)",
 			"refs": [
 				"U5",

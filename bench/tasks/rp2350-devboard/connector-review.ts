@@ -1,0 +1,9 @@
+import type { ConnectorReview } from '../../checks.ts';
+
+const clear: ConnectorReview = { blocked: [] };
+
+// Checked in each run's renders. Add an entry for every new run.
+export const CONNECTOR_REVIEW = new Map([
+	['rp2350-devboard/sprocket--opus-5.5', clear],
+	['rp2350-devboard/backplane--opus-5.5', clear]
+]);

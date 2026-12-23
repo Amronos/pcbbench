@@ -1,28 +1,23 @@
 ---
-import { FEATHER_MM } from '@pcbbench/bench/scoring';
+import { busReturns, FEATHER_MM } from '@pcbbench/bench/rp2350/rubric';
 import { mm, percent } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
 const { run } = Astro.props;
-const { thermal, grounding, silkscreen } = run.metrics.layout;
+const { thermal, silkscreen } = run.metrics.layout;
 const { width, height } = run.metrics.boardSizeMm;
 
-const buses = [
-	{ label: 'USB', ...grounding.usb },
-	{ label: 'QSPI', ...grounding.qspi },
-	{ label: 'microSD', ...grounding.microSd }
-];
+const buses = busReturns(run.audit.returnPaths);
 
-const busTotal = buses.reduce((total, bus) => total + bus.mm, 0);
-const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
+const detour = ({ longest }: (typeof buses)[number]) =>
+	!longest ? 'none' : Number.isFinite(longest.mm) ? `${longest.net} ${mm(longest.mm)}` : `${longest.net} no ground path`;
 ---
 
 <div class="checks">
 	<section>
-		<CheckHead run={run} item="thermal" />
+		<h3>Thermal pads</h3>
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -54,7 +49,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="grounding" />
+		<h3>Return paths</h3>
 		<div class="scroll">
 			<table class="data">
 				<thead>
@@ -62,6 +57,8 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 						<th scope="col">Bus</th>
 						<th scope="col" class="n">Over ground</th>
 						<th scope="col" class="n">Track length</th>
+						<th scope="col" class="n">Coverage</th>
+						<th scope="col">Longest detour</th>
 						<th scope="col" class="n">Share</th>
 					</tr>
 				</thead>
@@ -69,28 +66,22 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 					{
 						buses.map((bus) => (
 							<tr>
-								<td title={bus.nets.join(', ')}>{bus.label}</td>
-								<td class="n">{mm(bus.groundedMm)}</td>
+								<td title={bus.nets.map((net) => net.net).join(', ')}>{bus.label}</td>
+								<td class="n">{mm(bus.referencedMm)}</td>
 								<td class="n">{mm(bus.mm)}</td>
-								<td class="n">{percent((bus.groundedMm / bus.mm) * 100)}</td>
+								<td class="n">{bus.mm ? percent((bus.referencedMm / bus.mm) * 100) : '—'}</td>
+								<td>{detour(bus)}</td>
+								<td class="n">{percent(bus.share * 100)}</td>
 							</tr>
 						))
 					}
 				</tbody>
-				<tfoot>
-					<tr>
-						<th scope="row">All three</th>
-						<td class="n">{mm(busGrounded)}</td>
-						<td class="n">{mm(busTotal)}</td>
-						<td class="n">{percent((busGrounded / busTotal) * 100)}</td>
-					</tr>
-				</tfoot>
 			</table>
 		</div>
 	</section>
 
 	<section>
-		<CheckHead run={run} item="silkscreen" />
+		<h3>Silkscreen</h3>
 		<p>
 			{silkscreen.textsBelowMin} of {silkscreen.texts} texts are below PCBWay's {
 				silkscreen.minTextHeightMm
@@ -99,7 +90,7 @@ const busGrounded = buses.reduce((total, bus) => total + bus.groundedMm, 0);
 	</section>
 
 	<section>
-		<CheckHead run={run} item="boardSize" />
+		<h3>Board size</h3>
 		<p>
 			{width} × {height} mm, {Math.round(width * height)} mm². The Feather RP2350 is {
 				FEATHER_MM.width

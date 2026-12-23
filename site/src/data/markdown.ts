@@ -13,7 +13,7 @@ export function renderMarkdown(source: string, resolve: { link: Resolve; image: 
 		gfm: true,
 		async: false,
 		renderer: {
-			// Agent and judge documents are shown as text, never as live HTML.
+			// Agent documents are shown as text, never as live HTML.
 			html: ({ text }) => escapeHtml(text),
 			link({ href, tokens }) {
 				const text = this.parser.parseInline(tokens);

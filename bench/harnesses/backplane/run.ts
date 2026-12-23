@@ -5,10 +5,8 @@ import type { PlatformError } from 'effect/PlatformError';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import {
 	BACKPLANE_CLI,
-	GATEWAY_MODEL,
+	CLI_MODEL,
 	MODELS,
-	REASONING_EFFORT,
-	RUNS,
 	WALL_CLOCK_LIMIT_HOURS,
 	minutesBetween,
 	renderPrompt,
@@ -16,7 +14,6 @@ import {
 } from '../../runs.ts';
 import { HOME, PREFIX, startHub, type Hub, type HubError, type HubOptions } from './hub.ts';
 
-const GATEWAY = 'https://ai-gateway.vercel.sh';
 const PORT = 3800;
 const QUIET_MS = 3 * 60_000;
 
@@ -66,16 +63,6 @@ const EventLine = Schema.fromJsonString(
 	])
 );
 
-const CodexCatalog = Schema.fromJsonString(
-	Schema.Struct({
-		models: Schema.Array(
-			Schema.StructWithRest(Schema.Struct({ slug: Schema.String }), [
-				Schema.Record(Schema.String, Schema.Json)
-			])
-		)
-	})
-);
-
 type Status = 'done' | 'timeout' | 'error';
 
 type Outcome = Exclude<Status, 'error'> | 'hubExited';
@@ -118,31 +105,27 @@ const run = Effect.fn('run')(function* ({
 	runId,
 	model,
 	prompt: promptFile,
-	keyFile,
 	thread: followupThread
 }: {
 	runId: string;
 	model: ModelId;
 	prompt: Option.Option<string>;
-	keyFile: string;
 	thread: Option.Option<string>;
 }) {
 	const fs = yield* FileSystem.FileSystem;
-	const listed = RUNS.find((r) => r.id === runId);
 
-	if (listed && (listed.harness !== 'backplane' || listed.model !== model))
-		return yield* new RunError({
-			message: `${runId} in runs.ts is ${listed.harness} on ${listed.model}`
-		});
+	const { prompt, effort, provenance } = yield* renderPrompt(
+		runId,
+		'backplane',
+		model,
+		Option.getOrUndefined(promptFile)
+	);
 
-	const gatewayModel = GATEWAY_MODEL[model];
+	const cliModel = CLI_MODEL[model];
 	const provider = BACKPLANE_CLI[model];
-
-	// Claude Code does not recognise vmc/ names: without the gateway's [1m] suffix and an output cap it runs Opus with a 200k window and 32k output.
-	const cliModel = provider === 'claude' ? `${gatewayModel}[1m]` : gatewayModel;
 	const work = `${HOME}/pcbbench-run`;
 	const home = `${HOME}/pcbbench-hub`;
-	const out = `${HOME}/pcbbench-logs/${runId}`;
+	const out = `${HOME}/pcbbench-results/${runId}`;
 
 	if (Option.isNone(followupThread)) {
 		for (const d of [work, home, out])
@@ -152,12 +135,23 @@ const run = Effect.fn('run')(function* ({
 
 	for (const d of [work, home, out]) yield* fs.makeDirectory(d, { recursive: true });
 
-	const prompt = yield* renderPrompt(runId, model, Option.getOrUndefined(promptFile));
+	const claudeToken = process.env.CLAUDE_CODE_OAUTH_TOKEN;
 
-	// Deleted once read, so the agent cannot find the key on disk.
-	const key = (yield* fs.readFileString(keyFile)).trim();
+	if (provider === 'claude' && !claudeToken)
+		return yield* new RunError({
+			message: 'set CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`'
+		});
 
-	yield* fs.remove(keyFile);
+	if (provider === 'codex') {
+		const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+		const loginStatus = yield* spawner.exitCode(
+			ChildProcess.make('codex', ['login', 'status'], { stdin: 'ignore', stdout: 'ignore' })
+		);
+
+		if (loginStatus !== 0)
+			return yield* new RunError({ message: 'sign in with `codex login --device-auth` first' });
+	}
 
 	const log = Effect.fnUntraced(function* (line: string) {
 		const l = `${iso(yield* Clock.currentTimeMillis)} ${line}`;
@@ -170,10 +164,10 @@ const run = Effect.fn('run')(function* ({
 
 	yield* fs.makeDirectory(binDir, { recursive: true });
 
-	// Only the run's provider gets credentials, so nothing Backplane runs can reach another model through the key.
+	// Only the run's provider gets credentials, so nothing Backplane runs can reach another provider.
 	const inherited = Object.fromEntries(
 		Object.entries(process.env).filter(
-			([k]) => !/^(ANTHROPIC_|CLAUDE_|OPENAI_|CODEX_|AI_GATEWAY_|BACKPLANE_)/.test(k)
+			([k]) => !/^(ANTHROPIC_|CLAUDE_|OPENAI_|CODEX_|BACKPLANE_)/.test(k)
 		)
 	);
 
@@ -218,9 +212,7 @@ const run = Effect.fn('run')(function* ({
 		provider === 'claude'
 			? {
 					...hubEnv,
-					ANTHROPIC_BASE_URL: `${GATEWAY}/claude-code`,
-					ANTHROPIC_AUTH_TOKEN: key,
-					ANTHROPIC_API_KEY: '',
+					CLAUDE_CODE_OAUTH_TOKEN: claudeToken,
 					ANTHROPIC_MODEL: cliModel,
 					ANTHROPIC_DEFAULT_OPUS_MODEL: cliModel,
 					ANTHROPIC_DEFAULT_SONNET_MODEL: cliModel,
@@ -228,66 +220,38 @@ const run = Effect.fn('run')(function* ({
 					ANTHROPIC_SMALL_FAST_MODEL: cliModel,
 					CLAUDE_CODE_SUBAGENT_MODEL: cliModel,
 					CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1',
-					CLAUDE_CODE_EFFORT_LEVEL: REASONING_EFFORT,
-					CLAUDE_CODE_MAX_OUTPUT_TOKENS: '128000',
+					CLAUDE_CODE_EFFORT_LEVEL: effort,
 					// The default 5-minute timeout cut off every request once the context neared 460K tokens.
 					API_TIMEOUT_MS: '1800000',
 					DISABLE_AUTOUPDATER: '1'
 				}
-			: { ...hubEnv, AI_GATEWAY_API_KEY: key };
+			: hubEnv;
 
 	if (provider === 'claude') {
 		yield* wrap(
 			'claude',
 			(real) =>
-				`${forceFlags('claude', `\t\t--model) new='${cliModel}' ;;\n\t\t--effort) new=${REASONING_EFFORT} ;;`, overridesLog)}exec ${real} "$@"\n`
+				`${forceFlags('claude', `\t\t--model) new='${cliModel}' ;;\n\t\t--effort) new=${effort} ;;`, overridesLog)}exec ${real} "$@"\n`
 		);
 	} else {
-		// Backplane v0.15.0 keeps a turn's stdin open, and codex exec reads stdin to EOF before it starts, so a turn never begins.
-		// One-shots (--ephemeral) write their text on stdin and close it.
-		const effortCase = `\t\t-c) case $a in model_reasoning_effort=*) new='model_reasoning_effort="${REASONING_EFFORT}"' ;; esac ;;`;
+		const effortCase = `\t\t-c) case $a in model_reasoning_effort=*) new='model_reasoning_effort="${effort}"' ;; esac ;;`;
 		yield* wrap(
 			'codex',
 			(real) =>
-				`${forceFlags('codex', `\t\t-m|--model) new='${gatewayModel}' ;;\n${effortCase}`, overridesLog)}case " $* " in *" --ephemeral "*) ;; " exec "*) exec ${real} "$@" </dev/null ;; esac\nexec ${real} "$@"\n`
+				`${forceFlags('codex', `\t\t-m|--model) new='${cliModel}' ;;\n${effortCase}`, overridesLog)}exec ${real} "$@"\n`
 		);
 		yield* fs.makeDirectory(`${HOME}/.codex`, { recursive: true });
-
-		// Codex has no metadata for vmc/ names and falls back to generic settings; give the slug the bundled metadata of the model it aliases.
-		const { models } = yield* Schema.decodeEffect(CodexCatalog)(
-			yield* (yield* ChildProcessSpawner.ChildProcessSpawner).string(
-				ChildProcess.make('codex', ['debug', 'models'], { env, stderr: 'inherit' })
-			)
-		);
-
-		const own = models.find((m) => m.slug === model);
-
-		if (!own) return yield* new RunError({ message: `codex has no bundled metadata for ${model}` });
-		const catalogFile = `${HOME}/.codex/pcbbench-models.json`;
-
-		yield* fs.writeFileString(
-			catalogFile,
-			JSON.stringify({ models: [...models, { ...own, slug: gatewayModel }] })
-		);
 
 		yield* fs.writeFileString(
 			`${HOME}/.codex/config.toml`,
 			[
-				`model = "${gatewayModel}"`,
-				'model_provider = "vercel"',
-				`model_reasoning_effort = "${REASONING_EFFORT}"`,
-				`model_catalog_json = "${catalogFile}"`,
+				`model = "${cliModel}"`,
+				`model_reasoning_effort = "${effort}"`,
 				'check_for_update_on_startup = false',
 				'',
 				// Backplane forbids provider-native subagents in its prompt and disables Claude's; this does the same for codex.
 				'[features]',
 				'multi_agent = false',
-				'',
-				'[model_providers.vercel]',
-				'name = "Vercel AI Gateway"',
-				`base_url = "${GATEWAY}/codex/v1"`,
-				'env_key = "AI_GATEWAY_API_KEY"',
-				'wire_api = "responses"',
 				''
 			].join('\n')
 		);
@@ -383,11 +347,12 @@ const run = Effect.fn('run')(function* ({
 
 	const startRun = Effect.fn('startRun')(function* (hub: Hub) {
 		// The benchmark task excludes quoting and ordering, so Backplane's order flow is off.
+		// Backplane only accepts model names its CLIs list, so threads keep the CLI default, which the env and wrappers set to the run's model.
 		const settings = {
 			'agent.provider': provider,
-			'agent.model': cliModel,
+			'agent.model': '',
 			'text.provider': provider,
-			'text.model': cliModel,
+			'text.model': '',
 			'thread.env': 'local',
 			'order.enabled': 'off',
 			'order.estimates': 'off'
@@ -407,17 +372,17 @@ const run = Effect.fn('run')(function* ({
 			first = state.threads.find((t) => state.projects.includes(t.project));
 		}
 
-		if (!first || first.provider !== provider || first.model !== cliModel)
+		if (!first || first.provider !== provider)
 			return yield* new RunError({
-				message: `project.add opened no ${provider} ${cliModel} thread: ${JSON.stringify(first)}`
+				message: `project.add opened no ${provider} thread: ${JSON.stringify(first)}`
 			});
 		const thread = first.id;
 		yield* hub.call('thread.modes', { thread, runtime: 'full-access', interaction: 'default' });
-		yield* hub.call('thread.effort', { thread, effort: REASONING_EFFORT });
+		yield* hub.call('thread.effort', { thread, effort });
 		yield* hub.call('turn.start', { thread, text: prompt });
 
 		yield* log(
-			`run ${runId}: ${provider} ${cliModel} effort ${REASONING_EFFORT}, project ${first.project}, thread ${thread}`
+			`run ${runId}: ${provider} ${cliModel} effort ${effort}, project ${first.project}, thread ${thread}`
 		);
 	});
 
@@ -520,10 +485,10 @@ const run = Effect.fn('run')(function* ({
 	const summary = {
 		runId,
 		model,
-		gatewayModel,
 		cliModel,
 		provider,
-		effort: REASONING_EFFORT,
+		effort,
+		...provenance,
 		status,
 		startedAt: iso(started),
 		endedAt: iso(ended),
@@ -549,7 +514,6 @@ const command = Command.make(
 		runId: Flag.String('run-id'),
 		model: Flag.Literals('model', MODELS),
 		prompt: Flag.String('prompt').pipe(Flag.optional),
-		keyFile: Flag.String('key-file'),
 		thread: Flag.String('thread').pipe(Flag.optional)
 	},
 	run

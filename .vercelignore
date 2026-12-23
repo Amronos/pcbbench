@@ -6,6 +6,8 @@ site/.astro
 site/dist
 site/src/generated
 
-# The site only reads each run's README from the agent's output.
-runs/*/*/output/*
+# The site build scores each board from its KiCad board file.
+runs/*/*/output/**
+!runs/*/*/output/**/
+!runs/*/*/output/**/*.kicad_pcb
 !runs/*/*/output/README.md

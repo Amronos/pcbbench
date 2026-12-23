@@ -1,6 +1,6 @@
 ---
 import type { Run } from '../data/runs';
-import { points } from '../data/format';
+import { scoreText } from '../data/format';
 import ScaledBoard from './ScaledBoard.astro';
 
 type Props = { runs: Run[] };
@@ -19,15 +19,16 @@ const { runs } = Astro.props;
 						heightMm={run.metrics.boardSizeMm.height}
 						alt={`Top of the board ${run.model.name} designed in ${run.harness.name}`}
 						maxScale={4.2}
-						loading={run.rank <= 4 ? 'eager' : 'lazy'}
+						loading={(run.rank ?? Infinity) <= 4 ? 'eager' : 'lazy'}
 					/>
 					<span class="caption">
-					<span class="rank">{run.rank}</span>
+					<span class="rank">{run.rank ?? '–'}</span>
 						<span class="who">
 							<span class="model">{run.model.name}</span>
 							<span class="harness">{run.harness.name}</span>
+							<span class="harness">{run.effort} reasoning, attempt {run.attempt}</span>
 						</span>
-					<span class="score">{points(run.metrics.score.total)}</span>
+					<span class="score">{scoreText(run.grade.score)}</span>
 					</span>
 				</a>
 			</li>

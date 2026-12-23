@@ -3,6 +3,8 @@
 	"harness": "sprocket",
 	"model": "opus-5.5",
 	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "01e51e0118ff968a95d215aa1f30bbce531c8b4be3d869862c04e21c4b0cb8c3",
 	"machine": "linux",
 	"versions": {
 		"sprocket": "sprocket 0.5.1",

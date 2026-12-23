@@ -1,8 +1,7 @@
 ---
-import type { Item } from '@pcbbench/bench/scoring';
+import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import { usd } from '../data/format';
 import type { Run } from '../data/runs';
-import CheckHead from './CheckHead.astro';
 
 type Props = { run: Run };
 
@@ -24,14 +23,14 @@ const prices = [
 ];
 
 const checks = [
-	{ item: 'fabNotesWithoutFixes', issues: needsFixes.fabNotes },
-	{ item: 'boardWithoutRework', issues: needsFixes.board },
+	{ title: 'Fab notes', issues: needsFixes.fabNotes },
+	{ title: 'Board', issues: needsFixes.board },
 	{
-		item: 'bomLinesWithoutFixes',
+		title: 'BOM lines',
 		issues: needsFixes.assembly,
 		summary: `${bomLines.needingFixes.length} of ${bomLines.total} BOM lines need a fix.`
 	}
-] satisfies { item: Item['name']; issues: string[]; summary?: string }[];
+] satisfies { title: string; issues: string[]; summary?: string }[];
 ---
 
 <div class="ordering">
@@ -42,7 +41,7 @@ const checks = [
 					<tr>
 						<th scope="col"></th>
 						<th scope="col" class="n">1 board</th>
-						<th scope="col" class="n">5 boards</th>
+						<th scope="col" class="n">{BATCH_BOARDS} boards</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -112,7 +111,7 @@ const checks = [
 		{
 			checks.map((check) => (
 				<section>
-					<CheckHead run={run} item={check.item} />
+					<h3>{check.title}</h3>
 					{check.summary && <p>{check.summary}</p>}
 					{check.issues.length ? (
 						<ul>

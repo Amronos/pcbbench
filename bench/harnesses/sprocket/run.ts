@@ -17,8 +17,9 @@ import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
 import {
+	CLI_MODEL,
 	MODELS,
-	REASONING_EFFORT,
+	type ReasoningEffort,
 	WALL_CLOCK_LIMIT_HOURS,
 	renderPrompt,
 	type ModelId
@@ -46,7 +47,7 @@ type Result = {
 	runId: string;
 	harness: 'sprocket';
 	model: ModelId;
-	reasoning: typeof REASONING_EFFORT;
+	reasoning: typeof ReasoningEffort.Type;
 	sprocketVersion: string;
 	workDir: string;
 	startedAt: string;
@@ -59,6 +60,7 @@ type Result = {
 const now = DateTime.now.pipe(Effect.map(DateTime.formatIso));
 
 const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFile?: string) {
+	const { prompt, effort, provenance } = yield* renderPrompt(runId, 'sprocket', model, promptFile);
 	const fs = yield* FileSystem.FileSystem;
 	const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 	const stdio = yield* Stdio.Stdio;
@@ -72,6 +74,11 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 		});
 
 	yield* fs.makeDirectory(resultDir, { recursive: true });
+
+	if (provenance.attempt && (yield* fs.exists(`${resultDir}/result.json`)))
+		return yield* new SprocketError({
+			message: `${runId} already started. Register a new attempt.`
+		});
 
 	// Each box needs its own login; a copied refresh token dies 30 s after any other copy refreshes.
 	const signedIn = yield* spawner.exitCode(
@@ -99,13 +106,14 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 
 	const renderedPrompt = `${resultDir}/prompt.md`;
 
-	yield* fs.writeFileString(renderedPrompt, yield* renderPrompt(runId, model, promptFile));
+	yield* fs.writeFileString(renderedPrompt, prompt);
 
 	const result: Result = {
 		runId,
 		harness: 'sprocket',
 		model,
-		reasoning: REASONING_EFFORT,
+		reasoning: effort,
+		...provenance,
 		sprocketVersion: (yield* spawner.string(
 			ChildProcess.make('sprocket', ['--version'], { stdin: 'ignore', stderr: 'inherit' })
 		)).trim(),
@@ -128,9 +136,9 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 				'-C',
 				WORK_DIR,
 				'--model',
-				model,
+				CLI_MODEL[model],
 				'--reasoning',
-				REASONING_EFFORT,
+				effort,
 				'--timeout',
 				`${WALL_CLOCK_LIMIT_HOURS}h`
 			],

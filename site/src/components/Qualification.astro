@@ -1,0 +1,76 @@
+---
+import { scoreText, STATUS } from '../data/format';
+import { submissions } from '../data/qualification';
+
+const passed = submissions.filter(({ status }) => status === 'passed').length;
+
+const columns = [
+	['fatal', 'Fatal checks', 'score'],
+	['rules', 'ERC / DRC', 'rules'],
+	['order', 'Ordering', 'order']
+] as const;
+---
+
+<section class="page section" id="qualification">
+	<h2 id="checks-title">Pre-order checks</h2>
+	<p>
+		{passed} of {submissions.length} boards passed every check. Select a result to see the evidence
+		or <a href="/rp2350.json" download>download the results as JSON</a>.
+	</p>
+	<div class="results" role="region" tabindex="0" aria-labelledby="checks-title">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Submission</th>
+					<th scope="col">Score / 100</th>
+					{columns.map(([, label]) => <th scope="col">{label}</th>)}
+				</tr>
+			</thead>
+			<tbody>
+				{
+					submissions.map(({ run, name, checks }) => (
+						<tr>
+							<th scope="row">
+								<a href={`/runs/${run.id}`}>{name}</a>
+							</th>
+							<td><strong>{scoreText(run.grade.score)}</strong></td>
+							{columns.map(([check, , anchor]) => (
+								<td class={STATUS[checks[check]].class}>
+									<a href={`/runs/${run.id}#${anchor}`}>{STATUS[checks[check]].label}</a>
+								</td>
+							))}
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+	<p class="lede">
+		A board must pass every fatal check, and ERC and DRC must show no errors or unconnected items.
+		Any ordering fix or unverified result prevents a pass. An engineer still needs to review the
+		board and test a prototype under load.
+	</p>
+</section>
+
+<style>
+	table {
+		text-align: left;
+	}
+
+	thead {
+		white-space: nowrap;
+	}
+
+	td {
+		color: var(--dim);
+	}
+
+	.fail {
+		color: var(--fail);
+		font-weight: bold;
+	}
+
+	.warn {
+		color: var(--warn);
+	}
+</style>

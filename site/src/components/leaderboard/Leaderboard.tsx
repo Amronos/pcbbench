@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { LeaderboardData } from '../../data/leaderboard';
+import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import Mix from './Mix';
-import { configRows, isOfficialMix, ranks } from './score';
-import { defaultState, parseState, stateQuery, type State } from './state';
-import Table from './Table';
+import { DEFAULT_STATE, parseState, stateQuery, type State } from './state';
+import Table, { Averages } from './Table';
 
 export default function Leaderboard({ data }: { data: LeaderboardData }) {
-	const [state, setState] = useState(() => defaultState(data));
+	const [state, setState] = useState(DEFAULT_STATE);
 	const [loaded, setLoaded] = useState(false);
 	const [copied, setCopied] = useState(false);
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const update = (change: Partial<State>) => setState((current) => ({ ...current, ...change }));
-	const officialWeights = defaultState(data).weights;
-	const manyTasks = data.tasks.length > 1;
+	const task = data.tasks.find((option) => option.id === state.task);
 
 	// The server renders the defaults, so the URL is read once the page is live.
 	useEffect(() => {
@@ -23,14 +21,14 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	useEffect(() => {
 		if (!loaded) return;
 
-		const query = stateQuery(state, data);
+		const query = stateQuery(state);
 
 		window.history.replaceState(
 			window.history.state,
 			'',
 			`${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
 		);
-	}, [state, loaded, data]);
+	}, [state, loaded]);
 
 	const inScope = data.entries.filter((entry) => !state.task || entry.task === state.task);
 	const harnessIds = new Set<string>(inScope.map((entry) => entry.harness));
@@ -38,15 +36,17 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	const harnesses = data.harnesses.filter((harness) => harnessIds.has(harness.id));
 	const models = data.models.filter((model) => modelIds.has(model.id));
 
-	const shown = inScope.filter(
-		(entry) =>
-			(!state.harnesses.length || state.harnesses.includes(entry.harness)) &&
-			(!state.models.length || state.models.includes(entry.model))
-	);
+	const matches = (entry: LeaderboardEntry) =>
+		(!state.harnesses.length || state.harnesses.includes(entry.harness)) &&
+		(!state.models.length || state.models.includes(entry.model));
 
-	const rows = configRows(shown, data, state.weights);
-	const officialRanks = ranks(configRows(shown, data, officialWeights));
-	const mixChanged = !isOfficialMix(state.weights, data.groups);
+	const shown = inScope.filter(matches);
+	const filterCount = state.models.length + state.harnesses.length;
+
+	function selectTask(id: string | null) {
+		setFiltersOpen(false);
+		setState({ ...DEFAULT_STATE, task: id });
+	}
 
 	const toggle = (list: ReadonlyArray<string>, id: string) =>
 		list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
@@ -62,66 +62,74 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 
 	return (
 		<div class={styles.leaderboard}>
-			<div class={styles.toolbar}>
-				{manyTasks && (
-					<label class={styles.taskSelect}>
-						<span class="visually-hidden">Task</span>
-						<select
-							value={state.task ?? ''}
-							onChange={(event) => update({ task: event.currentTarget.value || null })}
+			<div class={styles.controls}>
+				<div class={styles.views} role="group" aria-label="Leaderboard view">
+					<button type="button" aria-pressed={!task} onClick={() => selectTask(null)}>
+						Model + harness averages
+					</button>
+					{data.tasks.map((option) => (
+						<button
+							type="button"
+							key={option.id}
+							aria-pressed={option.id === state.task}
+							onClick={() => selectTask(option.id)}
 						>
-							<option value="">All tasks</option>
-							{data.tasks.map((option) => (
-								<option key={option.id} value={option.id}>
-									{option.name}
-								</option>
-							))}
-						</select>
-					</label>
-				)}
-				<button type="button" class={styles.copy} onClick={copyLink}>
-					{copied ? 'Link copied' : 'Copy link'}
-				</button>
+							{option.name}
+						</button>
+					))}
+				</div>
+				<div class={styles.toolbar}>
+					<button
+						type="button"
+						aria-expanded={filtersOpen}
+						onClick={() => setFiltersOpen(!filtersOpen)}
+					>
+						Filters{filterCount > 0 && ` (${filterCount})`}
+					</button>
+					{filterCount > 0 && (
+						<button type="button" onClick={() => selectTask(state.task)}>
+							Reset
+						</button>
+					)}
+					<button type="button" onClick={copyLink}>
+						{copied ? 'Link copied' : 'Copy link'}
+					</button>
+					{task?.id === 'rp2350-devboard' && <a href="/compare">Compare boards →</a>}
+				</div>
 			</div>
 
-			<div class={styles.filters}>
-				{harnesses.length > 1 && (
-					<Chips
-						label="Harness"
-						options={harnesses}
-						selected={state.harnesses}
-						onToggle={(id) => update({ harnesses: toggle(state.harnesses, id) })}
-					/>
-				)}
-				{models.length > 1 && (
-					<Chips
-						label="Model"
-						options={models}
-						selected={state.models}
-						onToggle={(id) => update({ models: toggle(state.models, id) })}
-					/>
-				)}
-			</div>
+			{filtersOpen && (
+				<div class={styles.filters}>
+					{harnesses.length > 1 && (
+						<Chips
+							label="Harness"
+							options={harnesses}
+							selected={state.harnesses}
+							onToggle={(id) => update({ harnesses: toggle(state.harnesses, id) })}
+						/>
+					)}
+					{models.length > 1 && (
+						<Chips
+							label="Model"
+							options={models}
+							selected={state.models}
+							onToggle={(id) => update({ models: toggle(state.models, id) })}
+						/>
+					)}
+				</div>
+			)}
 
-			<Mix
-				groups={data.groups}
-				weights={state.weights}
-				changed={mixChanged}
-				onChange={(weights) => update({ weights })}
-				onReset={() => update({ weights: officialWeights })}
-			/>
-
-			{rows.length === 0 && <p class={styles.empty}>No runs match these filters.</p>}
-			{rows.length > 0 && (
+			{shown.length === 0 ? (
+				<p class={styles.empty}>No boards match these filters.</p>
+			) : !task ? (
+				<Averages data={data} entries={shown} />
+			) : (
 				<Table
 					data={data}
-					rows={rows}
-					ranks={ranks(rows)}
-					officialRanks={mixChanged ? officialRanks : null}
+					rows={shown}
 					sort={state.sort}
 					descending={state.descending}
 					onSort={(sort, descending) => update({ sort, descending })}
-					showTasks={manyTasks && !state.task}
 				/>
 			)}
 		</div>

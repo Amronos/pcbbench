@@ -2,60 +2,26 @@ import { BunRuntime, BunServices } from '@effect/platform-bun';
 import { Effect, FileSystem, Schema } from 'effect';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess } from 'effect/process';
+import { basename } from 'node:path';
 import { readRun, RENDER_SIZE, RENDERS, updateMetrics } from './board.ts';
 import { exec, run } from './command.ts';
+import { bySeverity, DrcReport, floorRules, Project, summarizeDrc, Violation } from './drc.ts';
 import { matchFab } from './fab-match.ts';
 import { runIdArgument } from './runs.ts';
 
-const Violation = Schema.Struct({ severity: Schema.String, type: Schema.String });
-
-type Violation = typeof Violation.Type;
-
 const Drc = Schema.fromJsonString(
-	Schema.Struct({
-		violations: Schema.Array(Violation),
-		unconnected_items: Schema.Array(Schema.Unknown),
-		schematic_parity: Schema.Array(Schema.Unknown)
-	})
+	Schema.Struct({ ...DrcReport.fields, schematic_parity: Schema.Array(Schema.Unknown) })
 );
 
 const Erc = Schema.fromJsonString(
 	Schema.Struct({ sheets: Schema.Array(Schema.Struct({ violations: Schema.Array(Violation) })) })
 );
 
+const LAYER_IMAGES = ['F.Silkscreen', 'B.Silkscreen', 'F.Mask', 'B.Mask', 'F.Fab', 'B.Fab'];
+
 class KicadVersionError extends Schema.TaggedError<KicadVersionError>()('KicadVersionError', {
 	message: Schema.String
 }) {}
-
-const bySeverity = (violations: ReadonlyArray<Violation>) => ({
-	errors: violations.filter((violation) => violation.severity === 'error').length,
-	warnings: violations.filter((violation) => violation.severity === 'warning').length
-});
-
-// KiCad only warns about copper narrower than the board's own minimum connection width, but the fab has to make that copper.
-const DRC_MANUFACTURING_ERRORS = ['connection_width'];
-
-// The footprint differs from its library copy. That's an edit to the footprint, not a design fault.
-const DRC_IGNORED = ['lib_footprint_mismatch'];
-
-const classifyDrc = (violations: ReadonlyArray<Violation>) =>
-	violations.flatMap((violation) =>
-		DRC_IGNORED.includes(violation.type)
-			? []
-			: [
-					DRC_MANUFACTURING_ERRORS.includes(violation.type)
-						? { ...violation, severity: 'error' }
-						: violation
-				]
-	);
-
-const countByType = (violations: ReadonlyArray<Violation>) =>
-	Object.fromEntries(
-		[...Map.groupBy(violations, (violation) => violation.type)].map(([type, group]) => [
-			type,
-			group.length
-		])
-	);
 
 const inspect = Effect.fn('inspect')(function* ({
 	runId,
@@ -88,9 +54,18 @@ const inspect = Effect.fn('inspect')(function* ({
 
 	const work = yield* fs.makeTempDirectoryScoped({ prefix: 'pcbbench-inspect-' });
 
+	// DRC runs on a copy with PCBWay's minimums.
+	yield* fs.copy(`${runDir}/output`, `${work}/output`);
+	const checkedBoard = `${work}/output/${info.board}`;
+	const projectPath = checkedBoard.replace(/\.kicad_pcb$/, '.kicad_pro');
+	const project = yield* Schema.decodeEffect(Project)(yield* fs.readFileString(projectPath));
+	const floored = floorRules(project);
+
+	yield* fs.writeFileString(projectPath, JSON.stringify(floored, null, 2));
+
 	// Saved zone fills can be stale; refilling checks the design as KiCad would plot it.
 	yield* run(
-		ChildProcess.make`${kicadCli} pcb drc --format json --severity-error --severity-warning --schematic-parity --refill-zones -o ${work}/drc.json ${board}`
+		ChildProcess.make`${kicadCli} pcb drc --format json --units mm --severity-error --severity-warning --schematic-parity --refill-zones -o ${work}/drc.json ${checkedBoard}`
 	);
 	const drc = yield* Schema.decodeEffect(Drc)(yield* fs.readFileString(`${work}/drc.json`));
 	yield* run(
@@ -143,13 +118,24 @@ const inspect = Effect.fn('inspect')(function* ({
 		);
 	}
 
+	yield* run(
+		ChildProcess.make`${kicadCli} pcb export svg --mode-multi --check-zones --exclude-drawing-sheet --page-size-mode 2 --layers ${[...copperLayers, ...LAYER_IMAGES].join(',')} --common-layers Edge.Cuts -o ${work}/layers ${board}`
+	);
+
+	const layers = `${runDir}/renders/layers`;
+	const prefix = `${basename(board, '.kicad_pcb')}-`;
+	yield* fs.remove(layers, { recursive: true, force: true });
+	yield* fs.makeDirectory(layers, { recursive: true });
+
+	for (const svg of yield* fs.readDirectory(`${work}/layers`)) {
+		const png = svg.slice(prefix.length).replace(/\.svg$/, '.png');
+		yield* run(
+			ChildProcess.make`rsvg-convert -w 2400 -b white -o ${layers}/${png} ${work}/layers/${svg}`
+		);
+	}
+
 	yield* updateMetrics(runId, {
-		drc: {
-			...bySeverity(classifyDrc(drc.violations)),
-			unconnectedItems: drc.unconnected_items.length,
-			schematicParityIssues: drc.schematic_parity.length,
-			byType: countByType(drc.violations)
-		},
+		drc: { ...summarizeDrc(drc), schematicParityIssues: drc.schematic_parity.length },
 		erc: bySeverity(erc.sheets.flatMap((sheet) => sheet.violations)),
 		fab,
 		missing3dModels: { count: missing3dModels.length, refs: missing3dModels }

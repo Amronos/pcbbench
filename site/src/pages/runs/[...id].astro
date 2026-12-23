@@ -1,16 +1,16 @@
 ---
-import { GATE_PENALTY } from '@pcbbench/bench/scoring';
+import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import BoardViewer from '../../components/BoardViewer.astro';
 import CircuitChecks from '../../components/CircuitChecks.astro';
 import Gates from '../../components/Gates.astro';
-import GroupHeading from '../../components/GroupHeading.astro';
 import LayoutChecks from '../../components/LayoutChecks.astro';
 import Ordering from '../../components/Ordering.astro';
 import Parts from '../../components/Parts.astro';
-import Review from '../../components/Review.astro';
-import ScoreBreakdown from '../../components/ScoreBreakdown.astro';
+import PinInspector from '../../components/PinInspector';
+import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { hours, points, tokens, usd } from '../../data/format';
+import { fatalNote, hours, points, scoreText, tokens, usd } from '../../data/format';
+import { pinMap } from '../../data/pins';
 import { runs, tasks, type Run } from '../../data/runs';
 
 export function getStaticPaths() {
@@ -20,14 +20,23 @@ export function getStaticPaths() {
 type Props = { run: Run };
 
 const { run } = Astro.props;
-const { metrics } = run;
+const { metrics, grade } = run;
+const powerPins = await pinMap(run);
 const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
 
-const previous = task.runs[run.rank - 2];
-const next = task.runs[run.rank];
-const title = `${run.model.name} in ${run.harness.name}`;
+const index = task.runs.findIndex((board) => board.id === run.id);
+const previous = task.runs[index - 1];
+const next = task.runs[index + 1];
+
+const title = (item: Run) =>
+	`${item.model.name} in ${item.harness.name}, ${item.effort} reasoning, attempt ${item.attempt}`;
+
+const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
+const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
+const note = fatalNote(grade);
+
 const { oneBoard, fiveBoards } = metrics.boardCost;
 
 const facts = [
@@ -35,37 +44,42 @@ const facts = [
 	{ label: 'Time', value: hours(metrics.minutes) },
 	{ label: 'Tokens, incl. cache reads', value: tokens(run.totalTokens) },
 	{ label: '1 board', value: usd(oneBoard.totalUsd) },
-	{ label: '5 boards, per board', value: usd(fiveBoards.perBoardUsd) },
+	{ label: `${BATCH_BOARDS} boards, per board`, value: usd(fiveBoards.perBoardUsd) },
 	{ label: 'Board size', value: `${metrics.boardSizeMm.width} × ${metrics.boardSizeMm.height} mm` }
 ];
 ---
 
 <Base
-	title={`${title} · PCBBench`}
-	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${metrics.score.total} of 100, rank ${run.rank} of ${task.runs.length}.`}
+	title={`${title(run)} · PCBBench`}
+	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. ${grade.score === null ? 'Unscored' : `Score ${points(grade.score)} of 100`}, ${rank.toLowerCase()}.`}
 >
 	<article class="page run">
 		<header class="head">
 			<div>
 				<p class="rank">
-					Rank {run.rank} of {task.runs.length} in <a href={`/tasks/${task.id}`}>{task.name}</a>
+					<a href={`/?task=${task.id}`}>Leaderboard</a>
+					{' / '}
+					<a href={`/tasks/${task.id}#scores`}>{task.name}</a>
+					{` / ${rank}`}
 				</p>
 				<h1>
 					{run.model.name}{' '}
 					<span class="in">in {run.harness.name}</span>
 				</h1>
 				<p class="about">
-					{run.model.maker}'s {run.model.name} on {run.reasoning} reasoning, in{' '}
+					Attempt {run.attempt}: {run.model.maker}'s {run.model.name} on {run.effort} reasoning, in{' '}
 					<a href={run.harness.url}>{run.harness.about}</a>.
 				</p>
+				<a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>
 			</div>
 			<p class="score">
-				<span class="big">{points(metrics.score.total)}</span>{' '}
-				<span class="of">of 100</span>
+				<a href="#score">Score</a>
+				<span class="big">{scoreText(grade.score)}</span>{' '}
+				{grade.score !== null && <span class="of">of 100</span>}
 				{
-					metrics.score.failedGates.length > 0 && (
-						<a class="penalty" href="#score">
-							−{GATE_PENALTY} for a failed gate
+					note && (
+						<a class={grade.status === 'failed' ? 'fail' : 'warn'} href="#score">
+							{note}
 						</a>
 					)
 				}
@@ -100,45 +114,55 @@ const facts = [
 						))
 					}
 				</dl>
+				{powerPins && <a href="#power-pins">Inspect power pin placement</a>}
 			</div>
 		</div>
 
 		<section class="section" id="score">
-			<h2>Score</h2>
-			<ScoreBreakdown run={run} />
+			<h2>Score breakdown</h2>
+			<p class="lede">
+				Each check earns points from this run's <a href={run.files.metrics}>archived metrics</a> and
+				board file. <a href="/method#score">How scoring works</a>
+			</p>
+			<Score grade={grade} />
 		</section>
 
-		<section class="section">
-			<h2>Gates</h2>
+		<section class="section" id="gates">
+			<h2>Circuit gates</h2>
 			<p class="lede">
-				A board that fails a gate loses {GATE_PENALTY} points. The gates are the three checks below, every
-				prompt feature, and any fatal review finding.
+				Each gate is a fatal check. A failed gate makes the score 0, and an unverified one leaves
+				the board unscored.
 			</p>
 			<Gates run={run} />
 		</section>
 
-		<section class="section">
-			<GroupHeading run={run} group="designReview" />
-			<Review run={run} />
+		<section class="section" id="power-pins">
+			<h2>Power pin placement</h2>
+			{powerPins ? <PinInspector client:visible map={powerPins} /> :
+				<p>Could not match the recorded pin measurements to the board. See the circuit checks below.</p>}
+			<p class="sources">
+				Pad positions from the <a href={run.files.board}>KiCad board</a>. Distances and limit from{' '}
+				<a href={run.files.metrics}>metrics.json</a>.
+			</p>
 		</section>
 
-		<section class="section">
-			<GroupHeading run={run} group="circuitChecks" />
+		<section class="section" id="circuit">
+			<h2>Circuit checks</h2>
 			<CircuitChecks run={run} />
 		</section>
 
-		<section class="section">
-			<GroupHeading run={run} group="layoutChecks" />
+		<section class="section" id="layout">
+			<h2>Layout checks</h2>
 			<LayoutChecks run={run} />
 		</section>
 
-		<section class="section">
-			<GroupHeading run={run} group="orderable" />
+		<section class="section" id="order">
+			<h2>Orderable</h2>
 			<Ordering run={run} />
 		</section>
 
-		<section class="section">
-			<GroupHeading run={run} group="partsData" />
+		<section class="section" id="parts">
+			<h2>Parts data</h2>
 			<Parts run={run} />
 		</section>
 
@@ -150,6 +174,7 @@ const facts = [
 				<li><a href={run.files.bom}>BOM</a></li>
 				<li><a href={run.files.placement}>Placement file</a></li>
 				<li><a href={run.files.fabZip}>Gerber and drill zip</a></li>
+				<li><a href={run.files.info}>info.json</a></li>
 				<li><a href={run.files.metrics}>metrics.json</a></li>
 			</ul>
 			<details class="readme">
@@ -162,20 +187,16 @@ const facts = [
 			{
 				previous && (
 					<a href={`/runs/${previous.id}`} rel="prev">
-						<span class="dir">Rank {previous.rank}</span>
-						<span>
-							{previous.model.name} in {previous.harness.name}
-						</span>
+						<span class="dir">{rankOf(previous)}</span>
+						<span>{title(previous)}</span>
 					</a>
 				)
 			}
 			{
 				next && (
 					<a href={`/runs/${next.id}`} rel="next" class="next">
-						<span class="dir">Rank {next.rank}</span>
-						<span>
-							{next.model.name} in {next.harness.name}
-						</span>
+						<span class="dir">{rankOf(next)}</span>
+						<span>{title(next)}</span>
 					</a>
 				)
 			}
@@ -184,6 +205,11 @@ const facts = [
 </Base>
 
 <style>
+	.sources {
+		color: var(--dim);
+		font-size: var(--step--1);
+	}
+
 	.head {
 		display: flex;
 		flex-wrap: wrap;
@@ -231,9 +257,8 @@ const facts = [
 		font-family: var(--font-body);
 	}
 
-	.penalty {
+	.score a {
 		grid-column: 1 / -1;
-		color: var(--fail);
 		font-size: var(--step--1);
 	}
 
@@ -397,6 +422,10 @@ const facts = [
 		color: var(--fail);
 	}
 
+	.run :global(.warn) {
+		color: var(--warn);
+	}
+
 	.run :global(.dim) {
 		color: var(--dim);
 	}
@@ -416,6 +445,8 @@ const facts = [
 
 	.run :global(.checks h3) {
 		font-size: var(--step-1);
+		border-bottom: 1px solid var(--rule);
+		padding-bottom: 0.35rem;
 	}
 
 	.run :global(.checks h4) {

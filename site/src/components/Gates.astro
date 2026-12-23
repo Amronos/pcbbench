@@ -1,6 +1,7 @@
 ---
+import { FEATURE_LABELS, GATE_LABELS } from '@pcbbench/bench/rp2350';
+import { STATUS } from '../data/format';
 import type { Run } from '../data/runs';
-import { featureLabel, gateLabel } from '../data/scoring';
 
 type Props = { run: Run };
 
@@ -22,8 +23,8 @@ const { gates, features } = run.metrics;
 				{
 					Object.entries(gates).map(([name, gate]) => (
 						<tr>
-							<th scope="row">{gateLabel(name)}</th>
-							<td class:list={[gate.pass ? 'pass' : 'fail']}>{gate.pass ? 'Pass' : 'Fail'}</td>
+							<th scope="row">{GATE_LABELS.get(name) ?? name}</th>
+							<td class={STATUS[gate.status].class}>{STATUS[gate.status].label}</td>
 							<td class="wide">{gate.reason}</td>
 						</tr>
 					))
@@ -38,10 +39,10 @@ const { gates, features } = run.metrics;
 			{
 				Object.entries(features).map(([name, feature]) => (
 					<li>
-						<span class:list={[feature.status === 'found' ? 'pass' : 'fail']}>
-							{feature.status === 'found' ? 'Found' : feature.status}
+						<span class={feature.status === 'found' ? 'pass' : 'warn'}>
+							{feature.status === 'found' ? 'Found' : 'Unverified'}
 						</span>{' '}
-						{featureLabel(name)}{' '}
+						{FEATURE_LABELS.get(name) ?? name}{' '}
 						<span class="refs">{feature.refs.join(', ')}</span>
 					</li>
 				))

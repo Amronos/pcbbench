@@ -32,6 +32,7 @@ const ogImage = new URL('/og.png', Astro.site);
 			<a class="wordmark" href="/">PCBBench</a>
 			<nav aria-label="Site">
 				<a href="/">Leaderboard</a>
+				<a href="/compare">Compare</a>
 				<a href="/tasks">Tasks</a>
 				<a href="/method">Method</a>
 				<a href={GITHUB}>GitHub</a>
@@ -42,7 +43,7 @@ const ogImage = new URL('/og.png', Astro.site);
 		</main>
 		<footer class="page footer">
 			<p>
-				PCBBench is under development. All data, boards and reviews are in the <a href={GITHUB}
+				PCBBench is under development. All data and boards are in the <a href={GITHUB}
 					>GitHub repo</a
 				>.
 			</p>
@@ -58,6 +59,7 @@ const ogImage = new URL('/og.png', Astro.site);
 		justify-content: space-between;
 		gap: 0.5rem 2rem;
 		padding-block: 1.5rem;
+		border-bottom: 1px solid var(--rule);
 	}
 
 	.wordmark {
@@ -68,7 +70,8 @@ const ogImage = new URL('/og.png', Astro.site);
 
 	nav {
 		display: flex;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem);
 		font-size: var(--step--1);
 	}
 
@@ -79,6 +82,18 @@ const ogImage = new URL('/og.png', Astro.site);
 
 	nav a:hover {
 		color: var(--accent);
+	}
+
+	@media (width < 36rem) {
+		.masthead {
+			padding-block: 0.8rem;
+		}
+
+		nav {
+			width: 100%;
+			justify-content: space-between;
+			gap: 0.35rem;
+		}
 	}
 
 	.footer {
