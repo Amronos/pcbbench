@@ -27,7 +27,7 @@ export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
 			boards,
 			harness: boards[0].harness,
 			model: boards[0].model,
-			tasks: tasks.size,
+			scoredTasks: scores.length,
 			score: scores.length ? mean(scores) : null
 		};
 	});

@@ -28,11 +28,11 @@ test('each model and harness pair averages tasks equally across attempts and eff
 	];
 
 	expect(
-		pairAverages(boards).map(({ model, harness, tasks, score }) => [model, harness, tasks, score])
+		pairAverages(boards).map((pair) => [pair.model, pair.harness, pair.scoredTasks, pair.score])
 	).toEqual([
 		['a', 'one', 2, 55],
 		['a', 'two', 1, 85],
 		['b', 'one', 1, 90],
-		['c', 'one', 1, null]
+		['c', 'one', 0, null]
 	]);
 });

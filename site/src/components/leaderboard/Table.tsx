@@ -159,7 +159,7 @@ export function Averages({
 									<span>{harness(pair.harness)}</span>
 									{data.tasks.length > 1 && (
 										<small>
-											{pair.tasks} of {data.tasks.length} tasks
+											{pair.scoredTasks} of {data.tasks.length} tasks scored
 										</small>
 									)}
 								</span>
