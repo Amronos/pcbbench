@@ -5,94 +5,23 @@ import { ChildProcess } from 'effect/process';
 import { basename } from 'node:path';
 import { readRun, RENDER_SIZE, RENDERS, updateMetrics } from './board.ts';
 import { exec, run } from './command.ts';
-import { shortedNets } from './drc.ts';
+import { bySeverity, DrcReport, floorRules, Project, summarizeDrc, Violation } from './drc.ts';
 import { matchFab } from './fab-match.ts';
 import { runIdArgument } from './runs.ts';
 
-const Violation = Schema.Struct({ severity: Schema.String, type: Schema.String });
-
-type Violation = typeof Violation.Type;
-
-const DrcViolation = Schema.Struct({
-	...Violation.fields,
-	description: Schema.String,
-	items: Schema.Array(Schema.Struct({ description: Schema.String, uuid: Schema.String }))
-});
-
 const Drc = Schema.fromJsonString(
-	Schema.Struct({
-		violations: Schema.Array(DrcViolation),
-		unconnected_items: Schema.Array(Schema.Unknown),
-		schematic_parity: Schema.Array(Schema.Unknown)
-	})
+	Schema.Struct({ ...DrcReport.fields, schematic_parity: Schema.Array(Schema.Unknown) })
 );
 
 const Erc = Schema.fromJsonString(
 	Schema.Struct({ sheets: Schema.Array(Schema.Struct({ violations: Schema.Array(Violation) })) })
 );
 
-const withRest = <S extends Schema.Struct.Fields>(fields: S) =>
-	Schema.StructWithRest(Schema.Struct(fields), [Schema.Record(Schema.String, Schema.Unknown)]);
-
-const Project = Schema.fromJsonString(
-	withRest({
-		board: withRest({
-			design_settings: withRest({
-				rules: Schema.Record(Schema.String, Schema.Unknown),
-				rule_severities: Schema.Record(Schema.String, Schema.String)
-			})
-		})
-	})
-);
-
-// PCBWay's standard capabilities: rule, its DRC check, and the fab's minimum in mm.
-const PCBWAY_MINIMUMS = [
-	['min_track_width', 'track_width', 0.1],
-	['min_clearance', 'clearance', 0.1],
-	['min_through_hole_diameter', 'drill_out_of_range', 0.15],
-	['min_via_annular_width', 'annular_width', 0.15],
-	['min_copper_edge_clearance', 'copper_edge_clearance', 0.25],
-	['min_hole_to_hole', 'hole_to_hole', 0.28]
-] as const;
-
 const LAYER_IMAGES = ['F.Silkscreen', 'B.Silkscreen', 'F.Mask', 'B.Mask', 'F.Fab', 'B.Fab'];
-
-// Fatal checks read these, so the agent's settings can't lower them.
-const FATAL_DRC_CHECKS = ['shorting_items', 'tracks_crossing', 'unconnected_items'];
 
 class KicadVersionError extends Schema.TaggedError<KicadVersionError>()('KicadVersionError', {
 	message: Schema.String
 }) {}
-
-const bySeverity = (violations: ReadonlyArray<Violation>) => ({
-	errors: violations.filter((violation) => violation.severity === 'error').length,
-	warnings: violations.filter((violation) => violation.severity === 'warning').length
-});
-
-// KiCad only warns about copper narrower than the board's own minimum connection width, but the fab has to make that copper.
-const DRC_MANUFACTURING_ERRORS = ['connection_width'];
-
-// The footprint differs from its library copy. That's an edit to the footprint, not a design fault.
-const DRC_IGNORED = ['lib_footprint_mismatch'];
-
-const classifyDrc = (violations: ReadonlyArray<Violation>) =>
-	violations.flatMap((violation) =>
-		DRC_IGNORED.includes(violation.type)
-			? []
-			: [
-					DRC_MANUFACTURING_ERRORS.includes(violation.type)
-						? { ...violation, severity: 'error' }
-						: violation
-				]
-	);
-
-const countByType = (violations: ReadonlyArray<Violation>) =>
-	Object.fromEntries(
-		[...Map.groupBy(violations, (violation) => violation.type)].map(([type, group]) => [
-			type,
-			group.length
-		])
-	);
 
 const inspect = Effect.fn('inspect')(function* ({
 	runId,
@@ -125,43 +54,12 @@ const inspect = Effect.fn('inspect')(function* ({
 
 	const work = yield* fs.makeTempDirectoryScoped({ prefix: 'pcbbench-inspect-' });
 
-	// DRC runs on a copy whose board minimums are raised to PCBWay's and whose exclusions are
-	// cleared, so loosening or excluding rules doesn't hide copper the fab can't make. Board
-	// minimums apply over netclasses and custom rules.
+	// DRC runs on a copy with PCBWay's minimums.
 	yield* fs.copy(`${runDir}/output`, `${work}/output`);
 	const checkedBoard = `${work}/output/${info.board}`;
 	const projectPath = checkedBoard.replace(/\.kicad_pcb$/, '.kicad_pro');
 	const project = yield* Schema.decodeEffect(Project)(yield* fs.readFileString(projectPath));
-	const settings = project.board.design_settings;
-
-	const floored = {
-		...project,
-		board: {
-			...project.board,
-			design_settings: {
-				...settings,
-				drc_exclusions: [],
-				rules: {
-					...settings.rules,
-					...Object.fromEntries(
-						PCBWAY_MINIMUMS.map(([rule, , minMm]) => [
-							rule,
-							Math.max(Number(settings.rules[rule] ?? 0), minMm)
-						])
-					)
-				},
-				rule_severities: {
-					...settings.rule_severities,
-					...Object.fromEntries(
-						[...PCBWAY_MINIMUMS.map(([, check]) => check), ...FATAL_DRC_CHECKS].map((check) => [
-							check,
-							'error'
-						])
-					)
-				}
-			}
-		}
-	};
+	const floored = floorRules(project);
 
 	yield* fs.writeFileString(projectPath, JSON.stringify(floored, null, 2));
 
@@ -237,13 +135,7 @@ const inspect = Effect.fn('inspect')(function* ({
 	}
 
 	yield* updateMetrics(runId, {
-		drc: {
-			...bySeverity(classifyDrc(drc.violations)),
-			unconnectedItems: drc.unconnected_items.length,
-			schematicParityIssues: drc.schematic_parity.length,
-			byType: countByType(drc.violations),
-			shorts: shortedNets(drc.violations)
-		},
+		drc: { ...summarizeDrc(drc), schematicParityIssues: drc.schematic_parity.length },
 		erc: bySeverity(erc.sheets.flatMap((sheet) => sheet.violations)),
 		fab,
 		missing3dModels: { count: missing3dModels.length, refs: missing3dModels }

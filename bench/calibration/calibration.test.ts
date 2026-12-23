@@ -5,7 +5,7 @@ import { parseBoard } from '../board.ts';
 import { adapt, DEFECTS, injectDefects } from './defects.ts';
 import { REFERENCES, referencePaths } from './references.ts';
 
-const CLEAN_DRC = { errors: 0, unconnectedItems: 0, byType: {} };
+const CLEAN_DRC = { errors: 0, warnings: 0, unconnectedItems: 0, byType: {}, shorts: [] };
 
 // Runs on references fetched by calibrate.ts. A masked defect is accepted because the board already fails its check.
 for (const reference of REFERENCES) {

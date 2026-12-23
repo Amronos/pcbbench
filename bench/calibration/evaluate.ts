@@ -24,7 +24,7 @@ const SCORED = [
 	'Exposed pads with enough vias',
 	'USB ESD protection',
 	'Direct USB, QSPI and crystal routes',
-	'Buses with at least',
+	'USB, QSPI and microSD return paths',
 	'Silkscreen text',
 	'USB-C, microSD, Qwiic and battery connectors',
 	'USB series resistors'
@@ -114,7 +114,21 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		regulatorRef: '',
 		edgeRefs: [reference.roles.usb, ...microSdRefs],
 		crystalRefs: gates.crystal.refs,
-		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets]
+		busNets: [...layout.grounding.usb.nets, ...layout.grounding.qspi.nets],
+		buses: {
+			usb: layout.grounding.usb.nets,
+			qspi: layout.grounding.qspi.nets,
+			microSd: layout.grounding.microSd.nets
+		},
+		circuit: {
+			rp2350: reference.roles.rp2350,
+			usbC: reference.roles.usb,
+			charger: '',
+			flash: [],
+			psram: [],
+			qwiic: [],
+			rgbLed: []
+		}
 	});
 
 	const evidence: Evidence = {
@@ -149,7 +163,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		fatal: Object.fromEntries(
 			grade.fatal
 				.filter((check) => FATAL.includes(check.label))
-				.map((check) => [check.label, { pass: check.pass, detail: check.detail }])
+				.map((check) => [check.label, { status: check.status, detail: check.detail }])
 		),
 		measured: {
 			decouplingWorstMm: Math.max(...decoupling.pins.map((pin) => pin.mm ?? Infinity)),

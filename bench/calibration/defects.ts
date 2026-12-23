@@ -296,7 +296,7 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 	{
 		id: 'usb-return-plane-removed',
 		description: 'Ground pours removed from every layer except the one carrying the USB traces',
-		check: 'Buses with at least',
+		check: 'USB, QSPI and microSD return paths',
 		expect: 'lower',
 		measure: (evaluation) => evaluation.measured.groundedShare.usb ?? null,
 		apply: (variant) => {
@@ -450,14 +450,14 @@ export const outcome = (expect: Defect['expect'], before: number, after: number)
 	return after < before ? 'detected' : 'missed';
 };
 
-// A rubric check's share, or 1 and 0 for a fatal check that passes or fails.
+// A rubric check's share, or 0 for a fatal check that fails and 1 otherwise, since only a proven failure scores 0.
 const valueOf = (evaluation: Evaluation, check: string) => {
 	const scored = Object.entries(evaluation.checks).find(([label]) => label.startsWith(check))?.[1];
 	const fatal = evaluation.fatal[check];
 
 	if (scored) return scored.share;
 
-	if (fatal) return fatal.pass ? 1 : 0;
+	if (fatal) return fatal.status === 'failed' ? 0 : 1;
 
 	throw new Error(`No check ${check}`);
 };
