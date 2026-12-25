@@ -1,7 +1,6 @@
 import { Effect, FileSystem, Option, Schema, SchemaTransformation } from 'effect';
-import { ChildProcess } from 'effect/process';
 import { run } from '../command.ts';
-import { RECORDING_REPO, type Source } from './recorder.ts';
+import { gitCommand, RECORDING_REPO, type Source } from './recorder.ts';
 
 // One step of an agent's transcript, in the same shape for every harness.
 export type TranscriptEvent = {
@@ -21,7 +20,7 @@ export type Snapshot = {
 	source: Source;
 	at: string;
 	files: string[];
-	// The last tool call that started before the snapshot, which is what changed the files.
+	// The last tool call that started before the snapshot, the likeliest cause of its changes.
 	event: string | null;
 };
 
@@ -47,9 +46,9 @@ const PayloadText = Schema.Union([
 	)
 ]);
 
-const isPlainPrompt = Schema.is(Schema.String);
-
 const iso = (ms: number) => new Date(ms).toISOString();
+
+const isPlainPrompt = Schema.is(Schema.String);
 
 const jsonLines = Effect.fnUntraced(function* <S extends Schema.ConstraintDecoder<unknown>>(
 	path: string,
@@ -108,8 +107,13 @@ export const claudeCodeTranscript = Effect.fn('claudeCodeTranscript')(function* 
 			const at = entry.timestamp;
 			const { content } = entry.message;
 
-			const event = (fields: Omit<TranscriptEvent, 'thread' | 'startedAt' | 'endedAt'>) =>
-				events.push({ ...fields, thread, startedAt: at, endedAt: at });
+			const event = (fields: Omit<TranscriptEvent, 'thread' | 'startedAt' | 'endedAt'>) => {
+				const added = { ...fields, thread, startedAt: at, endedAt: at };
+
+				events.push(added);
+
+				return added;
+			};
 
 			if (isPlainPrompt(content)) {
 				event({ id: entry.uuid, kind: 'prompt', text: clipText(content) });
@@ -128,11 +132,12 @@ export const claudeCodeTranscript = Effect.fn('claudeCodeTranscript')(function* 
 					event({ id, kind: entry.type === 'user' ? 'prompt' : 'text', text: clipText(b.text) });
 				else if (b.type === 'thinking' && b.thinking)
 					event({ id, kind: 'reasoning', text: clipText(b.thinking) });
-				else if (b.type === 'tool_use') {
-					event({ id: b.id, kind: 'tool', tool: b.name, input: clipText(b.input) });
-
-					tools.set(b.id, events.at(-1)!);
-				} else if (b.type === 'tool_result') {
+				else if (b.type === 'tool_use')
+					tools.set(
+						b.id,
+						event({ id: b.id, kind: 'tool', tool: b.name, input: clipText(b.input) })
+					);
+				else if (b.type === 'tool_result') {
 					const call = tools.get(b.tool_use_id);
 
 					if (call) Object.assign(call, { endedAt: at, output: clipText(b.content) });
@@ -251,10 +256,7 @@ export const sprocketTranscript = Effect.fn('sprocketTranscript')(function* (dir
 	return events;
 });
 
-const git = (gitDir: string, args: string[]) =>
-	run(
-		ChildProcess.make('git', args, { stdin: 'ignore', env: { GIT_DIR: gitDir }, extendEnv: true })
-	);
+const git = (gitDir: string, args: string[]) => run(gitCommand(gitDir, args));
 
 const snapshots = Effect.fnUntraced(function* (gitDir: string, source: Source) {
 	const refs = yield* git(gitDir, ['for-each-ref', '--format=%(refname)', `refs/heads/${source}`]);

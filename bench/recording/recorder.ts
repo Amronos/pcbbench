@@ -10,6 +10,18 @@ export type Source = 'disk' | 'live';
 
 const EVERY: Record<Source, Duration.Input> = { disk: '3 seconds', live: '15 seconds' };
 
+export const gitCommand = (
+	gitDir: string,
+	args: string[],
+	{ cwd, env }: { cwd?: string; env?: Record<string, string> } = {}
+) =>
+	ChildProcess.make('git', args, {
+		cwd,
+		stdin: 'ignore',
+		env: { GIT_DIR: gitDir, ...env },
+		extendEnv: true
+	});
+
 // Downloads and environments agents leave in their folder would only bloat the recording.
 const IGNORED = [
 	'node_modules/',
@@ -42,19 +54,16 @@ export const startRecorder = Effect.fn('startRecorder')(function* ({
 
 	const git = (tree: string, source: Source, args: string[]) =>
 		run(
-			ChildProcess.make('git', args, {
+			gitCommand(gitDir, args, {
 				cwd: tree,
-				stdin: 'ignore',
 				env: {
-					GIT_DIR: gitDir,
 					GIT_WORK_TREE: tree,
 					GIT_INDEX_FILE: `${gitDir}/index-${source}`,
 					GIT_AUTHOR_NAME: 'pcbbench',
 					GIT_AUTHOR_EMAIL: 'pcbbench@localhost',
 					GIT_COMMITTER_NAME: 'pcbbench',
 					GIT_COMMITTER_EMAIL: 'pcbbench@localhost'
-				},
-				extendEnv: true
+				}
 			})
 		).pipe(Effect.map((out) => out.trim()));
 
@@ -70,13 +79,9 @@ export const startRecorder = Effect.fn('startRecorder')(function* ({
 		const treeId = yield* git(tree, source, ['write-tree']);
 
 		const resolve = (rev: string) =>
-			exec(
-				ChildProcess.make('git', ['rev-parse', '-q', '--verify', rev], {
-					stdin: 'ignore',
-					env: { GIT_DIR: gitDir },
-					extendEnv: true
-				})
-			).pipe(Effect.map(({ stdout }) => stdout.trim()));
+			exec(gitCommand(gitDir, ['rev-parse', '-q', '--verify', rev])).pipe(
+				Effect.map(({ stdout }) => stdout.trim())
+			);
 
 		const parent = yield* resolve(ref);
 

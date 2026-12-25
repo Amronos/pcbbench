@@ -64,7 +64,7 @@ type CollectedHarness = {
 	// The folder holding the driver's results, including the KiCad recording.
 	results: string;
 	// Null for transcript formats that aren't read yet (Codex rollouts).
-	transcript: (logsDir: string, run: Run) => Read<TranscriptEvent[]> | null;
+	transcript: (logsDir: string, run: Run) => Read<TranscriptEvent[] | null>;
 };
 
 const readJson = <S extends Schema.ConstraintDecoder<unknown>>(path: string, schema: S) =>
@@ -110,7 +110,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 	'codex-desktop': {
 		logs: (runId, source) => [[results(runId, source), 'codex-desktop']],
 		results: 'codex-desktop',
-		transcript: () => null,
+		transcript: () => Effect.succeed(null),
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/codex-desktop/result.json`,
@@ -136,7 +136,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 		transcript: (logsDir, run) =>
 			BACKPLANE_CLI[run.model] === 'claude'
 				? claudeCodeTranscript(`${logsDir}/backplane/claude-projects`)
-				: null,
+				: Effect.succeed(null),
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/backplane/summary.json`,
@@ -268,12 +268,10 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	const skipped = yield* shell(FIND_LARGE);
 	const usage = yield* harness.usage(logsDir, run);
 
-	const transcript = harness.transcript(logsDir, run);
-
 	yield* writeRecording(
 		`${logsDir}/${harness.results}`,
 		`${runDir}/recording`,
-		transcript ? yield* transcript : null
+		yield* harness.transcript(logsDir, run)
 	);
 
 	const collected = {

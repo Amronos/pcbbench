@@ -24,6 +24,6 @@ Results are on [the website](https://pcb-bench.vercel.app). Agents run on a Clau
 
 The Backplane and Sprocket drivers record how the agent builds the design. `collect.ts` writes it to `runs/<run-id>/recording/`:
 
-- `recording.bundle`: a git bundle of snapshots. Branch `disk` has the work folder every 3 seconds it changed. Branch `live` has a copy of every board and root schematic open in a KiCad IPC server every 15 seconds, saved or not. Each commit message is its time. Clone it with `git clone -b disk recording.bundle`.
-- `transcript.jsonl`: every prompt, reply and tool call of every thread, in one format for all harnesses, with long fields cut at 32,000 characters.
+- `recording.bundle`: a git bundle of snapshots. Branch `disk` snapshots the work folder every 3 seconds when it changed. Branch `live` snapshots every board and root schematic open in a KiCad IPC server every 15 seconds, saved or not. Each commit message is its time. Clone it with `git clone -b disk recording.bundle`.
+- `transcript.jsonl`: every prompt, reply and tool call of every Claude Code or Sprocket thread, in one format, with long fields cut at 32,000 characters.
 - `snapshots.jsonl`: each commit with its files and the id of the last tool call that started before it.
