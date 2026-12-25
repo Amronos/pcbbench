@@ -15,14 +15,21 @@ out = sys.argv[1]
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out)
 saved = 0
+runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+# KiCad's default socket folder, then Backplane's.
+sockets = sorted(
+    glob.glob("/tmp/kicad/**/*.sock", recursive=True)
+    + glob.glob(f"{runtime_dir}/backplane/kicad/*/*.sock")
+)
 
-for n, socket in enumerate(sorted(glob.glob("/tmp/kicad/**/*.sock", recursive=True))):
-    try:
-        kicad = KiCad(socket_path=f"ipc://{socket}", timeout_ms=5000)
-        for doc_type, open_editor, name in (
-            (DocumentType.DOCTYPE_PCB, kicad.get_board, lambda d: d.board_filename),
-            (DocumentType.DOCTYPE_SCHEMATIC, kicad.get_schematic, lambda d: d.project.name + ".kicad_sch"),
-        ):
+for n, socket in enumerate(sockets):
+    kicad = KiCad(socket_path=f"ipc://{socket}", timeout_ms=5000)
+    for doc_type, open_editor, name in (
+        (DocumentType.DOCTYPE_PCB, kicad.get_board, lambda d: d.board_filename),
+        (DocumentType.DOCTYPE_SCHEMATIC, kicad.get_schematic, lambda d: d.project.name + ".kicad_sch"),
+    ):
+        # A server can stop or be busy at any moment, and Backplane's headless one has no schematic editor.
+        try:
             documents = kicad.get_open_documents(doc_type)
             if not documents:
                 continue
@@ -30,7 +37,7 @@ for n, socket in enumerate(sorted(glob.glob("/tmp/kicad/**/*.sock", recursive=Tr
             os.makedirs(os.path.dirname(path), exist_ok=True)
             open_editor().save_as(path, overwrite=True, include_project=False)
             saved += 1
-    except Exception as error:  # A server can stop or be busy at any moment; the next poll tries again.
-        print(f"{socket}: {error}", file=sys.stderr)
+        except Exception as error:
+            print(f"{socket}: {error}", file=sys.stderr)
 
 print(saved)
