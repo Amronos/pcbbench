@@ -6,18 +6,20 @@ import { Digikey } from './digikey.ts';
 import { Jlcpcb } from './jlcpcb.ts';
 import { Lcsc } from './lcsc.ts';
 import { checkDeliverables, measureBoard, readCheckedRun } from './measure.ts';
-import { runArgument } from './runs.ts';
+import { runArgument, type TaskId } from './runs.ts';
 import { measure } from './tasks/rp2350-devboard/measure.ts';
 
-const measurements = { 'rp2350-devboard': measure };
+// Tasks without a rubric get only the shared checks.
+const measurements: Partial<Record<TaskId, typeof measure>> = { 'rp2350-devboard': measure };
 
 const command = Command.make('check', { run: runArgument }, ({ run: { id, task } }) =>
 	Effect.gen(function* () {
 		const run = yield* readCheckedRun(id);
+		const taskMeasure = measurements[task];
 
 		yield* updateMetrics(id, {
 			...(yield* measureBoard(run)),
-			...(yield* measurements[task](run)),
+			...(taskMeasure ? yield* taskMeasure(run) : {}),
 			deliverables: yield* checkDeliverables(run)
 		});
 	})
