@@ -30,7 +30,7 @@ const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
 const FIND_LARGE = `find pcbbench-run -type f -size +${MAX_FILE_SIZE}`;
 
 const CREDENTIALS =
-	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9]{20,}';
+	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9_]{20,}';
 
 class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 	message: Schema.String
