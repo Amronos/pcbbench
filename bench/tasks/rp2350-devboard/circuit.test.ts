@@ -20,7 +20,6 @@ const sprocket = archived('sprocket--opus-5.5', 'rp2350-devboard.kicad_pcb', {
 	rgbLed: ['D3']
 });
 
-// Its footprints name no pin functions, so the checks fall back to datasheet pad numbers.
 const backplane = archived('backplane--opus-5.5', 'boards/rp2350-dev/rp2350-dev.kicad_pcb', {
 	rp2350: 'U4',
 	usbC: 'J1',
@@ -54,6 +53,22 @@ test('both archived boards pass every circuit check', () => {
 
 	expect(statuses(sprocket)).toEqual(passing);
 	expect(statuses(backplane)).toEqual(passing);
+});
+
+test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {
+	const { board, refs } = archived('sprocket--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
+		rp2350: 'U1',
+		usbC: 'J1',
+		charger: 'U10',
+		flash: ['U2'],
+		psram: ['U3'],
+		qwiic: ['J21'],
+		rgbLed: ['D20']
+	});
+	const { psram } = checkCircuit(board, refs);
+
+	expect(psram.status).toBe('passed');
+	expect(psram.detail).toContain('CS on GPIO0');
 });
 
 test.each([
