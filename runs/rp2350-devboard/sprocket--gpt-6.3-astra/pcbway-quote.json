@@ -1,0 +1,58 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 474.29,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 474.29,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": null
+	},
+	"pcbItems": {
+		"base (ENIG 1u\", S1000H TG150, tented, no add-ons)": 103.27,
+		"All vias resin filled + capped / via in pad surcharge": 369.31,
+		"Impedance control surcharge, added after filled vias": 1.71,
+		"Custom stackup surcharge": 0.0,
+		"total_standard_build": 474.29
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-26T15:36:22+00:00",
+		"pcbBuildTime": "8-9 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "110 x 70",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 41,
+			"smdParts": 78,
+			"bgaQfpParts": 0,
+			"thtParts": 4
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/, captured from orderonline.aspx and quotesmt.aspx with agent-browser and replayed with changed options. PCB price requested with 'All vias filled with resin and capped', 'Via in pad', 'Impedance control' and 'Custom stackup' all set. The form's via process field stays at 'Tenting vias' (its only value) when these are checked."
+	},
+	"notes": "Fab notes ask for ENIG, Tg >= 150 C, Type VII filled and capped 0.2 mm holes, 90 ohm USB impedance and a 0.13/1.20/0.13 mm stack. The design minimum is 0.125/0.125 mm, finer than 5/5 mil (0.127 mm), so quoted as 4/4 mil. No express build was offered. Filled and capped vias cost the same with 'All vias', 'Via in pad' or both selected. J1 is counted as SMD with through-hole shell tabs; J2, J3, J4 and J20 are through-hole. Regular assembly price is 88.00 for 1 and 5 boards (checked by sending 101 unique parts, which disqualifies the promo). The 29.00 promo does not apply to 5 boards: the four headers alone have 165 through-hole joints, over the limit of 100 per order."
+}

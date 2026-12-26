@@ -1,0 +1,55 @@
+KESTREL A1 | TURNKEY PCB + ASSEMBLY | ONE DESIGN
+
+Quote complete boards. Source and install all 82 components per board (41 BOM
+lines). No DNP, consignment or customer soldering. No firmware, battery, cable,
+microSD media or mating plugs supplied or required. Confirm stock and process
+before release. Do not omit parts or substitute without written approval.
+
+Fabrication
+-----------
+Kestrel-Gerbers.zip contains one-up Gerber X2, outline, top paste and separate
+metric PTH and NPTH Excellon files. Route the plated slots. Finished size
+110 x 70 mm, R2 corners. Four layers, 1.60 mm nominal FR-4, Tg >= 150 C,
+ENIG, green LPI both faces, white top legend. No back legend or back paste.
+Lead-free, IPC Class 2, 100% electrical test. Maintain mask dams at U1.
+
+Top to bottom: GTL signals / G1 solid GND / G2 3V3 / GBL signals.
+Nominal finished copper 35 um each, dielectric 0.13 / 1.20 / 0.13 mm, Dk 4.3.
+Check USB_P/N from J1 to R8/R9: 90 ohm differential target +/-10%, top over
+G1, 0.19 mm width, 0.21 mm edge gap on parallel run. Confirm stack/geometry
+at CAM review. Obtain approval for changes to layout or stack.
+
+MANDATORY: IPC-4761 Type VII resin fill, planarize and copper cap BOTH sides
+of ALL 0.20 mm plated holes, including the thermal array under U20 (T1 and T2
+in the PTH drill). These include vias in solderable pads. Tenting or plugging
+alone is not acceptable. Keep all larger holes and plated slots open. Minimum
+design width/space 0.125/0.125 mm; smallest via land 0.45 mm. Quote advanced
+service as necessary. Do not build as ordinary open vias.
+
+Assembly
+--------
+Placement.csv is in mm, origin at projected lower left of outline, X right,
+Y up, CCW positive, top view. Angles refer to KiCad footprints, not reels.
+Header coordinates are row centers. U20 position is full body center including
+antenna; center of the two pad rows is X96.000 Y62.900. Check pick origins,
+pin 1, polarity and reel rotations against Assembly.pdf and manufacturer
+drawings. Use panel fiducials and removable tooling rails as needed. Keep
+6 mm antenna overhang clear of panel and tooling. Ship individual boards.
+
+All components on top. Reflow SMT, then solder J1 shell tabs and through-hole
+headers J2, J3, J4 and J20, long mating posts up. No solder in card or connector
+openings. J1 faces left, J10 up (pin 1 battery positive on right), J21 right,
+J22 down. J2/J3/J4/J20 pin 1 at left. U20 antenna faces up beyond the edge.
+U1 pin 1 lower left; U2/U3/U10 upper left; U11 upper right; D20 pad 1 VDD
+lower right; Y1 pad 1 lower right. L1 pad 1 (LX) is right, toward U1. Check
+the winding mark against Abracon's drawing. Fit WS2812B-V6 specifically.
+Observe moisture limits and reflow profiles, especially D20. SW1/SW2 are
+discontinued but listed as available from DigiKey, P13594SCT-ND. Confirm
+allocation before fabrication. No switch substitution without land review.
+
+Use top paste data for stencil engineering. Inspect exposed pads, U1 perimeter,
+USB joints and module by AOI and X-ray as applicable. Verify no shorts at
+VBUS, VBAT, 3V3 or VCORE. For first article, power J1 at 5 V with 1.5 A
+current limit, no cell, check 3V3 and nominal 1.1 V core. Hold BOOTSEL while
+pulsing RESET and check RP2350 USB boot enumeration with a data-capable host.
+Do not connect a production cell for factory test. Report discrepancies.
