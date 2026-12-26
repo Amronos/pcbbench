@@ -26,7 +26,7 @@ import {
 	type ModelId
 } from '../../runs.ts';
 
-const WORK_DIR = `${homedir()}/pcbbench-run`;
+const WORK_DIR = `${homedir()}/project`;
 const KICAD_PYTHON = `${homedir()}/.sprocket/connectors/kicad/bin/kicad-python`;
 const THREAD_HEADER = /Thread (\S+) \| Run (\S+)/;
 

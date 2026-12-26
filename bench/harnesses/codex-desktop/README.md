@@ -24,7 +24,7 @@ bun bench/harnesses/codex-desktop/run.ts start <run-id>
 
 `start` opens a new chat with the prompt filled in. It then clicks send at a fixed offset from the window's bottom-right corner. Check `filled.png` and `started.png` in the results; if the click missed, adjust `CLICK_SEND` in `run.ts`. The driver ends the run at the turn's end or at `WALL_CLOCK_LIMIT_HOURS`, and copies Codex's sessions to `~/pcbbench-results/<run-id>/`. If the driver dies, `run.ts wait <run-id>` picks the run up again.
 
-Collect the run, then run `reset.sh`, which deletes the work folder and chats. `start` refuses a Mac that still has them.
+Collect the run, then run `reset.sh`, which deletes `~/project` and chats. `start` refuses a Mac that still has work files or chats.
 
 For the smoke test, use the run id with a `--smoke` suffix and add `bench/harnesses/codex-desktop/smoke.md` after it.
 

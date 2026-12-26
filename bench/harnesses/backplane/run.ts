@@ -124,7 +124,7 @@ const run = Effect.fn('run')(function* ({
 
 	const cliModel = CLI_MODEL[model];
 	const provider = BACKPLANE_CLI[model];
-	const work = `${HOME}/pcbbench-run`;
+	const work = `${HOME}/project`;
 	const home = `${HOME}/pcbbench-hub`;
 	const out = `${HOME}/pcbbench-results/${runId}`;
 
@@ -493,6 +493,7 @@ const run = Effect.fn('run')(function* ({
 
 	const summary = {
 		runId,
+		workDir: work,
 		model,
 		cliModel,
 		provider,

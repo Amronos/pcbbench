@@ -216,6 +216,7 @@ const harnessFields = (run: Run) => ({
 export function resultIdentity<Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) {
 	return withProvenance(run, {
 		...fields,
+		workDir: Schema.optional(Schema.NonEmptyString),
 		...(run.harness === 'backplane' ? { effort: Schema.Literal(run.effort) } : harnessFields(run))
 	});
 }

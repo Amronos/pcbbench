@@ -4,6 +4,7 @@ import type { PlatformError } from 'effect/PlatformError';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
+import { basename } from 'node:path';
 import { runDirectory } from './board.ts';
 import { run as runCommand, type CommandError } from './command.ts';
 import {
@@ -27,7 +28,7 @@ import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
 const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
-const FIND_LARGE = `find pcbbench-run -type f -size +${MAX_FILE_SIZE}`;
+const WorkFolder = Schema.Literals(['project', 'pcbbench-run']);
 
 const CREDENTIALS =
 	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9_]{20,}';
@@ -37,6 +38,7 @@ class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 }) {}
 
 type Timing = {
+	workDir: string | undefined;
 	startedAt: string;
 	finishedAt: string;
 	minutes: number;
@@ -118,6 +120,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 				resultIdentity(run, CodexResult.fields)
 			).pipe(
 				Effect.map((result) => ({
+					workDir: result.workDir,
 					promptSha256: result.promptSha256,
 					startedAt: result.startedAt,
 					finishedAt: result.finishedAt,
@@ -144,6 +147,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 				resultIdentity(run, BackplaneSummary.fields)
 			).pipe(
 				Effect.map((summary) => ({
+					workDir: summary.workDir,
 					promptSha256: summary.promptSha256,
 					startedAt: summary.startedAt,
 					finishedAt: summary.endedAt,
@@ -178,6 +182,7 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 		timing: (logsDir, run) =>
 			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
 				Effect.map((result) => ({
+					workDir: result.workDir,
 					promptSha256: result.promptSha256,
 					startedAt: result.startedAt,
 					finishedAt: result.finishedAt,
@@ -247,7 +252,9 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		yield* rsync(['--delete', '-e', ssh, from, `${logsDir}/${local}`]);
 	}
 
-	const { promptSha256, ...timing } = yield* harness.timing(logsDir, run);
+	const { workDir, promptSha256, ...timing } = yield* harness.timing(logsDir, run);
+	// Older Backplane and Codex results didn't record the working directory.
+	const folder = yield* Schema.decodeUnknownEffect(WorkFolder)(basename(workDir ?? 'pcbbench-run'));
 	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
 
 	if (previous.startedAt && previous.startedAt !== timing.startedAt)
@@ -268,11 +275,11 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		'--exclude=__pycache__',
 		'-e',
 		ssh,
-		`${source}pcbbench-run/`,
+		`${source}${folder}/`,
 		`${runDir}/output/`
 	]);
 
-	const skipped = yield* shell(FIND_LARGE);
+	const skipped = yield* shell(`find ${folder} -type f -size +${MAX_FILE_SIZE}`);
 	const usage = yield* harness.usage(logsDir, run);
 
 	yield* writeRecording(

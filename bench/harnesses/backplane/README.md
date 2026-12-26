@@ -21,7 +21,7 @@ On the run machine, from the repo, in `tmux`:
 CLAUDE_CODE_OAUTH_TOKEN=<token> bun bench/harnesses/backplane/run.ts --run-id <run-id> --model <model>
 ```
 
-GPT runs don't need the token. The driver answers every question with "decide yourself", accepts every approval, and stops when all threads have been idle for 3 minutes or the run reaches `WALL_CLOCK_LIMIT_HOURS`. The work happens in `~/pcbbench-run`, and the logs go to `~/pcbbench-results/<run-id>/`.
+GPT runs don't need the token. The driver answers every question with "decide yourself", accepts every approval, and stops when all threads have been idle for 3 minutes or the run reaches `WALL_CLOCK_LIMIT_HOURS`. The work happens in `~/project`, and the logs go to `~/pcbbench-results/<run-id>/`.
 
 To check a machine first, use the run id with a `--smoke` suffix and add `--prompt bench/harnesses/sprocket/smoke.md`.
 

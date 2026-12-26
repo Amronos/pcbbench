@@ -42,6 +42,6 @@ sudo tee /etc/codex/requirements.toml >/dev/null <<'EOF'
 in_app_updates = false
 EOF
 
-mkdir -p ~/.codex ~/pcbbench-run
+mkdir -p ~/.codex ~/project
 /Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex --version
 /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli version

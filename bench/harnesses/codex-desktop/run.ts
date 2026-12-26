@@ -18,7 +18,7 @@ import {
 	renderPrompt
 } from '../../runs.ts';
 
-const WORK_DIR = `${homedir()}/pcbbench-run`;
+const WORK_DIR = `${homedir()}/project`;
 const HERE = import.meta.dir;
 const POLL = '1 minute';
 const QUIT_APP = `osascript -e 'quit app "ChatGPT"' || true`;
@@ -39,6 +39,7 @@ const Outcome = Schema.Literals(['task_complete', 'turn_aborted', 'wall_clock_li
 
 const Result = Schema.Struct({
 	runId: Schema.String,
+	workDir: Schema.optional(Schema.String),
 	harness: Schema.Literal('codex-desktop'),
 	model: ModelId,
 	reasoning: ReasoningEffort,
@@ -157,6 +158,7 @@ echo "kicad=${kicadFullVersion('/Applications/KiCad/KiCad.app/Contents/MacOS/kic
 
 	const result: Result = {
 		runId,
+		workDir: WORK_DIR,
 		harness: 'codex-desktop',
 		model: run.model,
 		reasoning: effort,
