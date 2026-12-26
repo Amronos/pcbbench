@@ -79,6 +79,7 @@ export const LIST_PRICES: Record<ModelId, ListPrices> = {
 
 export const MODELS = ModelId.literals;
 
+export const WORK_FOLDER = 'project';
 export const WALL_CLOCK_LIMIT_HOURS = 12;
 export const BATCH_BOARDS = 5;
 
@@ -186,16 +187,14 @@ export function registerRuns(runs: readonly Run[]) {
 	return runs;
 }
 
-export const RUNS = registerRuns([
-	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
-	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),
-	...(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
+export const RUNS = registerRuns(
+	(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
 		run(task, 'backplane', 'opus-5.6', 'linux'),
 		run(task, 'sprocket', 'opus-5.6', 'linux'),
 		run(task, 'sprocket', 'gpt-6.3-astra', 'linux'),
 		run(task, 'backplane', 'gpt-6.3-astra', 'linux')
 	])
-]);
+);
 
 export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
 
@@ -216,7 +215,6 @@ const harnessFields = (run: Run) => ({
 export function resultIdentity<Fields extends Schema.Struct.Fields>(run: Run, fields: Fields) {
 	return withProvenance(run, {
 		...fields,
-		workDir: Schema.optional(Schema.NonEmptyString),
 		...(run.harness === 'backplane' ? { effort: Schema.Literal(run.effort) } : harnessFields(run))
 	});
 }

@@ -23,7 +23,7 @@ export const CHARGER_PINS: [RegExp, ChargerPins][] = [
 	]
 ];
 
-// RP2350A (QFN-60) pins by pad number, from the RP2350 datasheet, for footprints whose pads don't name their pin functions.
+// RP2350 datasheet, QFN-60 pinout. Some footprints omit pin functions.
 const RP2350A_PINS = new Map(
 	Object.entries({
 		1: 'IOVDD',

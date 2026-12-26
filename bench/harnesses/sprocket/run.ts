@@ -22,11 +22,12 @@ import {
 	MODELS,
 	type ReasoningEffort,
 	WALL_CLOCK_LIMIT_HOURS,
+	WORK_FOLDER,
 	renderPrompt,
 	type ModelId
 } from '../../runs.ts';
 
-const WORK_DIR = `${homedir()}/project`;
+const WORK_DIR = `${homedir()}/${WORK_FOLDER}`;
 const KICAD_PYTHON = `${homedir()}/.sprocket/connectors/kicad/bin/kicad-python`;
 const THREAD_HEADER = /Thread (\S+) \| Run (\S+)/;
 

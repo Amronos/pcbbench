@@ -21,6 +21,7 @@ import {
 	parseVersions,
 	resultIdentity,
 	runArgument,
+	WORK_FOLDER,
 	type Run
 } from './runs.ts';
 import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
@@ -28,7 +29,8 @@ import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
 const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
-const WorkFolder = Schema.Literals(['project', 'pcbbench-run']);
+const LEGACY_FOLDER = 'pcbbench-run';
+const WorkFolder = Schema.Literals([WORK_FOLDER, LEGACY_FOLDER]);
 
 const CREDENTIALS =
 	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9_]{20,}';
@@ -38,7 +40,7 @@ class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 }) {}
 
 type Timing = {
-	workDir: string | undefined;
+	workDir: string;
 	startedAt: string;
 	finishedAt: string;
 	minutes: number;
@@ -85,7 +87,13 @@ const readJsonOr = <S extends Schema.ConstraintDecoder<unknown>>(
 		Effect.flatMap((exists) => (exists ? readJson(path, schema) : Effect.succeed(missing)))
 	);
 
+// Older Backplane and Codex results didn't record the working directory.
+const WorkDir = Schema.NonEmptyString.pipe(
+	Schema.withDecodingDefaultKey(Effect.succeed(LEGACY_FOLDER))
+);
+
 const CodexResult = Schema.Struct({
+	workDir: WorkDir,
 	startedAt: Schema.String,
 	finishedAt: Schema.String,
 	outcome: Schema.String,
@@ -93,6 +101,7 @@ const CodexResult = Schema.Struct({
 });
 
 const BackplaneSummary = Schema.Struct({
+	workDir: WorkDir,
 	startedAt: Schema.String,
 	endedAt: Schema.String,
 	minutes: Schema.Number,
@@ -100,6 +109,7 @@ const BackplaneSummary = Schema.Struct({
 });
 
 const SprocketResult = Schema.Struct({
+	workDir: Schema.NonEmptyString,
 	threadId: Schema.optional(Schema.NonEmptyString),
 	startedAt: Schema.String,
 	finishedAt: Schema.String,
@@ -253,8 +263,7 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	}
 
 	const { workDir, promptSha256, ...timing } = yield* harness.timing(logsDir, run);
-	// Older Backplane and Codex results didn't record the working directory.
-	const folder = yield* Schema.decodeUnknownEffect(WorkFolder)(basename(workDir ?? 'pcbbench-run'));
+	const folder = yield* Schema.decodeUnknownEffect(WorkFolder)(basename(workDir));
 	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
 
 	if (previous.startedAt && previous.startedAt !== timing.startedAt)

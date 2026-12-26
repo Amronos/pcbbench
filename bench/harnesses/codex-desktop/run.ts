@@ -13,12 +13,13 @@ import {
 	runSetup,
 	RUNS,
 	WALL_CLOCK_LIMIT_HOURS,
+	WORK_FOLDER,
 	kicadFullVersion,
 	parseVersions,
 	renderPrompt
 } from '../../runs.ts';
 
-const WORK_DIR = `${homedir()}/project`;
+const WORK_DIR = `${homedir()}/${WORK_FOLDER}`;
 const HERE = import.meta.dir;
 const POLL = '1 minute';
 const QUIT_APP = `osascript -e 'quit app "ChatGPT"' || true`;
@@ -39,7 +40,7 @@ const Outcome = Schema.Literals(['task_complete', 'turn_aborted', 'wall_clock_li
 
 const Result = Schema.Struct({
 	runId: Schema.String,
-	workDir: Schema.optional(Schema.String),
+	workDir: Schema.optional(Schema.NonEmptyString),
 	harness: Schema.Literal('codex-desktop'),
 	model: ModelId,
 	reasoning: ReasoningEffort,
