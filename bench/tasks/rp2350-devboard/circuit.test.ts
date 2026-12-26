@@ -65,6 +65,7 @@ test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {
 		qwiic: ['J21'],
 		rgbLed: ['D20']
 	});
+
 	const { psram } = checkCircuit(board, refs);
 
 	expect(psram.status).toBe('passed');
