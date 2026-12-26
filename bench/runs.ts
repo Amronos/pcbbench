@@ -191,7 +191,9 @@ export const RUNS = registerRuns([
 	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),
 	...(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
 		run(task, 'backplane', 'opus-5.6', 'linux'),
-		run(task, 'sprocket', 'opus-5.6', 'linux')
+		run(task, 'sprocket', 'opus-5.6', 'linux'),
+		run(task, 'sprocket', 'gpt-6.3-astra', 'linux'),
+		run(task, 'backplane', 'gpt-6.3-astra', 'linux')
 	])
 ]);
 

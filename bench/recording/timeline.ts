@@ -190,13 +190,51 @@ const SprocketPart = Schema.Union([
 ]);
 
 const decodeSprocketItem = Schema.decodeUnknownOption(SprocketItem);
+const decodeThread = Schema.decodeUnknownOption(
+	Schema.fromJsonString(Schema.Struct({ parentThreadId: Schema.NullOr(Schema.String) }))
+);
+
+// The cache also contains smoke tests and other runs. Follow only links within the root's account.
+const sprocketParts = Effect.fnUntraced(function* (dir: string, root: string) {
+	const fs = yield* FileSystem.FileSystem;
+	const files = yield* filesUnder(dir, (path) =>
+		/^[^/]+\/[^/]+\/(thread\.json|parts\/[^/]+\.jsonl)$/.test(path)
+	);
+	const account = files.find((path) => path.split('/')[1] === root)?.split('/')[0];
+	if (!account) return [];
+
+	const children = new Map<string, string[]>();
+	for (const path of files) {
+		const [user, thread, file] = path.split('/');
+		if (user !== account || file !== 'thread.json') continue;
+		const metadata = decodeThread(yield* fs.readFileString(`${dir}/${path}`));
+		if (Option.isNone(metadata) || !metadata.value.parentThreadId) continue;
+		const parent = metadata.value.parentThreadId;
+		const siblings = children.get(parent) ?? [];
+		siblings.push(thread!);
+		children.set(parent, siblings);
+	}
+
+	const included = new Set([root]);
+	for (const parent of included) {
+		for (const child of children.get(parent) ?? []) included.add(child);
+	}
+	return files.filter((path) => {
+		const [user, thread, file] = path.split('/');
+		return user === account && included.has(thread!) && file === 'parts';
+	});
+});
 
 // Sprocket keeps each thread's history as numbered part files under <user>/<thread>/parts/.
-export const sprocketTranscript = Effect.fn('sprocketTranscript')(function* (dir: string) {
+export const sprocketTranscript = Effect.fn('sprocketTranscript')(function* (
+	dir: string,
+	root: string | undefined
+) {
 	const events: TranscriptEvent[] = [];
+	if (!root) return events;
 	const tools = new Map<string, TranscriptEvent>();
 
-	for (const path of yield* filesUnder(dir, (path) => /\/parts\/[^/]+\.jsonl$/.test(path))) {
+	for (const path of yield* sprocketParts(dir, root)) {
 		const thread = path.split('/').at(-3)!;
 
 		for (const part of yield* jsonLines(`${dir}/${path}`, SprocketPart)) {

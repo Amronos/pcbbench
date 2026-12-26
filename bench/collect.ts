@@ -98,6 +98,7 @@ const BackplaneSummary = Schema.Struct({
 });
 
 const SprocketResult = Schema.Struct({
+	threadId: Schema.optional(Schema.NonEmptyString),
 	startedAt: Schema.String,
 	finishedAt: Schema.String,
 	activeMinutes: Schema.optional(Schema.Number),
@@ -168,7 +169,10 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 			[`${source}.sprocket/transcripts/`, 'sprocket-transcripts']
 		],
 		results: 'sprocket',
-		transcript: (logsDir) => sprocketTranscript(`${logsDir}/sprocket-transcripts`),
+		transcript: (logsDir, run) =>
+			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
+				Effect.flatMap(({ threadId }) => sprocketTranscript(`${logsDir}/sprocket-transcripts`, threadId))
+			),
 		timing: (logsDir, run) =>
 			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
 				Effect.map((result) => ({
