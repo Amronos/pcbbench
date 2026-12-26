@@ -120,5 +120,55 @@
 			}
 		],
 		"lcsc": "C861315"
+	},
+	"9774005243R": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774005243R/14113722",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.9 },
+			{ "ladder": 10, "usd": 0.832 },
+			{ "ladder": 100, "usd": 0.79 },
+			{ "ladder": 250, "usd": 0.747 }
+		]
+	},
+	"9774025243R": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774025243R/5320622",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.16 },
+			{ "ladder": 10, "usd": 1.098 },
+			{ "ladder": 50, "usd": 0.979 },
+			{ "ladder": 100, "usd": 0.895 }
+		]
+	},
+	"ASM2362": {
+		"source": "https://www.findchips.com/detail/ASM2362/Asmedia-Technology-Inc",
+		"minBuy": 5,
+		"tiers": [
+			{ "ladder": 5, "usd": 10.4199 },
+			{ "ladder": 12, "usd": 8.5497 },
+			{ "ladder": 19, "usd": 8.2825 },
+			{ "ladder": 25, "usd": 8.0153 },
+			{ "ladder": 33, "usd": 7.7481 },
+			{ "ladder": 44, "usd": 6.9466 }
+		]
+	},
+	"ISO 7045 / DIN 7985 M2x3": {
+		"buyMpn": "Olander .2C3PPMZR",
+		"source": "https://www.olander.com/items/.2C3PPMZR",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.127 }]
+	},
+	"ISO 7045 / DIN 7985 M2x5": {
+		"buyMpn": "Olander .2C5PPMZR",
+		"source": "https://www.olander.com/items/.2C5PPMZR",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.077 }]
+	},
+	"M2 clearance spacer x 2.0 mm": {
+		"buyMpn": "Ettinger 05-81-020 (pack of 20)",
+		"source": "https://rptronics.com/ettinger-05-81-020-spacer-bushing-2mm-length-2-2mm-internal-diameter-4mm-external-diameter-black,125626.html",
+		"minBuy": 20,
+		"tiers": [{ "ladder": 20, "usd": 0.224 }]
 	}
 }

@@ -1,0 +1,10 @@
+(version 2)
+
+(rule "fab_edge"
+	(constraint edge_clearance (min 0.3mm))
+)
+
+(rule "smt_nut_ring"
+	(condition "A.memberOfFootprint('H1') || A.memberOfFootprint('H2') || A.memberOfFootprint('H3') || A.memberOfFootprint('H4')")
+	(constraint hole_clearance (min 0mm))
+)

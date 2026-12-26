@@ -1,0 +1,67 @@
+USB-C TO NVMe SSD ADAPTER, REV A - FABRICATION AND ASSEMBLY NOTES FOR PCBWAY
+============================================================================
+
+FILES
+  usbc-nvme_revA_gerbers.zip     Gerber X2 + Excellon drill, upload this for the PCB
+  usbc-nvme_revA_BOM.xlsx        BOM with part numbers, substitutes, DNP (.csv is the same data)
+  usbc-nvme_revA_centroid.csv    Pick and place, mm, origin = lower left board corner, same as Gerbers
+  assembly/                      Assembly drawings, top and bottom
+  docs/                          Schematic, STEP, IPC-D-356 netlist, DRC and ERC reports
+  gerbers/                       The same files as in the zip, unpacked
+
+1. PCB ORDER OPTIONS
+  Board size             30 x 125 mm, one design, single pieces (panelise as you need, see 4)
+  Layers                 4
+  Material               FR-4, TG 150 or higher
+  Finished thickness     1.6 mm +/-10 %
+  Copper                 1 oz (35 um) finished on all four layers
+  Surface finish         ENIG (fine pitch parts)
+  Solder mask / legend   Green / white
+  Min track / spacing    0.15 mm / 0.127 mm
+  Min finished hole      0.20 mm, pad 0.50 mm
+  Vias                   Tented both sides. The vias in the pad under U1 are open on top and
+                         tented on the bottom. No filling required.
+  Slots                  4 plated slots (USB-C shell), 1 non-plated slot (USB-C peg)
+  Electrical test        100 %, against the IPC-D-356 netlist
+  Impedance control      YES, see 2
+
+  Layer order    L1 F_Cu (.gtl)  L2 In1_Cu (.g1)  L3 In2_Cu (.g2)  L4 B_Cu (.gbl)
+  Stackup used   L1 / 7628 prepreg 0.1855 mm / L2 / core 1.03 mm / L3 / 7628 prepreg 0.1855 mm / L4
+
+2. CONTROLLED IMPEDANCE
+  85 ohm differential +/-10 %, outer layers.
+  On L1 (reference L2) and on L4 (reference L3): edge-coupled pairs, 0.20 mm track, 0.15 mm gap.
+  Nets: USB_TX1/TX2/RX1/RX2, USB_D, PCIE_TX0/TX1/RX0/RX1, PCIE_CLK (the _P and _N pairs).
+  You may change track width and gap of these pairs by up to +/-0.03 mm to suit your stackup.
+  Please send the stackup and the adjusted values for approval before production.
+
+3. ASSEMBLY
+  Turnkey, both sides, 79 placements per board (60 top, 19 bottom), lead-free.
+  Do not place: R17, R18. TP1-TP9, FID1-FID6 and H5-H8 are bare board features.
+  Bottom side: D3 and 0402 capacitors only. Build the bottom side first.
+  J1 (USB-C): SMT contacts plus four plated shell slots. All four legs must be soldered.
+  U1 (QFN-64) and U2 (VQFN-HR) and J1: X-ray inspection. U1 centre pad voids below 30 %.
+  H1-H4: SMT threaded spacers on reel. Remove the pick-up tape after reflow.
+  Pin 1 / polarity: see assembly drawings. U1 is rotated 180 degrees, pin 1 is at its lower right.
+  D5, D6: cathode is on pad 1, at the silkscreen bar.
+  No conformal coating. Clean flux from J1 and J2.
+
+  U1 ASM2362 is not stocked at Mouser, DigiKey or LCSC (checked December 2026). Please quote it from
+  an ASMedia agent or your broker channel, with photos of marking and date code before purchase.
+  No other bridge chip fits. Do not replace it.
+
+  Substitutes: only as listed in the BOM. Ask first for everything else.
+
+  Loose hardware (BOM items SCREW-A, SCREW-B, SPACER-B): fit SCREW-A in H4, bag the other two with
+  each board.
+
+4. PANEL
+  Break-off rails on the two long (125 mm) edges, tab-routed. J1 overhangs one short edge: no rail and no
+  tab there. Fiducials: 3 per side on the board, 1 mm copper, 2 mm mask opening.
+
+5. TEST (optional, please quote)
+  a) Before power: resistance to GND at TP5 (VBUS), TP6 (3V3), TP7 (2V5) and TP8 (1V05) must not be
+     a short. TP9 is GND.
+  b) 5 V, current limit 0.5 A, into USB-C with no SSD: TP6 = 3.3 V +/-3 %, TP8 = 1.05 V +/-3 %,
+     TP7 = 2.5 V +/-5 %.
+  Flash U4 is delivered blank. Bridge firmware is loaded by the customer.
