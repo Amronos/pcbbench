@@ -9,6 +9,7 @@ import { runDirectory } from './board.ts';
 import { run as runCommand, type CommandError } from './command.ts';
 import {
 	claudeCodeTranscript,
+	codexTranscript,
 	sprocketTranscript,
 	writeRecording,
 	type TranscriptEvent
@@ -67,7 +68,7 @@ type CollectedHarness = {
 	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
 	// The folder holding the driver's results, including the KiCad recording.
 	results: string;
-	// Null for transcript formats that aren't read yet (Codex rollouts).
+	// Return null to skip writing transcript.jsonl.
 	transcript: (logsDir: string, run: Run) => Read<TranscriptEvent[] | null>;
 };
 
@@ -150,7 +151,7 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 		transcript: (logsDir, run) =>
 			BACKPLANE_CLI[run.model] === 'claude'
 				? claudeCodeTranscript(`${logsDir}/backplane/claude-projects`)
-				: Effect.succeed(null),
+				: codexTranscript(`${logsDir}/backplane/codex-sessions`),
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/backplane/summary.json`,

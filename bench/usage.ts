@@ -132,7 +132,7 @@ const CodexEntry = Schema.Struct({
 	})
 });
 
-const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
+export const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
 
 // Each Codex rollout (the main agent and every subagent) keeps running totals. Codex repeats a token_count
 // without a new request, so each request is where the total grows. Its input_tokens includes cached reads and writes,

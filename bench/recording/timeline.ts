@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Option, Schema, SchemaTransformation } from 'effect';
 import { run } from '../command.ts';
+import { isCodexRollout } from '../usage.ts';
 import { gitCommand, RECORDING_REPO, type Source } from './recorder.ts';
 
 // One step of an agent's transcript, in the same shape for every harness.
@@ -48,7 +49,7 @@ const PayloadText = Schema.Union([
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-const isPlainPrompt = Schema.is(Schema.String);
+const isPlainText = Schema.is(Schema.String);
 
 const jsonLines = Effect.fnUntraced(function* <S extends Schema.ConstraintDecoder<unknown>>(
 	path: string,
@@ -115,7 +116,7 @@ export const claudeCodeTranscript = Effect.fn('claudeCodeTranscript')(function* 
 				return added;
 			};
 
-			if (isPlainPrompt(content)) {
+			if (isPlainText(content)) {
 				event({ id: entry.uuid, kind: 'prompt', text: clipText(content) });
 
 				continue;
@@ -142,6 +143,94 @@ export const claudeCodeTranscript = Effect.fn('claudeCodeTranscript')(function* 
 
 					if (call) Object.assign(call, { endedAt: at, output: clipText(b.content) });
 				}
+			}
+		}
+	}
+
+	return events;
+});
+
+const CodexMessage = Schema.Struct({
+	type: Schema.Literal('item_completed'),
+	item: Schema.Struct({
+		type: Schema.Literals(['UserMessage', 'AgentMessage']),
+		id: Schema.String,
+		content: Schema.Array(Schema.Struct({ text: Schema.optional(Schema.String) }))
+	}),
+	started_at_ms: Schema.optional(Schema.Number)
+});
+
+const CodexOutput = Schema.Union([
+	Schema.String,
+	Schema.Array(Schema.Struct({ type: Schema.String, text: Schema.optional(Schema.String) }))
+]);
+
+const CodexEntry = Schema.Struct({
+	timestamp: Schema.String,
+	payload: Schema.Union([
+		CodexMessage,
+		Schema.Struct({
+			type: Schema.Literal('custom_tool_call'),
+			call_id: Schema.String,
+			name: Schema.String,
+			input: Schema.String
+		}),
+		Schema.Struct({
+			type: Schema.Literal('function_call'),
+			call_id: Schema.String,
+			name: Schema.String,
+			arguments: Schema.String
+		}),
+		Schema.Struct({
+			type: Schema.Literals(['custom_tool_call_output', 'function_call_output']),
+			call_id: Schema.String,
+			output: CodexOutput
+		})
+	])
+});
+
+// Images are embedded as base64, which would crowd the text out of a clipped field.
+const codexOutputText = (output: typeof CodexOutput.Type) =>
+	isPlainText(output) ? output : output.map(({ type, text }) => text ?? `[${type}]`).join('\n');
+
+export const codexTranscript = Effect.fn('codexTranscript')(function* (dir: string) {
+	const events: TranscriptEvent[] = [];
+
+	for (const path of yield* filesUnder(dir, isCodexRollout)) {
+		const thread = path.replace(/\.jsonl$/, '');
+		const tools = new Map<string, TranscriptEvent>();
+
+		for (const { timestamp, payload } of yield* jsonLines(`${dir}/${path}`, CodexEntry)) {
+			if (payload.type === 'item_completed') {
+				const { id, type, content } = payload.item;
+
+				events.push({
+					id,
+					thread,
+					kind: type === 'UserMessage' ? 'prompt' : 'text',
+					startedAt: payload.started_at_ms === undefined ? timestamp : iso(payload.started_at_ms),
+					endedAt: timestamp,
+					text: clipText(content.map(({ text }) => text ?? '').join('\n'))
+				});
+			} else if ('output' in payload) {
+				const call = tools.get(payload.call_id);
+
+				if (!call) continue;
+				call.endedAt = timestamp;
+				call.output = clipText(codexOutputText(payload.output));
+			} else {
+				const call: TranscriptEvent = {
+					id: payload.call_id,
+					thread,
+					kind: 'tool',
+					startedAt: timestamp,
+					endedAt: timestamp,
+					tool: payload.name,
+					input: clipText('input' in payload ? payload.input : payload.arguments)
+				};
+
+				events.push(call);
+				tools.set(call.id, call);
 			}
 		}
 	}
