@@ -237,7 +237,8 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	yield* fs.makeDirectory(logsDir, { recursive: true });
 
 	for (const [from, local] of harness.logs(run.id, source)) {
-		yield* rsync(['-e', ssh, from, `${logsDir}/${local}`]);
+		// Stale sessions from a discarded attempt would count toward both usage and the transcript.
+		yield* rsync(['--delete', '-e', ssh, from, `${logsDir}/${local}`]);
 	}
 
 	const { promptSha256, ...timing } = yield* harness.timing(logsDir, run);
