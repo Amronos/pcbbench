@@ -16,10 +16,11 @@ const command = Command.make('check', { run: runArgument }, ({ run: { id, task }
 	Effect.gen(function* () {
 		const run = yield* readCheckedRun(id);
 		const taskMeasure = measurements[task];
+		const board = yield* measureBoard(run);
+		const measured = taskMeasure ? { ...board, ...(yield* taskMeasure(run)) } : board;
 
 		yield* updateMetrics(id, {
-			...(yield* measureBoard(run)),
-			...(taskMeasure ? yield* taskMeasure(run) : {}),
+			...measured,
 			deliverables: yield* checkDeliverables(run)
 		});
 	})

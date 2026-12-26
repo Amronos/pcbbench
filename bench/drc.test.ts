@@ -6,6 +6,7 @@ test('projects without severity overrides still get the manufacturing checks', (
 	const project = Schema.decodeSync(Project)(
 		'{"board":{"design_settings":{"rules":{},"rule_severities":null}}}'
 	);
+
 	expect(floorRules(project).board.design_settings.rule_severities).toMatchObject({
 		clearance: 'error',
 		unconnected_items: 'error'

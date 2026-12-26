@@ -171,7 +171,9 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 		results: 'sprocket',
 		transcript: (logsDir, run) =>
 			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
-				Effect.flatMap(({ threadId }) => sprocketTranscript(`${logsDir}/sprocket-transcripts`, threadId))
+				Effect.flatMap(({ threadId }) =>
+					sprocketTranscript(`${logsDir}/sprocket-transcripts`, threadId)
+				)
 			),
 		timing: (logsDir, run) =>
 			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
