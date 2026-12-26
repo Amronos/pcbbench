@@ -3,8 +3,14 @@
 	"finishedAt": "2026-12-26T12:21:29.847Z",
 	"minutes": 18.5,
 	"endedBy": "done",
-	"tokens": null,
-	"costUsd": null,
+	"tokens": {
+		"input": 685308,
+		"cacheRead": 9755948,
+		"cacheWrite": 0,
+		"output": 43821,
+		"reasoning": 2051
+	},
+	"costUsd": 11.14,
 	"costSource": "Sprocket thread usage in the web UI",
 	"boardCost": {
 		"afterFixes": false,
