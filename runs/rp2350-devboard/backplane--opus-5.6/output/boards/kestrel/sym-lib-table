@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "kestrel")(type "KiCad")(uri "${KIPRJMOD}/kestrel.kicad_sym")(options "")(descr "Kestrel project symbols"))
+)

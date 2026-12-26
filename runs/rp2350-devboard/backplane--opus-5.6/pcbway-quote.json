@@ -1,0 +1,61 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 62.04,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": null
+	},
+	"five": {
+		"pcbUsd": 62.04,
+		"assemblyUsd": 94.58,
+		"assemblyPromoUsd": null
+	},
+	"pcbItems": {
+		"base (HASL LF, 6/6mil, 0.3mm, tented)": 32.2,
+		"ENIG 1u\" surcharge": 29.84,
+		"track/space 5/5mil surcharge": 0.0,
+		"min hole 0.2mm surcharge": 0.0,
+		"total_standard_build": 62.04,
+		"express_options": {
+			"express 48hours": 173.07,
+			"express 72hours": 122.93
+		}
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-26T05:34:20+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "25.4 x 84",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "TG 150-160",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": false,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 44,
+			"smdParts": 89,
+			"bgaQfpParts": 0,
+			"thtParts": 2
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ via agent-browser: orderonline.aspx with hidNum=5 and quotesmt.aspx with pagetype=3, partVias=1, hidAssemblySide=3."
+	},
+	"notes": "Quoted 0.15/0.127 mm track/space as 5/5 mil. J6 and J7 insert from below and solder on top. J1 is one SMD part with through-hole shell tabs. PCBWay returned promotional prices for 44 BOM lines. To obtain the regular rates, repeated the requests with txtICType=101 and the same 91 placements per board. Price and PriceOriginal both returned $88.00 for one and $94.58 for five. Counting J1 as through-hole instead (88 SMD, 3 THT) returned the same rates."
+}

@@ -1,0 +1,3910 @@
+{
+ "paper": "A2",
+ "title": "Kestrel RP2350 development board",
+ "rev": "A",
+ "company": "Kestrel",
+ "date": "2026-12-25",
+ "comments": [
+  "RP2350A, 16 MB flash, 8 MB PSRAM, Wi-Fi/BLE, LiPo power path, microSD, Qwiic, RGB LED",
+  "GPIO map matches SparkFun Thing Plus RP2350 firmware targets"
+ ],
+ "blocks": [
+  {
+   "title": "USB-C POWER AND DATA",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "J1",
+     "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+     "value": "USB4105-GF-A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+     "mpn": "USB4105-GF-A",
+     "fields": {
+      "Manufacturer": "GCT",
+      "Description": "USB-C 2.0 16P receptacle, top mount"
+     }
+    },
+    {
+     "ref": "R1",
+     "value": "5.1kR",
+     "at": [
+      22,
+      -8
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-075K1L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "5.1kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "R2",
+     "value": "5.1kR",
+     "at": [
+      30,
+      -6
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-075K1L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "5.1kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "U8",
+     "lib": "Power_Protection:USBLC6-2SC6",
+     "value": "USBLC6-2SC6",
+     "at": [
+      44,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-6",
+     "mpn": "USBLC6-2SC6",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "Description": "USB ESD protection array SOT-23-6"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "J1.A4",
+     [
+      26,
+      -12
+     ]
+    ],
+    [
+     "J1.A5",
+     "R1.1"
+    ],
+    [
+     "J1.B5",
+     "R2.1"
+    ],
+    [
+     "R1.2",
+     [
+      36,
+      -8
+     ]
+    ],
+    [
+     "R2.2",
+     [
+      36,
+      -6
+     ]
+    ],
+    [
+     [
+      36,
+      -8
+     ],
+     [
+      36,
+      -6
+     ]
+    ],
+    [
+     "J1.A7",
+     [
+      14,
+      -2
+     ],
+     [
+      14,
+      0
+     ]
+    ],
+    [
+     "J1.B7",
+     [
+      14,
+      0
+     ]
+    ],
+    [
+     "J1.A6",
+     [
+      14,
+      2
+     ]
+    ],
+    [
+     "J1.B6",
+     [
+      14,
+      4
+     ],
+     [
+      14,
+      2
+     ]
+    ],
+    [
+     "J1.SH",
+     "J1.A1"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      18,
+      -12
+     ],
+     "net": "VBUS"
+    },
+    {
+     "at": [
+      36,
+      -6
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "J1.A1",
+     "net": "GND"
+    },
+    {
+     "pin": "U8.5",
+     "net": "VBUS"
+    },
+    {
+     "pin": "U8.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      14,
+      0
+     ],
+     "net": "USB_D-",
+     "dir": "right"
+    },
+    {
+     "at": [
+      14,
+      2
+     ],
+     "net": "USB_D+",
+     "dir": "right"
+    },
+    {
+     "pin": "U8.1",
+     "net": "USB_D-"
+    },
+    {
+     "pin": "U8.3",
+     "net": "USB_D+"
+    },
+    {
+     "pin": "U8.6",
+     "net": "USB_D-"
+    },
+    {
+     "pin": "U8.4",
+     "net": "USB_D+"
+    }
+   ],
+   "nc": [
+    "J1.A8",
+    "J1.B8"
+   ],
+   "flags": [
+    [
+     26,
+     -12
+    ]
+   ]
+  },
+  {
+   "title": "LIPO CHARGER WITH POWER PATH",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U2",
+     "lib": "Battery_Management:BQ24074RGT",
+     "value": "BQ24074RGTR",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm_ThermalVias",
+     "mpn": "BQ24074RGTR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "Description": "1.5 A Li-Ion charger with power path, 4.4 V OUT"
+     }
+    },
+    {
+     "ref": "C1",
+     "lib": "Device:C_Small",
+     "value": "4.7uF/25V",
+     "at": [
+      10,
+      -22
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E475KE11D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "4.7uF 25V X5R 0603"
+     }
+    },
+    {
+     "ref": "R3",
+     "value": "68kR",
+     "at": [
+      -20,
+      -2
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0768KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "68kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "R4",
+     "value": "1.2kR",
+     "at": [
+      -22,
+      8
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-071K2L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "1.2kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R5",
+     "value": "3kR",
+     "at": [
+      -14,
+      10
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-073KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "3kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R6",
+     "value": "10kR",
+     "at": [
+      18,
+      2
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "C2",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      24,
+      -14
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C3",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      30,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "R7",
+     "value": "2.2kR",
+     "at": [
+      24,
+      8
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-072K2L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "2.2kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "D1",
+     "lib": "Device:LED_Small",
+     "value": "CHG RED",
+     "at": [
+      34,
+      8
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KRKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "Description": "Red LED 0603, 20 mA"
+     },
+     "text": "below"
+    }
+   ],
+   "wires": [
+    [
+     "U2.13",
+     [
+      0,
+      -24
+     ],
+     "C1.1"
+    ],
+    [
+     "U2.14",
+     "R3.2"
+    ],
+    [
+     "R3.1",
+     [
+      -30,
+      -2
+     ]
+    ],
+    [
+     "U2.4",
+     [
+      -14,
+      -4
+     ],
+     [
+      -14,
+      -8
+     ],
+     [
+      -30,
+      -8
+     ],
+     [
+      -30,
+      2
+     ]
+    ],
+    [
+     "U2.5",
+     [
+      -30,
+      2
+     ]
+    ],
+    [
+     "U2.6",
+     [
+      -12,
+      0
+     ],
+     [
+      -12,
+      -14
+     ]
+    ],
+    [
+     "U2.12",
+     "R4.1"
+    ],
+    [
+     "U2.16",
+     "R5.1"
+    ],
+    [
+     "U2.10",
+     [
+      16,
+      -8
+     ],
+     [
+      16,
+      -16
+     ],
+     "C2.1"
+    ],
+    [
+     "U2.2",
+     "C3.1"
+    ],
+    [
+     "U2.1",
+     "R6.1"
+    ],
+    [
+     "R6.2",
+     [
+      24,
+      2
+     ]
+    ],
+    [
+     "U2.9",
+     "R7.1"
+    ],
+    [
+     "R7.2",
+     "D1.1"
+    ],
+    [
+     "D1.2",
+     [
+      42,
+      8
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      0,
+      -24
+     ],
+     "net": "VBUS"
+    },
+    {
+     "pin": "C1.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -30,
+      2
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -12,
+      -14
+     ],
+     "net": "VSYS"
+    },
+    {
+     "pin": "R4.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R5.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C2.1",
+     "net": "VSYS"
+    },
+    {
+     "pin": "C2.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C3.1",
+     "net": "VBAT"
+    },
+    {
+     "pin": "C3.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      24,
+      2
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      42,
+      8
+     ],
+     "net": "VSYS"
+    },
+    {
+     "pin": "U2.8",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [
+    "U2.15",
+    "U2.7"
+   ],
+   "flags": [
+    [
+     -24,
+     -8
+    ]
+   ]
+  },
+  {
+   "title": "BATTERY AND FUEL GAUGE",
+   "color": "green",
+   "parts": [
+    {
+     "ref": "J2",
+     "lib": "Connector_Generic_MountingPin:Conn_01x02_MountingPin",
+     "value": "LiPo 1S JST-PH",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+     "mpn": "S2B-PH-SM4-TB(LF)(SN)",
+     "fields": {
+      "Manufacturer": "JST",
+      "Description": "PH 2.0 mm 2P side-entry SMT header"
+     },
+     "mirror": "y",
+     "text": "above"
+    },
+    {
+     "ref": "C8",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      20,
+      2
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "U4",
+     "lib": "kestrel:MAX17048G",
+     "value": "MAX17048G+T10",
+     "at": [
+      40,
+      4
+     ],
+     "fp": "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
+     "mpn": "MAX17048G+T10",
+     "fields": {
+      "Manufacturer": "Analog Devices",
+      "Description": "1-cell fuel gauge, I2C 0x36"
+     }
+    },
+    {
+     "ref": "R12",
+     "value": "10kR",
+     "at": [
+      68,
+      4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "left"
+    }
+   ],
+   "wires": [
+    [
+     "J2.1",
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     [
+      12,
+      0
+     ],
+     "C8.1"
+    ],
+    [
+     "C8.1",
+     [
+      26,
+      0
+     ]
+    ],
+    [
+     [
+      26,
+      0
+     ],
+     "U4.2"
+    ],
+    [
+     [
+      26,
+      0
+     ],
+     [
+      26,
+      -10
+     ],
+     [
+      40,
+      -10
+     ],
+     "U4.3"
+    ],
+    [
+     "U4.5",
+     "R12.2"
+    ],
+    [
+     "U4.1",
+     [
+      36,
+      16
+     ],
+     [
+      40,
+      16
+     ]
+    ],
+    [
+     "U4.4",
+     [
+      40,
+      16
+     ]
+    ],
+    [
+     "U4.9",
+     [
+      44,
+      16
+     ],
+     [
+      40,
+      16
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      12,
+      0
+     ],
+     "net": "VBAT"
+    },
+    {
+     "pin": "J2.2",
+     "net": "GND"
+    },
+    {
+     "pin": "J2.MP",
+     "net": "GND"
+    },
+    {
+     "pin": "C8.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U4.6",
+     "net": "GND"
+    },
+    {
+     "at": [
+      40,
+      16
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R12.1",
+     "net": "+3V3"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U4.7",
+     "net": "GPIO7_SCL"
+    },
+    {
+     "pin": "U4.8",
+     "net": "GPIO6_SDA"
+    },
+    {
+     "at": [
+      68,
+      6
+     ],
+     "net": "BATT_ALERT",
+     "dir": "right"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "3V3 BUCK-BOOST, 2 A",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U3",
+     "lib": "kestrel:TPS63802DLA",
+     "value": "TPS63802DLAR",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "kestrel:Texas_DLA0010A_VSON-HR-10_2x3mm_P0.5mm",
+     "mpn": "TPS63802DLAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "Description": "2 A buck-boost converter VSON-HR-10"
+     }
+    },
+    {
+     "ref": "L1",
+     "lib": "Device:L_Small",
+     "value": "0.47uH",
+     "at": [
+      0,
+      -18
+     ],
+     "fp": "Inductor_SMD:L_Murata_DFE201610P",
+     "mpn": "DFE201612E-R47M=P2",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "0.47uH 5.5 A shielded 2.0x1.6x1.2 mm"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C4",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -36,
+      -4
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "R8",
+     "value": "470kR",
+     "at": [
+      -20,
+      -4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-07470KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "470kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R9",
+     "value": "240kR",
+     "at": [
+      -20,
+      4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-07240KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "240kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R10",
+     "value": "511kR",
+     "at": [
+      18,
+      -4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-07511KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "511kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R11",
+     "value": "91kR",
+     "at": [
+      18,
+      4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0791KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "91kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "C5",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      28,
+      -4
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A226ME15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "22uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C6",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      36,
+      -4
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A226ME15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "22uF 10V X5R 0603"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U3.10",
+     "R8.1"
+    ],
+    [
+     "R8.1",
+     "C4.1"
+    ],
+    [
+     "R8.2",
+     "R9.1"
+    ],
+    [
+     "U3.1",
+     [
+      -20,
+      0
+     ]
+    ],
+    [
+     "U3.9",
+     [
+      -4,
+      -18
+     ],
+     "L1.1"
+    ],
+    [
+     "U3.7",
+     [
+      4,
+      -18
+     ],
+     "L1.2"
+    ],
+    [
+     "U3.6",
+     "R10.1"
+    ],
+    [
+     "R10.1",
+     "C5.1"
+    ],
+    [
+     "C5.1",
+     "C6.1"
+    ],
+    [
+     "R10.2",
+     "R11.1"
+    ],
+    [
+     "U3.4",
+     [
+      18,
+      0
+     ]
+    ],
+    [
+     "U3.3",
+     [
+      -2,
+      14
+     ],
+     [
+      2,
+      14
+     ],
+     "U3.8"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C4.1",
+     "net": "VSYS"
+    },
+    {
+     "pin": "C4.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R9.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U3.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R11.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C5.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C6.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C5.1",
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      0,
+      14
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -20,
+      0
+     ],
+     "net": "3V3_EN",
+     "dir": "left"
+    }
+   ],
+   "nc": [
+    "U3.5"
+   ],
+   "flags": []
+  },
+  {
+   "title": "RP2350A MICROCONTROLLER",
+   "color": "blue",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "MCU_RaspberryPi:RP2350A",
+     "value": "RP2350A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
+     "mpn": "SC1509-A4",
+     "fields": {
+      "Manufacturer": "Raspberry Pi",
+      "Description": "RP2350A microcontroller QFN-60, stepping A4"
+     }
+    },
+    {
+     "ref": "R13",
+     "value": "27R",
+     "at": [
+      -28,
+      -12
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0727RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "27R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "R14",
+     "value": "27R",
+     "at": [
+      -28,
+      -10
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0727RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "27R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "Y1",
+     "lib": "Device:Crystal_GND24_Small",
+     "value": "12MHz",
+     "at": [
+      -36,
+      16
+     ],
+     "fp": "Crystal:Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm",
+     "mpn": "ABM8-272-T3",
+     "fields": {
+      "Manufacturer": "Abracon",
+      "Description": "12 MHz 10 pF 30 ppm crystal 3.2x2.5 mm"
+     },
+     "rot": 270,
+     "text": "right"
+    },
+    {
+     "ref": "R15",
+     "value": "1kR",
+     "at": [
+      -28,
+      20
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "1kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "C9",
+     "lib": "Device:C_Small",
+     "value": "15pF",
+     "at": [
+      -44,
+      12
+     ],
+     "rot": 90,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H150JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "15pF 50V C0G 0402"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C10",
+     "lib": "Device:C_Small",
+     "value": "15pF",
+     "at": [
+      -44,
+      20
+     ],
+     "rot": 90,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H150JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "15pF 50V C0G 0402"
+     },
+     "text": "below"
+    }
+   ],
+   "wires": [
+    [
+     "U1.51",
+     "R13.2"
+    ],
+    [
+     "U1.52",
+     "R14.2"
+    ],
+    [
+     "U1.21",
+     [
+      -36,
+      12
+     ]
+    ],
+    [
+     [
+      -36,
+      12
+     ],
+     "Y1.1"
+    ],
+    [
+     [
+      -36,
+      12
+     ],
+     "C9.2"
+    ],
+    [
+     "U1.22",
+     "R15.2"
+    ],
+    [
+     "R15.1",
+     [
+      -36,
+      20
+     ]
+    ],
+    [
+     [
+      -36,
+      20
+     ],
+     "Y1.3"
+    ],
+    [
+     [
+      -36,
+      20
+     ],
+     "C10.2"
+    ],
+    [
+     "C9.1",
+     [
+      -50,
+      12
+     ],
+     [
+      -50,
+      16
+     ]
+    ],
+    [
+     "Y1.2",
+     [
+      -50,
+      16
+     ]
+    ],
+    [
+     [
+      -50,
+      16
+     ],
+     [
+      -50,
+      20
+     ],
+     "C10.1"
+    ],
+    [
+     [
+      -50,
+      20
+     ],
+     [
+      -50,
+      22
+     ]
+    ],
+    [
+     "U1.53",
+     [
+      -10,
+      -54
+     ]
+    ],
+    [
+     "U1.54",
+     [
+      -4,
+      -38
+     ],
+     [
+      -2,
+      -38
+     ]
+    ],
+    [
+     "U1.1",
+     [
+      -2,
+      -38
+     ]
+    ],
+    [
+     [
+      -2,
+      -38
+     ],
+     [
+      2,
+      -38
+     ],
+     "U1.49"
+    ],
+    [
+     "U1.50",
+     [
+      6,
+      -38
+     ],
+     [
+      10,
+      -38
+     ]
+    ],
+    [
+     "U1.6",
+     [
+      10,
+      -38
+     ]
+    ],
+    [
+     "U1.47",
+     [
+      -2,
+      38
+     ],
+     [
+      0,
+      38
+     ]
+    ],
+    [
+     "U1.61",
+     [
+      0,
+      38
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -50,
+      22
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -10,
+      -54
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      -2,
+      -38
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      10,
+      -38
+     ],
+     "net": "+1V1"
+    },
+    {
+     "at": [
+      0,
+      38
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U1.2",
+     "net": "GPIO0_TX"
+    },
+    {
+     "pin": "U1.3",
+     "net": "GPIO1_RX"
+    },
+    {
+     "pin": "U1.4",
+     "net": "GPIO2_SCK"
+    },
+    {
+     "pin": "U1.5",
+     "net": "GPIO3_MOSI"
+    },
+    {
+     "pin": "U1.7",
+     "net": "GPIO4_MISO"
+    },
+    {
+     "pin": "U1.8",
+     "net": "GPIO5"
+    },
+    {
+     "pin": "U1.9",
+     "net": "GPIO6_SDA"
+    },
+    {
+     "pin": "U1.10",
+     "net": "GPIO7_SCL"
+    },
+    {
+     "pin": "U1.12",
+     "net": "PSRAM_CS"
+    },
+    {
+     "pin": "U1.13",
+     "net": "SD_CS"
+    },
+    {
+     "pin": "U1.14",
+     "net": "SD_DET"
+    },
+    {
+     "pin": "U1.15",
+     "net": "GPIO11"
+    },
+    {
+     "pin": "U1.16",
+     "net": "GPIO12"
+    },
+    {
+     "pin": "U1.17",
+     "net": "GPIO13"
+    },
+    {
+     "pin": "U1.18",
+     "net": "RGB_DATA"
+    },
+    {
+     "pin": "U1.19",
+     "net": "BATT_ALERT"
+    },
+    {
+     "pin": "U1.27",
+     "net": "GPIO16"
+    },
+    {
+     "pin": "U1.28",
+     "net": "GPIO17"
+    },
+    {
+     "pin": "U1.29",
+     "net": "GPIO18"
+    },
+    {
+     "pin": "U1.31",
+     "net": "GPIO19"
+    },
+    {
+     "pin": "U1.32",
+     "net": "GPIO20"
+    },
+    {
+     "pin": "U1.33",
+     "net": "GPIO21"
+    },
+    {
+     "pin": "U1.34",
+     "net": "GPIO22"
+    },
+    {
+     "pin": "U1.35",
+     "net": "WL_ON"
+    },
+    {
+     "pin": "U1.36",
+     "net": "WL_D"
+    },
+    {
+     "pin": "U1.37",
+     "net": "WL_CS"
+    },
+    {
+     "pin": "U1.40",
+     "net": "GPIO26_A0"
+    },
+    {
+     "pin": "U1.41",
+     "net": "GPIO27_A1"
+    },
+    {
+     "pin": "U1.42",
+     "net": "GPIO28_A2"
+    },
+    {
+     "pin": "U1.43",
+     "net": "WL_CLK"
+    },
+    {
+     "pin": "U1.60",
+     "net": "QSPI_SS"
+    },
+    {
+     "pin": "U1.56",
+     "net": "QSPI_SCLK"
+    },
+    {
+     "pin": "U1.57",
+     "net": "QSPI_SD0"
+    },
+    {
+     "pin": "U1.59",
+     "net": "QSPI_SD1"
+    },
+    {
+     "pin": "U1.58",
+     "net": "QSPI_SD2"
+    },
+    {
+     "pin": "U1.55",
+     "net": "QSPI_SD3"
+    },
+    {
+     "pin": "U1.24",
+     "net": "SWCLK"
+    },
+    {
+     "pin": "U1.25",
+     "net": "SWDIO"
+    },
+    {
+     "pin": "U1.26",
+     "net": "RUN"
+    },
+    {
+     "pin": "R13.1",
+     "net": "USB_D-"
+    },
+    {
+     "pin": "R14.1",
+     "net": "USB_D+"
+    },
+    {
+     "pin": "U1.46",
+     "net": "VREG_AVDD"
+    },
+    {
+     "pin": "U1.44",
+     "net": "ADC_AVDD"
+    },
+    {
+     "pin": "U1.48",
+     "net": "VREG_LX"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "RP2350 CORE REGULATOR AND DECOUPLING",
+   "color": "blue",
+   "parts": [
+    {
+     "ref": "C23",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -8,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C16",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C17",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      8,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C18",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C19",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      24,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C20",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      32,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C21",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C22",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      48,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C11",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      56,
+      0
+     ],
+     "rot": 0,
+     "fp": "kestrel:C_0402_1005Metric_WideGap",
+     "mpn": "GRM155R60J475ME47D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "4.7uF 6.3V X5R 0402"
+     }
+    },
+    {
+     "ref": "L2",
+     "lib": "Device:L_Small",
+     "value": "3.3uH",
+     "at": [
+      -2,
+      18
+     ],
+     "fp": "kestrel:L_Abracon_AOTA-B201610_Polarised",
+     "mpn": "AOTA-B201610S3R3-101-T",
+     "fields": {
+      "Manufacturer": "Abracon",
+      "Description": "3.3uH polarised inductor 2.0x1.6 mm for RP2350 core SMPS"
+     },
+     "rot": 270,
+     "text": "above"
+    },
+    {
+     "ref": "C12",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      8,
+      20
+     ],
+     "rot": 0,
+     "fp": "kestrel:C_0402_1005Metric_WideGap",
+     "mpn": "GRM155R60J475ME47D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "4.7uF 6.3V X5R 0402"
+     }
+    },
+    {
+     "ref": "C24",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      20
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C25",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      24,
+      20
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C26",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      32,
+      20
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "R16",
+     "value": "33R",
+     "at": [
+      50,
+      18
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0733RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "33R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "C13",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      60,
+      20
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R60J475ME47D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "4.7uF 6.3V X5R 0402"
+     }
+    },
+    {
+     "ref": "R17",
+     "value": "33R",
+     "at": [
+      50,
+      32
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0733RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "33R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "C14",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      60,
+      34
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R60J475ME47D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "4.7uF 6.3V X5R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C23.1",
+     "C16.1"
+    ],
+    [
+     "C16.1",
+     "C17.1"
+    ],
+    [
+     "C17.1",
+     "C18.1"
+    ],
+    [
+     "C18.1",
+     "C19.1"
+    ],
+    [
+     "C19.1",
+     "C20.1"
+    ],
+    [
+     "C20.1",
+     "C21.1"
+    ],
+    [
+     "C21.1",
+     "C22.1"
+    ],
+    [
+     "C22.1",
+     "C11.1"
+    ],
+    [
+     "C23.2",
+     "C16.2"
+    ],
+    [
+     "C16.2",
+     "C17.2"
+    ],
+    [
+     "C17.2",
+     "C18.2"
+    ],
+    [
+     "C18.2",
+     "C19.2"
+    ],
+    [
+     "C19.2",
+     "C20.2"
+    ],
+    [
+     "C20.2",
+     "C21.2"
+    ],
+    [
+     "C21.2",
+     "C22.2"
+    ],
+    [
+     "C22.2",
+     "C11.2"
+    ],
+    [
+     "L2.1",
+     "C12.1"
+    ],
+    [
+     "C12.1",
+     "C24.1"
+    ],
+    [
+     "C24.1",
+     "C25.1"
+    ],
+    [
+     "C25.1",
+     "C26.1"
+    ],
+    [
+     "C12.2",
+     "C24.2"
+    ],
+    [
+     "C24.2",
+     "C25.2"
+    ],
+    [
+     "C25.2",
+     "C26.2"
+    ],
+    [
+     "R16.1",
+     [
+      44,
+      18
+     ]
+    ],
+    [
+     "R16.2",
+     "C13.1"
+    ],
+    [
+     "R17.1",
+     [
+      44,
+      32
+     ]
+    ],
+    [
+     "R17.2",
+     "C14.1"
+    ],
+    [
+     "C13.1",
+     [
+      66,
+      18
+     ]
+    ],
+    [
+     "C14.1",
+     [
+      66,
+      32
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C23.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C23.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C12.1",
+     "net": "+1V1"
+    },
+    {
+     "pin": "C12.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      44,
+      18
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      44,
+      32
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "C13.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C14.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "L2.2",
+     "net": "VREG_LX"
+    },
+    {
+     "at": [
+      66,
+      18
+     ],
+     "net": "VREG_AVDD",
+     "dir": "right"
+    },
+    {
+     "at": [
+      66,
+      32
+     ],
+     "net": "ADC_AVDD",
+     "dir": "right"
+    }
+   ],
+   "nc": [],
+   "flags": [
+    [
+     28,
+     18
+    ],
+    [
+     56,
+     18
+    ],
+    [
+     56,
+     32
+    ]
+   ]
+  },
+  {
+   "title": "16 MB QSPI FLASH AND 8 MB PSRAM",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U5",
+     "lib": "Memory_Flash:W25Q128JVS",
+     "value": "W25Q128JVSIQ",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
+     "mpn": "W25Q128JVSIQ",
+     "fields": {
+      "Manufacturer": "Winbond",
+      "Description": "128 Mbit QSPI NOR flash SOIC-8 208 mil"
+     }
+    },
+    {
+     "ref": "U6",
+     "lib": "Memory_RAM:APS6404L-3SQRx-ZR",
+     "value": "APS6404L-3SQR-ZR",
+     "at": [
+      60,
+      0
+     ],
+     "fp": "Package_SON:Winbond_USON-8-1EP_3x2mm_P0.5mm_EP0.2x1.6mm",
+     "mpn": "APS6404L-3SQR-ZR",
+     "fields": {
+      "Manufacturer": "AP Memory",
+      "Description": "64 Mbit QSPI PSRAM USON-8 3x2 mm"
+     }
+    },
+    {
+     "ref": "R18",
+     "value": "10kR",
+     "at": [
+      -26,
+      -8
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R20",
+     "value": "10kR",
+     "at": [
+      34,
+      -8
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "C27",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      14,
+      -14
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C28",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      80,
+      -14
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U5.1",
+     "R18.2"
+    ],
+    [
+     "U6.1",
+     "R20.2"
+    ],
+    [
+     "U5.8",
+     [
+      0,
+      -16
+     ],
+     "C27.1"
+    ],
+    [
+     "U6.8",
+     [
+      60,
+      -16
+     ],
+     "C28.1"
+    ],
+    [
+     "U6.4",
+     [
+      60,
+      12
+     ],
+     [
+      62,
+      12
+     ],
+     "U6.9"
+    ],
+    [
+     "R18.2",
+     [
+      -30,
+      -6
+     ]
+    ],
+    [
+     "R20.2",
+     [
+      30,
+      -6
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "R18.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "R20.1",
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      0,
+      -16
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      60,
+      -16
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "C27.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C28.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U5.4",
+     "net": "GND"
+    },
+    {
+     "at": [
+      60,
+      12
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U5.6",
+     "net": "QSPI_SCLK"
+    },
+    {
+     "pin": "U5.5",
+     "net": "QSPI_SD0"
+    },
+    {
+     "pin": "U5.2",
+     "net": "QSPI_SD1"
+    },
+    {
+     "pin": "U5.3",
+     "net": "QSPI_SD2"
+    },
+    {
+     "pin": "U5.7",
+     "net": "QSPI_SD3"
+    },
+    {
+     "pin": "U6.6",
+     "net": "QSPI_SCLK"
+    },
+    {
+     "pin": "U6.5",
+     "net": "QSPI_SD0"
+    },
+    {
+     "pin": "U6.2",
+     "net": "QSPI_SD1"
+    },
+    {
+     "pin": "U6.3",
+     "net": "QSPI_SD2"
+    },
+    {
+     "pin": "U6.7",
+     "net": "QSPI_SD3"
+    },
+    {
+     "at": [
+      -30,
+      -6
+     ],
+     "net": "QSPI_SS",
+     "dir": "left"
+    },
+    {
+     "at": [
+      30,
+      -6
+     ],
+     "net": "PSRAM_CS",
+     "dir": "left"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "BOOTSEL, RESET AND DEBUG",
+   "color": "teal",
+   "parts": [
+    {
+     "ref": "SW1",
+     "lib": "Switch:SW_Push",
+     "value": "BOOTSEL",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Button_Switch_SMD:SW_SPST_PTS810",
+     "mpn": "PTS810SJM250SMTRLFS",
+     "fields": {
+      "Manufacturer": "C&K",
+      "Description": "SMT tactile switch 4.2x3.2 mm"
+     }
+    },
+    {
+     "ref": "SW2",
+     "lib": "Switch:SW_Push",
+     "value": "RESET",
+     "at": [
+      0,
+      14
+     ],
+     "fp": "Button_Switch_SMD:SW_SPST_PTS810",
+     "mpn": "PTS810SJM250SMTRLFS",
+     "fields": {
+      "Manufacturer": "C&K",
+      "Description": "SMT tactile switch 4.2x3.2 mm"
+     }
+    },
+    {
+     "ref": "R19",
+     "value": "1kR",
+     "at": [
+      -12,
+      0
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "1kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "R21",
+     "value": "10kR",
+     "at": [
+      -12,
+      12
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "J5",
+     "lib": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
+     "value": "SWD (Debug Probe)",
+     "at": [
+      34,
+      6
+     ],
+     "fp": "Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal",
+     "mpn": "SM03B-SRSS-TB(LF)(SN)",
+     "fields": {
+      "Manufacturer": "JST",
+      "Description": "SH 1.0 mm 3P side-entry SMT header"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "R19.2",
+     "SW1.1"
+    ],
+    [
+     "R21.2",
+     "SW2.1"
+    ],
+    [
+     "R21.2",
+     [
+      -16,
+      14
+     ]
+    ],
+    [
+     "J5.2",
+     [
+      16,
+      6
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "SW1.2",
+     "net": "GND"
+    },
+    {
+     "pin": "SW2.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R21.1",
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      16,
+      6
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "J5.MP",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "R19.1",
+     "net": "QSPI_SS"
+    },
+    {
+     "at": [
+      -16,
+      14
+     ],
+     "net": "RUN",
+     "dir": "left"
+    },
+    {
+     "pin": "J5.1",
+     "net": "SWCLK"
+    },
+    {
+     "pin": "J5.3",
+     "net": "SWDIO"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "WI-FI AND BLUETOOTH LE RADIO",
+   "color": "magenta",
+   "parts": [
+    {
+     "ref": "U7",
+     "lib": "kestrel:RM2",
+     "value": "RM2",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "kestrel:RMC20452T",
+     "mpn": "SC1169",
+     "fields": {
+      "Manufacturer": "Raspberry Pi",
+      "Description": "Radio Module 2 (RMC20452T), CYW43439 Wi-Fi 4 / BT 5.2, on-board antenna"
+     }
+    },
+    {
+     "ref": "R22",
+     "value": "470R",
+     "at": [
+      -20,
+      6
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-07470RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "470R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "R23",
+     "value": "10kR",
+     "at": [
+      -20,
+      12
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "below"
+    },
+    {
+     "ref": "C29",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      18,
+      -26
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C30",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      26,
+      -26
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C31",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      34,
+      -26
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "R24",
+     "value": "1kR",
+     "at": [
+      20,
+      -10
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "1kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "D2",
+     "lib": "Device:LED_Small",
+     "value": "USER GREEN",
+     "at": [
+      30,
+      -10
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KGKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "Description": "Green LED 0603"
+     },
+     "rot": 180,
+     "text": "above"
+    },
+    {
+     "ref": "R25",
+     "value": "10kR",
+     "at": [
+      26,
+      0
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "10kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R26",
+     "value": "15kR",
+     "at": [
+      26,
+      4
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-0715KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "15kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    }
+   ],
+   "wires": [
+    [
+     "U7.12",
+     [
+      -16,
+      -10
+     ]
+    ],
+    [
+     "U7.13",
+     [
+      -16,
+      -8
+     ],
+     [
+      -16,
+      -10
+     ]
+    ],
+    [
+     "U7.5",
+     [
+      -28,
+      2
+     ]
+    ],
+    [
+     "R22.1",
+     [
+      -28,
+      6
+     ],
+     [
+      -28,
+      2
+     ]
+    ],
+    [
+     "R23.1",
+     [
+      -28,
+      12
+     ],
+     [
+      -28,
+      6
+     ]
+    ],
+    [
+     "U7.6",
+     "R22.2"
+    ],
+    [
+     "U7.10",
+     "R23.2"
+    ],
+    [
+     "U7.14",
+     [
+      0,
+      -28
+     ],
+     [
+      4,
+      -28
+     ]
+    ],
+    [
+     "U7.16",
+     [
+      4,
+      -28
+     ]
+    ],
+    [
+     [
+      4,
+      -28
+     ],
+     "C29.1"
+    ],
+    [
+     "C29.1",
+     "C30.1"
+    ],
+    [
+     "C30.1",
+     "C31.1"
+    ],
+    [
+     "C29.2",
+     "C30.2"
+    ],
+    [
+     "C30.2",
+     "C31.2"
+    ],
+    [
+     "U7.8",
+     "R24.1"
+    ],
+    [
+     "R24.2",
+     "D2.2"
+    ],
+    [
+     "D2.1",
+     [
+      36,
+      -10
+     ]
+    ],
+    [
+     "U7.17",
+     "R25.2"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      4,
+      -28
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "C29.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      36,
+      -10
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R25.1",
+     "net": "VBUS"
+    },
+    {
+     "pin": "R26.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U7.1",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -16,
+      -10
+     ],
+     "net": "WL_ON",
+     "dir": "left"
+    },
+    {
+     "pin": "U7.9",
+     "net": "WL_CS"
+    },
+    {
+     "pin": "U7.3",
+     "net": "WL_CLK"
+    },
+    {
+     "at": [
+      -28,
+      2
+     ],
+     "net": "WL_D",
+     "dir": "left"
+    }
+   ],
+   "nc": [
+    "U7.18",
+    "U7.2",
+    "U7.19",
+    "U7.20"
+   ],
+   "flags": []
+  },
+  {
+   "title": "MICROSD CARD (SPI)",
+   "color": "yellow",
+   "parts": [
+    {
+     "ref": "J3",
+     "lib": "Connector:Micro_SD_Card_Det2",
+     "value": "1040310811",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_Card:microSD_HC_Molex_104031-0811",
+     "mpn": "1040310811",
+     "fields": {
+      "Manufacturer": "Molex",
+      "Description": "microSD push-pull socket with card detect"
+     }
+    },
+    {
+     "ref": "C32",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -48,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C33",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -40,
+      0
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "R27",
+     "value": "47kR",
+     "at": [
+      -76,
+      -14
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    },
+    {
+     "ref": "R28",
+     "value": "47kR",
+     "at": [
+      -76,
+      -8
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    },
+    {
+     "ref": "R29",
+     "value": "47kR",
+     "at": [
+      -76,
+      -2
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    },
+    {
+     "ref": "R30",
+     "value": "47kR",
+     "at": [
+      -76,
+      4
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    },
+    {
+     "ref": "R31",
+     "value": "47kR",
+     "at": [
+      -76,
+      10
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    },
+    {
+     "ref": "R32",
+     "value": "47kR",
+     "at": [
+      -76,
+      16
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "47kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "split"
+    }
+   ],
+   "wires": [
+    [
+     "J3.4",
+     "C33.1"
+    ],
+    [
+     "C33.1",
+     "C32.1"
+    ],
+    [
+     "J3.6",
+     "C33.2"
+    ],
+    [
+     "C33.2",
+     "C32.2"
+    ],
+    [
+     "J3.10",
+     [
+      -34,
+      8
+     ]
+    ],
+    [
+     "R27.1",
+     [
+      -82,
+      -14
+     ]
+    ],
+    [
+     "R28.1",
+     [
+      -82,
+      -8
+     ]
+    ],
+    [
+     "R29.1",
+     [
+      -82,
+      -2
+     ]
+    ],
+    [
+     "R30.1",
+     [
+      -82,
+      4
+     ]
+    ],
+    [
+     "R31.1",
+     [
+      -82,
+      10
+     ]
+    ],
+    [
+     "R32.1",
+     [
+      -82,
+      16
+     ]
+    ],
+    [
+     [
+      -82,
+      -14
+     ],
+     [
+      -82,
+      -8
+     ]
+    ],
+    [
+     [
+      -82,
+      -8
+     ],
+     [
+      -82,
+      -2
+     ]
+    ],
+    [
+     [
+      -82,
+      -2
+     ],
+     [
+      -82,
+      4
+     ]
+    ],
+    [
+     [
+      -82,
+      4
+     ],
+     [
+      -82,
+      10
+     ]
+    ],
+    [
+     [
+      -82,
+      10
+     ],
+     [
+      -82,
+      16
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C32.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C32.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -34,
+      8
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "J3.SH",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -82,
+      -14
+     ],
+     "net": "+3V3"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "R27.2",
+     "net": "SD_CS"
+    },
+    {
+     "pin": "R28.2",
+     "net": "GPIO3_MOSI"
+    },
+    {
+     "pin": "R29.2",
+     "net": "GPIO4_MISO"
+    },
+    {
+     "pin": "R30.2",
+     "net": "SD_DAT1",
+     "global": true
+    },
+    {
+     "pin": "R31.2",
+     "net": "SD_DAT2",
+     "global": true
+    },
+    {
+     "pin": "R32.2",
+     "net": "SD_DET"
+    },
+    {
+     "pin": "J3.1",
+     "net": "SD_DAT2",
+     "global": true
+    },
+    {
+     "pin": "J3.2",
+     "net": "SD_CS"
+    },
+    {
+     "pin": "J3.3",
+     "net": "GPIO3_MOSI"
+    },
+    {
+     "pin": "J3.5",
+     "net": "GPIO2_SCK"
+    },
+    {
+     "pin": "J3.7",
+     "net": "GPIO4_MISO"
+    },
+    {
+     "pin": "J3.8",
+     "net": "SD_DAT1",
+     "global": true
+    },
+    {
+     "pin": "J3.9",
+     "net": "SD_DET"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "QWIIC / STEMMA QT I2C AND RGB LED",
+   "color": "teal",
+   "parts": [
+    {
+     "ref": "J4",
+     "lib": "Connector_Generic_MountingPin:Conn_01x04_MountingPin",
+     "value": "QWIIC",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+     "mpn": "SM04B-SRSS-TB(LF)(SN)",
+     "fields": {
+      "Manufacturer": "JST",
+      "Description": "SH 1.0 mm 4P side-entry SMT header"
+     }
+    },
+    {
+     "ref": "R33",
+     "value": "4.7kR",
+     "at": [
+      -58,
+      -2
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-074K7L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "4.7kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "R34",
+     "value": "4.7kR",
+     "at": [
+      -50,
+      -2
+     ],
+     "rot": 0,
+     "mpn": "RC0402FR-074K7L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "4.7kR 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric"
+    },
+    {
+     "ref": "C34",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -66,
+      -2
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "D3",
+     "lib": "LED:WS2812B-2020",
+     "value": "WS2812B-2020-V6",
+     "at": [
+      38,
+      0
+     ],
+     "fp": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+     "mpn": "WS2812B-2020-V6",
+     "fields": {
+      "Manufacturer": "Worldsemi",
+      "Description": "Addressable RGB LED 2020, 3.3-5.3 V"
+     }
+    },
+    {
+     "ref": "R35",
+     "value": "470R",
+     "at": [
+      26,
+      0
+     ],
+     "rot": 90,
+     "mpn": "RC0402FR-07470RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "Description": "470R 1% 1/16W thick film 0402"
+     },
+     "lib": "Device:R_Small_US",
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "text": "above"
+    },
+    {
+     "ref": "C35",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      48,
+      -8
+     ],
+     "rot": 0,
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71C104KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "Description": "100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "J4.1",
+     [
+      -20,
+      -2
+     ]
+    ],
+    [
+     "J4.2",
+     [
+      -8,
+      0
+     ],
+     [
+      -8,
+      -6
+     ]
+    ],
+    [
+     "C34.1",
+     "R33.1"
+    ],
+    [
+     "R33.1",
+     "R34.1"
+    ],
+    [
+     "R33.2",
+     [
+      -58,
+      2
+     ],
+     [
+      -44,
+      2
+     ]
+    ],
+    [
+     "R34.2",
+     [
+      -44,
+      0
+     ]
+    ],
+    [
+     "R35.2",
+     "D3.3"
+    ],
+    [
+     "D3.4",
+     [
+      38,
+      -10
+     ],
+     "C35.1"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -20,
+      -2
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -8,
+      -6
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "R33.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C34.2",
+     "net": "GND"
+    },
+    {
+     "pin": "J4.MP",
+     "net": "GND"
+    },
+    {
+     "at": [
+      38,
+      -10
+     ],
+     "net": "VSYS"
+    },
+    {
+     "pin": "C35.2",
+     "net": "GND"
+    },
+    {
+     "pin": "D3.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "J4.3",
+     "net": "GPIO6_SDA"
+    },
+    {
+     "pin": "J4.4",
+     "net": "GPIO7_SCL"
+    },
+    {
+     "at": [
+      -44,
+      0
+     ],
+     "net": "GPIO6_SDA",
+     "dir": "right"
+    },
+    {
+     "at": [
+      -44,
+      2
+     ],
+     "net": "GPIO7_SCL",
+     "dir": "right"
+    },
+    {
+     "pin": "R35.1",
+     "net": "RGB_DATA"
+    }
+   ],
+   "nc": [
+    "D3.1"
+   ],
+   "flags": []
+  },
+  {
+   "title": "BREAKOUT HEADERS",
+   "color": "brown",
+   "parts": [
+    {
+     "ref": "J6",
+     "lib": "Connector_Generic:Conn_01x16",
+     "value": "LEFT",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical",
+     "mpn": "61301611121",
+     "fields": {
+      "Manufacturer": "Wurth Elektronik",
+      "Description": "1x16 2.54 mm pin header, 6 mm mating pins"
+     }
+    },
+    {
+     "ref": "J7",
+     "lib": "Connector_Generic:Conn_01x16",
+     "value": "RIGHT",
+     "at": [
+      46,
+      0
+     ],
+     "fp": "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical",
+     "mpn": "61301611121",
+     "fields": {
+      "Manufacturer": "Wurth Elektronik",
+      "Description": "1x16 2.54 mm pin header, 6 mm mating pins"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "J6.1",
+     [
+      -8,
+      -14
+     ],
+     [
+      -8,
+      -18
+     ]
+    ],
+    [
+     "J6.2",
+     [
+      -24,
+      -12
+     ]
+    ],
+    [
+     "J6.11",
+     [
+      -24,
+      6
+     ]
+    ],
+    [
+     "J6.16",
+     [
+      -8,
+      16
+     ]
+    ],
+    [
+     "J7.1",
+     [
+      40,
+      -14
+     ],
+     [
+      40,
+      -18
+     ]
+    ],
+    [
+     "J7.2",
+     [
+      34,
+      -12
+     ],
+     [
+      34,
+      -18
+     ]
+    ],
+    [
+     "J7.3",
+     [
+      28,
+      -10
+     ],
+     [
+      28,
+      -18
+     ]
+    ],
+    [
+     "J7.5",
+     [
+      22,
+      -6
+     ],
+     [
+      22,
+      -18
+     ]
+    ],
+    [
+     "J7.6",
+     [
+      16,
+      -4
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -8,
+      -18
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      -24,
+      -12
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -24,
+      6
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -8,
+      16
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      40,
+      -18
+     ],
+     "net": "VBUS"
+    },
+    {
+     "at": [
+      34,
+      -18
+     ],
+     "net": "VSYS"
+    },
+    {
+     "at": [
+      28,
+      -18
+     ],
+     "net": "VBAT"
+    },
+    {
+     "at": [
+      22,
+      -18
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      16,
+      -4
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "J6.3",
+     "net": "GPIO0_TX"
+    },
+    {
+     "pin": "J6.4",
+     "net": "GPIO1_RX"
+    },
+    {
+     "pin": "J6.5",
+     "net": "GPIO2_SCK"
+    },
+    {
+     "pin": "J6.6",
+     "net": "GPIO3_MOSI"
+    },
+    {
+     "pin": "J6.7",
+     "net": "GPIO4_MISO"
+    },
+    {
+     "pin": "J6.8",
+     "net": "GPIO5"
+    },
+    {
+     "pin": "J6.9",
+     "net": "GPIO6_SDA"
+    },
+    {
+     "pin": "J6.10",
+     "net": "GPIO7_SCL"
+    },
+    {
+     "pin": "J6.12",
+     "net": "GPIO11"
+    },
+    {
+     "pin": "J6.13",
+     "net": "GPIO12"
+    },
+    {
+     "pin": "J6.14",
+     "net": "GPIO13"
+    },
+    {
+     "pin": "J6.15",
+     "net": "RUN"
+    },
+    {
+     "pin": "J7.4",
+     "net": "3V3_EN"
+    },
+    {
+     "pin": "J7.7",
+     "net": "GPIO28_A2"
+    },
+    {
+     "pin": "J7.8",
+     "net": "GPIO27_A1"
+    },
+    {
+     "pin": "J7.9",
+     "net": "GPIO26_A0"
+    },
+    {
+     "pin": "J7.10",
+     "net": "GPIO22"
+    },
+    {
+     "pin": "J7.11",
+     "net": "GPIO21"
+    },
+    {
+     "pin": "J7.12",
+     "net": "GPIO20"
+    },
+    {
+     "pin": "J7.13",
+     "net": "GPIO19"
+    },
+    {
+     "pin": "J7.14",
+     "net": "GPIO18"
+    },
+    {
+     "pin": "J7.15",
+     "net": "GPIO17"
+    },
+    {
+     "pin": "J7.16",
+     "net": "GPIO16"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "MECHANICAL",
+   "color": "grey",
+   "parts": [
+    {
+     "ref": "H1",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5 NPTH",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "-",
+     "fields": {
+      "Description": "M2.5 NPTH",
+      "Manufacturer": "-"
+     }
+    },
+    {
+     "ref": "H2",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5 NPTH",
+     "at": [
+      14,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "-",
+     "fields": {
+      "Description": "M2.5 NPTH",
+      "Manufacturer": "-"
+     }
+    },
+    {
+     "ref": "FID1",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      0,
+      8
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "-",
+     "fields": {
+      "Description": "Fiducial",
+      "Manufacturer": "-"
+     }
+    },
+    {
+     "ref": "FID2",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      14,
+      8
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "-",
+     "fields": {
+      "Description": "Fiducial",
+      "Manufacturer": "-"
+     }
+    },
+    {
+     "ref": "FID3",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      28,
+      8
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "-",
+     "fields": {
+      "Description": "Fiducial",
+      "Manufacturer": "-"
+     }
+    }
+   ],
+   "wires": [],
+   "power": [],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "USB rail",
+   "color": "orange",
+   "nets": [
+    "VBUS"
+   ]
+  },
+  {
+   "name": "Battery and system rails",
+   "color": "red",
+   "nets": [
+    "VSYS",
+    "VBAT"
+   ]
+  },
+  {
+   "name": "3V3",
+   "color": "magenta",
+   "nets": [
+    "+3V3"
+   ]
+  },
+  {
+   "name": "Core 1V1",
+   "color": "brown",
+   "nets": [
+    "+1V1",
+    "VREG_*"
+   ]
+  },
+  {
+   "name": "QSPI",
+   "color": "purple",
+   "nets": [
+    "QSPI_*",
+    "PSRAM_CS"
+   ]
+  },
+  {
+   "name": "USB data",
+   "color": "green",
+   "nets": [
+    "USB_D*"
+   ]
+  },
+  {
+   "name": "Radio",
+   "color": "blue",
+   "nets": [
+    "WL_*"
+   ]
+  },
+  {
+   "name": "I2C",
+   "color": "teal",
+   "nets": [
+    "GPIO6_SDA",
+    "GPIO7_SCL"
+   ]
+  },
+  {
+   "name": "SPI / SD",
+   "color": "#8a7a00",
+   "nets": [
+    "GPIO2_SCK",
+    "GPIO3_MOSI",
+    "GPIO4_MISO",
+    "SD_*"
+   ]
+  }
+ ],
+ "notes": [
+  "1. Input limit: EN1=1, EN2=0 selects USB500 mode (500 mA max). VSYS is 4.4 V on USB, battery voltage otherwise.",
+  "2. Charge current 890/3k = 297 mA. Safety timer 10 x 48 s/k x 68k = 9.1 h. Use protected 1S LiPo packs of 300 mAh or more.",
+  "3. R6 replaces the pack thermistor. This board does not sense cell temperature.",
+  "4. R8/R9 set 3V3 on at VSYS 3.25 V rising and off at 2.96 V falling. Pull 3V3_EN low to switch the 3V3 rail off.",
+  "5. U1 core regulator parts (L2, C11, C12, C13, R16) follow Raspberry Pi minimal design R4. L2 is polarised, dot to +1V1.",
+  "6. U4 measures battery voltage and state of charge over I2C at 0x36.",
+  "7. WL_GPIO0 drives the user LED and WL_GPIO2 senses VBUS, as on Pico W class boards.",
+  "8. SD_DET is low when a card is inserted."
+ ]
+}

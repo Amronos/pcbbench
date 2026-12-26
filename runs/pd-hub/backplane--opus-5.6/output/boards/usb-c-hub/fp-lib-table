@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "USB_C_Hub") (type "KiCad") (uri "${KIPRJMOD}/USB_C_Hub.pretty") (options "") (descr "Project footprints"))
+)

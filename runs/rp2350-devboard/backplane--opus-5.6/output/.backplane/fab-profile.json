@@ -1,0 +1,12 @@
+{
+  "fab": "pcbway",
+  "kind": "pcb",
+  "options": {
+    "layers": 4,
+    "copper_oz": 1,
+    "thickness_mm": 1.6,
+    "finish": "enig"
+  },
+  "tier": "free",
+  "rev_seen": 1
+}

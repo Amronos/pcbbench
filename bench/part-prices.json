@@ -26,6 +26,49 @@
 			{ "ladder": 25, "usd": 0.266 }
 		]
 	},
+	"SC1169": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1169/26763182",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 4.59 }]
+	},
+	"SC1509-A4": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-A4/26241108",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.99 }]
+	},
+	"744325330": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/744325330/1638574",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 4.27 },
+			{ "ladder": 10, "usd": 4.19 },
+			{ "ladder": 50, "usd": 3.87 },
+			{ "ladder": 100, "usd": 3.71 },
+			{ "ladder": 250, "usd": 3.47 }
+		]
+	},
+	"61301611121": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301611121/4846854",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.91 },
+			{ "ladder": 10, "usd": 0.776 },
+			{ "ladder": 25, "usd": 0.6468 },
+			{ "ladder": 50, "usd": 0.5396 },
+			{ "ladder": 100, "usd": 0.493 }
+		]
+	},
+	"61300511121": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61300511121/4846831",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.25 },
+			{ "ladder": 10, "usd": 0.211 },
+			{ "ladder": 25, "usd": 0.1756 },
+			{ "ladder": 50, "usd": 0.1472 },
+			{ "ladder": 100, "usd": 0.1432 }
+		]
+	},
 	"61300411121": {
 		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61300411121/4846827",
 		"minBuy": 1,

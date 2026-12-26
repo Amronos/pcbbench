@@ -1,0 +1,124 @@
+(kicad_footprint_lib
+	(version 20261031)
+	(generator "kicad_footprint_editor")
+	(generator_version "10.99")
+	(footprint "L_Abracon_AOTA-B201610_Polarised"
+		(layer "F.Cu")
+		(descr "Abracon AOTA-B201610S 2.0x1.6x1.0mm polarised inductor, land pattern from Raspberry Pi RP2350 minimal design R4; dot marks pad 1")
+		(tags "inductor AOTA-B201610S3R3-101-T")
+		(property "Reference" "REF**"
+			(at 0 -1.6 0)
+			(layer "F.SilkS")
+			(uuid "8ce27299-1071-42ff-a50c-c44b3b518930")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "AOTA-B201610"
+			(at 0 1.8 0)
+			(layer "F.Fab")
+			(uuid "40b8134a-a8a6-445b-9732-b4913fcc74cb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0831ceae-008d-46ca-9f06-2d07b9dbe2be")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5e464331-3eec-49a0-a00d-df01a2ad31c0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center -1.4 0.7)
+			(end -1.3 0.7)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "741ad7b6-af66-40a5-a621-fe0b1ef73d5d")
+		)
+		(fp_rect
+			(start -1.2 -1)
+			(end 1.2 1)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "a706b208-9155-4516-88d5-a9d22fa1d808")
+		)
+		(fp_rect
+			(start -1 -0.8)
+			(end 1 0.8)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "18e0fbf0-9386-4505-8c06-a49f7f6e31f9")
+		)
+		(fp_circle
+			(center -0.7 0.5)
+			(end -0.6 0.5)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.Fab")
+			(uuid "da1cc331-092e-46b1-86f2-a7fb69de1639")
+		)
+		(pad "1" smd rect
+			(at -0.7 0)
+			(size 0.7 1.7)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "11ed45e7-b1d8-4ff0-a047-692789ecd9a2")
+		)
+		(pad "2" smd rect
+			(at 0.7 0)
+			(size 0.7 1.7)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "bcf85efd-59dd-4d93-86ce-d76b4c44244d")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Murata_DFE201610P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

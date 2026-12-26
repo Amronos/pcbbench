@@ -1,0 +1,45 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Instructions / Notes
+1,C1,1,Murata,GRM188R61E475KE11D,4.7uF/25V - 4.7uF 25V X5R 0603,0603,SMD,
+2,"C2, C3, C4, C23, C29, C32",6,Murata,GRM188R61A106KE69D,10uF - 10uF 10V X5R 0603,0603,SMD,
+3,"C5, C6",2,Murata,GRM188R61A226ME15D,22uF - 22uF 10V X5R 0603,0603,SMD,
+4,"C8, C16, C17, C18, C19, C20, C21, C22, C24, C25, C26, C27, C28, C30, C31, C33, C34, C35",18,Murata,GRM155R71C104KA88D,100nF - 100nF 16V X7R 0402,0402,SMD,
+5,"C9, C10",2,Murata,GRM1555C1H150JA01D,15pF - 15pF 50V C0G 0402,0402,SMD,
+6,"C11, C12, C13, C14",4,Murata,GRM155R60J475ME47D,4.7uF - 4.7uF 6.3V X5R 0402,0402,SMD,
+7,D1,1,Lite-On,LTST-C191KRKT,"CHG RED - Red LED 0603, 20 mA",LED_0603_1608Metric,SMD,Cathode at silkscreen bar.
+8,D2,1,Lite-On,LTST-C191KGKT,USER GREEN - Green LED 0603,LED_0603_1608Metric,SMD,Cathode at silkscreen bar.
+9,D3,1,Worldsemi,WS2812B-2020-V6,"WS2812B-2020-V6 - Addressable RGB LED 2020, 3.3-5.3 V",LED_WS2812B-2020_PLCC4_2.0x2.0mm,SMD,Moisture sensitive: bake per datasheet before reflow.
+10,J1,1,GCT,USB4105-GF-A,"USB4105-GF-A - USB-C 2.0 16P receptacle, top mount",USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,SMD,SMD with THT shell tabs; solder shell tabs.
+11,J2,1,JST,S2B-PH-SM4-TB(LF)(SN),LiPo 1S JST-PH - PH 2.0 mm 2P side-entry SMT header,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,SMD,
+12,J3,1,Molex,1040310811,1040310811 - microSD push-pull socket with card detect,microSD_HC_Molex_104031-0811,SMD,
+13,J4,1,JST,SM04B-SRSS-TB(LF)(SN),QWIIC - SH 1.0 mm 4P side-entry SMT header,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,SMD,
+14,J5,1,JST,SM03B-SRSS-TB(LF)(SN),SWD (Debug Probe) - SH 1.0 mm 3P side-entry SMT header,JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal,SMD,
+15,"J6, J7",2,Wurth Elektronik,61301611121,"LEFT,RIGHT - 1x16 2.54 mm pin header, 6 mm mating pins",PinHeader_1x16_P2.54mm_Vertical,THT,"THT. Insert from the BOTTOM side, solder on TOP. Pins point down."
+16,L1,1,Murata,DFE201612E-R47M=P2,0.47uH - 0.47uH 5.5 A shielded 2.0x1.6x1.2 mm,L_Murata_DFE201610P,SMD,
+17,L2,1,Abracon,AOTA-B201610S3R3-101-T,3.3uH - 3.3uH polarised inductor 2.0x1.6 mm for RP2350 core SMPS,L_Abracon_AOTA-B201610_Polarised,SMD,"POLARISED: marking dot = pin 1, at the silkscreen dot. Do not substitute."
+18,"R1, R2",2,YAGEO,RC0402FR-075K1L,5.1kR - 5.1kR 1% 1/16W thick film 0402,0402,SMD,
+19,R3,1,YAGEO,RC0402FR-0768KL,68kR - 68kR 1% 1/16W thick film 0402,0402,SMD,
+20,R4,1,YAGEO,RC0402FR-071K2L,1.2kR - 1.2kR 1% 1/16W thick film 0402,0402,SMD,
+21,R5,1,YAGEO,RC0402FR-073KL,3kR - 3kR 1% 1/16W thick film 0402,0402,SMD,
+22,"R6, R12, R18, R20, R21, R23, R25",7,YAGEO,RC0402FR-0710KL,10kR - 10kR 1% 1/16W thick film 0402,0402,SMD,
+23,R7,1,YAGEO,RC0402FR-072K2L,2.2kR - 2.2kR 1% 1/16W thick film 0402,0402,SMD,
+24,R8,1,YAGEO,RC0402FR-07470KL,470kR - 470kR 1% 1/16W thick film 0402,0402,SMD,
+25,R9,1,YAGEO,RC0402FR-07240KL,240kR - 240kR 1% 1/16W thick film 0402,0402,SMD,
+26,R10,1,YAGEO,RC0402FR-07511KL,511kR - 511kR 1% 1/16W thick film 0402,0402,SMD,
+27,R11,1,YAGEO,RC0402FR-0791KL,91kR - 91kR 1% 1/16W thick film 0402,0402,SMD,
+28,"R13, R14",2,YAGEO,RC0402FR-0727RL,27R - 27R 1% 1/16W thick film 0402,0402,SMD,
+29,"R15, R19, R24",3,YAGEO,RC0402FR-071KL,1kR - 1kR 1% 1/16W thick film 0402,0402,SMD,
+30,"R16, R17",2,YAGEO,RC0402FR-0733RL,33R - 33R 1% 1/16W thick film 0402,0402,SMD,
+31,"R22, R35",2,YAGEO,RC0402FR-07470RL,470R - 470R 1% 1/16W thick film 0402,0402,SMD,
+32,R26,1,YAGEO,RC0402FR-0715KL,15kR - 15kR 1% 1/16W thick film 0402,0402,SMD,
+33,"R27, R28, R29, R30, R31, R32",6,YAGEO,RC0402FR-0747KL,47kR - 47kR 1% 1/16W thick film 0402,0402,SMD,
+34,"R33, R34",2,YAGEO,RC0402FR-074K7L,4.7kR - 4.7kR 1% 1/16W thick film 0402,0402,SMD,
+35,"SW1, SW2",2,C&K,PTS810SJM250SMTRLFS,"BOOTSEL,RESET - SMT tactile switch 4.2x3.2 mm",SW_SPST_PTS810,SMD,
+36,U1,1,Raspberry Pi,SC1509-A4,"RP2350A - RP2350A microcontroller QFN-60, stepping A4",QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm_ThermalVias,SMD,Must be stepping A4 (order code SC1509-A4). Do not substitute A2/A3.
+37,U2,1,Texas Instruments,BQ24074RGTR,"BQ24074RGTR - 1.5 A Li-Ion charger with power path, 4.4 V OUT",VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm_ThermalVias,SMD,
+38,U3,1,Texas Instruments,TPS63802DLAR,TPS63802DLAR - 2 A buck-boost converter VSON-HR-10,Texas_DLA0010A_VSON-HR-10_2x3mm_P0.5mm,SMD,
+39,U4,1,Analog Devices,MAX17048G+T10,"MAX17048G+T10 - 1-cell fuel gauge, I2C 0x36",TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm,SMD,
+40,U5,1,Winbond,W25Q128JVSIQ,W25Q128JVSIQ - 128 Mbit QSPI NOR flash SOIC-8 208 mil,SOIC-8_5.3x5.3mm_P1.27mm,SMD,
+41,U6,1,AP Memory,APS6404L-3SQR-ZR,APS6404L-3SQR-ZR - 64 Mbit QSPI PSRAM USON-8 3x2 mm,Winbond_USON-8-1EP_3x2mm_P0.5mm_EP0.2x1.6mm,SMD,
+42,U7,1,Raspberry Pi,SC1169,"RM2 - Radio Module 2 (RMC20452T), CYW43439 Wi-Fi 4 / BT 5.2, on-board antenna",RMC20452T,SMD,Moisture sensitive module: bake/handle per Raspberry Pi RM2 datasheet. No parts or copper at antenna end.
+43,U8,1,STMicroelectronics,USBLC6-2SC6,USBLC6-2SC6 - USB ESD protection array SOT-23-6,SOT-23-6,SMD,
+44,Y1,1,Abracon,ABM8-272-T3,12MHz - 12 MHz 10 pF 30 ppm crystal 3.2x2.5 mm,Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm,SMD,

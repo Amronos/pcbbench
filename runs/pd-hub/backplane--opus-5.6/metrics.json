@@ -1,0 +1,141 @@
+{
+	"startedAt": "2026-12-25T14:35:51.695Z",
+	"finishedAt": "2026-12-25T18:27:17.100Z",
+	"minutes": 231.42,
+	"endedBy": "done",
+	"tokens": {
+		"input": 432,
+		"cacheRead": 41352606,
+		"cacheWrite": 1941529,
+		"output": 432777,
+		"reasoning": 197942
+	},
+	"costUsd": 26.64,
+	"costSource": "Token usage at API list prices",
+	"boardCost": {
+		"afterFixes": false,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 317.22,
+			"assemblyUsd": 88,
+			"componentsUsd": 84.36,
+			"totalUsd": 489.58
+		},
+		"fiveBoards": {
+			"pcbUsd": 317.22,
+			"assemblyUsd": 208.69,
+			"componentsUsd": 313.59,
+			"totalUsd": 839.5,
+			"perBoardUsd": 167.9
+		},
+		"pricedAt": "2026-12-26T05:47:01.660Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 16,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {
+			"hole_to_hole": 16
+		},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"B.Paste": 0,
+			"B.Silkscreen": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0,
+			"In2.Cu": 0,
+			"In3.Cu": 0,
+			"In4.Cu": 0,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 0,
+		"refs": []
+	},
+	"boardSizeMm": {
+		"width": 100,
+		"height": 60
+	},
+	"fixes": [],
+	"bom": {
+		"lines": 67,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 0
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 67,
+		"inStockPercent": 100,
+		"notStocked": [],
+		"discontinued": [],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 67,
+		"validPercent": {
+			"LCSC": 95.5,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 64,
+		"invalid": [
+			{
+				"refs": "J7",
+				"mpn": "61300511121",
+				"supplier": "LCSC",
+				"number": "C6461551"
+			},
+			{
+				"refs": "L1",
+				"mpn": "744325330",
+				"supplier": "LCSC",
+				"number": "C5129929"
+			}
+		]
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [
+			"16 DRC errors"
+		],
+		"assembly": [],
+		"bomLines": {
+			"total": 67,
+			"needingFixes": []
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

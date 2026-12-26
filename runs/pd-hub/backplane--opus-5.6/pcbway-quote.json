@@ -1,0 +1,48 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 317.22,
+		"assemblyUsd": 88.0
+	},
+	"five": {
+		"pcbUsd": 317.22,
+		"assemblyUsd": 208.69
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-26T05:18:13+00:00",
+		"pcbBuildTime": "5-6 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "100 x 60",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 67,
+			"smdParts": 234,
+			"bgaQfpParts": 0,
+			"thtParts": 7
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/"
+	},
+	"notes": "The form switched TG 150-160 to S1000H TG150, which meets the fab notes' TG150 or better. The fab notes ask for resin filling and capping on the 0.20 mm vias only; the form offers it for all vias. J1-J4 are counted as through-hole parts for their shell tabs, with J5-J7. The X-ray inspection, U2 programming and functional test in the fab notes are not priced by the instant quote."
+}

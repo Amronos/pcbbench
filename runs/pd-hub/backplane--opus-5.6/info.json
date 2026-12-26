@@ -1,0 +1,20 @@
+{
+	"runId": "pd-hub/backplane--opus-5.6",
+	"harness": "backplane",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "53ac45f15ad6e1ee048c9617c181a2b639d1ca03ff02a73a656425a9bdcd2dff",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/usb-c-hub/usb-c-hub.kicad_pcb",
+	"bom": "fab/assembly/bom.csv",
+	"placement": "fab/assembly/centroid.csv",
+	"fabZip": "fab/usb-c-hub-gerbers.zip"
+}

@@ -1,0 +1,20 @@
+{
+	"runId": "rp2350-devboard/backplane--opus-5.6",
+	"harness": "backplane",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "10507470b53db3ab6ab7a2d5b96a4d8eb3c4a778b72320a8a48b3c938a77629f",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/kestrel/kestrel.kicad_pcb",
+	"bom": "fab/kestrel-bom.csv",
+	"placement": "fab/kestrel-centroid.csv",
+	"fabZip": "fab/kestrel-gerbers.zip"
+}

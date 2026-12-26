@@ -1,0 +1,255 @@
+(kicad_sch
+	(version 20261130)
+	(generator "eeschema")
+	(generator_version "10.99")
+	(uuid "c2e76eda-8ec9-4d32-99cd-18ecd7c5326e")
+	(paper "A3")
+	(title_block
+		(title "USB-C 10 Gb/s hub with 100 W charge-through")
+		(date "2026-12-25")
+		(rev "A")
+		(comment 1 "Upstream USB-C + PD input + 2x USB-C + 2x USB-A downstream")
+	)
+	(lib_symbols)
+	(text "POWER PATH\n1. No charger: laptop VBUS -> U9 -> SYS5V. The hub is bus powered.\n2. Charger 9 to 20 V: J1 -> U6 -> U10 (5.1 V) -> SYS5V feeds hub and ports.\n3. Charging at 5 V: SYS5V -> U8 -> laptop. At 9 to 20 V: J1 -> U7 -> laptop (5 A).\n4. Firmware never closes U7 and U8 together. All four switches block reverse current."
+		(exclude_from_sim no)
+		(at 215.9 88.9 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "1d08cd68-91aa-49d7-8fe6-33ae1f49c197")
+	)
+	(text "USB-C 10 Gb/s HUB WITH 100 W CHARGE-THROUGH"
+		(exclude_from_sim no)
+		(at 50.8 25.4 0)
+		(effects
+			(font
+				(size 3.5 3.5)
+			)
+			(justify left)
+		)
+		(uuid "3827318f-7da5-4fe6-afcd-62bfa17d6a31")
+	)
+	(text "SHEETS\nPower: charger input eFuse, 5.1 V buck, laptop VBUS switches, 3.3 V and core supplies\nPD: laptop USB-C port, CC protection, STM32G0B1 dual PD controller, VCONN, sensing, LEDs\nHub: USB7206C, straps, clock, decoupling, mounting holes and fiducials\nPorts: 2x USB-C and 2x USB-A, orientation muxes, current-limited 5 V per port, ESD"
+		(exclude_from_sim no)
+		(at 215.9 53.34 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "72eca7e9-f63c-4f9d-8fe9-7dfe0f96a5f1")
+	)
+	(text "Sheets are joined by global labels and power symbols."
+		(exclude_from_sim no)
+		(at 50.8 33.02 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "7f39a861-2f0f-4c61-b01d-f5b2dcef16fd")
+	)
+	(text "DATA PATH\nLaptop J2 -> U3 orientation mux -> U1 hub upstream port.\nHub port 1 -> J5 (USB-A), port 2 -> J6 (USB-A).\nHub port 3 -> U4 mux -> J3 (USB-C), port 4 -> U5 mux -> J4 (USB-C)."
+		(exclude_from_sim no)
+		(at 215.9 124.46 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "f1c2ef22-df7a-4be9-94f6-cd66dad9ac8e")
+	)
+	(sheet
+		(at 139.7 114.3)
+		(size 63.5 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "6c64e9e9-3295-487a-bc10-99da74d06b98")
+		(property "Sheetname" "Ports"
+			(at 139.7 113.5884 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ports.kicad_sch"
+			(at 139.7 152.9846 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "usb-c-hub"
+				(path "/c2e76eda-8ec9-4d32-99cd-18ecd7c5326e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 50.8 50.8)
+		(size 63.5 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ac3806c3-c2b4-4692-9c4f-f09b5bb45d19")
+		(property "Sheetname" "Power"
+			(at 50.8 50.0884 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 50.8 89.4846 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "usb-c-hub"
+				(path "/c2e76eda-8ec9-4d32-99cd-18ecd7c5326e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 139.7 50.8)
+		(size 63.5 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e435ca42-a67a-407a-aaff-4ebd00f98058")
+		(property "Sheetname" "PD"
+			(at 139.7 50.0884 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pd.kicad_sch"
+			(at 139.7 89.4846 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "usb-c-hub"
+				(path "/c2e76eda-8ec9-4d32-99cd-18ecd7c5326e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 50.8 114.3)
+		(size 63.5 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e9039d13-af40-4cd2-b886-0676adbb4360")
+		(property "Sheetname" "Hub"
+			(at 50.8 113.5884 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "hub.kicad_sch"
+			(at 50.8 152.9846 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "usb-c-hub"
+				(path "/c2e76eda-8ec9-4d32-99cd-18ecd7c5326e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
