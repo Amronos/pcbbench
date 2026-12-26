@@ -70,6 +70,19 @@ test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {
 	expect(psram.detail).toContain('CS on GPIO0');
 });
 
+test('USB data reaches the MCU across separate nets on each side of an ESD array', () => {
+	const { board, refs } = archived('sprocket--opus-5.6', 'rp2350-devboard.kicad_pcb', {
+		rp2350: 'U1',
+		usbC: 'J1',
+		flash: [],
+		psram: [],
+		qwiic: [],
+		rgbLed: []
+	});
+
+	expect(checkCircuit(board, refs).usbData.status).toBe('passed');
+});
+
 test.each([
 	['usbPower', 'failed', { 'J1.A4': 'GND' }],
 	['usbPower', 'failed', { 'J1.A1': '+3V3' }],

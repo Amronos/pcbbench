@@ -1,5 +1,6 @@
 import type { Board, Footprint } from '../../board.ts';
 import {
+	acrossEsd,
 	isGround,
 	isPower,
 	onNet,
@@ -255,7 +256,14 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 			);
 
 		const [mcuPlus, mcuMinus] = [rpNet('USB_DP'), rpNet('USB_DM')];
-		const reaches = (mcu: string, net: string) => connected(mcu) && reach(mcu).has(net);
+
+		const reaches = (mcu: string, net: string) => {
+			if (!connected(mcu)) return false;
+
+			const nets = reach(mcu);
+
+			return nets.has(net) || acrossEsd(footprints, net).some((side) => nets.has(side));
+		};
 
 		if (reaches(mcuPlus, dPlus) && reaches(mcuMinus, dMinus))
 			return pass(`connector D+ (${dPlus}) reaches USB_DP and D− (${dMinus}) reaches USB_DM`);

@@ -24,6 +24,26 @@ export function readOhms(value: string) {
 		: undefined;
 }
 
+// The USBLC6 internally connects pads like I/O1_1 and I/O1_6 even when KiCad assigns separate nets.
+export function acrossEsd(footprints: readonly Footprint[], net: string) {
+	const channel = (pinFunction: string) => pinFunction.match(/^I\/O\d+/)?.[0];
+	const nets: string[] = [];
+
+	for (const { pads } of footprints) {
+		const channels = pads.filter((pad) => pad.net === net).map((pad) => channel(pad.pinFunction));
+
+		if (!channels.length) continue;
+
+		for (const pad of pads) {
+			const id = channel(pad.pinFunction);
+
+			if (pad.net !== net && id && channels.includes(id)) nets.push(pad.net);
+		}
+	}
+
+	return nets;
+}
+
 // Ground, or a net decoupled to ground.
 export const isPower = (footprints: readonly Footprint[], net: string) =>
 	isGround(net) ||

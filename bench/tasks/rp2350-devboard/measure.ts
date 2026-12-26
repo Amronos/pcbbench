@@ -16,6 +16,7 @@ import {
 } from '../../geometry.ts';
 import { CheckError, type CheckedRun } from '../../measure.ts';
 import {
+	acrossEsd,
 	isGround,
 	isResistor,
 	isTwoTerminal,
@@ -287,7 +288,6 @@ export const checkUsb = Effect.fnUntraced(function* (
 ) {
 	const onConnector = (net: string) => onNet(connector, net);
 
-	// The nets from the RP2350 pin to the connector, through a series resistor if there is one.
 	const line = Effect.fnUntraced(function* (pin: string) {
 		const net = rp2350.pads.find((pad) => rp2350Pin(pad) === pin)?.net ?? '';
 
@@ -295,17 +295,21 @@ export const checkUsb = Effect.fnUntraced(function* (
 
 		if (onConnector(net)) return [net];
 
-		const series = footprints.find(
-			(footprint) =>
-				isResistor(footprint) && onNet(footprint, net) && onConnector(otherNet(footprint, net))
-		);
+		for (const resistor of footprints) {
+			if (!isResistor(resistor) || !onNet(resistor, net)) continue;
 
-		if (!series)
-			return yield* new CheckError({
-				message: `No series resistor from ${net} to ${connector.ref}`
-			});
+			const far = otherNet(resistor, net);
 
-		return [otherNet(series, net), net];
+			if (onConnector(far)) return [far, net];
+
+			const connectorNet = acrossEsd(footprints, far).find(onConnector);
+
+			if (connectorNet) return [connectorNet, far, net];
+		}
+
+		return yield* new CheckError({
+			message: `No series resistor from ${net} to ${connector.ref}`
+		});
 	});
 
 	const [plus, minus] = yield* Effect.all([line('USB_DP'), line('USB_DM')]);
