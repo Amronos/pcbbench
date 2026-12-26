@@ -49,13 +49,15 @@ const BoardCost = z.object({
 const Metrics = z.object({
 	finishedAt: z.string(),
 	minutes: z.number(),
-	tokens: z.object({
-		input: z.number(),
-		cacheRead: z.number(),
-		cacheWrite: z.number(),
-		output: z.number()
-	}),
-	costUsd: z.number(),
+	tokens: z
+		.object({
+			input: z.number(),
+			cacheRead: z.number(),
+			cacheWrite: z.number(),
+			output: z.number()
+		})
+		.nullable(),
+	costUsd: z.number().nullable(),
 	boardCost: z.object({
 		afterFixes: z.boolean(),
 		oneBoard: BoardCost,
@@ -264,7 +266,9 @@ async function loadRun(run: (typeof gradedRuns)[number]) {
 		metrics,
 		audit: audited,
 		grade: rubric(metrics, audited, connectorReview),
-		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
+		totalTokens: metrics.tokens
+			? Object.values(metrics.tokens).reduce((total, count) => total + count, 0)
+			: null,
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),
 			bottom: scaledRender(run.id, 'bottom', renders.bottom, metrics.boardSizeMm),

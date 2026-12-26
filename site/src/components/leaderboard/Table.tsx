@@ -28,7 +28,16 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 
 		if (sort === 'score') return byScore(b, a);
 
-		return a[sort] - b[sort];
+		const left = a[sort];
+		const right = b[sort];
+
+		if (left === right) return 0;
+
+		if (left === null) return descending ? -1 : 1;
+
+		if (right === null) return descending ? 1 : -1;
+
+		return left - right;
 	};
 
 	const sorted = rows.toSorted((a, b) => (descending ? -1 : 1) * compare(a, b) || byScore(a, b));
@@ -107,7 +116,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 								</td>
 								{METRICS.map(({ key, format }) => (
 									<td key={key} class={styles.num}>
-										{format(row[key])}
+										{row[key] === null ? '–' : format(row[key])}
 									</td>
 								))}
 							</tr>
