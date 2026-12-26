@@ -1,0 +1,61 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 62.04,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 62.04,
+		"assemblyUsd": 91.54,
+		"assemblyPromoUsd": null
+	},
+	"pcbItems": {
+		"base (HASL LF, 6/6mil, 0.3mm, tented)": 32.2,
+		"ENIG 1u\" surcharge": 29.84,
+		"track/space 5/5mil surcharge": 0.0,
+		"min hole 0.2mm surcharge": 0.0,
+		"total_standard_build": 62.04,
+		"express_options": {
+			"express 48hours": 173.07,
+			"express 72hours": 122.93
+		}
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-26T17:30:12+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "56 x 80",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "TG 150-160",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": false,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 39,
+			"smdParts": 84,
+			"bgaQfpParts": 0,
+			"thtParts": 3
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/, replaying the orderonline.aspx and quotesmt.aspx form bodies captured for the Astra quote with this board's options."
+	},
+	"notes": "Options follow fab/ASSEMBLY.md, which names no Tg; TG 130-140 costs the same as TG 150-160. J1 is counted as SMD with through-hole shell tabs, as in the assembly notes. PCBWay returned the 29.00 promo for both quantities. The regular rates come from repeating the requests with 101 unique parts, which disqualifies the promo. The promo does not apply to 5 boards: J2, J6 and J7 alone have 210 through-hole joints, over the limit of 100 per order."
+}
