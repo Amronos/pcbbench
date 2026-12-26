@@ -16,6 +16,7 @@ import type { PlatformError } from 'effect/PlatformError';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
+import { startRecorder } from '../../recording/recorder.ts';
 import {
 	CLI_MODEL,
 	MODELS,
@@ -26,6 +27,7 @@ import {
 } from '../../runs.ts';
 
 const WORK_DIR = `${homedir()}/pcbbench-run`;
+const KICAD_PYTHON = `${homedir()}/.sprocket/connectors/kicad/bin/kicad-python`;
 const THREAD_HEADER = /Thread (\S+) \| Run (\S+)/;
 
 class SprocketError extends Schema.TaggedError<SprocketError>()('SprocketError', {
@@ -126,6 +128,12 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 
 	yield* saveResult();
 
+	const flushRecording = yield* startRecorder({
+		workDir: WORK_DIR,
+		resultDir,
+		python: KICAD_PYTHON
+	});
+
 	const child = yield* spawner.spawn(
 		ChildProcess.make(
 			'sprocket',
@@ -174,6 +182,7 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 
 	const exitCode = yield* child.exitCode;
 
+	yield* flushRecording;
 	result.exitCode = exitCode;
 	result.finishedAt = yield* now;
 	yield* saveResult();

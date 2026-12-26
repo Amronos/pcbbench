@@ -1,0 +1,226 @@
+# Design review
+
+ok · scope full · 0 must change, 207 should, 5 notes
+
+## Should
+
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C29) Segment of C29 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C29) Segment of C29 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C19) Segment of C19 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C19) Segment of C19 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R34) Segment of R34 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R34) Segment of R34 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R22) Segment of R22 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R22) Segment of R22 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW2) Segment of SW2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R35) Segment of R35 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R35) Segment of R35 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R14) Segment of R14 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R14) Segment of R14 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U2) Segment of U2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C13) Segment of C13 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C13) Segment of C13 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C10) Segment of C10 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C10) Segment of C10 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C18) Segment of C18 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C18) Segment of C18 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R21) Segment of R21 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R21) Segment of R21 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C17) Segment of C17 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C17) Segment of C17 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R23) Segment of R23 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R23) Segment of R23 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R31) Segment of R31 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R31) Segment of R31 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R2) Segment of R2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R2) Segment of R2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J5) Segment of J5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J2) Segment of J2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C23) Segment of C23 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C23) Segment of C23 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: L1) Segment of L1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: L1) Segment of L1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C16) Segment of C16 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C16) Segment of C16 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D3) Segment of D3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D3) Segment of D3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D3) Segment of D3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D3) Segment of D3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D3) Segment of D3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R19) Segment of R19 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R19) Segment of R19 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R6) Segment of R6 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R6) Segment of R6 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R16) Segment of R16 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R16) Segment of R16 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R28) Segment of R28 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R28) Segment of R28 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C25) Segment of C25 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C25) Segment of C25 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R20) Segment of R20 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R20) Segment of R20 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U4) Segment of U4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U4) Segment of U4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U5) Segment of U5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C35) Segment of C35 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C35) Segment of C35 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D1) Segment of D1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D1) Segment of D1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: D1) Segment of D1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R9) Segment of R9 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R9) Segment of R9 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R24) Segment of R24 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R24) Segment of R24 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R29) Segment of R29 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R29) Segment of R29 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: Y1) Segment of Y1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: Y1) Segment of Y1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R7) Segment of R7 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R7) Segment of R7 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C32) Segment of C32 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C32) Segment of C32 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C9) Segment of C9 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C9) Segment of C9 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C20) Segment of C20 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C20) Segment of C20 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C27) Segment of C27 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C27) Segment of C27 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U1) Segment of U1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C2) Segment of C2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C2) Segment of C2 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R17) Segment of R17 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R17) Segment of R17 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U6) Segment of U6 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: U6) Segment of U6 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R10) Segment of R10 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R10) Segment of R10 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C34) Segment of C34 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C34) Segment of C34 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C31) Segment of C31 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C31) Segment of C31 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R4) Segment of R4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R4) Segment of R4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J4) Segment of J4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C1) Segment of C1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C1) Segment of C1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R26) Segment of R26 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R26) Segment of R26 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J3) Segment of J3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R30) Segment of R30 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R30) Segment of R30 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R18) Segment of R18 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R18) Segment of R18 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C5) Segment of C5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C5) Segment of C5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C11) Segment of C11 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C11) Segment of C11 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C33) Segment of C33 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C33) Segment of C33 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C24) Segment of C24 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C24) Segment of C24 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R25) Segment of R25 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R25) Segment of R25 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C26) Segment of C26 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C26) Segment of C26 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J1) Segment of J1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: J1) Segment of J1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: SW1) Segment of SW1 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R27) Segment of R27 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R27) Segment of R27 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R32) Segment of R32 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R32) Segment of R32 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R5) Segment of R5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R5) Segment of R5 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C14) Segment of C14 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C14) Segment of C14 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C4) Segment of C4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C4) Segment of C4 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R8) Segment of R8 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R8) Segment of R8 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C28) Segment of C28 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C28) Segment of C28 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R12) Segment of R12 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R12) Segment of R12 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R3) Segment of R3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: R3) Segment of R3 on F.Silkscreen
+- **Line width out of range (rule 'fab: silkscreen text line' min width 0.1500 mm; actual 0.1200 mm)** (drc: C22) Segment of C22 on F.Silkscreen
+- **Silkscreen clipped by board edge** (drc: Rectangle on Edge.Cuts, J6) Rectangle on Edge.Cuts; Segment of J6 on B.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by board edge** (drc: Rectangle on Edge.Cuts, J6) Rectangle on Edge.Cuts; Segment of J6 on B.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by board edge** (drc: Rectangle on Edge.Cuts, J7) Rectangle on Edge.Cuts; Segment of J7 on B.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by board edge** (drc: Rectangle on Edge.Cuts, J7) Rectangle on Edge.Cuts; Segment of J7 on B.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by board edge** (drc: Rectangle on Edge.Cuts, J7) Rectangle on Edge.Cuts; Segment of J7 on B.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by solder mask** (drc: U2, R6) Polygon of U2 on F.Silkscreen; Pad 1 [Net-(U2-TS)] of R6 on F.Cu Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clipped by solder mask** (drc: U8, R1) Polygon of U8 on F.Silkscreen; Pad 1 [Net-(J1-CC1)] of R1 on F.Cu Fix: Move or shrink the silkscreen text or graphic.
+- **Silkscreen clearance** (drc: U8, R1) Polygon of U8 on F.Silkscreen; Segment of R1 on F.Silkscreen Fix: Move or shrink the silkscreen text or graphic.
+
+## Notes
+
+- **No Gerber and drill files in mfg/ yet** (outputs) A buy thread exports them when it orders; nothing to check before. Fix: Export Gerbers and drill files into mfg/<date>/ (kicad-cli pcb export gerbers / drill).
+- **C1 (GRM188R61E475KE11D) is an extended part of the fab's stock** (bom: C1) The fab charges a loading fee per extended part. Fix: A basic or preferred equivalent saves the fee (pcbparts jlc_find_alternatives).
+- **C2, C3, C4, C23, C29, C32 (GRM188R61A106KE69D) is an extended part of the fab's stock** (bom: C2, C3, C4, C23) The fab charges a loading fee per extended part. Fix: A basic or preferred equivalent saves the fee (pcbparts jlc_find_alternatives).
+- **C5, C6 (GRM188R61A226ME15D) is an extended part of the fab's stock** (bom: C5, C6) The fab charges a loading fee per extended part. Fix: A basic or preferred equivalent saves the fee (pcbparts jlc_find_alternatives).
+- **C8, C16, C17, C18, C19, C20, C21, C22, C24, C25, C26, C27, C28, C30, C31, C33, C34, C35 (GRM155R71C104KA88D) is an extended part of the fab's stock** (bom: C8, C16, C17, C18) The fab charges a loading fee per extended part. Fix: A basic or preferred equivalent saves the fee (pcbparts jlc_find_alternatives).
+
+## Not checked
+
+- Fab options and board size: the board has no fab file (<name>.fab.json) to check
+- BOM stock: lookup pending for C9, C10; C11, C12; C13, C14; D1; D2; D3; FID1, FID2, FID3; H1, H2; J1; J2; J3; J4

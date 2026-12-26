@@ -1,0 +1,2378 @@
+{
+ "paper": "A3",
+ "title": "USB-C hub: Power",
+ "rev": "A",
+ "comments": [
+  "Upstream USB-C + PD input + 2x USB-C + 2x USB-A downstream"
+ ],
+ "blocks": [
+  {
+   "title": "PD CHARGER INPUT",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "J1",
+     "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+     "value": "PD IN",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+     "mpn": "USB4105-GF-A",
+     "fields": {
+      "Manufacturer": "GCT",
+      "LCSC": "C3020560",
+      "Specification": "USB-C receptacle 16P 5A 48V"
+     }
+    },
+    {
+     "ref": "U15",
+     "lib": "Power_Protection:TPD6S300A",
+     "value": "TPD6S300A",
+     "at": [
+      44,
+      0
+     ],
+     "fp": "Package_DFN_QFN:Texas_RUK0020B_WQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm_ThermalVias",
+     "mpn": "TPD6S300ARUKR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2876380",
+      "Specification": "USB-C port protector"
+     }
+    },
+    {
+     "ref": "C1",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      54,
+      -16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A105KA5NQNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C52923",
+      "Specification": "1uF 25V X5R 0402"
+     }
+    },
+    {
+     "ref": "C2",
+     "lib": "Device:C_Small",
+     "value": "220pF",
+     "at": [
+      94,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H221JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C71693",
+      "Specification": "220pF 50V C0G 0402"
+     }
+    },
+    {
+     "ref": "C3",
+     "lib": "Device:C_Small",
+     "value": "220pF",
+     "at": [
+      70,
+      6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H221JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C71693",
+      "Specification": "220pF 50V C0G 0402"
+     }
+    },
+    {
+     "ref": "C4",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      60,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KB54PNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C307331",
+      "Specification": "100nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C5",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      22,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31B106KBHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C89632",
+      "Specification": "10uF 50V X7R 1206"
+     }
+    },
+    {
+     "ref": "C6",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      30,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KB54PNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C307331",
+      "Specification": "100nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "D13",
+     "lib": "Power_Protection:TVS2200DRV",
+     "value": "TVS2200",
+     "at": [
+      60,
+      -26
+     ],
+     "fp": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+     "mpn": "TVS2200DRVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C523793",
+      "Specification": "22V flat-clamp TVS"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U15.10",
+     [
+      44,
+      -18
+     ]
+    ],
+    [
+     [
+      44,
+      -18
+     ],
+     "C1.1"
+    ],
+    [
+     "U15.12",
+     "C2.1"
+    ],
+    [
+     "C2.1",
+     [
+      101,
+      -4
+     ]
+    ],
+    [
+     "U15.11",
+     [
+      58,
+      -2
+     ],
+     [
+      58,
+      4
+     ],
+     "C3.1"
+    ],
+    [
+     "C3.1",
+     [
+      77,
+      4
+     ]
+    ],
+    [
+     "U15.3",
+     "C4.1"
+    ],
+    [
+     "J1.A5",
+     "U15.4"
+    ],
+    [
+     "J1.B5",
+     "U15.5"
+    ],
+    [
+     [
+      28,
+      -8
+     ],
+     [
+      28,
+      -4
+     ],
+     "U15.7"
+    ],
+    [
+     [
+      24,
+      -6
+     ],
+     [
+      24,
+      -2
+     ],
+     "U15.6"
+    ],
+    [
+     "U15.20",
+     [
+      30,
+      2
+     ],
+     [
+      30,
+      4
+     ],
+     "U15.19"
+    ],
+    [
+     [
+      30,
+      4
+     ],
+     [
+      30,
+      10
+     ]
+    ],
+    [
+     "J1.A1",
+     [
+      0,
+      20
+     ]
+    ],
+    [
+     "J1.SH",
+     [
+      -6,
+      20
+     ],
+     [
+      0,
+      20
+     ]
+    ],
+    [
+     [
+      -28,
+      -20
+     ],
+     [
+      -18,
+      -20
+     ]
+    ],
+    [
+     "C5.1",
+     "C6.1"
+    ],
+    [
+     "C5.2",
+     "C6.2"
+    ],
+    [
+     "J1.A4",
+     [
+      14,
+      -12
+     ],
+     [
+      14,
+      -32
+     ],
+     "C5.1"
+    ],
+    [
+     "C6.1",
+     "D13.4"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      44,
+      -18
+     ],
+     "net": "+3V3_AON"
+    },
+    {
+     "pin": "C1.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U15.8",
+     "net": "GND"
+    },
+    {
+     "pin": "C2.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C3.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C4.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      30,
+      10
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      0,
+      20
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -28,
+      -20
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "C5.1",
+     "net": "VBUS_CHG"
+    },
+    {
+     "pin": "C5.2",
+     "net": "GND"
+    },
+    {
+     "pin": "D13.1",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U15.9",
+     "net": "TPD_FLT_N",
+     "global": true
+    },
+    {
+     "at": [
+      101,
+      -4
+     ],
+     "net": "CHG_CC1",
+     "dir": "right",
+     "global": true
+    },
+    {
+     "at": [
+      77,
+      4
+     ],
+     "net": "CHG_CC2",
+     "dir": "right",
+     "global": true
+    }
+   ],
+   "nc": [
+    "U15.1",
+    "U15.2",
+    "U15.15",
+    "U15.14",
+    "J1.A6",
+    "J1.A7",
+    "J1.B6",
+    "J1.B7",
+    "J1.A8",
+    "J1.B8"
+   ],
+   "flags": [
+    [
+     -18,
+     -20
+    ],
+    [
+     38,
+     -32
+    ]
+   ]
+  },
+  {
+   "title": "EFUSE: CHARGER TO BUCK (4.4 A)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U6",
+     "lib": "USB_C_Hub:TPS259474L",
+     "value": "TPS259474L",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "USB_C_Hub:TPS25947_RPW0010A",
+     "mpn": "TPS259474LRPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2864845",
+      "Specification": "eFuse 5.5A reverse blocking latch-off"
+     }
+    },
+    {
+     "ref": "C7",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      -36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C8",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C9",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -12,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B332KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C26404",
+      "Specification": "3.3nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C10",
+     "lib": "Device:C_Small",
+     "value": "2.2nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H222KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77022",
+      "Specification": "2.2nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "R1",
+     "lib": "Device:R_Small_US",
+     "value": "750R",
+     "at": [
+      12,
+      16
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07750RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C137936",
+      "Specification": "750R 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C7.1",
+     "U6.5"
+    ],
+    [
+     "U6.1",
+     [
+      -18,
+      0
+     ],
+     [
+      -18,
+      2
+     ],
+     "U6.4"
+    ],
+    [
+     "U6.6",
+     "C8.1"
+    ],
+    [
+     "U6.7",
+     "C9.1"
+    ],
+    [
+     "U6.10",
+     "C10.1"
+    ],
+    [
+     "U6.9",
+     "R1.1"
+    ],
+    [
+     "C9.2",
+     "C10.2"
+    ],
+    [
+     "C10.2",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     "U6.8",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     [
+      4,
+      18
+     ],
+     "R1.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C7.1",
+     "net": "VBUS_CHG"
+    },
+    {
+     "pin": "C7.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C8.1",
+     "net": "VBUCK"
+    },
+    {
+     "pin": "C8.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      4,
+      18
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -18,
+      0
+     ],
+     "net": "EN_BUCKIN",
+     "dir": "left",
+     "global": true
+    },
+    {
+     "pin": "U6.2",
+     "net": "OVLO_HV",
+     "stub": 4,
+     "global": true
+    },
+    {
+     "pin": "U6.3",
+     "net": "PG_BUCKIN",
+     "global": true
+    },
+    {
+     "at": [
+      12,
+      13
+     ],
+     "net": "ILM_BUCK",
+     "dir": "right",
+     "global": true
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "EFUSE: CHARGER TO LAPTOP 9-20 V (5.65 A)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U7",
+     "lib": "USB_C_Hub:TPS259474L",
+     "value": "TPS259474L",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "USB_C_Hub:TPS25947_RPW0010A",
+     "mpn": "TPS259474LRPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2864845",
+      "Specification": "eFuse 5.5A reverse blocking latch-off"
+     }
+    },
+    {
+     "ref": "C11",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      -36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C12",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C13",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -12,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B332KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C26404",
+      "Specification": "3.3nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C14",
+     "lib": "Device:C_Small",
+     "value": "2.2nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H222KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77022",
+      "Specification": "2.2nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "R2",
+     "lib": "Device:R_Small_US",
+     "value": "590R",
+     "at": [
+      12,
+      16
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07590RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C327335",
+      "Specification": "590R 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C11.1",
+     "U7.5"
+    ],
+    [
+     "U7.1",
+     [
+      -18,
+      0
+     ],
+     [
+      -18,
+      2
+     ],
+     "U7.4"
+    ],
+    [
+     "U7.6",
+     "C12.1"
+    ],
+    [
+     "U7.7",
+     "C13.1"
+    ],
+    [
+     "U7.10",
+     "C14.1"
+    ],
+    [
+     "U7.9",
+     "R2.1"
+    ],
+    [
+     "C13.2",
+     "C14.2"
+    ],
+    [
+     "C14.2",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     "U7.8",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     [
+      4,
+      18
+     ],
+     "R2.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C11.1",
+     "net": "VBUS_CHG"
+    },
+    {
+     "pin": "C11.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C12.1",
+     "net": "VBUS_UP"
+    },
+    {
+     "pin": "C12.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      4,
+      18
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -18,
+      0
+     ],
+     "net": "EN_HV",
+     "dir": "left",
+     "global": true
+    },
+    {
+     "pin": "U7.2",
+     "net": "OVLO_HV",
+     "stub": 4,
+     "global": true
+    },
+    {
+     "pin": "U7.3",
+     "net": "PG_HV",
+     "global": true
+    },
+    {
+     "at": [
+      12,
+      13
+     ],
+     "net": "ILM_HV",
+     "dir": "right",
+     "global": true
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "EFUSE: 5 V TO LAPTOP (3.7 A)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U8",
+     "lib": "USB_C_Hub:TPS259474L",
+     "value": "TPS259474L",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "USB_C_Hub:TPS25947_RPW0010A",
+     "mpn": "TPS259474LRPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2864845",
+      "Specification": "eFuse 5.5A reverse blocking latch-off"
+     }
+    },
+    {
+     "ref": "C15",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      -36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A105KA5NQNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C52923",
+      "Specification": "1uF 25V X5R 0402"
+     }
+    },
+    {
+     "ref": "C16",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C17",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -12,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B332KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C26404",
+      "Specification": "3.3nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C18",
+     "lib": "Device:C_Small",
+     "value": "2.2nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H222KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77022",
+      "Specification": "2.2nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "R3",
+     "lib": "Device:R_Small_US",
+     "value": "910R",
+     "at": [
+      12,
+      16
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07910RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C276279",
+      "Specification": "910R 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C15.1",
+     "U8.5"
+    ],
+    [
+     "U8.1",
+     [
+      -18,
+      0
+     ],
+     [
+      -18,
+      2
+     ],
+     "U8.4"
+    ],
+    [
+     "U8.2",
+     [
+      -20,
+      4
+     ],
+     [
+      -20,
+      8
+     ]
+    ],
+    [
+     "U8.6",
+     "C16.1"
+    ],
+    [
+     "U8.7",
+     "C17.1"
+    ],
+    [
+     "U8.10",
+     "C18.1"
+    ],
+    [
+     "U8.9",
+     "R3.1"
+    ],
+    [
+     "C17.2",
+     "C18.2"
+    ],
+    [
+     "C18.2",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     "U8.8",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     [
+      4,
+      18
+     ],
+     "R3.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C15.1",
+     "net": "SYS5V"
+    },
+    {
+     "pin": "C15.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -20,
+      8
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "C16.1",
+     "net": "VBUS_UP"
+    },
+    {
+     "pin": "C16.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      4,
+      18
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -18,
+      0
+     ],
+     "net": "EN_SRC5",
+     "dir": "left",
+     "global": true
+    },
+    {
+     "pin": "U8.3",
+     "net": "PG_SRC5",
+     "global": true
+    },
+    {
+     "at": [
+      12,
+      13
+     ],
+     "net": "ILM_SRC5",
+     "dir": "right",
+     "global": true
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "EFUSE: LAPTOP 5 V TO HUB (3.7 A)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U9",
+     "lib": "USB_C_Hub:TPS259474L",
+     "value": "TPS259474L",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "USB_C_Hub:TPS25947_RPW0010A",
+     "mpn": "TPS259474LRPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2864845",
+      "Specification": "eFuse 5.5A reverse blocking latch-off"
+     }
+    },
+    {
+     "ref": "C19",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      -36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C20",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      36,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A105KA5NQNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C52923",
+      "Specification": "1uF 25V X5R 0402"
+     }
+    },
+    {
+     "ref": "C21",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -12,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B332KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C26404",
+      "Specification": "3.3nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C22",
+     "lib": "Device:C_Small",
+     "value": "2.2nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H222KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77022",
+      "Specification": "2.2nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "R4",
+     "lib": "Device:R_Small_US",
+     "value": "910R",
+     "at": [
+      12,
+      16
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07910RL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C276279",
+      "Specification": "910R 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C19.1",
+     "U9.5"
+    ],
+    [
+     "U9.1",
+     [
+      -18,
+      0
+     ],
+     [
+      -18,
+      2
+     ],
+     "U9.4"
+    ],
+    [
+     "U9.6",
+     "C20.1"
+    ],
+    [
+     "U9.7",
+     "C21.1"
+    ],
+    [
+     "U9.10",
+     "C22.1"
+    ],
+    [
+     "U9.9",
+     "R4.1"
+    ],
+    [
+     "C21.2",
+     "C22.2"
+    ],
+    [
+     "C22.2",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     "U9.8",
+     [
+      4,
+      18
+     ]
+    ],
+    [
+     [
+      4,
+      18
+     ],
+     "R4.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C19.1",
+     "net": "VBUS_UP"
+    },
+    {
+     "pin": "C19.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C20.1",
+     "net": "SYS5V"
+    },
+    {
+     "pin": "C20.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      4,
+      18
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -18,
+      0
+     ],
+     "net": "EN_SINK",
+     "dir": "left",
+     "global": true
+    },
+    {
+     "pin": "U9.2",
+     "net": "OVLO_SINK",
+     "stub": 4,
+     "global": true
+    },
+    {
+     "pin": "U9.3",
+     "net": "PG_SINK",
+     "global": true
+    },
+    {
+     "at": [
+      12,
+      13
+     ],
+     "net": "ILM_SINK",
+     "dir": "right",
+     "global": true
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "5.1 V / 10 A BUCK",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U10",
+     "lib": "USB_C_Hub:TPS56A37",
+     "value": "TPS56A37",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "USB_C_Hub:TPS56A37_RPA0010A",
+     "mpn": "TPS56A37RPAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C22392669",
+      "Specification": "28V 10A sync buck"
+     }
+    },
+    {
+     "ref": "C23",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -56,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31B106KBHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C89632",
+      "Specification": "10uF 50V X7R 1206"
+     }
+    },
+    {
+     "ref": "C24",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -48,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31B106KBHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C89632",
+      "Specification": "10uF 50V X7R 1206"
+     }
+    },
+    {
+     "ref": "C25",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -40,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31B106KBHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C89632",
+      "Specification": "10uF 50V X7R 1206"
+     }
+    },
+    {
+     "ref": "C26",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -32,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KB54PNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C307331",
+      "Specification": "100nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "C27",
+     "lib": "Device:C_Small",
+     "value": "47nF",
+     "at": [
+      -24,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B473KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C307434",
+      "Specification": "47nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "R5",
+     "lib": "Device:R_Small_US",
+     "value": "52.3k",
+     "at": [
+      -14,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0752K3L",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C276275",
+      "Specification": "52.3k 1% 0402"
+     }
+    },
+    {
+     "ref": "C28",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      18,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KB54PNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C307331",
+      "Specification": "100nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "L1",
+     "lib": "Device:L_Small",
+     "value": "3.3uH",
+     "at": [
+      28,
+      -2
+     ],
+     "fp": "Inductor_SMD:L_Wuerth_HCI-1050",
+     "mpn": "744325330",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "Wurth Elektronik",
+      "LCSC": "C5129929",
+      "Specification": "3.3uH 12A 5.9mOhm shielded"
+     }
+    },
+    {
+     "ref": "R6",
+     "lib": "Device:R_Small_US",
+     "value": "75k",
+     "at": [
+      36,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0775KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C137935",
+      "Specification": "75k 1% 0402"
+     }
+    },
+    {
+     "ref": "R7",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      36,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60490",
+      "Specification": "10k 1% 0402"
+     }
+    },
+    {
+     "ref": "C29",
+     "lib": "Device:C_Small",
+     "value": "150pF",
+     "at": [
+      46,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H151JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76951",
+      "Specification": "150pF 50V C0G 0402"
+     }
+    },
+    {
+     "ref": "C30",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      56,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C31",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      64,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C32",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      72,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C33",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      80,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C34",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      88,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C35",
+     "lib": "Device:C_Polarized_Small",
+     "value": "150uF",
+     "at": [
+      96,
+      0
+     ],
+     "fp": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+     "mpn": "6TPE150MAZB",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C79110",
+      "Specification": "150uF 6.3V 35mOhm polymer 3528"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C23.1",
+     "C24.1"
+    ],
+    [
+     "C23.2",
+     "C24.2"
+    ],
+    [
+     "C24.1",
+     "C25.1"
+    ],
+    [
+     "C24.2",
+     "C25.2"
+    ],
+    [
+     "C25.1",
+     "C26.1"
+    ],
+    [
+     "C25.2",
+     "C26.2"
+    ],
+    [
+     "C26.1",
+     "U10.8"
+    ],
+    [
+     "U10.5",
+     [
+      -24,
+      2
+     ],
+     "C27.1"
+    ],
+    [
+     "U10.10",
+     "R5.1"
+    ],
+    [
+     "C27.2",
+     "R5.2"
+    ],
+    [
+     "R5.2",
+     [
+      -4,
+      12
+     ]
+    ],
+    [
+     "U10.3",
+     [
+      -4,
+      12
+     ]
+    ],
+    [
+     [
+      -4,
+      12
+     ],
+     [
+      4,
+      12
+     ]
+    ],
+    [
+     "U10.9",
+     [
+      4,
+      12
+     ]
+    ],
+    [
+     "U10.7",
+     "C28.1"
+    ],
+    [
+     "U10.6",
+     "C28.2"
+    ],
+    [
+     "C28.2",
+     "L1.1"
+    ],
+    [
+     "L1.2",
+     "R6.1"
+    ],
+    [
+     "R6.1",
+     "C29.1"
+    ],
+    [
+     "U10.2",
+     "R6.2"
+    ],
+    [
+     "R6.2",
+     "C29.2"
+    ],
+    [
+     "C30.1",
+     "C31.1"
+    ],
+    [
+     "C30.2",
+     "C31.2"
+    ],
+    [
+     "C31.1",
+     "C32.1"
+    ],
+    [
+     "C31.2",
+     "C32.2"
+    ],
+    [
+     "C32.1",
+     "C33.1"
+    ],
+    [
+     "C32.2",
+     "C33.2"
+    ],
+    [
+     "C33.1",
+     "C34.1"
+    ],
+    [
+     "C33.2",
+     "C34.2"
+    ],
+    [
+     "C34.1",
+     "C35.1"
+    ],
+    [
+     "C34.2",
+     "C35.2"
+    ],
+    [
+     "C29.1",
+     "C30.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C23.1",
+     "net": "VBUCK"
+    },
+    {
+     "pin": "C23.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      4,
+      12
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R7.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C30.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C31.1",
+     "net": "SYS5V"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U10.1",
+     "net": "EN_BUCK",
+     "global": true
+    },
+    {
+     "pin": "U10.4",
+     "net": "PG_BUCK",
+     "global": true
+    }
+   ],
+   "nc": [],
+   "flags": [
+    [
+     -20,
+     -6
+    ],
+    [
+     52,
+     -2
+    ]
+   ]
+  },
+  {
+   "title": "ALWAYS-ON 3.3 V FOR PD CONTROLLER",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "D15",
+     "lib": "Diode:BAT54C",
+     "value": "BAT54C",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23",
+     "mpn": "BAT54C,215",
+     "fields": {
+      "Manufacturer": "Nexperia",
+      "LCSC": "C37704",
+      "Specification": "30V dual Schottky"
+     }
+    },
+    {
+     "ref": "U11",
+     "lib": "USB_C_Hub:TPS70933",
+     "value": "TPS70933",
+     "at": [
+      22,
+      10
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-5",
+     "mpn": "TPS70933DBVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C89347",
+      "Specification": "3.3V 150mA 30V LDO"
+     }
+    },
+    {
+     "ref": "C36",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      0,
+      12
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A105KB8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C15849",
+      "Specification": "1uF 50V X5R 0603"
+     }
+    },
+    {
+     "ref": "C37",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      38,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A475KO8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19666",
+      "Specification": "4.7uF 16V X5R 0603"
+     }
+    },
+    {
+     "ref": "C38",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      46,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "D15.1",
+     [
+      -10,
+      0
+     ]
+    ],
+    [
+     "D15.2",
+     [
+      10,
+      0
+     ]
+    ],
+    [
+     "D15.3",
+     [
+      0,
+      8
+     ]
+    ],
+    [
+     [
+      0,
+      8
+     ],
+     "C36.1"
+    ],
+    [
+     [
+      0,
+      8
+     ],
+     "U11.1"
+    ],
+    [
+     [
+      10,
+      8
+     ],
+     [
+      10,
+      12
+     ],
+     "U11.3"
+    ],
+    [
+     "C37.1",
+     "C38.1"
+    ],
+    [
+     "C37.2",
+     "C38.2"
+    ],
+    [
+     "U11.5",
+     "C37.1"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -10,
+      0
+     ],
+     "net": "VBUS_CHG"
+    },
+    {
+     "at": [
+      10,
+      0
+     ],
+     "net": "VBUS_UP"
+    },
+    {
+     "pin": "C36.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U11.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C37.1",
+     "net": "+3V3_AON"
+    },
+    {
+     "pin": "C37.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [
+    "U11.4"
+   ],
+   "flags": [
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "title": "3.3 V LOGIC SUPPLY",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U12",
+     "lib": "Regulator_Linear:TLV75533PDRV",
+     "value": "TLV75533P",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm_ThermalVias",
+     "mpn": "TLV75533PDRVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C2861750",
+      "Specification": "3.3V 500mA LDO"
+     }
+    },
+    {
+     "ref": "C39",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -16,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A106KP8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19702",
+      "Specification": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C40",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      16,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A106KP8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19702",
+      "Specification": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "C41",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      24,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C39.1",
+     "U12.6"
+    ],
+    [
+     [
+      -9,
+      -2
+     ],
+     [
+      -9,
+      0
+     ],
+     "U12.4"
+    ],
+    [
+     "C40.1",
+     "C41.1"
+    ],
+    [
+     "C40.2",
+     "C41.2"
+    ],
+    [
+     "U12.1",
+     "C40.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C39.1",
+     "net": "SYS5V"
+    },
+    {
+     "pin": "C39.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U12.3",
+     "net": "GND"
+    },
+    {
+     "pin": "C40.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C40.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "HUB CORE 1.15 V SUPPLY",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U13",
+     "lib": "Regulator_Switching:TLV62569DBV",
+     "value": "TLV62569",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-5",
+     "mpn": "TLV62569DBVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C141836",
+      "Specification": "5.5V 2A buck"
+     }
+    },
+    {
+     "ref": "C42",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -24,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A106KP8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19702",
+      "Specification": "10uF 10V X5R 0603"
+     }
+    },
+    {
+     "ref": "L2",
+     "lib": "Device:L_Small",
+     "value": "2.2uH",
+     "at": [
+      14,
+      -2
+     ],
+     "fp": "Inductor_SMD:L_1008_2520Metric",
+     "mpn": "DFE252012F-2R2M=P2",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C576403",
+      "Specification": "2.2uH 2.3A 1008"
+     }
+    },
+    {
+     "ref": "R8",
+     "lib": "Device:R_Small_US",
+     "value": "91k",
+     "at": [
+      24,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0791KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C327323",
+      "Specification": "91k 1% 0402"
+     }
+    },
+    {
+     "ref": "R9",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      24,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60491",
+      "Specification": "100k 1% 0402"
+     }
+    },
+    {
+     "ref": "C43",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      36,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    },
+    {
+     "ref": "C44",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      44,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C12891",
+      "Specification": "22uF 25V X5R 1206"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C42.1",
+     "U13.4"
+    ],
+    [
+     "U13.1",
+     [
+      -9,
+      0
+     ],
+     [
+      -9,
+      6
+     ],
+     [
+      -14,
+      6
+     ]
+    ],
+    [
+     "U13.3",
+     "L2.1"
+    ],
+    [
+     "L2.2",
+     "R8.1"
+    ],
+    [
+     "U13.5",
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      2
+     ],
+     "R8.2"
+    ],
+    [
+     "C43.1",
+     "C44.1"
+    ],
+    [
+     "C43.2",
+     "C44.2"
+    ],
+    [
+     "R8.1",
+     "C43.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C42.1",
+     "net": "SYS5V"
+    },
+    {
+     "pin": "C42.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U13.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -14,
+      6
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "R9.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C43.1",
+     "net": "VCORE"
+    },
+    {
+     "pin": "C43.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": [
+    [
+     31,
+     -2
+    ]
+   ]
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "VBUS 5-20 V",
+   "color": "red",
+   "nets": [
+    "VBUS_CHG",
+    "VBUS_UP",
+    "VBUCK"
+   ]
+  },
+  {
+   "name": "5 V",
+   "color": "orange",
+   "nets": [
+    "SYS5V"
+   ]
+  },
+  {
+   "name": "3.3 V",
+   "color": "magenta",
+   "nets": [
+    "+3V3",
+    "+3V3_AON"
+   ]
+  },
+  {
+   "name": "Core",
+   "color": "brown",
+   "nets": [
+    "VCORE"
+   ]
+  },
+  {
+   "name": "CC",
+   "color": "purple",
+   "nets": [
+    "*_CC1",
+    "*_CC2"
+   ]
+  }
+ ],
+ "notes": [
+  "1. No charger: the hub runs from the laptop 5 V through U9 (default on). U9 cuts off above 5.9 V.",
+  "2. Charger attached: U2 negotiates 9-20 V, U10 makes 5.1 V, and U7 or U8 sources the laptop port. Firmware never enables U7 and U8 together.",
+  "3. U6-U9 block reverse current, so no supply can feed another."
+ ]
+}

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parseBoard } from '@pcbbench/bench/board';
-import { decodeRunInfo, RUNS } from '@pcbbench/bench/runs';
+import { decodeRunInfo } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit } from '@pcbbench/bench/rp2350/audit';
 import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
@@ -13,6 +13,7 @@ import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
 import { byScore, ranks } from '../components/leaderboard/score';
 import renderInfo from '../generated/renders.json';
 import { HARNESSES, MACHINES, MODELS } from './catalog';
+import { gradedRuns } from './graded-runs';
 import { renderMarkdown } from './markdown';
 
 // The build bundles this module elsewhere, so paths start from the site folder it runs in.
@@ -48,13 +49,15 @@ const BoardCost = z.object({
 const Metrics = z.object({
 	finishedAt: z.string(),
 	minutes: z.number(),
-	tokens: z.object({
-		input: z.number(),
-		cacheRead: z.number(),
-		cacheWrite: z.number(),
-		output: z.number()
-	}),
-	costUsd: z.number(),
+	tokens: z
+		.object({
+			input: z.number(),
+			cacheRead: z.number(),
+			cacheWrite: z.number(),
+			output: z.number()
+		})
+		.nullable(),
+	costUsd: z.number().nullable(),
 	boardCost: z.object({
 		afterFixes: z.boolean(),
 		oneBoard: BoardCost,
@@ -226,10 +229,7 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-async function loadRun(run: (typeof RUNS)[number]) {
-	if (run.task !== 'rp2350-devboard')
-		throw new Error(`${run.task} has no checks to score ${run.id}`);
-
+async function loadRun(run: (typeof gradedRuns)[number]) {
 	const connectorReview = CONNECTOR_REVIEW.get(run.id);
 
 	if (!connectorReview) throw new Error(`${run.id} has no entry in connector-review.ts`);
@@ -266,7 +266,9 @@ async function loadRun(run: (typeof RUNS)[number]) {
 		metrics,
 		audit: audited,
 		grade: rubric(metrics, audited, connectorReview),
-		totalTokens: Object.values(metrics.tokens).reduce((total, count) => total + count, 0),
+		totalTokens: metrics.tokens
+			? Object.values(metrics.tokens).reduce((total, count) => total + count, 0)
+			: null,
 		renders: {
 			top: scaledRender(run.id, 'top', renders.top, metrics.boardSizeMm),
 			bottom: scaledRender(run.id, 'bottom', renders.bottom, metrics.boardSizeMm),
@@ -288,7 +290,7 @@ export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefin
 
 // Ranked within their task, the same way as the leaderboard.
 export const runs: Run[] = [
-	...Map.groupBy(await Promise.all(RUNS.map(loadRun)), (run) => run.task).values()
+	...Map.groupBy(await Promise.all(gradedRuns.map(loadRun)), (run) => run.task).values()
 ]
 	.flatMap((group) => {
 		const positions = ranks(group.map((run) => ({ runId: run.id, score: run.grade.score })));

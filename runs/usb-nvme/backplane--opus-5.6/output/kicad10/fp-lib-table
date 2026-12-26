@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "usbc-nvme")(type "KiCad")(uri "${KIPRJMOD}/usbc-nvme.pretty")(options "")(descr "Project footprints"))
+)

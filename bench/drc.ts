@@ -25,7 +25,7 @@ export const Project = Schema.fromJsonString(
 		board: withRest({
 			design_settings: withRest({
 				rules: Schema.Record(Schema.String, Schema.Unknown),
-				rule_severities: Schema.Record(Schema.String, Schema.String)
+				rule_severities: Schema.NullOr(Schema.Record(Schema.String, Schema.String))
 			})
 		})
 	})

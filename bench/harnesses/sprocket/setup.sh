@@ -3,7 +3,7 @@
 #   bench/harnesses/sprocket/setup.sh
 set -euo pipefail
 SPROCKET_VERSION=0.6.2
-CLAUDE_CODE_VERSION=2.1.355
+CLAUDE_CODE_VERSION=2.1.358
 HERE=$(cd "$(dirname "$0")" && pwd)
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
 

@@ -6,7 +6,7 @@ export const ModelId = Schema.Literals(['opus-5.6', 'opus-5.5', 'gpt-6.3-astra']
 
 export type ModelId = typeof ModelId.Type;
 
-export const TaskId = Schema.Literals(['rp2350-devboard']);
+export const TaskId = Schema.Literals(['rp2350-devboard', 'usb-nvme', 'pd-hub']);
 
 export type TaskId = typeof TaskId.Type;
 
@@ -188,7 +188,13 @@ export function registerRuns(runs: readonly Run[]) {
 
 export const RUNS = registerRuns([
 	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
-	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux')
+	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux'),
+	...(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
+		run(task, 'backplane', 'opus-5.6', 'linux'),
+		run(task, 'sprocket', 'opus-5.6', 'linux'),
+		run(task, 'sprocket', 'gpt-6.3-astra', 'linux'),
+		run(task, 'backplane', 'gpt-6.3-astra', 'linux')
+	])
 ]);
 
 export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));

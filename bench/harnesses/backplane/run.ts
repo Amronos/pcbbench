@@ -3,6 +3,7 @@ import { Clock, Console, Effect, FileSystem, Match, Option, Schema } from 'effec
 import { Command, Flag } from 'effect/cli';
 import type { PlatformError } from 'effect/PlatformError';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
+import { startRecorder } from '../../recording/recorder.ts';
 import {
 	BACKPLANE_CLI,
 	CLI_MODEL,
@@ -458,12 +459,20 @@ const run = Effect.fn('run')(function* ({
 
 	const { started, status } = yield* Effect.scoped(
 		Effect.gen(function* () {
+			const flushRecording = yield* startRecorder({
+				workDir: work,
+				resultDir: out,
+				python: `${PREFIX}/kipy/bin/python`
+			});
+
 			const hub = yield* startHub(hubOpts);
 			const started = yield* Clock.currentTimeMillis;
 
 			const status = yield* drive(hub, started + WALL_CLOCK_LIMIT_HOURS * 3600_000).pipe(
 				Effect.catch((error) => log(`error: ${error.message}`).pipe(Effect.as<Status>('error')))
 			);
+
+			yield* flushRecording;
 
 			return { started, status };
 		})

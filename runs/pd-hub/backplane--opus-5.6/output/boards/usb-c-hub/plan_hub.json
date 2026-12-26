@@ -1,0 +1,2316 @@
+{
+ "paper": "A3",
+ "title": "USB-C hub: Hub controller",
+ "rev": "A",
+ "comments": [
+  "Upstream USB-C + PD input + 2x USB-C + 2x USB-A downstream"
+ ],
+ "blocks": [
+  {
+   "title": "USB 3.2 GEN 2 HUB: USB PORTS, CLOCK, RESET",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "USB_C_Hub:USB7206C",
+     "value": "USB7206C",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-100-1EP_12x12mm_P0.4mm_EP8x8mm",
+     "mpn": "USB7206C-I/KDX",
+     "unit": 1,
+     "fields": {
+      "Manufacturer": "Microchip",
+      "LCSC": "C3210686",
+      "Specification": "USB 3.2 Gen2 hub"
+     }
+    },
+    {
+     "ref": "Y1",
+     "lib": "Device:Crystal_GND24_Small",
+     "value": "25MHz",
+     "at": [
+      -30,
+      0
+     ],
+     "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+     "mpn": "ABM8-25.000MHZ-B2-T",
+     "rot": 270,
+     "text": "right",
+     "fields": {
+      "Manufacturer": "Abracon",
+      "LCSC": "C596899",
+      "Specification": "25MHz 18pF 20ppm 3225"
+     }
+    },
+    {
+     "ref": "C55",
+     "lib": "Device:C_Small",
+     "value": "27pF",
+     "at": [
+      -44,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H270JA01J",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C3892269",
+      "Specification": "27pF 50V C0G 0402"
+     }
+    },
+    {
+     "ref": "C56",
+     "lib": "Device:C_Small",
+     "value": "27pF",
+     "at": [
+      -44,
+      4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H270JA01J",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C3892269",
+      "Specification": "27pF 50V C0G 0402"
+     }
+    },
+    {
+     "ref": "R11",
+     "lib": "Device:R_Small_US",
+     "value": "12.0k",
+     "at": [
+      -36,
+      14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0712KL",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C114760",
+      "Specification": "12.0k 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U1.98",
+     [
+      -30,
+      -4
+     ]
+    ],
+    [
+     [
+      -30,
+      -4
+     ],
+     "Y1.1"
+    ],
+    [
+     [
+      -30,
+      -4
+     ],
+     "C55.2"
+    ],
+    [
+     "U1.97",
+     [
+      -30,
+      4
+     ]
+    ],
+    [
+     [
+      -30,
+      4
+     ],
+     "Y1.3"
+    ],
+    [
+     [
+      -30,
+      4
+     ],
+     "C56.2"
+    ],
+    [
+     "C55.1",
+     [
+      -48,
+      -4
+     ],
+     [
+      -48,
+      0
+     ]
+    ],
+    [
+     [
+      -48,
+      0
+     ],
+     [
+      -48,
+      4
+     ],
+     "C56.1"
+    ],
+    [
+     [
+      -48,
+      4
+     ],
+     [
+      -48,
+      8
+     ]
+    ],
+    [
+     "Y1.2",
+     [
+      -48,
+      0
+     ]
+    ],
+    [
+     "U1.100",
+     "R11.1"
+    ],
+    [
+     "U1.81",
+     [
+      -20,
+      20
+     ]
+    ],
+    [
+     "U1.82",
+     [
+      -20,
+      22
+     ]
+    ],
+    [
+     "U1.42",
+     [
+      -20,
+      24
+     ]
+    ],
+    [
+     "U1.41",
+     [
+      -20,
+      26
+     ],
+     [
+      -20,
+      24
+     ]
+    ],
+    [
+     [
+      -20,
+      24
+     ],
+     [
+      -20,
+      22
+     ]
+    ],
+    [
+     [
+      -20,
+      22
+     ],
+     [
+      -20,
+      20
+     ]
+    ],
+    [
+     [
+      -20,
+      20
+     ],
+     [
+      -26,
+      20
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -48,
+      8
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R11.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -26,
+      20
+     ],
+     "net": "+3V3"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U1.91",
+     "net": "UP_TX+",
+     "global": true
+    },
+    {
+     "pin": "U1.92",
+     "net": "UP_TX-",
+     "global": true
+    },
+    {
+     "pin": "U1.94",
+     "net": "UP_RX+",
+     "global": true
+    },
+    {
+     "pin": "U1.95",
+     "net": "UP_RX-",
+     "global": true
+    },
+    {
+     "pin": "U1.89",
+     "net": "CU_D+",
+     "global": true
+    },
+    {
+     "pin": "U1.90",
+     "net": "CU_D-",
+     "global": true
+    },
+    {
+     "pin": "U1.2",
+     "net": "HUB_VBUS_DET",
+     "global": true
+    },
+    {
+     "pin": "U1.1",
+     "net": "HUB_RESET_N",
+     "global": true
+    },
+    {
+     "pin": "U1.7",
+     "net": "P1_TX+",
+     "global": true
+    },
+    {
+     "pin": "U1.8",
+     "net": "P1_TX-",
+     "global": true
+    },
+    {
+     "pin": "U1.10",
+     "net": "P1_RX+",
+     "global": true
+    },
+    {
+     "pin": "U1.11",
+     "net": "P1_RX-",
+     "global": true
+    },
+    {
+     "pin": "U1.5",
+     "net": "A1_D+",
+     "global": true
+    },
+    {
+     "pin": "U1.6",
+     "net": "A1_D-",
+     "global": true
+    },
+    {
+     "pin": "U1.60",
+     "net": "PRT_CTL1",
+     "global": true
+    },
+    {
+     "pin": "U1.16",
+     "net": "P2_TX+",
+     "global": true
+    },
+    {
+     "pin": "U1.17",
+     "net": "P2_TX-",
+     "global": true
+    },
+    {
+     "pin": "U1.19",
+     "net": "P2_RX+",
+     "global": true
+    },
+    {
+     "pin": "U1.20",
+     "net": "P2_RX-",
+     "global": true
+    },
+    {
+     "pin": "U1.14",
+     "net": "A2_D+",
+     "global": true
+    },
+    {
+     "pin": "U1.15",
+     "net": "A2_D-",
+     "global": true
+    },
+    {
+     "pin": "U1.59",
+     "net": "PRT_CTL2",
+     "global": true
+    },
+    {
+     "pin": "U1.29",
+     "net": "P3_TX+",
+     "global": true
+    },
+    {
+     "pin": "U1.30",
+     "net": "P3_TX-",
+     "global": true
+    },
+    {
+     "pin": "U1.32",
+     "net": "P3_RX+",
+     "global": true
+    },
+    {
+     "pin": "U1.33",
+     "net": "P3_RX-",
+     "global": true
+    },
+    {
+     "pin": "U1.27",
+     "net": "C3_D+",
+     "global": true
+    },
+    {
+     "pin": "U1.28",
+     "net": "C3_D-",
+     "global": true
+    },
+    {
+     "pin": "U1.58",
+     "net": "PRT_CTL3",
+     "global": true
+    },
+    {
+     "pin": "U1.36",
+     "net": "P4_TX+",
+     "global": true
+    },
+    {
+     "pin": "U1.37",
+     "net": "P4_TX-",
+     "global": true
+    },
+    {
+     "pin": "U1.39",
+     "net": "P4_RX+",
+     "global": true
+    },
+    {
+     "pin": "U1.40",
+     "net": "P4_RX-",
+     "global": true
+    },
+    {
+     "pin": "U1.34",
+     "net": "C4_D+",
+     "global": true
+    },
+    {
+     "pin": "U1.35",
+     "net": "C4_D-",
+     "global": true
+    },
+    {
+     "pin": "U1.57",
+     "net": "PRT_CTL4",
+     "global": true
+    }
+   ],
+   "nc": [
+    "U1.96",
+    "U1.83",
+    "U1.84"
+   ],
+   "flags": []
+  },
+  {
+   "title": "HUB STRAPS AND UNUSED FUNCTION PINS",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "USB_C_Hub:USB7206C",
+     "value": "USB7206C",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-100-1EP_12x12mm_P0.4mm_EP8x8mm",
+     "mpn": "USB7206C-I/KDX",
+     "unit": 2,
+     "text": "above",
+     "fields": {
+      "Manufacturer": "Microchip",
+      "LCSC": "C3210686",
+      "Specification": "USB 3.2 Gen2 hub"
+     }
+    },
+    {
+     "ref": "R12",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -24,
+      -18
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60490",
+      "Specification": "10k 1% 0402"
+     }
+    },
+    {
+     "ref": "R13",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -38,
+      -14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C114763",
+      "Specification": "200k 1% 0402"
+     }
+    },
+    {
+     "ref": "R14",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -24,
+      -10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C114763",
+      "Specification": "200k 1% 0402"
+     }
+    },
+    {
+     "ref": "R15",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -38,
+      -6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C114763",
+      "Specification": "200k 1% 0402"
+     }
+    },
+    {
+     "ref": "R16",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -24,
+      6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60490",
+      "Specification": "10k 1% 0402"
+     }
+    },
+    {
+     "ref": "R17",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -38,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60490",
+      "Specification": "10k 1% 0402"
+     }
+    },
+    {
+     "ref": "R18",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -24,
+      14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60490",
+      "Specification": "10k 1% 0402"
+     }
+    },
+    {
+     "ref": "RN1",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      26,
+      -16
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "YC124-JR-07100KL",
+     "rot": 90,
+     "text": "above",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C695189",
+      "Specification": "4x 100k 5% 0402x4"
+     }
+    },
+    {
+     "ref": "RN2",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      26,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "YC124-JR-07100KL",
+     "rot": 90,
+     "text": "above",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C695189",
+      "Specification": "4x 100k 5% 0402x4"
+     }
+    },
+    {
+     "ref": "RN3",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      26,
+      8
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "YC124-JR-07100KL",
+     "rot": 90,
+     "text": "above",
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C695189",
+      "Specification": "4x 100k 5% 0402x4"
+     }
+    },
+    {
+     "ref": "R19",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      22,
+      18
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60491",
+      "Specification": "100k 1% 0402"
+     }
+    },
+    {
+     "ref": "R20",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      28,
+      22
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60491",
+      "Specification": "100k 1% 0402"
+     }
+    },
+    {
+     "ref": "R21",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      22,
+      26
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60491",
+      "Specification": "100k 1% 0402"
+     }
+    },
+    {
+     "ref": "R22",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      28,
+      30
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "rot": 90,
+     "fields": {
+      "Manufacturer": "YAGEO",
+      "LCSC": "C60491",
+      "Specification": "100k 1% 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U1.21",
+     "R12.2"
+    ],
+    [
+     "R12.1",
+     [
+      -48,
+      -18
+     ]
+    ],
+    [
+     "U1.22",
+     "R13.2"
+    ],
+    [
+     "R13.1",
+     [
+      -48,
+      -14
+     ]
+    ],
+    [
+     [
+      -48,
+      -18
+     ],
+     [
+      -48,
+      -14
+     ]
+    ],
+    [
+     "U1.23",
+     "R14.2"
+    ],
+    [
+     "R14.1",
+     [
+      -48,
+      -10
+     ]
+    ],
+    [
+     [
+      -48,
+      -14
+     ],
+     [
+      -48,
+      -10
+     ]
+    ],
+    [
+     "U1.69",
+     "R15.2"
+    ],
+    [
+     "R15.1",
+     [
+      -48,
+      -6
+     ]
+    ],
+    [
+     [
+      -48,
+      -10
+     ],
+     [
+      -48,
+      -6
+     ]
+    ],
+    [
+     [
+      -48,
+      -6
+     ],
+     [
+      -48,
+      2
+     ]
+    ],
+    [
+     "U1.24",
+     [
+      -48,
+      2
+     ]
+    ],
+    [
+     "U1.63",
+     "R16.2"
+    ],
+    [
+     "R16.1",
+     [
+      -54,
+      6
+     ]
+    ],
+    [
+     "U1.64",
+     "R17.2"
+    ],
+    [
+     "R17.1",
+     [
+      -54,
+      10
+     ]
+    ],
+    [
+     [
+      -54,
+      6
+     ],
+     [
+      -54,
+      10
+     ]
+    ],
+    [
+     "U1.65",
+     "R18.2"
+    ],
+    [
+     "R18.1",
+     [
+      -54,
+      14
+     ]
+    ],
+    [
+     [
+      -54,
+      10
+     ],
+     [
+      -54,
+      14
+     ]
+    ],
+    [
+     "U1.75",
+     "RN1.5"
+    ],
+    [
+     "U1.74",
+     "RN1.6"
+    ],
+    [
+     "U1.73",
+     "RN1.7"
+    ],
+    [
+     "U1.72",
+     "RN1.8"
+    ],
+    [
+     "RN1.4",
+     [
+      34,
+      -18
+     ]
+    ],
+    [
+     "RN1.3",
+     [
+      34,
+      -16
+     ]
+    ],
+    [
+     "RN1.2",
+     [
+      34,
+      -14
+     ]
+    ],
+    [
+     "RN1.1",
+     [
+      34,
+      -12
+     ]
+    ],
+    [
+     [
+      34,
+      -18
+     ],
+     [
+      34,
+      -16
+     ]
+    ],
+    [
+     [
+      34,
+      -16
+     ],
+     [
+      34,
+      -14
+     ]
+    ],
+    [
+     [
+      34,
+      -14
+     ],
+     [
+      34,
+      -12
+     ]
+    ],
+    [
+     "U1.71",
+     "RN2.5"
+    ],
+    [
+     "U1.68",
+     "RN2.6"
+    ],
+    [
+     "U1.66",
+     "RN2.7"
+    ],
+    [
+     "U1.61",
+     "RN2.8"
+    ],
+    [
+     "RN2.4",
+     [
+      34,
+      -6
+     ]
+    ],
+    [
+     "RN2.3",
+     [
+      34,
+      -4
+     ]
+    ],
+    [
+     "RN2.2",
+     [
+      34,
+      -2
+     ]
+    ],
+    [
+     "RN2.1",
+     [
+      34,
+      0
+     ]
+    ],
+    [
+     [
+      34,
+      -6
+     ],
+     [
+      34,
+      -4
+     ]
+    ],
+    [
+     [
+      34,
+      -4
+     ],
+     [
+      34,
+      -2
+     ]
+    ],
+    [
+     [
+      34,
+      -2
+     ],
+     [
+      34,
+      0
+     ]
+    ],
+    [
+     [
+      34,
+      -12
+     ],
+     [
+      34,
+      -6
+     ]
+    ],
+    [
+     "U1.47",
+     "RN3.5"
+    ],
+    [
+     "U1.46",
+     "RN3.6"
+    ],
+    [
+     "U1.45",
+     "RN3.7"
+    ],
+    [
+     "U1.44",
+     "RN3.8"
+    ],
+    [
+     "RN3.4",
+     [
+      34,
+      6
+     ]
+    ],
+    [
+     "RN3.3",
+     [
+      34,
+      8
+     ]
+    ],
+    [
+     "RN3.2",
+     [
+      34,
+      10
+     ]
+    ],
+    [
+     "RN3.1",
+     [
+      34,
+      12
+     ]
+    ],
+    [
+     [
+      34,
+      6
+     ],
+     [
+      34,
+      8
+     ]
+    ],
+    [
+     [
+      34,
+      8
+     ],
+     [
+      34,
+      10
+     ]
+    ],
+    [
+     [
+      34,
+      10
+     ],
+     [
+      34,
+      12
+     ]
+    ],
+    [
+     [
+      34,
+      0
+     ],
+     [
+      34,
+      6
+     ]
+    ],
+    [
+     [
+      34,
+      12
+     ],
+     [
+      34,
+      18
+     ]
+    ],
+    [
+     "U1.48",
+     "R19.1"
+    ],
+    [
+     "R19.2",
+     [
+      34,
+      18
+     ]
+    ],
+    [
+     "U1.76",
+     "R20.1"
+    ],
+    [
+     "R20.2",
+     [
+      34,
+      22
+     ]
+    ],
+    [
+     [
+      34,
+      18
+     ],
+     [
+      34,
+      22
+     ]
+    ],
+    [
+     "U1.3",
+     "R21.1"
+    ],
+    [
+     "R21.2",
+     [
+      34,
+      26
+     ]
+    ],
+    [
+     [
+      34,
+      22
+     ],
+     [
+      34,
+      26
+     ]
+    ],
+    [
+     "U1.86",
+     "R22.1"
+    ],
+    [
+     "R22.2",
+     [
+      34,
+      30
+     ]
+    ],
+    [
+     [
+      34,
+      26
+     ],
+     [
+      34,
+      30
+     ]
+    ],
+    [
+     "U1.87",
+     [
+      17,
+      32
+     ],
+     [
+      17,
+      30
+     ]
+    ],
+    [
+     [
+      34,
+      30
+     ],
+     [
+      34,
+      34
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -48,
+      2
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -54,
+      6
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      34,
+      34
+     ],
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U1.70",
+     "net": "CFG_BC_EN",
+     "global": true
+    }
+   ],
+   "nc": [
+    "U1.4",
+    "U1.12",
+    "U1.13",
+    "U1.80",
+    "U1.49",
+    "U1.50",
+    "U1.51",
+    "U1.52",
+    "U1.54",
+    "U1.56",
+    "U1.77"
+   ],
+   "flags": []
+  },
+  {
+   "title": "HUB SUPPLY PINS AND DECOUPLING",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "USB_C_Hub:USB7206C",
+     "value": "USB7206C",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-100-1EP_12x12mm_P0.4mm_EP8x8mm",
+     "mpn": "USB7206C-I/KDX",
+     "unit": 3,
+     "text": "above",
+     "fields": {
+      "Manufacturer": "Microchip",
+      "LCSC": "C3210686",
+      "Specification": "USB 3.2 Gen2 hub"
+     }
+    },
+    {
+     "ref": "C57",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -26,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C58",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C59",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -42,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C60",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -50,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C61",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      -58,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A475KO8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19666",
+      "Specification": "4.7uF 16V X5R 0603"
+     }
+    },
+    {
+     "ref": "C62",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -26,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C63",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C64",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -42,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C65",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -50,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C66",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      -58,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A475KO8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19666",
+      "Specification": "4.7uF 16V X5R 0603"
+     }
+    },
+    {
+     "ref": "C67",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      22,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C68",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      30,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C69",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      38,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C70",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      46,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C71",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      54,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C72",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      62,
+      -6
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A475KO8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19666",
+      "Specification": "4.7uF 16V X5R 0603"
+     }
+    },
+    {
+     "ref": "C73",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      22,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C74",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      30,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C75",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      38,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C76",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      46,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C1525",
+      "Specification": "100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C77",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      54,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A475KO8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C19666",
+      "Specification": "4.7uF 16V X5R 0603"
+     }
+    },
+    {
+     "ref": "C78",
+     "lib": "Device:C_Small",
+     "value": "1nF",
+     "at": [
+      62,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B102KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung",
+      "LCSC": "C14442",
+      "Specification": "1nF 50V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U1.26",
+     [
+      -16,
+      -8
+     ]
+    ],
+    [
+     "U1.43",
+     [
+      -16,
+      -6
+     ]
+    ],
+    [
+     "U1.53",
+     [
+      -16,
+      -4
+     ]
+    ],
+    [
+     "U1.62",
+     [
+      -16,
+      -2
+     ]
+    ],
+    [
+     "U1.67",
+     [
+      -16,
+      0
+     ]
+    ],
+    [
+     "U1.79",
+     [
+      -16,
+      2
+     ]
+    ],
+    [
+     "U1.88",
+     [
+      -16,
+      4
+     ]
+    ],
+    [
+     "U1.99",
+     [
+      -16,
+      6
+     ]
+    ],
+    [
+     [
+      -16,
+      -8
+     ],
+     [
+      -16,
+      -6
+     ]
+    ],
+    [
+     [
+      -16,
+      -6
+     ],
+     [
+      -16,
+      -4
+     ]
+    ],
+    [
+     [
+      -16,
+      -4
+     ],
+     [
+      -16,
+      -2
+     ]
+    ],
+    [
+     [
+      -16,
+      -2
+     ],
+     [
+      -16,
+      0
+     ]
+    ],
+    [
+     [
+      -16,
+      0
+     ],
+     [
+      -16,
+      2
+     ]
+    ],
+    [
+     [
+      -16,
+      2
+     ],
+     [
+      -16,
+      4
+     ]
+    ],
+    [
+     [
+      -16,
+      4
+     ],
+     [
+      -16,
+      6
+     ]
+    ],
+    [
+     [
+      -16,
+      6
+     ],
+     [
+      -16,
+      14
+     ]
+    ],
+    [
+     [
+      -16,
+      -8
+     ],
+     "C57.1"
+    ],
+    [
+     "C57.1",
+     "C58.1"
+    ],
+    [
+     "C57.2",
+     "C58.2"
+    ],
+    [
+     "C58.1",
+     "C59.1"
+    ],
+    [
+     "C58.2",
+     "C59.2"
+    ],
+    [
+     "C59.1",
+     "C60.1"
+    ],
+    [
+     "C59.2",
+     "C60.2"
+    ],
+    [
+     "C60.1",
+     "C61.1"
+    ],
+    [
+     "C60.2",
+     "C61.2"
+    ],
+    [
+     [
+      -16,
+      14
+     ],
+     "C62.1"
+    ],
+    [
+     "C62.1",
+     "C63.1"
+    ],
+    [
+     "C62.2",
+     "C63.2"
+    ],
+    [
+     "C63.1",
+     "C64.1"
+    ],
+    [
+     "C63.2",
+     "C64.2"
+    ],
+    [
+     "C64.1",
+     "C65.1"
+    ],
+    [
+     "C64.2",
+     "C65.2"
+    ],
+    [
+     "C65.1",
+     "C66.1"
+    ],
+    [
+     "C65.2",
+     "C66.2"
+    ],
+    [
+     "U1.9",
+     [
+      16,
+      -8
+     ]
+    ],
+    [
+     "U1.18",
+     [
+      16,
+      -6
+     ]
+    ],
+    [
+     "U1.25",
+     [
+      16,
+      -4
+     ]
+    ],
+    [
+     "U1.31",
+     [
+      16,
+      -2
+     ]
+    ],
+    [
+     "U1.38",
+     [
+      16,
+      0
+     ]
+    ],
+    [
+     "U1.55",
+     [
+      16,
+      2
+     ]
+    ],
+    [
+     "U1.78",
+     [
+      16,
+      4
+     ]
+    ],
+    [
+     "U1.85",
+     [
+      16,
+      6
+     ]
+    ],
+    [
+     "U1.93",
+     [
+      16,
+      8
+     ]
+    ],
+    [
+     [
+      16,
+      -8
+     ],
+     [
+      16,
+      -6
+     ]
+    ],
+    [
+     [
+      16,
+      -6
+     ],
+     [
+      16,
+      -4
+     ]
+    ],
+    [
+     [
+      16,
+      -4
+     ],
+     [
+      16,
+      -2
+     ]
+    ],
+    [
+     [
+      16,
+      -2
+     ],
+     [
+      16,
+      0
+     ]
+    ],
+    [
+     [
+      16,
+      0
+     ],
+     [
+      16,
+      2
+     ]
+    ],
+    [
+     [
+      16,
+      2
+     ],
+     [
+      16,
+      4
+     ]
+    ],
+    [
+     [
+      16,
+      4
+     ],
+     [
+      16,
+      6
+     ]
+    ],
+    [
+     [
+      16,
+      6
+     ],
+     [
+      16,
+      8
+     ]
+    ],
+    [
+     [
+      16,
+      8
+     ],
+     [
+      16,
+      14
+     ]
+    ],
+    [
+     [
+      16,
+      -8
+     ],
+     "C67.1"
+    ],
+    [
+     "C67.1",
+     "C68.1"
+    ],
+    [
+     "C67.2",
+     "C68.2"
+    ],
+    [
+     "C68.1",
+     "C69.1"
+    ],
+    [
+     "C68.2",
+     "C69.2"
+    ],
+    [
+     "C69.1",
+     "C70.1"
+    ],
+    [
+     "C69.2",
+     "C70.2"
+    ],
+    [
+     "C70.1",
+     "C71.1"
+    ],
+    [
+     "C70.2",
+     "C71.2"
+    ],
+    [
+     "C71.1",
+     "C72.1"
+    ],
+    [
+     "C71.2",
+     "C72.2"
+    ],
+    [
+     [
+      16,
+      14
+     ],
+     "C73.1"
+    ],
+    [
+     "C73.1",
+     "C74.1"
+    ],
+    [
+     "C73.2",
+     "C74.2"
+    ],
+    [
+     "C74.1",
+     "C75.1"
+    ],
+    [
+     "C74.2",
+     "C75.2"
+    ],
+    [
+     "C75.1",
+     "C76.1"
+    ],
+    [
+     "C75.2",
+     "C76.2"
+    ],
+    [
+     "C76.1",
+     "C77.1"
+    ],
+    [
+     "C76.2",
+     "C77.2"
+    ],
+    [
+     "C77.1",
+     "C78.1"
+    ],
+    [
+     "C77.2",
+     "C78.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C61.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C61.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C66.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C66.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C72.1",
+     "net": "VCORE"
+    },
+    {
+     "pin": "C72.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C78.1",
+     "net": "VCORE"
+    },
+    {
+     "pin": "C78.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U1.101",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "MECHANICAL",
+   "color": "grey",
+   "parts": [
+    {
+     "ref": "H1",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": ""
+    },
+    {
+     "ref": "H2",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      10,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": ""
+    },
+    {
+     "ref": "H3",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      20,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": ""
+    },
+    {
+     "ref": "H4",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      30,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": ""
+    },
+    {
+     "ref": "FID1",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      0,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    },
+    {
+     "ref": "FID2",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      10,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    },
+    {
+     "ref": "FID3",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      20,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    },
+    {
+     "ref": "FID4",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      30,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    },
+    {
+     "ref": "FID5",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      40,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    },
+    {
+     "ref": "FID6",
+     "lib": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "at": [
+      50,
+      16
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": ""
+    }
+   ],
+   "wires": [],
+   "power": [
+    {
+     "pin": "H1.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H2.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H3.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H4.1",
+     "net": "GND"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "3.3 V",
+   "color": "magenta",
+   "nets": [
+    "+3V3"
+   ]
+  },
+  {
+   "name": "Core",
+   "color": "brown",
+   "nets": [
+    "VCORE"
+   ]
+  },
+  {
+   "name": "SuperSpeed",
+   "color": "blue",
+   "nets": [
+    "UP_TX*",
+    "UP_RX*",
+    "P?_TX*",
+    "P?_RX*"
+   ]
+  },
+  {
+   "name": "USB2",
+   "color": "green",
+   "nets": [
+    "CU_D*",
+    "C?_D*",
+    "A?_D*"
+   ]
+  }
+ ],
+ "notes": [
+  "1. Hub straps: configuration 3, all ports removable, battery charging on ports 1 and 2 (ports 5 and 6 disabled)."
+ ]
+}

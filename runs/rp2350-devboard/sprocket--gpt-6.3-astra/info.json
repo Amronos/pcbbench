@@ -1,0 +1,19 @@
+{
+	"runId": "rp2350-devboard/sprocket--gpt-6.3-astra",
+	"harness": "sprocket",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "4d6e152aa5eeb5a8d636c2fbadf766c09dc58fd9b90023d40bc17733cb1bc2c9",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.4-dev.38b2dfe759dfd457e4cdfab04cdaaaa3ea57725a",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "Kestrel.kicad_pcb",
+	"bom": "fab/BOM.csv",
+	"placement": "fab/Placement.csv",
+	"fabZip": "fab/Kestrel-Gerbers.zip"
+}

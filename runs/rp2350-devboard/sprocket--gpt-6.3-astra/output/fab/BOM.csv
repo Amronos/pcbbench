@@ -1,0 +1,42 @@
+﻿Designator,Quantity,Value,Manufacturer,Manufacturer Part Number,Footprint,Process,Datasheet
+"C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C15, C17",13,100 nF,Murata,GRM155R71C104KA88D,C_0402_1005Metric,SMT,https://psearch.en.murata.com/capacitor/product/GRM155R71C104KA88D.html
+"C12, C13, C14",3,4.7 µF,Murata,GRM155R60J475ME47D,C_0402_1005Metric,SMT,https://psearch.en.murata.com/capacitor/product/GRM155R60J475ME47D.html
+C16,1,1 µF,Murata,GRM155R61A105KE15D,C_0402_1005Metric,SMT,https://psearch.en.murata.com/capacitor/product/GRM155R61A105KE15D.html
+"C18, C19",2,15 pF,Murata,GRM1555C1H150JA01D,C_0402_1005Metric,SMT,https://psearch.en.murata.com/capacitor/product/GRM1555C1H150JA01D.html
+C30,1,2.2uF,Samsung Electro-Mechanics,CL10A225KP8NNNC,C_0603_1608Metric,SMT,https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10A225KP8NNNC
+"C31, C32, C33, C34, C35",5,10uF,Samsung Electro-Mechanics,CL21A106KPFNNNE,C_0805_2012Metric,SMT,https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL21A106KPFNNNE
+"C36, C37",2,100nF,Samsung Electro-Mechanics,CL10B104KB8NNNC,C_0603_1608Metric,SMT,https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10B104KB8NNNC
+"C50, C53, C54, C56",4,100 nF,Murata,GRM188R71C104KA01D,C_0603_1608Metric,SMT,https://pim.murata.com/en-us/pim/details/?partNum=GRM188R71C104KA01D
+"C51, C55",2,10 µF,Murata,GRM21BR61A106KE19L,C_0805_2012Metric,SMT,https://pim.murata.com/en-us/pim/details/?partNum=GRM21BR61A106KE19L
+C52,1,1 µF,Murata,GRM188R61A105KA61D,C_0603_1608Metric,SMT,https://pim.murata.com/en-us/pim/details/?partNum=GRM188R61A105KA61D
+D20,1,WS2812B-V6,Worldsemi,WS2812B-V6,LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm,SMT,https://www.tme.com/Document/88f56341f2c21fd586036db245cb26cf/WS2812B-V6_V1.4_EN.pdf
+J1,1,USB-C,GCT,USB4105-GF-A,USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,SMT + plated tabs,https://gct.co/files/drawings/usb4105.pdf
+J2,1,1x18 2.54 mm,Samtec,TSW-118-07-G-S,PinHeader_1x18_P2.54mm_Vertical,THT,https://suddendocs.samtec.com/prints/tsw-1xx-xx-xxx-x-xx-xx-xx-mkt.pdf
+J3,1,1x06 2.54 mm,Samtec,TSW-106-07-G-S,PinHeader_1x06_P2.54mm_Vertical,THT,https://suddendocs.samtec.com/prints/tsw-1xx-xx-xxx-x-xx-xx-xx-mkt.pdf
+J4,1,1x04 2.54 mm,Samtec,TSW-104-07-G-S,PinHeader_1x04_P2.54mm_Vertical,THT,https://suddendocs.samtec.com/prints/tsw-1xx-xx-xxx-x-xx-xx-xx-mkt.pdf
+J10,1,1S Li-ion,JST,S2B-PH-SM4-TB(LF)(SN),JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,SMT,https://www.jst-mfg.com/product/pdf/eng/ePH.pdf
+J20,1,Radio UART,Würth Elektronik,61300511121,PinHeader_1x05_P2.54mm_Vertical,THT,https://www.we-online.com/components/products/datasheet/61300511121.pdf
+J21,1,Qwiic,JST,SM04B-SRSS-TB(LF)(SN),JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,SMT,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf
+J22,1,microSD SPI,Hirose,DM3AT-SF-PEJM5,microSD_HC_Hirose_DM3AT-SF-PEJM5,SMT,https://datasheet.lcsc.com/datasheet/pdf/ed7c38214cbd45158a701879217600e9.pdf
+L1,1,3.3 µH,Abracon,AOTA-B201610S3R3-101-T,L_Abracon_AOTA-B201610S,SMT,https://abracon.com/datasheets/AOTA-B201610S.pdf
+L10,1,2.2uH,Bourns,SRN4018-2R2M,L_Bourns-SRN4018,SMT,https://www.bourns.com/docs/product-datasheets/srn4018.pdf
+R1,1,33Ω,Yageo,RC0402FR-0733RL,R_0402_1005Metric,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_13.pdf
+"R2, R3",2,10 kΩ,Yageo,RC0402FR-0710KL,R_0402_1005Metric,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_13.pdf
+"R4, R5",2,1 kΩ,Yageo,RC0402FR-071KL,R_0402_1005Metric,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_13.pdf
+"R6, R7",2,5 k1Ω,Yageo,RC0402FR-075K1L,R_0402_1005Metric,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_13.pdf
+"R8, R9",2,27Ω,Yageo,RC0402FR-0727RL,R_0402_1005Metric,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_13.pdf
+"R30, R50, R51, R52, R53, R56, R57, R58, R59, R60",10,Momentary NO,Yageo,RC0603FR-0710KL,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+R31,1,3.6k,Yageo,RC0603FR-073K6L,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+R32,1,1.5k,Yageo,RC0603FR-071K5L,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+R33,1,100R,Yageo,RC0603FR-07100RL,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+"R34, R35",2,100k,Yageo,RC0603FR-07100KL,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+"R54, R55",2,4.7 kΩ,Yageo,RC0603FR-074K7L,R_0603_1608Metric,SMT,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf
+"SW1, SW2",2,Momentary NO,Panasonic,EVQ-PE105K,SW_SPST_EVQPE1,SMT,https://industrial.panasonic.com/cdbs/www-data/pdf/ATK0000/ATK0000CE7.pdf
+"SW20, SW21",2,Momentary NO,Omron,B3U-1000P,SW_SPST_B3U-1000P,SMT,https://components.omron.com/us-en/datasheet_pdf/B097-E1.pdf
+U1,1,RP2350A,Raspberry Pi,RP2350A,QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm,SMT,https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf
+U2,1,W25Q128JVSIQ,Winbond,W25Q128JVSIQ,SOIC-8_5.3x5.3mm_P1.27mm,SMT,https://datasheet.lcsc.com/datasheet/pdf/d009d960f1daec6149edaa35b7dae856.pdf
+U3,1,APS6404L-3SQR-SN,AP Memory,APS6404L-3SQR-SN,SOP-8_3.76x4.96mm_P1.27mm,SMT,https://www.apmemory.com/en/downloadFiles/032411212009597427
+U10,1,BQ24074,Texas Instruments,BQ24074RGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm,SMT,https://www.ti.com/lit/ds/symlink/bq24074.pdf
+U11,1,TPS63001,Texas Instruments,TPS63001DRCR,Texas_DRC0010J,SMT,https://www.ti.com/lit/ds/symlink/tps63001.pdf
+U20,1,ESP32-C3-WROOM-02-N4,Espressif,ESP32-C3-WROOM-02-N4,ESP32-C3-WROOM-02,SMT,https://www.espressif.com/sites/default/files/documentation/esp32-c3-wroom-02_datasheet_en.pdf
+Y1,1,12 MHz,Abracon,ABM8-272-T3,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMT,https://abracon.com/Resonators/ABM8-272-T3.pdf

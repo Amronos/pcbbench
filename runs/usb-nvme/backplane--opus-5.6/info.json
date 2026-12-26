@@ -1,0 +1,20 @@
+{
+	"runId": "usb-nvme/backplane--opus-5.6",
+	"harness": "backplane",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "cc927d8cea51bcfefb50f76f966680b97ca1d8b76e45d415c5254912589e8e94",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/usbc-nvme/usbc-nvme.kicad_pcb",
+	"bom": "fab/usbc-nvme_revA_BOM.csv",
+	"placement": "fab/usbc-nvme_revA_centroid.csv",
+	"fabZip": "fab/usbc-nvme_revA_gerbers.zip"
+}

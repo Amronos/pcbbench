@@ -1,0 +1,189 @@
+{
+	"startedAt": "2026-12-25T12:43:40.214Z",
+	"finishedAt": "2026-12-25T14:20:19.858Z",
+	"minutes": 96.66,
+	"endedBy": "done",
+	"tokens": {
+		"input": 248,
+		"cacheRead": 21285645,
+		"cacheWrite": 912836,
+		"output": 213813,
+		"reasoning": 94317
+	},
+	"costUsd": 13.1,
+	"costSource": "Token usage at API list prices",
+	"boardCost": {
+		"afterFixes": false,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 140.95,
+			"assemblyUsd": 88,
+			"componentsUsd": 83.27,
+			"totalUsd": 312.22
+		},
+		"fiveBoards": {
+			"pcbUsd": 140.95,
+			"assemblyUsd": 88,
+			"componentsUsd": 143.97,
+			"totalUsd": 372.92,
+			"perBoardUsd": 74.58
+		},
+		"pricedAt": "2026-12-25T15:15:56.227Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"boardSizeMm": {
+		"width": 125,
+		"height": 30
+	},
+	"fixes": [],
+	"drc": {
+		"errors": 0,
+		"warnings": 1,
+		"unconnectedItems": 0,
+		"byType": {
+			"lib_footprint_mismatch": 46,
+			"silk_over_copper": 1
+		},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0.01,
+			"B.Mask": 0,
+			"B.Paste": 0,
+			"B.Silkscreen": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0.01,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0.01,
+			"In1.Cu": 0.01,
+			"In2.Cu": 0.01,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 2,
+		"refs": [
+			"J2",
+			"U2"
+		]
+	},
+	"bom": {
+		"lines": 37,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [
+			"SCREW-A",
+			"SCREW-B",
+			"SPACER-B"
+		],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 0
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 37,
+		"inStockPercent": 89.2,
+		"notStocked": [
+			{
+				"refs": "U1",
+				"mpn": "ASM2362",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "SCREW-A",
+				"mpn": "ISO 7045 / DIN 7985 M2x3",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "SCREW-B",
+				"mpn": "ISO 7045 / DIN 7985 M2x5",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "SPACER-B",
+				"mpn": "M2 clearance spacer x 2.0 mm",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			}
+		],
+		"discontinued": [],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 37,
+		"validPercent": {
+			"LCSC": 83.8,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 31,
+		"invalid": [
+			{
+				"refs": "H4",
+				"mpn": "9774025243R",
+				"supplier": "LCSC",
+				"number": "C22431115"
+			},
+			{
+				"refs": "U1",
+				"mpn": "ASM2362",
+				"supplier": "LCSC",
+				"number": "C5121260"
+			}
+		]
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [],
+		"assembly": [
+			"not stocked for 5 boards: U1; SCREW-A; SCREW-B; SPACER-B"
+		],
+		"bomLines": {
+			"total": 37,
+			"needingFixes": [
+				"U1",
+				"SCREW-A",
+				"SCREW-B",
+				"SPACER-B"
+			]
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

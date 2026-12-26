@@ -7,6 +7,12 @@ import { homedir } from 'node:os';
 import { runDirectory } from './board.ts';
 import { run as runCommand, type CommandError } from './command.ts';
 import {
+	claudeCodeTranscript,
+	sprocketTranscript,
+	writeRecording,
+	type TranscriptEvent
+} from './recording/timeline.ts';
+import {
 	BACKPLANE_CLI,
 	kicadFullVersion,
 	LIST_PRICES,
@@ -23,7 +29,8 @@ const MAX_FILE_SIZE = '50M';
 const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
 const FIND_LARGE = `find pcbbench-run -type f -size +${MAX_FILE_SIZE}`;
 
-const CREDENTIALS = 'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}';
+const CREDENTIALS =
+	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9_]{20,}';
 
 class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 	message: Schema.String
@@ -54,6 +61,10 @@ type CollectedHarness = {
 	usage: (logsDir: string, run: Run) => Read<PricedUsage | null>;
 	// Linux boxes are asked directly; the Codex driver records the Mac's versions when the run starts.
 	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
+	// The folder holding the driver's results, including the KiCad recording.
+	results: string;
+	// Null for transcript formats that aren't read yet (Codex rollouts).
+	transcript: (logsDir: string, run: Run) => Read<TranscriptEvent[] | null>;
 };
 
 const readJson = <S extends Schema.ConstraintDecoder<unknown>>(path: string, schema: S) =>
@@ -87,6 +98,7 @@ const BackplaneSummary = Schema.Struct({
 });
 
 const SprocketResult = Schema.Struct({
+	threadId: Schema.optional(Schema.NonEmptyString),
 	startedAt: Schema.String,
 	finishedAt: Schema.String,
 	activeMinutes: Schema.optional(Schema.Number),
@@ -98,6 +110,8 @@ const results = (runId: string, source: string) => `${source}pcbbench-results/${
 const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 	'codex-desktop': {
 		logs: (runId, source) => [[results(runId, source), 'codex-desktop']],
+		results: 'codex-desktop',
+		transcript: () => Effect.succeed(null),
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/codex-desktop/result.json`,
@@ -119,6 +133,11 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 	},
 	backplane: {
 		logs: (runId, source) => [[results(runId, source), 'backplane']],
+		results: 'backplane',
+		transcript: (logsDir, run) =>
+			BACKPLANE_CLI[run.model] === 'claude'
+				? claudeCodeTranscript(`${logsDir}/backplane/claude-projects`)
+				: Effect.succeed(null),
 		timing: (logsDir, run) =>
 			readJson(
 				`${logsDir}/backplane/summary.json`,
@@ -149,6 +168,13 @@ echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(
 			[results(runId, source), 'sprocket'],
 			[`${source}.sprocket/transcripts/`, 'sprocket-transcripts']
 		],
+		results: 'sprocket',
+		transcript: (logsDir, run) =>
+			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
+				Effect.flatMap(({ threadId }) =>
+					sprocketTranscript(`${logsDir}/sprocket-transcripts`, threadId)
+				)
+			),
 		timing: (logsDir, run) =>
 			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
 				Effect.map((result) => ({
@@ -217,7 +243,8 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	yield* fs.makeDirectory(logsDir, { recursive: true });
 
 	for (const [from, local] of harness.logs(run.id, source)) {
-		yield* rsync(['-e', ssh, from, `${logsDir}/${local}`]);
+		// Stale sessions from a discarded attempt would count toward both usage and the transcript.
+		yield* rsync(['--delete', '-e', ssh, from, `${logsDir}/${local}`]);
 	}
 
 	const { promptSha256, ...timing } = yield* harness.timing(logsDir, run);
@@ -247,6 +274,12 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 
 	const skipped = yield* shell(FIND_LARGE);
 	const usage = yield* harness.usage(logsDir, run);
+
+	yield* writeRecording(
+		`${logsDir}/${harness.results}`,
+		`${runDir}/recording`,
+		yield* harness.transcript(logsDir, run)
+	);
 
 	const collected = {
 		...timing,

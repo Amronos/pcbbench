@@ -1,0 +1,17 @@
+{
+  "fab": "pcbway",
+  "kind": "pcb",
+  "options": {
+    "layers": 4,
+    "copper_oz": 1,
+    "thickness_mm": 1.6,
+    "finish": "enig",
+    "diff_impedance": [
+      85,
+      90
+    ],
+    "diff_gap_mm": 0.15
+  },
+  "tier": "free",
+  "rev_seen": 1
+}
