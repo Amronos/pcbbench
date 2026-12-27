@@ -1,0 +1,681 @@
+** Drc report for nvme.kicad_pcb **
+** Created on 2026-12-27T06:23:06 **
+** Report includes: Errors, Warnings **
+
+** Found 171 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(138.7011 mm, 108.2501 mm): Track [VBUS] on Top Layer, length 0.4465 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(118.7467 mm, 99.6492 mm): Track [VCC] on VCC, length 0.0000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 108.0022 mm): Track (arc) [/N_P0_TX_P] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 108.0022 mm): Track (arc) [/N_P0_TX_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 105.5022 mm): Track (arc) [/N_P1_TX_P] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 105.5022 mm): Track (arc) [/N_P1_TX_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 104.9050 mm): Track (arc) [/N_P1_TX_N] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 104.9050 mm): Track (arc) [/N_P1_TX_N] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(109.6996 mm, 97.8261 mm): Track [/U_TX1_N] on Top Layer, length 0.2030 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(124.2293 mm, 99.0318 mm): Track [/TX1_N] on Top Layer, length 0.2030 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(105.1716 mm, 104.3036 mm): Track (arc) [/U_TX2_N] on Top Layer, length 0.2359 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(104.9725 mm, 104.3036 mm): Track (arc) [/U_TX2_N] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(118.1011 mm, 99.6036 mm): Track [/TX2_N] on Top Layer, length 1.000e-05 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(105.3706 mm, 104.3036 mm): Track (arc) [/U_TX2_P] on Top Layer, length 0.2359 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(105.5697 mm, 104.3036 mm): Track (arc) [/U_TX2_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.2756 mm, 105.0036 mm): Track (arc) [/D_N] on Top Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.2756 mm, 102.3036 mm): Track (arc) [/D_N] on Top Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.2756 mm, 105.0036 mm): Track (arc) [/D_N] on Bottom Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.2756 mm, 105.0036 mm): Track (arc) [/D_N] on VCC, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.2756 mm, 102.3036 mm): Track (arc) [/D_N] on VCC, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.9265 mm, 102.3036 mm): Track (arc) [/D_P] on Top Layer, length 0.0586 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.9266 mm, 105.0036 mm): Track (arc) [/D_P] on Top Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.9266 mm, 105.0036 mm): Track (arc) [/D_P] on Bottom Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.9266 mm, 105.0036 mm): Track (arc) [/D_P] on VCC, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(102.9265 mm, 102.3036 mm): Track (arc) [/D_P] on VCC, length 0.0586 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(106.5011 mm, 102.6782 mm): Track (arc) [/RX1_P] on Top Layer, length 0.0586 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(106.5011 mm, 102.6782 mm): Track (arc) [/RX1_P] on Bottom Layer, length 0.0586 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(113.2996 mm, 101.9486 mm): Track [/RX1_N] on Top Layer, length 0.2030 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(106.5011 mm, 103.3291 mm): Track (arc) [/RX1_N] on Top Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(106.5011 mm, 103.3291 mm): Track (arc) [/RX1_N] on Bottom Layer, length 0.0585 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 103.6350 mm): Track (arc) [/P1_RX_N] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 103.6350 mm): Track (arc) [/P1_RX_N] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 104.2322 mm): Track (arc) [/P1_RX_P] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 104.2322 mm): Track (arc) [/P1_RX_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(116.8168 mm, 106.3036 mm): Track [/P0_RX_N] on Top Layer, length 0.0014 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 106.1350 mm): Track (arc) [/P0_RX_N] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 106.1350 mm): Track (arc) [/P0_RX_N] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 106.7322 mm): Track (arc) [/P0_RX_P] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 106.7322 mm): Track (arc) [/P0_RX_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 108.8741 mm): Track (arc) [/CLK_N] on Top Layer, length 0.2359 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 108.6750 mm): Track (arc) [/CLK_N] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 109.0731 mm): Track (arc) [/CLK_P] on Top Layer, length 0.2359 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(111.5011 mm, 109.2722 mm): Track (arc) [/CLK_P] on Bottom Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 107.4050 mm): Track (arc) [/N_P0_TX_N] on Top Layer, length 0.0797 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(110.4011 mm, 107.4050 mm): Track (arc) [/N_P0_TX_N] on Bottom Layer, length 0.0797 mm
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(101.0011 mm, 93.0036 mm): Segment on Edge.Cuts
+    @(103.2011 mm, 94.5536 mm): Segment of H1 on Top Silkscreen Layer
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(101.0011 mm, 93.0036 mm): Segment on Edge.Cuts
+    @(103.2011 mm, 93.0536 mm): Segment of H1 on Top Silkscreen Layer
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(101.0011 mm, 93.0036 mm): Segment on Edge.Cuts
+    @(107.6011 mm, 94.5536 mm): Segment of H1 on Top Silkscreen Layer
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(196.0011 mm, 117.0036 mm): Segment on Edge.Cuts
+    @(134.2286 mm, 114.4536 mm): Reference field of R11
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(100.5855 mm, 108.4761 mm): Reference field of R13
+    @(103.7355 mm, 107.8036 mm): Pad 1 [/U_CC2] of R13 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(100.5855 mm, 109.6761 mm): Reference field of R12
+    @(103.7355 mm, 109.0036 mm): Pad 1 [/U_CC1] of R12 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.3511 mm, 101.3761 mm): Reference field of C10
+    @(115.6560 mm, 100.7036 mm): Pad 1 [/U_TX2_P] of C10 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+    @(115.6560 mm, 104.6036 mm): Pad 2 [/N_P1_TX_N] of C12 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+    @(115.6560 mm, 105.8036 mm): Pad 2 [/N_P1_TX_P] of C13 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.3511 mm, 107.7761 mm): Reference field of C14
+    @(115.6560 mm, 107.1036 mm): Pad 2 [/N_P0_TX_N] of C14 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+    @(115.6560 mm, 108.3036 mm): Pad 2 [/N_P0_TX_P] of C15 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.8511 mm, 113.0761 mm): Reference field of C17
+    @(116.0011 mm, 112.1585 mm): Pad 1 [GND] of C8 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(130.8736 mm, 102.4536 mm): Reference field of R2
+    @(129.7511 mm, 100.1536 mm): Pad 5 [Net-(U9-HYST)] of U9 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(134.1511 mm, 108.2761 mm): Reference field of C40
+    @(137.3511 mm, 108.2035 mm): Pad 5 [Net-(U8-FB)] of U8 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(135.5511 mm, 115.9761 mm): Reference field of C22
+    @(138.7011 mm, 114.3035 mm): Pad 1 [3V3] of L4 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(139.3511 mm, 114.7761 mm): Reference field of C30
+    @(138.7011 mm, 114.3035 mm): Pad 1 [3V3] of L4 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(138.0511 mm, 107.4761 mm): Reference field of C31
+    @(142.0011 mm, 105.0036 mm): PTH pad 16 [GND] of Designator12
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+    @(144.6011 mm, 97.3364 mm): Pad 1 [VBUS] of R15 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(151.4402 mm, 97.9536 mm): Reference field of U10
+    @(149.7011 mm, 95.7685 mm): Pad 1 [Net-(D1-K)] of D1 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(151.4402 mm, 97.9536 mm): Reference field of U10
+    @(152.2011 mm, 96.6037 mm): Pad 2 [GND] of U10 on Top Layer
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(151.4402 mm, 97.9536 mm): Reference field of U10
+    @(152.2011 mm, 97.6037 mm): Pad 1 [Net-(D1-K)] of U10 on Top Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(103.2240 mm, 107.3050 mm): Segment of R13 on Top Silkscreen Layer
+    @(100.5855 mm, 108.4761 mm): Reference field of R13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(100.5855 mm, 108.4761 mm): Reference field of R13
+    @(103.2240 mm, 108.3022 mm): Segment of R13 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(103.2240 mm, 109.5022 mm): Segment of R12 on Top Silkscreen Layer
+    @(100.5855 mm, 109.6761 mm): Reference field of R12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(103.2240 mm, 109.5022 mm): Segment of R12 on Top Silkscreen Layer
+    @(100.5855 mm, 109.6761 mm): Reference field of R12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(103.2240 mm, 108.5050 mm): Segment of R12 on Top Silkscreen Layer
+    @(100.5855 mm, 109.6761 mm): Reference field of R12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(103.2240 mm, 108.3022 mm): Segment of R13 on Top Silkscreen Layer
+    @(100.5855 mm, 108.4761 mm): Reference field of R13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(106.4511 mm, 109.7761 mm): Reference field of R7
+    @(103.9273 mm, 108.6050 mm): Segment of R7 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(106.4511 mm, 109.7761 mm): Reference field of R7
+    @(104.6453 mm, 109.6022 mm): Segment of R7 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(104.5273 mm, 96.1022 mm): Segment of R4 on Bottom Silkscreen Layer
+    @(107.0511 mm, 96.2761 mm): Reference field of R4
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(104.5273 mm, 100.6022 mm): Segment of R6 on Bottom Silkscreen Layer
+    @(107.0511 mm, 100.7761 mm): Reference field of R6
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(107.0511 mm, 96.2761 mm): Reference field of R4
+    @(105.2453 mm, 96.1022 mm): Segment of R4 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(107.0511 mm, 100.7761 mm): Reference field of R6
+    @(104.5273 mm, 99.6050 mm): Segment of R6 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(107.0511 mm, 100.7761 mm): Reference field of R6
+    @(105.2453 mm, 100.6022 mm): Segment of R6 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(104.8407 mm, 97.8494 mm): Segment of U2 on Bottom Silkscreen Layer
+    @(106.6323 mm, 99.1028 mm): Reference field of U2
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(104.5912 mm, 116.7761 mm): Reference field of U4
+    @(106.0011 mm, 115.4036 mm): Segment of U4 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(113.1511 mm, 97.7761 mm): Reference field of C7
+    @(115.0324 mm, 97.4498 mm): Segment of C7 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.0324 mm, 98.6498 mm): Segment of C6 on Top Silkscreen Layer
+    @(113.1511 mm, 98.9761 mm): Reference field of C6
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 98.6498 mm): Arc of C6 on Top Silkscreen Layer
+    @(113.1511 mm, 98.9761 mm): Reference field of C6
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.0324 mm, 101.0498 mm): Segment of C10 on Top Silkscreen Layer
+    @(112.3511 mm, 101.3761 mm): Reference field of C10
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.0324 mm, 104.9498 mm): Segment of C12 on Top Silkscreen Layer
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.0324 mm, 106.1498 mm): Segment of C13 on Top Silkscreen Layer
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.0324 mm, 107.4498 mm): Segment of C14 on Top Silkscreen Layer
+    @(112.3511 mm, 107.7761 mm): Reference field of C14
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 107.4498 mm): Arc of C14 on Top Silkscreen Layer
+    @(112.3511 mm, 107.7761 mm): Reference field of C14
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+    @(115.0324 mm, 108.6498 mm): Segment of C15 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 101.3761 mm): Reference field of C10
+    @(115.1848 mm, 101.0498 mm): Arc of C10 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 100.3574 mm): Arc of C10 on Top Silkscreen Layer
+    @(112.3511 mm, 101.3761 mm): Reference field of C10
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 97.9574 mm): Arc of C6 on Top Silkscreen Layer
+    @(113.1511 mm, 98.9761 mm): Reference field of C6
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(113.1511 mm, 97.7761 mm): Reference field of C7
+    @(115.1848 mm, 96.7574 mm): Arc of C7 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 104.2574 mm): Arc of C12 on Top Silkscreen Layer
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(113.1511 mm, 97.7761 mm): Reference field of C7
+    @(115.1848 mm, 96.6050 mm): Segment of C7 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+    @(115.1848 mm, 104.1050 mm): Segment of C12 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+    @(115.1848 mm, 108.8022 mm): Segment of C15 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 106.1498 mm): Arc of C13 on Top Silkscreen Layer
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+    @(115.1848 mm, 108.6498 mm): Arc of C15 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 105.4574 mm): Arc of C13 on Top Silkscreen Layer
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+    @(115.1848 mm, 107.9574 mm): Arc of C15 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 99.8498 mm): Arc of C11 on Top Silkscreen Layer
+    @(112.3511 mm, 100.1761 mm): Reference field of C11
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+    @(115.1848 mm, 104.9498 mm): Arc of C12 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 100.0022 mm): Segment of C11 on Top Silkscreen Layer
+    @(112.3511 mm, 100.1761 mm): Reference field of C11
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 101.2022 mm): Segment of C10 on Top Silkscreen Layer
+    @(112.3511 mm, 101.3761 mm): Reference field of C10
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 105.1022 mm): Segment of C12 on Top Silkscreen Layer
+    @(112.3511 mm, 105.2761 mm): Reference field of C12
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 105.3050 mm): Segment of C13 on Top Silkscreen Layer
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 106.3022 mm): Segment of C13 on Top Silkscreen Layer
+    @(112.3511 mm, 106.4761 mm): Reference field of C13
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 107.6022 mm): Segment of C14 on Top Silkscreen Layer
+    @(112.3511 mm, 107.7761 mm): Reference field of C14
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.1848 mm, 107.8050 mm): Segment of C15 on Top Silkscreen Layer
+    @(112.3511 mm, 108.9761 mm): Reference field of C15
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(113.5511 mm, 110.2761 mm): Reference field of R3
+    @(115.4569 mm, 109.1050 mm): Segment of R3 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(113.5511 mm, 111.4761 mm): Reference field of R1
+    @(115.4569 mm, 111.3022 mm): Segment of R1 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.4569 mm, 110.1022 mm): Segment of R3 on Top Silkscreen Layer
+    @(113.5511 mm, 110.2761 mm): Reference field of R3
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.4569 mm, 110.1022 mm): Segment of R3 on Top Silkscreen Layer
+    @(113.5511 mm, 110.2761 mm): Reference field of R3
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.4569 mm, 111.3022 mm): Segment of R1 on Top Silkscreen Layer
+    @(113.5511 mm, 111.4761 mm): Reference field of R1
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(115.5011 mm, 112.1226 mm): Segment of U1 on Bottom Silkscreen Layer
+    @(118.2511 mm, 111.8761 mm): Reference field of C18
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(112.8511 mm, 113.0761 mm): Reference field of C17
+    @(115.5025 mm, 112.4774 mm): Segment of C8 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(116.7439 mm, 115.1107 mm): Segment of X1 on Top Silkscreen Layer
+    @(116.8511 mm, 116.3761 mm): Reference field of X1
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(117.8273 mm, 100.7050 mm): Segment of C37 on Bottom Silkscreen Layer
+    @(121.5511 mm, 101.8761 mm): Reference field of C37
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 103.0761 mm): Reference field of C47
+    @(117.8273 mm, 101.9050 mm): Segment of C47 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 109.0761 mm): Reference field of C51
+    @(118.6174 mm, 108.7498 mm): Arc of C51 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.6174 mm, 109.9498 mm): Arc of C52 on Bottom Silkscreen Layer
+    @(121.5511 mm, 110.2761 mm): Reference field of C52
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 103.0761 mm): Reference field of C47
+    @(118.6174 mm, 102.0574 mm): Arc of C47 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 104.2761 mm): Reference field of C48
+    @(118.7698 mm, 103.9498 mm): Segment of C48 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 109.0761 mm): Reference field of C51
+    @(117.8273 mm, 108.9022 mm): Segment of C51 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 110.2761 mm): Reference field of C52
+    @(117.8273 mm, 110.1022 mm): Segment of C52 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 104.2761 mm): Reference field of C48
+    @(118.6174 mm, 103.9498 mm): Arc of C48 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 107.8761 mm): Reference field of C50
+    @(118.6174 mm, 107.5498 mm): Arc of C50 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.6174 mm, 105.6574 mm): Arc of C49 on Bottom Silkscreen Layer
+    @(121.5511 mm, 106.6761 mm): Reference field of C49
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.6174 mm, 109.2574 mm): Arc of C52 on Bottom Silkscreen Layer
+    @(121.5511 mm, 110.2761 mm): Reference field of C52
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.6174 mm, 100.8574 mm): Arc of C37 on Bottom Silkscreen Layer
+    @(121.5511 mm, 101.8761 mm): Reference field of C37
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.7698 mm, 101.5498 mm): Segment of C37 on Bottom Silkscreen Layer
+    @(121.5511 mm, 101.8761 mm): Reference field of C37
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 103.0761 mm): Reference field of C47
+    @(118.7698 mm, 102.7498 mm): Segment of C47 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 104.2761 mm): Reference field of C48
+    @(118.6174 mm, 103.2574 mm): Arc of C48 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.7698 mm, 106.3498 mm): Segment of C49 on Bottom Silkscreen Layer
+    @(121.5511 mm, 106.6761 mm): Reference field of C49
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 106.6761 mm): Reference field of C49
+    @(118.6174 mm, 106.3498 mm): Arc of C49 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(121.5511 mm, 107.8761 mm): Reference field of C50
+    @(118.6174 mm, 106.8574 mm): Arc of C50 on Bottom Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.7698 mm, 107.5498 mm): Segment of C50 on Bottom Silkscreen Layer
+    @(121.5511 mm, 107.8761 mm): Reference field of C50
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(118.7698 mm, 109.9498 mm): Segment of C52 on Bottom Silkscreen Layer
+    @(121.5511 mm, 110.2761 mm): Reference field of C52
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(128.3286 mm, 114.0536 mm): Reference field of C20
+    @(129.6364 mm, 114.8415 mm): Segment of L1 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(128.3286 mm, 114.0536 mm): Reference field of C20
+    @(129.6364 mm, 116.2386 mm): Segment of L1 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(131.2286 mm, 111.6536 mm): Reference field of C19
+    @(131.9224 mm, 114.5875 mm): Segment of L1 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(131.1511 mm, 98.3761 mm): Reference field of C33
+    @(135.1736 mm, 99.5536 mm): Reference field of R8
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(134.2286 mm, 114.4536 mm): Reference field of R11
+    @(133.6511 mm, 116.7761 mm): Reference field of L1
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(133.6511 mm, 104.3761 mm): Reference field of C36
+    @(136.3286 mm, 102.1536 mm): Reference field of C21
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(136.3286 mm, 102.1536 mm): Reference field of C21
+    @(133.6511 mm, 105.5761 mm): Reference field of C35
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(136.1511 mm, 107.6761 mm): Reference field of U8
+    @(133.6511 mm, 106.7761 mm): Reference field of C42
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(134.1511 mm, 108.2761 mm): Reference field of C40
+    @(136.1511 mm, 107.6761 mm): Reference field of U8
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(136.7771 mm, 110.0021 mm): Segment of U8 on Top Silkscreen Layer
+    @(134.1511 mm, 109.9761 mm): Reference field of C23
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(135.5511 mm, 115.9761 mm): Reference field of C22
+    @(140.0511 mm, 114.8311 mm): Reference field of L4
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(140.3009 mm, 113.1838 mm): Arc of C30 on Top Silkscreen Layer
+    @(139.3511 mm, 114.7761 mm): Reference field of C30
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(141.1009 mm, 113.1838 mm): Arc of C30 on Top Silkscreen Layer
+    @(139.3511 mm, 114.7761 mm): Reference field of C30
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(139.3511 mm, 114.7761 mm): Reference field of C30
+    @(140.3008 mm, 113.4936 mm): Segment of C30 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 113.2085 mm): Reference field of C29
+    @(142.5473 mm, 110.8422 mm): Arc of C29 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(142.6997 mm, 96.3524 mm): Segment of C28 on Top Silkscreen Layer
+    @(143.9736 mm, 97.7536 mm): Reference field of C28
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(142.6997 mm, 97.5949 mm): Segment of C28 on Top Silkscreen Layer
+    @(143.9736 mm, 97.7536 mm): Reference field of C28
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 100.7536 mm): Reference field of C25
+    @(142.5473 mm, 98.2873 mm): Arc of C25 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(142.6997 mm, 110.2199 mm): Segment of C32 on Top Silkscreen Layer
+    @(143.9736 mm, 110.4536 mm): Reference field of C32
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 100.7536 mm): Reference field of C25
+    @(142.6997 mm, 99.0774 mm): Segment of C25 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 100.7536 mm): Reference field of C25
+    @(142.6997 mm, 100.3199 mm): Segment of C25 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 110.4536 mm): Reference field of C32
+    @(142.6997 mm, 108.9774 mm): Segment of C32 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 113.2085 mm): Reference field of C29
+    @(142.6997 mm, 111.6323 mm): Segment of C29 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 113.2085 mm): Reference field of C29
+    @(142.6997 mm, 112.8748 mm): Segment of C29 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(143.9736 mm, 100.7536 mm): Reference field of C25
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(144.1025 mm, 97.8478 mm): Segment of R15 on Top Silkscreen Layer
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+    @(145.1111 mm, 99.5034 mm): Segment of C55 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(145.4209 mm, 98.7034 mm): Arc of C55 on Top Silkscreen Layer
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(145.0736 mm, 100.5536 mm): Reference field of R15
+    @(145.4209 mm, 99.5034 mm): Arc of C55 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(146.1511 mm, 94.9761 mm): Reference field of Q2
+    @(146.2749 mm, 95.0774 mm): Segment of Q2 on Top Silkscreen Layer
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(151.4402 mm, 97.9536 mm): Reference field of U10
+    @(150.6273 mm, 98.8798 mm): Segment of D1 on Top Silkscreen Layer
+
+** Found 0 unconnected pads **
+
+** Found 8 Footprint errors **
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(101.0011 mm, 95.5036 mm): Footprint Designator10
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(172.0011 mm, 105.0036 mm): Footprint MH60
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(192.0011 mm, 105.0036 mm): Footprint Designator18
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(154.0011 mm, 105.0036 mm): Footprint Designator13
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(142.0011 mm, 105.0036 mm): Footprint Designator12
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(101.0011 mm, 114.5036 mm): Footprint Designator20
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(196.0011 mm, 95.5036 mm): Footprint Designator17
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(196.0011 mm, 114.5036 mm): Footprint Designator19
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

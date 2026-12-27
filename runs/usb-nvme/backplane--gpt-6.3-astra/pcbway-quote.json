@@ -1,0 +1,50 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 110.49,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 110.49,
+		"assemblyUsd": 93.06,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-27T07:08:34+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "100 x 24",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 0.8,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.3,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 35,
+			"smdParts": 88,
+			"bgaQfpParts": 0,
+			"thtParts": 1
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/"
+	},
+	"notes": "The fab notes don't give a TG or via process; TG 130, TG 150 and S1000H TG150 priced the same, as did tented and uncovered vias. The notes ask for 18 um inner copper, but the form's thinnest inner copper is 1 oz; a request with 0.5 oz priced the same. 4/4mil covers the 0.11 mm minimum clearance. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 35. H1 is the one through-hole part, and the straddle-mount plug USB1 is counted as SMD. The SPI flash programming, functional test, X-ray, TDR coupons, custom stackup review and M2 retention kit the fab notes ask for are not priced by the instant quote."
+}

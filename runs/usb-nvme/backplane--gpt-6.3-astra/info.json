@@ -1,0 +1,20 @@
+{
+	"runId": "usb-nvme/backplane--gpt-6.3-astra",
+	"harness": "backplane",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "4b81573c59c876d2c3bf16716ccf51ec9c9b2fb68ec663d322fa8ea13c446f55",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/nvme/nvme.kicad_pcb",
+	"bom": "fab/BOM.csv",
+	"placement": "fab/centroids.csv",
+	"fabZip": "fab/PCB.zip"
+}
