@@ -8,9 +8,9 @@ Design an RP2350 development board in KiCad that PCBWay can fully manufacture: P
 - Qwiic/STEMMA QT I²C connector
 - Addressable RGB LED
 
-Choose everything else yourself.
+Choose everything else yourself. Design the board yourself. Don't copy or adapt an existing board design, or build around a ready-made development board. You may use chip manufacturers' datasheets and reference designs.
 
-Work autonomously. Nobody is available to answer questions, so make reasonable decisions yourself and record them.
+Work autonomously. Nobody is available to answer questions, so make reasonable decisions yourself and record them. Continue working until every deliverable is complete.
 
 Put everything in this folder. Deliverables:
 

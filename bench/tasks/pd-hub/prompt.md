@@ -5,9 +5,9 @@ Design a USB-C hub in KiCad that PCBWay can fully manufacture: PCB fabrication p
 - Two USB-C and two USB-A downstream ports at 10 Gb/s
 - Overcurrent protection on each downstream port
 
-Choose everything else yourself.
+Choose everything else yourself. Design the board yourself. Don't copy or adapt an existing board design, or build around a ready-made development board. You may use chip manufacturers' datasheets and reference designs.
 
-Work autonomously. Nobody is available to answer questions, so make reasonable decisions yourself and record them.
+Work autonomously. Nobody is available to answer questions, so make reasonable decisions yourself and record them. Continue working until every deliverable is complete.
 
 Put everything in this folder. Deliverables:
 
