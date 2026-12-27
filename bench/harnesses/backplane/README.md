@@ -6,7 +6,7 @@ Runs on any Ubuntu 24.04 or newer x86_64 machine with about 20 GB free, one run 
 
 Clone the repo and run `bench/harnesses/backplane/setup.sh`. It installs the Backplane hub, Backplane's KiCad build, Claude Code, Codex, bun and the repo's packages.
 
-Claude models run on a Claude Max subscription and GPT models on a ChatGPT Pro subscription:
+Set up access for the model you run:
 
 - Claude: run `claude setup-token` on any machine once and keep the token. The driver reads it from `CLAUDE_CODE_OAUTH_TOKEN`.
 - Codex: run `codex login --device-auth` on each run machine.
