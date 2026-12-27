@@ -2,7 +2,7 @@
 	(version 20261130)
 	(generator "kicad_symbol_editor")
 	(generator_version "10.99")
-	(symbol "ASM2362"
+	(symbol "JMS583"
 		(pin_names
 			(offset 1.016)
 		)
@@ -12,52 +12,26 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -17.78 52.07 0)
+			(at -30.48 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "ASM2362"
-			(at -17.78 49.53 0)
+		(property "Value" "JMS583"
+			(at -27.94 41.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:QFN-64-1EP_9x9mm_P0.5mm_EP7.3x7.3mm"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" "https://image.lceda.cn/oshwhub/project/attachments/cd00b7f6153b445298b30962f69d38e2.pdf"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Description" "USB 3.1 Gen2 to PCIe Gen3 x2 NVMe bridge, QFN-64"
+		(property "Footprint" "usbc-nvme:QFN-64-1EP_8x8mm_P0.4mm_EP4.46x4.46mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68,10 +42,32 @@
 				)
 			)
 		)
-		(symbol "ASM2362_1_1"
+		(property "Datasheet" "https://snapeda.s3.amazonaws.com/datasheets/2115-PDS-17001_JMS583_Datasheet_%28Rev._2.1%29_20190716.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "USB 3.2 Gen 2 to PCIe Gen3 x2 NVMe bridge, Type-C mux and CC logic, QFN-64"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "JMS583_0_1"
 			(rectangle
-				(start -17.78 45.72)
-				(end 17.78 -45.72)
+				(start -30.48 38.1)
+				(end 30.48 -38.1)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -80,10 +76,12 @@
 					(type background)
 				)
 			)
-			(pin input line
-				(at -20.32 -43.18 0)
+		)
+		(symbol "JMS583_1_1"
+			(pin power_in line
+				(at -33.02 30.48 0)
 				(length 2.54)
-				(name "TEST_EN"
+				(name "VDDREG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98,10 +96,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 20.32 -30.48 180)
+			(pin power_in line
+				(at -5.08 40.64 270)
 				(length 2.54)
-				(name "I2C_DATA"
+				(name "VCCK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117,9 +115,9 @@
 				)
 			)
 			(pin bidirectional line
-				(at 20.32 -33.02 180)
+				(at 33.02 -10.16 180)
 				(length 2.54)
-				(name "I2C_CLK"
+				(name "GPIO0/SO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135,9 +133,27 @@
 				)
 			)
 			(pin bidirectional line
-				(at 20.32 5.08 180)
+				(at 33.02 -5.08 180)
 				(length 2.54)
-				(name "~{PERST}"
+				(name "GPIO1/SCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -7.62 180)
+				(length 2.54)
+				(name "GPIO2/SI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -152,10 +168,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 20.32 -5.08 180)
+			(pin power_in line
+				(at -22.86 40.64 270)
 				(length 2.54)
-				(name "GPIO4/SPI_CS"
+				(name "VCCO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -171,9 +187,9 @@
 				)
 			)
 			(pin bidirectional line
-				(at 20.32 -10.16 180)
+				(at 33.02 -2.54 180)
 				(length 2.54)
-				(name "GPIO5/SPI_DO"
+				(name "GPIO3/~{CE}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -189,9 +205,45 @@
 				)
 			)
 			(pin bidirectional line
-				(at 20.32 -7.62 180)
+				(at 33.02 -15.24 180)
 				(length 2.54)
-				(name "GPIO6/SPI_CLK"
+				(name "GPIO4/LED"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -25.4 180)
+				(length 2.54)
+				(name "GPIO5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -17.78 180)
+				(length 2.54)
+				(name "GPIO6/VBUSDET"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -206,10 +258,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at 20.32 -12.7 180)
+			(pin power_in line
+				(at -20.32 40.64 270)
 				(length 2.54)
-				(name "GPIO7/SPI_DI"
+				(name "VCCO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -224,10 +276,10 @@
 					)
 				)
 			)
-			(pin input line
-				(at -20.32 43.18 0)
+			(pin bidirectional line
+				(at 33.02 -27.94 180)
 				(length 2.54)
-				(name "VBUS"
+				(name "GPIO7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -243,9 +295,9 @@
 				)
 			)
 			(pin bidirectional line
-				(at -20.32 38.1 0)
+				(at 33.02 -20.32 180)
 				(length 2.54)
-				(name "CC1"
+				(name "GPIO8/UART_TX"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -261,9 +313,9 @@
 				)
 			)
 			(pin bidirectional line
-				(at -20.32 35.56 0)
+				(at 33.02 -22.86 180)
 				(length 2.54)
-				(name "CC2"
+				(name "GPIO9/UART_RX"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -278,10 +330,82 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -20.32 30.48 0)
+			(pin input line
+				(at -33.02 -25.4 0)
 				(length 2.54)
-				(name "UDP"
+				(name "~{RST}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -33.02 33.02 0)
+				(length 2.54)
+				(name "VBUS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -7.62 0)
+				(length 2.54)
+				(name "DM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -33.02 -5.08 0)
+				(length 2.54)
+				(name "DP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -33.02 25.4 0)
+				(length 2.54)
+				(name "AVDD33"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -296,10 +420,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -20.32 27.94 0)
+			(pin power_in line
+				(at 2.54 40.64 270)
 				(length 2.54)
-				(name "UDM"
+				(name "AVDDL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -315,9 +439,45 @@
 				)
 			)
 			(pin output line
-				(at -20.32 22.86 0)
+				(at -33.02 20.32 0)
 				(length 2.54)
-				(name "UTXP0"
+				(name "U_TXP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -33.02 17.78 0)
+				(length 2.54)
+				(name "U_TXN1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -33.02 5.08 0)
+				(length 2.54)
+				(name "U_TXN2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -333,9 +493,9 @@
 				)
 			)
 			(pin output line
-				(at -20.32 20.32 0)
+				(at -33.02 7.62 0)
 				(length 2.54)
-				(name "UTXN0"
+				(name "U_TXP2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -350,10 +510,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at -20.32 5.08 0)
+			(pin power_in line
+				(at 5.08 40.64 270)
 				(length 2.54)
-				(name "UTXN1"
+				(name "AVDDL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -368,10 +528,10 @@
 					)
 				)
 			)
-			(pin output line
-				(at -20.32 7.62 0)
+			(pin input line
+				(at -33.02 15.24 0)
 				(length 2.54)
-				(name "UTXP1"
+				(name "U_RXP1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -386,656 +546,10 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -20.32 15.24 0)
-				(length 2.54)
-				(name "URXP0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "28"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -20.32 12.7 0)
-				(length 2.54)
-				(name "URXN0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "29"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -20.32 -2.54 0)
-				(length 2.54)
-				(name "URXN1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "30"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -20.32 0 0)
-				(length 2.54)
-				(name "URXP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "31"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -20.32 -25.4 0)
-				(length 2.54)
-				(name "REXT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "33"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin input line
-				(at -20.32 -10.16 0)
+				(at -33.02 12.7 0)
 				(length 2.54)
-				(name "XI"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "35"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at -20.32 -17.78 0)
-				(length 2.54)
-				(name "XO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "36"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 10.16 180)
-				(length 2.54)
-				(name "PECLKN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "37"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 12.7 180)
-				(length 2.54)
-				(name "PECLKP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "38"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 20.32 -22.86 180)
-				(length 2.54)
-				(name "GPIO2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "41"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 20.32 -20.32 180)
-				(length 2.54)
-				(name "GPIO1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "42"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 20.32 -17.78 180)
-				(length 2.54)
-				(name "GPIO0/LED"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "43"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 20.32 -25.4 180)
-				(length 2.54)
-				(name "GPIO3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "45"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -20.32 -33.02 0)
-				(length 2.54)
-				(name "~{RST}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "46"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 20.32 2.54 180)
-				(length 2.54)
-				(name "GPIO8/CLKREQ"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "47"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 0 180)
-				(length 2.54)
-				(name "HDDPC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "48"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 17.78 180)
-				(length 2.54)
-				(name "PRXN1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "50"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 20.32 180)
-				(length 2.54)
-				(name "PRXP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "51"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 25.4 180)
-				(length 2.54)
-				(name "PTXN1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "53"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 27.94 180)
-				(length 2.54)
-				(name "PTXP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "54"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 40.64 180)
-				(length 2.54)
-				(name "PTXN0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "56"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 43.18 180)
-				(length 2.54)
-				(name "PTXP0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "57"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 33.02 180)
-				(length 2.54)
-				(name "PRXN0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "59"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 35.56 180)
-				(length 2.54)
-				(name "PRXP0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "60"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 20.32 -38.1 180)
-				(length 2.54)
-				(name "UART_TX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "62"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 20.32 -40.64 180)
-				(length 2.54)
-				(name "UART_RX"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "63"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "ASM2362_2_1"
-			(rectangle
-				(start -38.1 10.16)
-				(end 38.1 -10.16)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(pin power_in line
-				(at 27.94 12.7 270)
-				(length 2.54)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at -33.02 12.7 270)
-				(length 2.54)
-				(name "VCCH"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 27.94 12.7 270)
-				(length 2.54)
-				(hide yes)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at -17.78 12.7 270)
-				(length 2.54)
-				(name "VCCHIN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_out line
-				(at -10.16 12.7 270)
-				(length 2.54)
-				(name "VCCLO"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 27.94 12.7 270)
-				(length 2.54)
-				(hide yes)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "17"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at -25.4 12.7 270)
-				(length 2.54)
-				(name "VCCHU"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "18"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 27.94 12.7 270)
-				(length 2.54)
-				(hide yes)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "21"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 5.08 12.7 270)
-				(length 2.54)
-				(name "VCCLU"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "22"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at -5.08 -12.7 90)
-				(length 2.54)
-				(name "GNDA"
+				(name "U_RXN1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1050,11 +564,82 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin input line
+				(at -33.02 0 0)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "U_RXN2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 2.54 0)
+				(length 2.54)
+				(name "U_RXP2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 7.62 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 40.64 270)
+				(length 2.54)
+				(name "VCCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -17.78 40.64 270)
+				(length 2.54)
+				(name "VCCO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1070,9 +655,27 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 12.7 270)
+				(at 10.16 40.64 270)
 				(length 2.54)
-				(name "VCCL"
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 33.02 10.16 180)
+				(length 2.54)
+				(name "P_RXN1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1087,11 +690,82 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin input line
+				(at 33.02 12.7 180)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "P_RXP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 12.7 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 15.24 180)
+				(length 2.54)
+				(name "P_TXN1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 17.78 180)
+				(length 2.54)
+				(name "P_TXP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -33.02 -30.48 0)
+				(length 2.54)
+				(name "REXT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1106,11 +780,10 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin power_in line
+				(at 15.24 40.64 270)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "AVDDL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1125,11 +798,64 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -33.02 12.7 270)
+			(pin input line
+				(at 33.02 20.32 180)
 				(length 2.54)
-				(hide yes)
-				(name "VCCH"
+				(name "P_RXN0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 33.02 22.86 180)
+				(length 2.54)
+				(name "P_RXP0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 17.78 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 25.4 180)
+				(length 2.54)
+				(name "P_TXN0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1144,11 +870,82 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin output line
+				(at 33.02 27.94 180)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "P_TXP0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 30.48 180)
+				(length 2.54)
+				(name "CLKN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 33.02 180)
+				(length 2.54)
+				(name "CLKP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 22.86 40.64 270)
+				(length 2.54)
+				(name "AVDDL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1163,10 +960,46 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 12.7 12.7 270)
+			(pin input line
+				(at -33.02 -17.78 0)
 				(length 2.54)
-				(name "VCCLP"
+				(name "XIN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "50"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -33.02 -20.32 0)
+				(length 2.54)
+				(name "XOUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "51"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 40.64 270)
+				(length 2.54)
+				(name "XAVDDH"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1181,11 +1014,46 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin power_in line
+				(at 0 40.64 270)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "VCCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "53"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 33.02 5.08 180)
+				(length 2.54)
+				(name "~{P_RST}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "54"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 2.54 180)
+				(length 2.54)
+				(name "~{P_CLKREQ}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1200,11 +1068,46 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 12.7 270)
+			(pin power_in line
+				(at -15.24 40.64 270)
 				(length 2.54)
-				(hide yes)
-				(name "VCCLP"
+				(name "VCCO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "56"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -35.56 180)
+				(length 2.54)
+				(name "GPIO12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "57"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 33.02 -33.02 180)
+				(length 2.54)
+				(name "GPIO11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1219,11 +1122,46 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 27.94 12.7 270)
+			(pin bidirectional line
+				(at 33.02 -30.48 180)
 				(length 2.54)
-				(hide yes)
-				(name "VDD"
+				(name "GPIO10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "59"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 -27.94 0)
+				(length 2.54)
+				(name "TME"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "60"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -33.02 -12.7 0)
+				(length 2.54)
+				(name "CC2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1238,11 +1176,46 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -33.02 12.7 270)
+			(pin input line
+				(at -33.02 -10.16 0)
 				(length 2.54)
-				(hide yes)
-				(name "VCCH"
+				(name "CC1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "62"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -40.64 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "63"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -33.02 27.94 0)
+				(length 2.54)
+				(name "LXO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1258,9 +1231,9 @@
 				)
 			)
 			(pin power_in line
-				(at 5.08 -12.7 90)
+				(at 2.54 -40.64 90)
 				(length 2.54)
-				(name "EP/GND"
+				(name "EP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1278,7 +1251,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "Bus_M.2_Socket_M"
+	(symbol "M.2_Socket_M_MDT420M01001"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1295,7 +1268,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Bus_M.2_Socket_M"
+		(property "Value" "M.2_Socket_M_MDT420M01001"
 			(at 16.51 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1360,7 +1333,7 @@
 				)
 			)
 		)
-		(symbol "Bus_M.2_Socket_M_0_1"
+		(symbol "M.2_Socket_M_MDT420M01001_0_1"
 			(rectangle
 				(start -22.86 45.72)
 				(end 22.86 -45.72)
@@ -1373,7 +1346,7 @@
 				)
 			)
 		)
-		(symbol "Bus_M.2_Socket_M_1_1"
+		(symbol "M.2_Socket_M_MDT420M01001_1_1"
 			(pin power_in line
 				(at 0 -48.26 90)
 				(length 2.54)
@@ -1448,7 +1421,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 -5.08 0)
 				(length 2.54)
 				(name "PERn3"
@@ -1485,7 +1458,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 -2.54 0)
 				(length 2.54)
 				(name "PERp3"
@@ -1541,7 +1514,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 2.54)
 				(name "DAS/~{DSS}/~{LED1}"
@@ -1559,7 +1532,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at -25.4 0 0)
 				(length 2.54)
 				(name "PETn3"
@@ -1596,7 +1569,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at -25.4 2.54 0)
 				(length 2.54)
 				(name "PETp3"
@@ -1671,7 +1644,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 5.08 0)
 				(length 2.54)
 				(name "PERn2"
@@ -1708,7 +1681,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 7.62 0)
 				(length 2.54)
 				(name "PERp2"
@@ -1783,7 +1756,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at -25.4 10.16 0)
 				(length 2.54)
 				(name "PETn2"
@@ -1820,7 +1793,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at -25.4 12.7 0)
 				(length 2.54)
 				(name "PETp2"
@@ -1895,7 +1868,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 15.24 0)
 				(length 2.54)
 				(name "PERn1"
@@ -1932,7 +1905,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 17.78 0)
 				(length 2.54)
 				(name "PERp1"
@@ -2007,7 +1980,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 20.32 0)
 				(length 2.54)
 				(name "PETn1"
@@ -2044,7 +2017,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 22.86 0)
 				(length 2.54)
 				(name "PETp1"
@@ -2062,7 +2035,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at -25.4 -22.86 0)
 				(length 2.54)
 				(name "DEVSLP"
@@ -2118,7 +2091,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 25.4 0)
 				(length 2.54)
 				(name "PERn0/SATA-B+"
@@ -2155,7 +2128,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 27.94 0)
 				(length 2.54)
 				(name "PERp0/SATA-B-"
@@ -2230,7 +2203,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 30.48 0)
 				(length 2.54)
 				(name "PETn0/SATA-A-"
@@ -2267,7 +2240,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 33.02 0)
 				(length 2.54)
 				(name "PETp0/SATA-A+"
@@ -2285,7 +2258,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 43.18 0)
 				(length 2.54)
 				(name "~{PERST}"
@@ -2322,7 +2295,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -25.4 40.64 0)
 				(length 2.54)
 				(name "~{CLKREQ}"
@@ -2340,7 +2313,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 -38.1 0)
 				(length 2.54)
 				(name "REFCLKn"
@@ -2358,7 +2331,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -25.4 38.1 0)
 				(length 2.54)
 				(name "~{PEWAKE}"
@@ -2376,7 +2349,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -25.4 -35.56 0)
 				(length 2.54)
 				(name "REFCLKp"
@@ -2470,7 +2443,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 25.4 -27.94 180)
 				(length 2.54)
 				(name "SUSCLK"
@@ -2620,10 +2593,28 @@
 					)
 				)
 			)
+			(pin passive line
+				(at 5.08 -48.26 90)
+				(length 2.54)
+				(name "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
-	(symbol "TPS62135RGX"
+	(symbol "TPS25200"
 		(pin_names
 			(offset 1.016)
 		)
@@ -2633,52 +2624,26 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 16.51 0)
+			(at -7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "TPS62135"
-			(at -10.16 13.97 0)
+		(property "Value" "TPS25200"
+			(at 5.08 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "usbc-nvme:TI_RGX0011A_VQFN-HR-11_2x3mm"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps62135.pdf"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Description" "3-17 V, 4 A synchronous buck converter, 100% duty cycle, VQFN-HR-11"
+		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm_ThermalVias"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2689,10 +2654,32 @@
 				)
 			)
 		)
-		(symbol "TPS62135RGX_1_1"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps25200.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "5V eFuse, adjustable current limit, 5.4V overvoltage clamp, WSON-6"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TPS25200_0_1"
 			(rectangle
-				(start -10.16 10.16)
-				(end 10.16 -10.16)
+				(start -7.62 5.08)
+				(end 7.62 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2701,10 +2688,12 @@
 					(type background)
 				)
 			)
-			(pin power_in line
-				(at -12.7 7.62 0)
+		)
+		(symbol "TPS25200_1_1"
+			(pin power_out line
+				(at 10.16 2.54 180)
 				(length 2.54)
-				(name "VIN"
+				(name "OUT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2719,10 +2708,10 @@
 					)
 				)
 			)
-			(pin power_out line
-				(at 12.7 7.62 180)
+			(pin passive line
+				(at 10.16 0 180)
 				(length 2.54)
-				(name "SW"
+				(name "ILIM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2737,10 +2726,10 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 0 -12.7 90)
+			(pin open_collector line
+				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "GND"
+				(name "~{FAULT}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2755,10 +2744,10 @@
 					)
 				)
 			)
-			(pin open_collector line
-				(at 12.7 -2.54 180)
+			(pin input line
+				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "FB2"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2773,10 +2762,10 @@
 					)
 				)
 			)
-			(pin input line
-				(at 12.7 0 180)
+			(pin power_in line
+				(at 0 -10.16 90)
 				(length 2.54)
-				(name "FB"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2791,10 +2780,10 @@
 					)
 				)
 			)
-			(pin input line
-				(at 12.7 2.54 180)
+			(pin power_in line
+				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "VOS"
+				(name "IN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2809,10 +2798,10 @@
 					)
 				)
 			)
-			(pin open_collector line
-				(at 12.7 -7.62 180)
+			(pin passive line
+				(at 2.54 -10.16 90)
 				(length 2.54)
-				(name "PG"
+				(name "EP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2820,78 +2809,6 @@
 					)
 				)
 				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 2.54 0)
-				(length 2.54)
-				(name "EN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -12.7 -7.62 0)
-				(length 2.54)
-				(name "SS/TR"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -2.54 0)
-				(length 2.54)
-				(name "MODE"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -5.08 0)
-				(length 2.54)
-				(name "VSEL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)

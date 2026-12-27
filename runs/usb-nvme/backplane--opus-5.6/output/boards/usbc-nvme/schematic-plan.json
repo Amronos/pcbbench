@@ -1,0 +1,3643 @@
+{
+ "paper": "A2",
+ "title": "USB-C to NVMe SSD Adapter",
+ "rev": "A",
+ "comments": [
+  "USB 3.2 Gen 2 (10 Gb/s) to PCIe Gen3 x2 M.2 M-key, bus powered"
+ ],
+ "blocks": [
+  {
+   "title": "USB-C RECEPTACLE AND ESD PROTECTION",
+   "color": "blue",
+   "parts": [
+    {
+     "ref": "J1",
+     "lib": "Connector:USB_C_Receptacle",
+     "value": "USB-C 3.2 Gen2",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_Molex_105450-0101",
+     "mpn": "1054500101",
+     "fields": {
+      "Manufacturer": "Molex",
+      "LCSC": "C134092",
+      "Part Description": "USB Type-C 24-pin receptacle, 10Gb/s, SMT with THT shell tabs"
+     }
+    },
+    {
+     "ref": "D1",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      54,
+      -12
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794",
+      "Part Description": "4-ch 0.25pF ESD array, 10Gb/s, USON-10"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D2",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      54,
+      18
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794",
+      "Part Description": "4-ch 0.25pF ESD array, 10Gb/s, USON-10"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D3",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      96,
+      16
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714",
+      "Part Description": "4-ch 0.5pF ESD array, USON-10"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "R1",
+     "lib": "Device:R_Small_US",
+     "value": "5.1k",
+     "at": [
+      86,
+      -10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-075K1L",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C105872",
+      "Part Description": "RES 5.1k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "R2",
+     "lib": "Device:R_Small_US",
+     "value": "5.1k",
+     "at": [
+      104,
+      -10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-075K1L",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C105872",
+      "Part Description": "RES 5.1k 1% 1/16W 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "D1.1",
+     [
+      44,
+      -20
+     ]
+    ],
+    [
+     "D1.10",
+     [
+      46,
+      -18
+     ],
+     [
+      46,
+      -20
+     ]
+    ],
+    [
+     "D1.2",
+     [
+      44,
+      -16
+     ]
+    ],
+    [
+     "D1.9",
+     [
+      46,
+      -14
+     ],
+     [
+      46,
+      -16
+     ]
+    ],
+    [
+     "D1.4",
+     [
+      44,
+      -10
+     ]
+    ],
+    [
+     "D1.7",
+     [
+      46,
+      -8
+     ],
+     [
+      46,
+      -10
+     ]
+    ],
+    [
+     "D1.5",
+     [
+      44,
+      -6
+     ]
+    ],
+    [
+     "D1.6",
+     [
+      46,
+      -4
+     ],
+     [
+      46,
+      -6
+     ]
+    ],
+    [
+     "D2.1",
+     [
+      44,
+      10
+     ]
+    ],
+    [
+     "D2.10",
+     [
+      46,
+      12
+     ],
+     [
+      46,
+      10
+     ]
+    ],
+    [
+     "D2.2",
+     [
+      44,
+      14
+     ]
+    ],
+    [
+     "D2.9",
+     [
+      46,
+      16
+     ],
+     [
+      46,
+      14
+     ]
+    ],
+    [
+     "D2.4",
+     [
+      44,
+      20
+     ]
+    ],
+    [
+     "D2.7",
+     [
+      46,
+      22
+     ],
+     [
+      46,
+      20
+     ]
+    ],
+    [
+     "D2.5",
+     [
+      44,
+      24
+     ]
+    ],
+    [
+     "D2.6",
+     [
+      46,
+      26
+     ],
+     [
+      46,
+      24
+     ]
+    ],
+    [
+     "J1.B7",
+     [
+      16,
+      -8
+     ],
+     [
+      16,
+      -10
+     ]
+    ],
+    [
+     "J1.A7",
+     [
+      18,
+      -10
+     ]
+    ],
+    [
+     "J1.B6",
+     [
+      16,
+      -4
+     ],
+     [
+      16,
+      -6
+     ]
+    ],
+    [
+     "J1.A6",
+     [
+      18,
+      -6
+     ]
+    ],
+    [
+     "D3.1",
+     [
+      82,
+      14
+     ]
+    ],
+    [
+     "D3.10",
+     [
+      84,
+      10
+     ],
+     [
+      84,
+      14
+     ]
+    ],
+    [
+     "D3.2",
+     [
+      82,
+      18
+     ]
+    ],
+    [
+     "D3.9",
+     [
+      84,
+      22
+     ],
+     [
+      84,
+      18
+     ]
+    ],
+    [
+     "D3.4",
+     [
+      110,
+      14
+     ]
+    ],
+    [
+     "D3.7",
+     [
+      108,
+      10
+     ],
+     [
+      108,
+      14
+     ]
+    ],
+    [
+     "D3.5",
+     [
+      110,
+      18
+     ]
+    ],
+    [
+     "D3.6",
+     [
+      108,
+      22
+     ],
+     [
+      108,
+      18
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "J1.A4",
+     "net": "VBUS"
+    },
+    {
+     "pin": "J1.SH",
+     "net": "GND"
+    },
+    {
+     "pin": "J1.A1",
+     "net": "GND"
+    },
+    {
+     "pin": "D1.3",
+     "net": "GND"
+    },
+    {
+     "pin": "D2.3",
+     "net": "GND"
+    },
+    {
+     "pin": "D3.3",
+     "net": "GND"
+    },
+    {
+     "pin": "R1.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R2.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "J1.A5",
+     "net": "USB_CC1"
+    },
+    {
+     "pin": "J1.B5",
+     "net": "USB_CC2"
+    },
+    {
+     "at": [
+      18,
+      -10
+     ],
+     "net": "USB_D_N",
+     "dir": "right"
+    },
+    {
+     "at": [
+      18,
+      -6
+     ],
+     "net": "USB_D_P",
+     "dir": "right"
+    },
+    {
+     "pin": "J1.B10",
+     "net": "USB_RX1_N"
+    },
+    {
+     "pin": "J1.B11",
+     "net": "USB_RX1_P"
+    },
+    {
+     "pin": "J1.A3",
+     "net": "USB_TX1_C_N"
+    },
+    {
+     "pin": "J1.A2",
+     "net": "USB_TX1_C_P"
+    },
+    {
+     "pin": "J1.A10",
+     "net": "USB_RX2_N"
+    },
+    {
+     "pin": "J1.A11",
+     "net": "USB_RX2_P"
+    },
+    {
+     "pin": "J1.B3",
+     "net": "USB_TX2_C_N"
+    },
+    {
+     "pin": "J1.B2",
+     "net": "USB_TX2_C_P"
+    },
+    {
+     "at": [
+      82,
+      14
+     ],
+     "net": "USB_CC1",
+     "dir": "left"
+    },
+    {
+     "at": [
+      82,
+      18
+     ],
+     "net": "USB_D_N",
+     "dir": "left"
+    },
+    {
+     "at": [
+      110,
+      14
+     ],
+     "net": "USB_D_P",
+     "dir": "right"
+    },
+    {
+     "at": [
+      110,
+      18
+     ],
+     "net": "USB_CC2",
+     "dir": "right"
+    },
+    {
+     "at": [
+      86,
+      -12
+     ],
+     "net": "USB_CC1",
+     "dir": "left"
+    },
+    {
+     "at": [
+      104,
+      -12
+     ],
+     "net": "USB_CC2",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      -20
+     ],
+     "net": "USB_TX1_C_P",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      -16
+     ],
+     "net": "USB_TX1_C_N",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      -10
+     ],
+     "net": "USB_TX2_C_N",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      -6
+     ],
+     "net": "USB_TX2_C_P",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      10
+     ],
+     "net": "USB_RX1_P",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      14
+     ],
+     "net": "USB_RX1_N",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      20
+     ],
+     "net": "USB_RX2_N",
+     "dir": "left"
+    },
+    {
+     "at": [
+      44,
+      24
+     ],
+     "net": "USB_RX2_P",
+     "dir": "left"
+    }
+   ],
+   "nc": [
+    "J1.A8",
+    "J1.B8"
+   ]
+  },
+  {
+   "title": "5V INPUT PROTECTION (eFUSE)",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "D4",
+     "lib": "Device:D_Zener_Small",
+     "value": "PTVS5V0S1UR",
+     "at": [
+      -40,
+      0
+     ],
+     "fp": "Diode_SMD:Nexperia_CFP3_SOD-123W",
+     "mpn": "PTVS5V0S1UR,115",
+     "fields": {
+      "Manufacturer": "Nexperia",
+      "LCSC": "C478011",
+      "Part Description": "TVS 5V 400W unidirectional SOD-123W"
+     },
+     "rot": 270,
+     "text": "left"
+    },
+    {
+     "ref": "C1",
+     "lib": "Device:C_Small",
+     "value": "2.2uF",
+     "at": [
+      -30,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A225KA8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C57895",
+      "Part Description": "CAP 2.2uF 25V X5R 0603"
+     }
+    },
+    {
+     "ref": "C2",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -22,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "R3",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -12,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60491",
+      "Part Description": "RES 100k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "U2",
+     "lib": "usbc-nvme:TPS25200",
+     "value": "TPS25200",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm_ThermalVias",
+     "mpn": "TPS25200DRVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C128401",
+      "Part Description": "5V eFuse, 2.5A, adj. limit, 5.4V OV clamp, WSON-6"
+     }
+    },
+    {
+     "ref": "R4",
+     "lib": "Device:R_Small_US",
+     "value": "33k",
+     "at": [
+      14,
+      2
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0733KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C138003",
+      "Part Description": "RES 33k 1% 1/16W 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "D4.1",
+     "C1.1"
+    ],
+    [
+     "C1.1",
+     "C2.1"
+    ],
+    [
+     "C2.1",
+     "R3.1"
+    ],
+    [
+     "R3.1",
+     "U2.6"
+    ],
+    [
+     "R3.2",
+     "U2.4"
+    ],
+    [
+     "D4.2",
+     "C1.2"
+    ],
+    [
+     "C1.2",
+     "C2.2"
+    ],
+    [
+     "D4.2",
+     [
+      -40,
+      8
+     ],
+     [
+      -48,
+      8
+     ]
+    ],
+    [
+     "U2.1",
+     [
+      24,
+      -2
+     ]
+    ],
+    [
+     "U2.2",
+     "R4.1"
+    ],
+    [
+     "U2.5",
+     [
+      0,
+      10
+     ],
+     [
+      2,
+      10
+     ],
+     "U2.7"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "D4.1",
+     "net": "VBUS"
+    },
+    {
+     "pin": "C1.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      24,
+      -2
+     ],
+     "net": "+5V"
+    },
+    {
+     "pin": "R4.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      0,
+      10
+     ],
+     "net": "GND"
+    }
+   ],
+   "nc": [
+    "U2.3"
+   ],
+   "flags": [
+    [
+     -35,
+     -2
+    ],
+    [
+     -48,
+     8
+    ]
+   ]
+  },
+  {
+   "title": "5V TO 3V3 / 3A BUCK",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "C3",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -32,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E106MA73D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C91606",
+      "Part Description": "CAP 10uF 25V X5R 0603"
+     }
+    },
+    {
+     "ref": "C4",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -24,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C7",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -20,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B332KB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C26404",
+      "Part Description": "CAP 3.3nF 50V X7R 0402"
+     }
+    },
+    {
+     "ref": "U3",
+     "lib": "Regulator_Switching:TPS62130A",
+     "value": "TPS62130A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias",
+     "mpn": "TPS62130ARGTR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C337502",
+      "Part Description": "3-17V 3A synchronous buck, VQFN-16"
+     }
+    },
+    {
+     "ref": "L1",
+     "lib": "Device:L_Small",
+     "value": "2.2uH",
+     "at": [
+      16,
+      -4
+     ],
+     "fp": "Inductor_SMD:L_Coilcraft_XxL4020",
+     "mpn": "XFL4020-222MEC",
+     "fields": {
+      "Manufacturer": "Coilcraft",
+      "LCSC": "C122469",
+      "Part Description": "IND 2.2uH 20% 21mOhm 4x4x2mm"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R5",
+     "lib": "Device:R_Small_US",
+     "value": "470k",
+     "at": [
+      30,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07470KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C137976",
+      "Part Description": "RES 470k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "R6",
+     "lib": "Device:R_Small_US",
+     "value": "150k",
+     "at": [
+      30,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07150KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C93947",
+      "Part Description": "RES 150k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "C8",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      40,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    },
+    {
+     "ref": "C9",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      50,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C3.1",
+     "C4.1"
+    ],
+    [
+     "C4.1",
+     [
+      0,
+      -12
+     ],
+     "U3.10"
+    ],
+    [
+     [
+      -14,
+      -12
+     ],
+     [
+      -14,
+      -4
+     ],
+     "U3.13"
+    ],
+    [
+     "C3.2",
+     "C4.2"
+    ],
+    [
+     "U3.9",
+     "C7.1"
+    ],
+    [
+     "U3.8",
+     [
+      -12,
+      0
+     ],
+     [
+      -12,
+      4
+     ]
+    ],
+    [
+     "U3.7",
+     [
+      -12,
+      2
+     ]
+    ],
+    [
+     "U3.1",
+     "L1.1"
+    ],
+    [
+     "L1.2",
+     [
+      30,
+      -4
+     ],
+     "C8.1"
+    ],
+    [
+     "C8.1",
+     "C9.1"
+    ],
+    [
+     "U3.14",
+     [
+      22,
+      0
+     ],
+     [
+      22,
+      -4
+     ]
+    ],
+    [
+     "R5.1",
+     [
+      30,
+      -4
+     ]
+    ],
+    [
+     "R5.2",
+     "R6.1"
+    ],
+    [
+     "U3.5",
+     [
+      30,
+      4
+     ]
+    ],
+    [
+     "C8.2",
+     "C9.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C3.1",
+     "net": "+5V"
+    },
+    {
+     "pin": "C3.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C7.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      -12,
+      4
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "U3.6",
+     "net": "GND"
+    },
+    {
+     "pin": "R6.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C8.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C9.1",
+     "net": "+3V3"
+    }
+   ],
+   "labels": [],
+   "nc": [
+    "U3.4"
+   ],
+   "flags": [
+    [
+     35,
+     -4
+    ]
+   ]
+  },
+  {
+   "title": "USB 3.2 GEN 2 TO NVMe BRIDGE",
+   "color": "green",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "usbc-nvme:JMS583",
+     "value": "JMS583",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "usbc-nvme:QFN-64-1EP_8x8mm_P0.4mm_EP4.46x4.46mm",
+     "mpn": "JMS583-QHFA3A",
+     "fields": {
+      "Manufacturer": "JMicron",
+      "LCSC": "C25701682",
+      "Part Description": "USB 3.2 Gen2 to PCIe Gen3 x2 NVMe bridge, QFN-64 8x8"
+     }
+    },
+    {
+     "ref": "R10",
+     "lib": "Device:R_Small_US",
+     "value": "12k",
+     "at": [
+      -36,
+      26
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0712KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C114760",
+      "Part Description": "RES 12k 1% 1/16W 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U1.16",
+     [
+      -32,
+      -26
+     ]
+    ],
+    [
+     "U1.1",
+     [
+      -32,
+      -24
+     ],
+     [
+      -32,
+      -26
+     ]
+    ],
+    [
+     "U1.60",
+     [
+      -44,
+      22
+     ]
+    ],
+    [
+     "U1.39",
+     "R10.1"
+    ],
+    [
+     "U1.63",
+     [
+      -2,
+      34
+     ],
+     [
+      2,
+      34
+     ],
+     "U1.65"
+    ],
+    [
+     "U1.6",
+     [
+      -18,
+      -34
+     ],
+     [
+      -12,
+      -34
+     ],
+     "U1.56"
+    ],
+    [
+     "U1.11",
+     [
+      -16,
+      -34
+     ]
+    ],
+    [
+     "U1.32",
+     [
+      -14,
+      -34
+     ]
+    ],
+    [
+     "U1.2",
+     [
+      -4,
+      -34
+     ],
+     [
+      18,
+      -34
+     ],
+     "U1.49"
+    ],
+    [
+     "U1.31",
+     [
+      -2,
+      -34
+     ]
+    ],
+    [
+     "U1.53",
+     [
+      0,
+      -34
+     ]
+    ],
+    [
+     "U1.20",
+     [
+      2,
+      -34
+     ]
+    ],
+    [
+     "U1.25",
+     [
+      4,
+      -34
+     ]
+    ],
+    [
+     "U1.30",
+     [
+      6,
+      -34
+     ]
+    ],
+    [
+     "U1.33",
+     [
+      8,
+      -34
+     ]
+    ],
+    [
+     "U1.36",
+     [
+      10,
+      -34
+     ]
+    ],
+    [
+     "U1.40",
+     [
+      12,
+      -34
+     ]
+    ],
+    [
+     "U1.43",
+     [
+      14,
+      -34
+     ]
+    ],
+    [
+     "U1.46",
+     [
+      16,
+      -34
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -32,
+      -26
+     ],
+     "net": "+5V"
+    },
+    {
+     "at": [
+      -44,
+      22
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R10.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      0,
+      34
+     ],
+     "net": "GND"
+    },
+    {
+     "at": [
+      -16,
+      -34
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "U1.52",
+     "net": "+3V3A"
+    },
+    {
+     "at": [
+      6,
+      -34
+     ],
+     "net": "+1V0"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "U1.64",
+     "net": "VR_LX"
+    },
+    {
+     "pin": "U1.19",
+     "net": "AVDD33"
+    },
+    {
+     "pin": "U1.21",
+     "net": "USB_TX1_P"
+    },
+    {
+     "pin": "U1.22",
+     "net": "USB_TX1_N"
+    },
+    {
+     "pin": "U1.26",
+     "net": "USB_RX1_P"
+    },
+    {
+     "pin": "U1.27",
+     "net": "USB_RX1_N"
+    },
+    {
+     "pin": "U1.24",
+     "net": "USB_TX2_P"
+    },
+    {
+     "pin": "U1.23",
+     "net": "USB_TX2_N"
+    },
+    {
+     "pin": "U1.29",
+     "net": "USB_RX2_P"
+    },
+    {
+     "pin": "U1.28",
+     "net": "USB_RX2_N"
+    },
+    {
+     "pin": "U1.18",
+     "net": "USB_D_P"
+    },
+    {
+     "pin": "U1.17",
+     "net": "USB_D_N"
+    },
+    {
+     "pin": "U1.62",
+     "net": "USB_CC1"
+    },
+    {
+     "pin": "U1.61",
+     "net": "USB_CC2"
+    },
+    {
+     "pin": "U1.50",
+     "net": "XIN"
+    },
+    {
+     "pin": "U1.51",
+     "net": "XOUT"
+    },
+    {
+     "pin": "U1.15",
+     "net": "RST_N"
+    },
+    {
+     "pin": "U1.48",
+     "net": "PCIE_CLK_P"
+    },
+    {
+     "pin": "U1.47",
+     "net": "PCIE_CLK_N"
+    },
+    {
+     "pin": "U1.45",
+     "net": "PCIE_TX0_P"
+    },
+    {
+     "pin": "U1.44",
+     "net": "PCIE_TX0_N"
+    },
+    {
+     "pin": "U1.42",
+     "net": "PCIE_RX0_P"
+    },
+    {
+     "pin": "U1.41",
+     "net": "PCIE_RX0_N"
+    },
+    {
+     "pin": "U1.38",
+     "net": "PCIE_TX1_P"
+    },
+    {
+     "pin": "U1.37",
+     "net": "PCIE_TX1_N"
+    },
+    {
+     "pin": "U1.35",
+     "net": "PCIE_RX1_P"
+    },
+    {
+     "pin": "U1.34",
+     "net": "PCIE_RX1_N"
+    },
+    {
+     "pin": "U1.54",
+     "net": "PERST_N"
+    },
+    {
+     "pin": "U1.55",
+     "net": "CLKREQ_N"
+    },
+    {
+     "pin": "U1.7",
+     "net": "SPI_CS_N"
+    },
+    {
+     "pin": "U1.4",
+     "net": "SPI_CLK"
+    },
+    {
+     "pin": "U1.5",
+     "net": "SPI_MOSI"
+    },
+    {
+     "pin": "U1.3",
+     "net": "SPI_MISO"
+    },
+    {
+     "pin": "U1.8",
+     "net": "ACT_LED_N"
+    },
+    {
+     "pin": "U1.10",
+     "net": "VBUS_DET"
+    },
+    {
+     "pin": "U1.13",
+     "net": "UART_TX"
+    },
+    {
+     "pin": "U1.14",
+     "net": "UART_RX"
+    }
+   ],
+   "nc": [
+    "U1.9",
+    "U1.12",
+    "U1.59",
+    "U1.58",
+    "U1.57"
+   ]
+  },
+  {
+   "title": "BRIDGE SUPPLIES: 1V0 CORE BUCK OUTPUT AND DECOUPLING",
+   "color": "teal",
+   "parts": [
+    {
+     "ref": "C5",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E106MA73D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C91606",
+      "Part Description": "CAP 10uF 25V X5R 0603"
+     }
+    },
+    {
+     "ref": "C6",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      10,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C10",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      20,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A105KA5NQNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C52923",
+      "Part Description": "CAP 1uF 25V X5R 0402"
+     }
+    },
+    {
+     "ref": "C30",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      0,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A475MP5NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C23733",
+      "Part Description": "CAP 4.7uF 10V X5R 0402"
+     }
+    },
+    {
+     "ref": "C26",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      10,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C27",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      20,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C28",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      30,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C29",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C12",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      20,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    },
+    {
+     "ref": "C13",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      30,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    },
+    {
+     "ref": "C14",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C15",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      50,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C16",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      60,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C17",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      70,
+      32
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C18",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C19",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      10,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C20",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      20,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C21",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      30,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C22",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C23",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      50,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C24",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      60,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C25",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      70,
+      48
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     }
+    },
+    {
+     "ref": "C11",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      52,
+      2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05A475MP5NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C23733",
+      "Part Description": "CAP 4.7uF 10V X5R 0402"
+     }
+    },
+    {
+     "ref": "FB1",
+     "lib": "Device:FerriteBead_Small",
+     "value": "600R@100MHz",
+     "at": [
+      54,
+      14
+     ],
+     "fp": "Inductor_SMD:L_0402_1005Metric",
+     "mpn": "BLM15AG601SN1D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76884",
+      "Part Description": "Ferrite bead 600R 300mA 0402"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C31",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      62,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "L2",
+     "lib": "Device:L_Small",
+     "value": "4.7uH",
+     "at": [
+      10,
+      30
+     ],
+     "fp": "Inductor_SMD:L_Taiyo-Yuden_NR-40xx",
+     "mpn": "NRS4018T4R7MDGJ",
+     "fields": {
+      "Manufacturer": "Taiyo Yuden",
+      "LCSC": "C92961",
+      "Part Description": "IND 4.7uH 20% 2.0A 4x4x1.8mm"
+     },
+     "rot": 90
+    }
+   ],
+   "wires": [
+    [
+     "C11.1",
+     [
+      52,
+      -2
+     ]
+    ],
+    [
+     "C5.1",
+     "C6.1"
+    ],
+    [
+     "C5.2",
+     "C6.2"
+    ],
+    [
+     "C6.1",
+     "C10.1"
+    ],
+    [
+     "C6.2",
+     "C10.2"
+    ],
+    [
+     "C30.1",
+     "C26.1"
+    ],
+    [
+     "C30.2",
+     "C26.2"
+    ],
+    [
+     "C26.1",
+     "C27.1"
+    ],
+    [
+     "C26.2",
+     "C27.2"
+    ],
+    [
+     "C27.1",
+     "C28.1"
+    ],
+    [
+     "C27.2",
+     "C28.2"
+    ],
+    [
+     "C28.1",
+     "C29.1"
+    ],
+    [
+     "C28.2",
+     "C29.2"
+    ],
+    [
+     "C12.1",
+     "C13.1"
+    ],
+    [
+     "C12.2",
+     "C13.2"
+    ],
+    [
+     "C13.1",
+     "C14.1"
+    ],
+    [
+     "C13.2",
+     "C14.2"
+    ],
+    [
+     "C14.1",
+     "C15.1"
+    ],
+    [
+     "C14.2",
+     "C15.2"
+    ],
+    [
+     "C15.1",
+     "C16.1"
+    ],
+    [
+     "C15.2",
+     "C16.2"
+    ],
+    [
+     "C16.1",
+     "C17.1"
+    ],
+    [
+     "C16.2",
+     "C17.2"
+    ],
+    [
+     "C18.1",
+     "C19.1"
+    ],
+    [
+     "C18.2",
+     "C19.2"
+    ],
+    [
+     "C19.1",
+     "C20.1"
+    ],
+    [
+     "C19.2",
+     "C20.2"
+    ],
+    [
+     "C20.1",
+     "C21.1"
+    ],
+    [
+     "C20.2",
+     "C21.2"
+    ],
+    [
+     "C21.1",
+     "C22.1"
+    ],
+    [
+     "C21.2",
+     "C22.2"
+    ],
+    [
+     "C22.1",
+     "C23.1"
+    ],
+    [
+     "C22.2",
+     "C23.2"
+    ],
+    [
+     "C23.1",
+     "C24.1"
+    ],
+    [
+     "C23.2",
+     "C24.2"
+    ],
+    [
+     "C24.1",
+     "C25.1"
+    ],
+    [
+     "C24.2",
+     "C25.2"
+    ],
+    [
+     "C29.1",
+     "FB1.1"
+    ],
+    [
+     "FB1.2",
+     "C31.1"
+    ],
+    [
+     "C31.1",
+     [
+      76,
+      14
+     ]
+    ],
+    [
+     "L2.2",
+     "C12.1"
+    ],
+    [
+     "C17.1",
+     [
+      76,
+      30
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "C5.1",
+     "net": "+5V"
+    },
+    {
+     "pin": "C5.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C11.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C30.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C30.2",
+     "net": "GND"
+    },
+    {
+     "at": [
+      76,
+      14
+     ],
+     "net": "+3V3A"
+    },
+    {
+     "pin": "C31.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C13.1",
+     "net": "+1V0"
+    },
+    {
+     "pin": "C12.2",
+     "net": "GND"
+    },
+    {
+     "pin": "C18.1",
+     "net": "+1V0"
+    },
+    {
+     "pin": "C18.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      52,
+      -2
+     ],
+     "net": "AVDD33",
+     "dir": "right"
+    },
+    {
+     "at": [
+      8,
+      30
+     ],
+     "net": "VR_LX",
+     "dir": "left"
+    }
+   ],
+   "flags": [
+    [
+     68,
+     14
+    ],
+    [
+     76,
+     30
+    ]
+   ]
+  },
+  {
+   "title": "FIRMWARE FLASH",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U4",
+     "lib": "Memory_Flash:W25Q16JVSS",
+     "value": "GD25Q16E",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     "mpn": "GD25Q16ETIGR",
+     "fields": {
+      "Manufacturer": "GigaDevice",
+      "LCSC": "C2904431",
+      "Part Description": "16Mbit SPI NOR flash 3.3V SOP-8 150mil"
+     }
+    },
+    {
+     "ref": "R11",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -30,
+      -8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60490",
+      "Part Description": "RES 10k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "R12",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -30,
+      2
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60490",
+      "Part Description": "RES 10k 1% 1/16W 0402"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R13",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -18,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60490",
+      "Part Description": "RES 10k 1% 1/16W 0402"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C35",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "U4.1",
+     "R11.2"
+    ],
+    [
+     "U4.3",
+     "R12.2"
+    ],
+    [
+     "U4.7",
+     [
+      -12,
+      4
+     ],
+     [
+      -12,
+      8
+     ],
+     "R13.2"
+    ],
+    [
+     "R13.1",
+     [
+      -38,
+      8
+     ],
+     [
+      -38,
+      2
+     ],
+     "R12.1"
+    ],
+    [
+     "U4.8",
+     [
+      0,
+      -12
+     ],
+     "C35.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "R11.1",
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      -38,
+      2
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      0,
+      -12
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "C35.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U4.4",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -30,
+      -6
+     ],
+     "net": "SPI_CS_N",
+     "dir": "left"
+    },
+    {
+     "pin": "U4.6",
+     "net": "SPI_CLK"
+    },
+    {
+     "pin": "U4.5",
+     "net": "SPI_MOSI"
+    },
+    {
+     "pin": "U4.2",
+     "net": "SPI_MISO"
+    }
+   ]
+  },
+  {
+   "title": "TX AC COUPLING (AT THE TRANSMITTER)",
+   "color": "magenta",
+   "parts": [
+    {
+     "ref": "C36",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C37",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      6
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C38",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      12
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C39",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A104KE15D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76934",
+      "Part Description": "CAP 100nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C40",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      48,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A224KE90D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76936",
+      "Part Description": "CAP 220nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C41",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      48,
+      6
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A224KE90D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76936",
+      "Part Description": "CAP 220nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C42",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      48,
+      12
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A224KE90D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76936",
+      "Part Description": "CAP 220nF 10V X5R 0201"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C43",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      48,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0201_0603Metric",
+     "mpn": "GRM033R61A224KE90D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76936",
+      "Part Description": "CAP 220nF 10V X5R 0201"
+     },
+     "rot": 90
+    }
+   ],
+   "labels": [
+    {
+     "pin": "C36.1",
+     "net": "USB_TX1_P"
+    },
+    {
+     "pin": "C36.2",
+     "net": "USB_TX1_C_P"
+    },
+    {
+     "pin": "C37.1",
+     "net": "USB_TX1_N"
+    },
+    {
+     "pin": "C37.2",
+     "net": "USB_TX1_C_N"
+    },
+    {
+     "pin": "C38.1",
+     "net": "USB_TX2_N"
+    },
+    {
+     "pin": "C38.2",
+     "net": "USB_TX2_C_N"
+    },
+    {
+     "pin": "C39.1",
+     "net": "USB_TX2_P"
+    },
+    {
+     "pin": "C39.2",
+     "net": "USB_TX2_C_P"
+    },
+    {
+     "pin": "C40.1",
+     "net": "PCIE_TX0_P"
+    },
+    {
+     "pin": "C40.2",
+     "net": "PCIE_TX0_C_P"
+    },
+    {
+     "pin": "C41.1",
+     "net": "PCIE_TX0_N"
+    },
+    {
+     "pin": "C41.2",
+     "net": "PCIE_TX0_C_N"
+    },
+    {
+     "pin": "C42.1",
+     "net": "PCIE_TX1_P"
+    },
+    {
+     "pin": "C42.2",
+     "net": "PCIE_TX1_C_P"
+    },
+    {
+     "pin": "C43.1",
+     "net": "PCIE_TX1_N"
+    },
+    {
+     "pin": "C43.2",
+     "net": "PCIE_TX1_C_N"
+    }
+   ],
+   "wires": [],
+   "power": []
+  },
+  {
+   "title": "M.2 M-KEY SOCKET (NVMe, PCIe GEN3 x2)",
+   "color": "brown",
+   "parts": [
+    {
+     "ref": "J2",
+     "lib": "usbc-nvme:M.2_Socket_M_MDT420M01001",
+     "value": "M.2 M-key",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "usbc-nvme:M.2_Socket_M_Amphenol_MDT420M01001",
+     "mpn": "MDT420M01001",
+     "fields": {
+      "Manufacturer": "Amphenol ICC",
+      "LCSC": "C4930423",
+      "Part Description": "M.2 socket key M, 67 pos, 4.2mm height"
+     }
+    },
+    {
+     "ref": "R14",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -46,
+      -34
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60490",
+      "Part Description": "RES 10k 1% 1/16W 0402"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "C44",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      32,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    },
+    {
+     "ref": "C45",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      41,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A226MQ8NRNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C59461",
+      "Part Description": "CAP 22uF 6.3V X5R 0603"
+     }
+    },
+    {
+     "ref": "C46",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      50,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C47",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      59,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    },
+    {
+     "ref": "C48",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      68,
+      -30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05B104KO5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C1525",
+      "Part Description": "CAP 100nF 16V X7R 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C44.1",
+     "C45.1"
+    ],
+    [
+     "C44.2",
+     "C45.2"
+    ],
+    [
+     "C45.1",
+     "C46.1"
+    ],
+    [
+     "C45.2",
+     "C46.2"
+    ],
+    [
+     "C46.1",
+     "C47.1"
+    ],
+    [
+     "C46.2",
+     "C47.2"
+    ],
+    [
+     "C47.1",
+     "C48.1"
+    ],
+    [
+     "C47.2",
+     "C48.2"
+    ],
+    [
+     "J2.52",
+     "R14.2"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "J2.2",
+     "net": "+3V3"
+    },
+    {
+     "pin": "J2.1",
+     "net": "GND"
+    },
+    {
+     "pin": "J2.MP",
+     "net": "GND"
+    },
+    {
+     "pin": "R14.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C44.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C44.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "J2.50",
+     "net": "PERST_N"
+    },
+    {
+     "at": [
+      -46,
+      -32
+     ],
+     "net": "CLKREQ_N",
+     "dir": "left"
+    },
+    {
+     "pin": "J2.10",
+     "net": "SSD_LED_N"
+    },
+    {
+     "pin": "J2.49",
+     "net": "PCIE_TX0_C_P"
+    },
+    {
+     "pin": "J2.47",
+     "net": "PCIE_TX0_C_N"
+    },
+    {
+     "pin": "J2.43",
+     "net": "PCIE_RX0_P"
+    },
+    {
+     "pin": "J2.41",
+     "net": "PCIE_RX0_N"
+    },
+    {
+     "pin": "J2.37",
+     "net": "PCIE_TX1_C_P"
+    },
+    {
+     "pin": "J2.35",
+     "net": "PCIE_TX1_C_N"
+    },
+    {
+     "pin": "J2.31",
+     "net": "PCIE_RX1_P"
+    },
+    {
+     "pin": "J2.29",
+     "net": "PCIE_RX1_N"
+    },
+    {
+     "pin": "J2.55",
+     "net": "PCIE_CLK_P"
+    },
+    {
+     "pin": "J2.53",
+     "net": "PCIE_CLK_N"
+    }
+   ],
+   "nc": [
+    "J2.54",
+    "J2.25",
+    "J2.23",
+    "J2.19",
+    "J2.17",
+    "J2.13",
+    "J2.11",
+    "J2.7",
+    "J2.5",
+    "J2.38",
+    "J2.69",
+    "J2.68"
+   ]
+  },
+  {
+   "title": "CLOCK, RESET, VBUS DETECT",
+   "color": "yellow",
+   "parts": [
+    {
+     "ref": "Y1",
+     "lib": "Device:Crystal_GND24_Small",
+     "value": "25MHz",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+     "mpn": "X1E0000210139",
+     "fields": {
+      "Manufacturer": "Epson",
+      "LCSC": "C91750",
+      "Part Description": "XTAL 25MHz 12pF 3225-4P"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C32",
+     "lib": "Device:C_Small",
+     "value": "15pF",
+     "at": [
+      -10,
+      4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05C150JB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C86285",
+      "Part Description": "CAP 15pF 50V C0G 5% 0402"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C33",
+     "lib": "Device:C_Small",
+     "value": "15pF",
+     "at": [
+      10,
+      4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "CL05C150JB5NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C86285",
+      "Part Description": "CAP 15pF 50V C0G 5% 0402"
+     }
+    },
+    {
+     "ref": "R7",
+     "lib": "Device:R_Small_US",
+     "value": "150k",
+     "at": [
+      40,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07150KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C93947",
+      "Part Description": "RES 150k 1% 1/16W 0402"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C34",
+     "lib": "Device:C_Small",
+     "value": "2.2uF",
+     "at": [
+      40,
+      4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "CL10A225KA8NNNC",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C57895",
+      "Part Description": "CAP 2.2uF 25V X5R 0603"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "D5",
+     "lib": "Device:D_Small",
+     "value": "1N4148WS",
+     "at": [
+      50,
+      -4
+     ],
+     "fp": "Diode_SMD:D_SOD-323",
+     "mpn": "1N4148WS-7-F",
+     "fields": {
+      "Manufacturer": "Diodes Incorporated",
+      "LCSC": "C60580",
+      "Part Description": "Diode 75V 150mA SOD-323"
+     },
+     "rot": 270
+    },
+    {
+     "ref": "R8",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      78,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C60490",
+      "Part Description": "RES 10k 1% 1/16W 0402"
+     }
+    },
+    {
+     "ref": "R9",
+     "lib": "Device:R_Small_US",
+     "value": "18k",
+     "at": [
+      78,
+      6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0718KL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C138044",
+      "Part Description": "RES 18k 1% 1/16W 0402"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C32.1",
+     [
+      -10,
+      0
+     ],
+     "Y1.1"
+    ],
+    [
+     "Y1.3",
+     [
+      10,
+      0
+     ],
+     "C33.1"
+    ],
+    [
+     "C32.2",
+     [
+      0,
+      6
+     ],
+     "C33.2"
+    ],
+    [
+     "Y1.2",
+     [
+      0,
+      6
+     ]
+    ],
+    [
+     "R7.1",
+     "D5.1"
+    ],
+    [
+     "R7.2",
+     "C34.1"
+    ],
+    [
+     "D5.2",
+     [
+      50,
+      0
+     ],
+     [
+      40,
+      0
+     ]
+    ],
+    [
+     "R8.2",
+     "R9.1"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      0,
+      6
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "R7.1",
+     "net": "+3V3"
+    },
+    {
+     "pin": "C34.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R8.1",
+     "net": "+5V"
+    },
+    {
+     "pin": "R9.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -10,
+      0
+     ],
+     "net": "XIN",
+     "dir": "left"
+    },
+    {
+     "at": [
+      10,
+      0
+     ],
+     "net": "XOUT",
+     "dir": "right"
+    },
+    {
+     "at": [
+      50,
+      0
+     ],
+     "net": "RST_N",
+     "dir": "right"
+    },
+    {
+     "at": [
+      78,
+      1
+     ],
+     "net": "VBUS_DET",
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "title": "ACTIVITY LEDS",
+   "color": "green",
+   "parts": [
+    {
+     "ref": "D6",
+     "lib": "Device:LED_Small",
+     "value": "ACT",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KGKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "LCSC": "C125098",
+      "Part Description": "LED green 0603"
+     },
+     "rot": 180
+    },
+    {
+     "ref": "R15",
+     "lib": "Device:R_Small_US",
+     "value": "680R",
+     "at": [
+      10,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07680RL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C137948",
+      "Part Description": "RES 680R 1% 1/16W 0402"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "D7",
+     "lib": "Device:LED_Small",
+     "value": "SSD",
+     "at": [
+      0,
+      10
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KGKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "LCSC": "C125098",
+      "Part Description": "LED green 0603"
+     },
+     "rot": 180
+    },
+    {
+     "ref": "R16",
+     "lib": "Device:R_Small_US",
+     "value": "680R",
+     "at": [
+      10,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07680RL",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C137948",
+      "Part Description": "RES 680R 1% 1/16W 0402"
+     },
+     "rot": 90
+    }
+   ],
+   "wires": [
+    [
+     [
+      -8,
+      0
+     ],
+     "D6.2"
+    ],
+    [
+     "D6.1",
+     "R15.1"
+    ],
+    [
+     [
+      -8,
+      10
+     ],
+     "D7.2"
+    ],
+    [
+     "D7.1",
+     "R16.1"
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      -8,
+      0
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      -8,
+      10
+     ],
+     "net": "+3V3"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      12,
+      0
+     ],
+     "net": "ACT_LED_N",
+     "dir": "right"
+    },
+    {
+     "at": [
+      12,
+      10
+     ],
+     "net": "SSD_LED_N",
+     "dir": "right"
+    }
+   ]
+  },
+  {
+   "title": "TEST PADS, DRIVE MOUNTING, BOARD HOLES",
+   "color": "grey",
+   "parts": [
+    {
+     "ref": "TP1",
+     "lib": "Connector:TestPoint",
+     "value": "5V",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP2",
+     "lib": "Connector:TestPoint",
+     "value": "3V3",
+     "at": [
+      12,
+      0
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP3",
+     "lib": "Connector:TestPoint",
+     "value": "1V0",
+     "at": [
+      24,
+      0
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP4",
+     "lib": "Connector:TestPoint",
+     "value": "GND",
+     "at": [
+      36,
+      0
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP5",
+     "lib": "Connector:TestPoint",
+     "value": "UART_TX",
+     "at": [
+      0,
+      14
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP6",
+     "lib": "Connector:TestPoint",
+     "value": "UART_RX",
+     "at": [
+      17,
+      14
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "TP7",
+     "lib": "Connector:TestPoint",
+     "value": "RST_N",
+     "at": [
+      34,
+      14
+     ],
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (bare copper pad)",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "H1",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "2280 M2 standoff",
+     "at": [
+      60,
+      0
+     ],
+     "fp": "usbc-nvme:Wuerth_9774025243_NPTH_clear",
+     "mpn": "9774025243R",
+     "fields": {
+      "Manufacturer": "Wurth Elektronik",
+      "LCSC": "C22431115",
+      "Part Description": "SMT steel spacer M2 x 2.5mm"
+     }
+    },
+    {
+     "ref": "H2",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "2260 hole",
+     "at": [
+      84,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+     "mpn": "none (plated hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H3",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "2242 hole",
+     "at": [
+      108,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+     "mpn": "none (plated hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H4",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "2230 hole",
+     "at": [
+      132,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_2.2mm_M2_Pad",
+     "mpn": "none (plated hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H5",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5",
+     "at": [
+      60,
+      14
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "none (drilled hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H6",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5",
+     "at": [
+      76,
+      14
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "none (drilled hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H7",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5",
+     "at": [
+      92,
+      14
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "none (drilled hole)",
+     "fields": {}
+    },
+    {
+     "ref": "H8",
+     "lib": "Mechanical:MountingHole",
+     "value": "M2.5",
+     "at": [
+      108,
+      14
+     ],
+     "fp": "MountingHole:MountingHole_2.7mm_M2.5",
+     "mpn": "none (drilled hole)",
+     "fields": {}
+    },
+    {
+     "ref": "FID1",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      60,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    },
+    {
+     "ref": "FID2",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      72,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    },
+    {
+     "ref": "FID3",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      84,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    },
+    {
+     "ref": "FID4",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      96,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    },
+    {
+     "ref": "FID5",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      108,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    },
+    {
+     "ref": "FID6",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      120,
+      24
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "none (copper mark)",
+     "fields": {}
+    }
+   ],
+   "wires": [
+    [
+     "TP1.1",
+     [
+      4,
+      0
+     ]
+    ],
+    [
+     "TP2.1",
+     [
+      16,
+      0
+     ]
+    ],
+    [
+     "TP3.1",
+     [
+      28,
+      0
+     ]
+    ],
+    [
+     "TP4.1",
+     [
+      40,
+      0
+     ]
+    ],
+    [
+     "TP5.1",
+     [
+      4,
+      14
+     ]
+    ],
+    [
+     "TP6.1",
+     [
+      21,
+      14
+     ]
+    ],
+    [
+     "TP7.1",
+     [
+      38,
+      14
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      4,
+      0
+     ],
+     "net": "+5V"
+    },
+    {
+     "at": [
+      16,
+      0
+     ],
+     "net": "+3V3"
+    },
+    {
+     "at": [
+      28,
+      0
+     ],
+     "net": "+1V0"
+    },
+    {
+     "at": [
+      40,
+      0
+     ],
+     "net": "GND"
+    },
+    {
+     "pin": "H1.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H2.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H3.1",
+     "net": "GND"
+    },
+    {
+     "pin": "H4.1",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      4,
+      14
+     ],
+     "net": "UART_TX",
+     "dir": "right"
+    },
+    {
+     "at": [
+      21,
+      14
+     ],
+     "net": "UART_RX",
+     "dir": "right"
+    },
+    {
+     "at": [
+      38,
+      14
+     ],
+     "net": "RST_N",
+     "dir": "right"
+    }
+   ]
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "USB SuperSpeed 90R",
+   "color": "blue",
+   "nets": [
+    "USB_TX*",
+    "USB_RX*"
+   ]
+  },
+  {
+   "name": "USB 2.0 90R",
+   "color": "teal",
+   "nets": [
+    "USB_D_*"
+   ]
+  },
+  {
+   "name": "PCIe 85R",
+   "color": "magenta",
+   "nets": [
+    "PCIE_*"
+   ]
+  },
+  {
+   "name": "Power 5V",
+   "color": "orange",
+   "nets": [
+    "VBUS",
+    "+5V"
+   ]
+  },
+  {
+   "name": "Power 3V3",
+   "color": "red",
+   "nets": [
+    "+3V3",
+    "+3V3A",
+    "AVDD33"
+   ]
+  },
+  {
+   "name": "Power 1V0",
+   "color": "purple",
+   "nets": [
+    "+1V0",
+    "VR_LX"
+   ]
+  },
+  {
+   "name": "SPI",
+   "color": "brown",
+   "nets": [
+    "SPI_*"
+   ]
+  }
+ ],
+ "notes": [
+  "1. U2 limits inrush and clamps an over-voltage VBUS; current limit about 2.9 A (R4).",
+  "2. U3 makes 3.31 V at up to 3 A for the SSD and all 3.3 V logic. U1 makes its own 1.0 V core supply through L2.",
+  "3. R1 and R2 are the Type-C sink pull-downs. U1 senses CC1/CC2 and switches its internal SuperSpeed mux for cable orientation.",
+  "4. PCIe runs as 2 lanes; lanes 2 and 3 of the socket are unused. x4 drives train down to x2.",
+  "5. D6 is driven by U1 during transfers. D7 is driven by the SSD itself (M.2 pin 10), if the drive supports it.",
+  "6. AC coupling sits on every transmit pair from this board; receive pairs are coupled at the far end.",
+  "7. The 1.0 V 100 nF capacitors sit on the bottom side under U1, at its supply pin vias."
+ ]
+}

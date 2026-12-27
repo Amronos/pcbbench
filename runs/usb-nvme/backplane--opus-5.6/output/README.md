@@ -1,117 +1,86 @@
-# USB-C to NVMe SSD adapter
+# USB-C to NVMe SSD adapter (rev A)
 
-A bus-powered adapter that turns an M.2 NVMe SSD into a USB 3.2 Gen 2 (10 Gb/s) drive. It is laid out for turnkey manufacture at PCBWay: board, every component, and the SSD mounting hardware.
+A 118 x 33 mm board that connects an M.2 NVMe drive (2230, 2242, 2260 or 2280, M key) to a USB 3.2 Gen 2 (10 Gb/s) port and powers it from that port.
 
-**Status: rev A, never built.** ERC and DRC report no errors, and the Gerbers match the schematic netlist. Nothing has been powered up or measured, and signal integrity has not been simulated. Build a few prototypes before a larger run.
+**Status:** design and manufacturing files complete; design checks pass. No board has been built, so nothing here is proven on hardware. One part, the bridge chip U1, is not in ordinary distributor stock: read [Before ordering](#before-ordering).
 
-![Top](docs/board_top.png)
-![Bottom](docs/board_bottom.png)
+![Top view](docs/top.png)
 
-The M.2 socket J2 and the regulator U2 have no 3D model, so they are missing from the renders and the STEP file.
-
-## Read this before ordering
-
-1. **The bridge chip needs special sourcing.** The ASMedia ASM2362 (U1) was out of stock at [LCSC/JLCPCB](https://jlcpcb.com/partdetail/ASMediaTech-ASM2362/C5121260) and not listed at Mouser or DigiKey in December 2026. PCBWay must get it from an ASMedia agent or a broker. Settle this quote first, because no other chip fits the board.
-2. **The board needs bridge firmware.** The flash (U4) arrives blank. I expect the chip to appear over USB in ROM mode, so that ASMedia's Windows tool can write firmware to it, but I could not confirm that. Get the firmware and tool from your ASM2362 supplier and ask whether they support the GD25Q16E flash. If USB loading fails, program U4 with a SOIC-8 clip before first use. No firmware is included here.
-3. **Use a 15 W (5 V, 3 A) USB-C port.** Fast SSDs can draw most of that. A 900 mA port may brown out under load. The board does not limit SSD current.
-
-## Specification
-
-| Item | Value |
-|---|---|
-| USB | USB-C receptacle, USB 3.2 Gen 2 x1 (10 Gb/s), both plug orientations, USB 2.0 fallback |
-| SSD | M.2 key M, NVMe only (no SATA), PCIe 3.0 x2, lengths 2230, 2242, 2260, 2280 |
-| Bridge | ASMedia ASM2362 |
-| Power | From USB 5 V. 3.3 V at up to 4 A (converter rating), 1.05 V at up to 2 A, 2.5 V from inside U1 |
-| Indicator | Green LED D6 next to the USB connector, drive activity |
-| Board | 30 x 125 mm, 4 layers, 1.6 mm, ENIG, parts on both sides |
-| Parts | 79 placed (60 top, 19 bottom), 2 not fitted |
-
-## Files
+## What is where
 
 | Path | Contents |
 |---|---|
-| `boards/usbc-nvme/` | The KiCad project (the master copy) |
-| `kicad10/` | The same project for KiCad 10.0 |
-| `fab/` | Everything PCBWay needs. Start with `PCBWay_notes.txt` |
-| `scripts/` | Rebuild `fab/` and `kicad10/` from the project |
+| `boards/usbc-nvme/` | KiCad 10 project: schematic, PCB, design rules, project symbols, footprints and models |
+| `fab/` | Everything to send to PCBWay. Start with `fab/ORDER_NOTES.md` |
+| `extra/make_fab.py` | Regenerates `fab/` from the KiCad files. Stops if ERC or DRC finds anything |
+| `docs/` | Rendered views |
 
-The master was saved by a KiCad 10.99 development build, which KiCad 10.0 cannot open. Use `kicad10/` with a release version. Both have the same netlist and check results. After changing the master, run both scripts.
+## How it works
 
-## Ordering at PCBWay
+```
+USB-C J1 -- ESD D1-D3 -- JMS583 U1 -- PCIe Gen3 x2 -- M.2 socket J2
+   |                       |  |                          |
+  VBUS                     |  SPI flash U4               | 3.3 V, up to 3 A
+   |                       |                             |
+   +- TVS D4 - eFuse U2 -5V-+- buck U3 (3.31 V) ---------+
+                           +- U1's own 1.0 V buck (L2)
+```
 
-1. Upload `fab/usbc-nvme_revA_gerbers.zip`. Choose 4 layers, 1.6 mm, 1 oz, ENIG, green mask, white legend, 0.2 mm minimum hole and impedance control.
-2. Choose turnkey assembly, both sides. Upload the BOM, the centroid file and the assembly drawings.
-3. Attach `fab/PCBWay_notes.txt`. It holds the stackup, impedance, inspection, polarity, panel and test instructions.
-4. Approve PCBWay's stackup and impedance values, their U1 source and their check of part rotations before production.
+- **Bridge, U1:** JMicron JMS583, USB 3.2 Gen 2 to PCIe Gen3 x2. It handles plug orientation itself, so no external multiplexer is needed.
+- **Power:** R1 and R2 (5.1k) identify the board as a USB-C device drawing 5 V. No USB PD is used. U2 limits input current to about 2.9 A, limits inrush and clamps overvoltage. U3 makes the drive's 3.3 V.
+- **LEDs:** two green ones. **SSD** is driven by the drive's own activity pin (M.2 pin 10). **ACT** is driven by the bridge. Both are fitted because some drives leave pin 10 unconnected.
+- **Drive mounting:** a soldered threaded spacer at 2280. The 2230, 2242 and 2260 positions are plain holes, because a fixed spacer there would touch longer drives. They use a loose M2 x 8 screw, 2.5 mm spacer and nut, listed in the BOM as a kit.
 
-## Fitting an SSD
-
-Unplug USB first. The screws and spacer are BOM items packed with the board.
-
-- **2280:** push the SSD into J2, press it down onto the 2.5 mm post H4, and fit the M2 x 3 screw.
-- **2230, 2242, 2260:** put the 2.0 mm spacer on the nut for that length, and use the M2 x 5 screw.
-
-The three inner nuts are only 0.5 mm high so that they clear the chips on the underside of double-sided 2280 drives.
-
-## Design decisions
+## Key decisions
 
 | Decision | Reason |
 |---|---|
-| ASM2362 bridge | One chip does 10 Gb/s USB, USB-C lane switching, CC detection and PCIe 3.0 x2. There is a manufacturer reference circuit to follow. JMicron JMS583 and Realtek RTL9210B were also not in stock at the distributors checked |
-| TPS62135 for 3.3 V | 4 A converter that can hold its output with 5 V sagging, as happens on long cables |
-| TLV62569 for 1.05 V | Starts only after 3.3 V is good, giving the order VBUS, 3.3 V, 1.05 V |
-| About 10 uF on VBUS | USB limits the capacitance a device may show when plugged in |
-| 85 ohm pairs | ASMedia asks for 80 ohm and the USB cable is 90 ohm. 85 ohm also matches PCIe, and stays within tolerance of both |
-| 220 nF series capacitors on bridge transmit pairs only | The host and the SSD have their own on the other direction |
-| ESD protection on every USB data and CC line | TPD4E02B04 (0.25 pF) on data, a 5 V TVS on VBUS |
-| LED driven by U1 GPIO0 | This is the LED pin in ASMedia's circuit. Blinking depends on the firmware |
-| 0402 capacitors and D3 on the bottom | Shortest path to the U1 pins. All taller parts are on top |
-| 4 layers with a full ground plane on layer 2 | Every high-speed pair on top runs over unbroken ground |
+| JMS583, not ASM2362 or RTL9210B | It has a full public datasheet to design from. The other two were also out of stock at LCSC, and I found no public datasheet for either |
+| Separate 3 A buck for the drive | NVMe drives can peak at 2 to 3 A on 3.3 V |
+| 4 layers, solid ground under every fast pair | Controlled impedance, 90 ohm for USB and 85 ohm for PCIe, at low cost |
+| Parts on both sides | The bridge needs its decoupling capacitors directly underneath. 61 parts on top, 21 small ones below |
+| No blind, buried or filled vias | Standard process, no special steps |
+| Black mask, ENIG | Flat pads for the 0.4 mm pitch QFN |
 
-If the LED does not follow activity with your firmware, move R16 to position R17 (GPIO3) or R18 (the SSD's own LED pin). Fit only one of the three.
+P/N mismatch within each pair is at most 0.01 mm on the SuperSpeed pairs and 0.16 mm on PCIe. USB 2.0 has 1.4 mm, which is harmless at 480 Mb/s.
 
-## Layout facts for review
+## Before ordering
 
-- Superspeed and PCIe data pairs: 0.20 mm track, 0.15 mm gap, matched within 0.1 mm inside each pair. The PCIe clock pair is matched within 0.5 mm.
-- USB RX1, USB TX2 (connector side), PCIe TX0, the PCIe clock and USB 2.0 change layers. Most of their superspeed and PCIe vias have a ground via within 1.3 mm. The worst is a USB_TX2_C_N via at 2.1 mm, because there is no room for one closer.
-- The USB 2.0 pair is 15.1 and 19.1 mm long. The 4 mm difference is about 25 ps, which is small at 480 Mb/s.
-- Bottom-side pairs use layer 3 as their reference, which is ground in the high-speed area.
-- 5 V, 3.3 V and 1.05 V use copper areas and several parallel vias.
-- 0.2 mm vias sit in the ground pad under U1. They are open on top and covered on the bottom.
-- References U3, C5 and R9 did not fit on the silkscreen. They are on the assembly drawing.
+1. **U1 has to be sourced specially.** LCSC lists JMS583-QHFA3A with zero stock (checked 27 December 2026). Mouser does not carry it, and a DigiKey lookup found nothing. Brokers advertise it at about $5. PCBWay has to buy it from a broker, or you send them the chips. Get this confirmed in the quote before paying: without U1 the board does nothing. The other 34 placed BOM lines were in stock at LCSC.
+2. **Order impedance control**, and let PCBWay adjust the trace widths for its own prepreg. The widths come from a field-solver estimate.
+3. **Build 2 to 5 prototypes first** and run the checks below.
 
-## Check results
+## Risks to check on the first boards
+
+- **CC resistors.** Unpowered, each CC pin should read about 5.1k to ground. If it reads about half that, U1 has its own resistors: remove R1 and R2.
+- **ACT LED polarity.** The datasheet does not say whether the pin is active low, which is what I assumed. If wrong, ACT lights in reverse; the SSD LED is unaffected.
+- **Firmware.** U1 starts from internal ROM. The external flash U4 ships blank, and behaviour with a blank flash is untested. If the board does not enumerate, load firmware over USB with JMicron's tool, which has to be obtained from JMicron or the chip supplier.
+- **Host power.** A demanding drive needs a USB-C port that offers 3 A. The board does not measure what the host offers, so a hungry drive on a 0.9 or 1.5 A port may reset. U1 also needs at least 4.5 V, so use a short, good cable.
+- **Signal quality.** Impedance and length matching were designed, but no channel simulation or compliance test was done.
+- **Heat.** There is no heatsink. U1 is rated for 0 to 70 C ambient, and drives throttle when hot.
+
+## Bring-up
+
+Test pads are on the bottom: TP1 5V, TP2 3V3, TP3 1V0, TP4 GND, TP7 reset, TP5 and TP6 UART.
+
+1. Unpowered: check for shorts from TP4 to TP1, TP2 and TP3. Measure CC to ground.
+2. 5 V, no drive: TP1 about 5 V, TP2 3.2 to 3.4 V, TP3 0.95 to 1.05 V. TP7 should go high after roughly 0.25 s.
+3. Fit a drive and connect it. On Linux, `lsusb -t` should show 10000M in both plug orientations.
+4. Run a long read and write test, and watch the 3.3 V rail and temperature.
+
+## Checks done on the final files
 
 | Check | Result |
 |---|---|
-| ERC | 0 errors, 0 warnings |
-| DRC with schematic comparison | 0 errors, 0 unconnected, 47 warnings |
-| Gerber against schematic netlist | 0 shorts, 0 opens, 0 missing pads |
-| BOM against placement file | All 79 parts in both |
+| Schematic ERC | 0 errors, 0 warnings |
+| Netlist against a separately written connection list | 62 nets, 337 pins, all match |
+| PCB DRC, including match to schematic | 0 violations, 0 unconnected |
+| Gerbers and drills compared with the netlist | 0 shorts, 0 opens, 0 missing pads |
+| BOM against centroid | 82 parts in both |
 
-46 of the warnings say that a footprint differs from the library. They occur almost only on rotated or bottom-side parts, which fits a text-angle change made when this KiCad build saves. Pad positions were compared with the library shapes and match. The last warning is a silkscreen mark of U2 that touches a pad of C3. It is removed in the Gerbers.
+## Notes for reviewers
 
-## Known limits
-
-- No over-current protection beyond the USB port and the converter.
-- The footprints for U2 and J2 were drawn for this project from the manufacturers' drawings. Have PCBWay check them against real parts.
-- The SSD has no heatsink. Long writes may make it slow down.
-- No case, and no EMC or USB compliance testing.
-
-## First power-up
-
-1. Check that TP5 (VBUS), TP6 (3.3 V), TP7 (2.5 V) and TP8 (1.05 V) are not shorted to TP9 (GND).
-2. Without an SSD, apply 5 V through USB-C with a 0.5 A limit. Measure 3.3 V, 1.05 V and 2.5 V.
-3. Connect to a PC and look for a USB device with vendor ID 174C.
-4. Load the firmware, unplug, fit an SSD and test. Try both plug orientations, because each uses different pairs.
-5. TP1 to TP4 give the serial port, HDDPC and reset for debugging.
-
-## Sources
-
-- ASMedia ASM2362: [datasheet listing](https://pt.scribd.com/document/766392425/ASM2362-Data-Sheet-R1-1), [reference circuit listing](https://de.scribd.com/document/766392394/ASM2362-TYPE-C-M2-R03), [an open ASM2362 NVMe design](https://oshwhub.com/wujay/asm2362-nvme), [community notes on the chip](https://github.com/cyrozap/usb-to-pcie-re)
-- Power: [TPS62135](https://www.ti.com/lit/ds/symlink/tps62135.pdf), [TLV62569](https://www.ti.com/lit/ds/symlink/tlv62569.pdf)
-- Protection: [TPD4E02B04](https://www.ti.com/lit/ds/symlink/tpd4e02b04.pdf)
-- Connectors: [USB-C 12401610E4#2A](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/12401610e4x2a.pdf), [M.2 MDT420M02001](https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/mdt420m02001.pdf), [M2 spacer 9774005243R](https://www.we-online.com/components/products/datasheet/9774005243R.pdf)
-- Flash: [GD25Q16E](https://www.gigadevice.com.cn/Public/Uploads/uploadfile/files/20220714/DS-00473-GD25Q16E-Rev1.2.pdf)
-- PCBWay: [capabilities](https://www.pcbway.com/capabilities.html), [layer stackups](https://www.pcbway.com/multi-layer-laminated-structure.html)
+- About 14 reference designators are hidden on the silkscreen where parts are too dense. All are on the assembly drawings.
+- The DRC rules are PCBWay's limits plus one exception, `silk_outline_lines`, which accepts the library's 0.12 mm silkscreen outlines. Text meets the 0.15 mm limit.
+- The 3D bodies of J1 and J2 are simplified ones I drew. L1, L2 and U3 use similar bodies in the exported views. KiCad's own viewer shows J1, L1, L2 and U3 without bodies, because its library lacks them.
+- To regenerate `fab/`: `python3 extra/make_fab.py` (needs `kicad-cli`, `openpyxl`, `pillow`, `poppler-utils`, `rsvg-convert`). Add `--renders` to redraw the images.

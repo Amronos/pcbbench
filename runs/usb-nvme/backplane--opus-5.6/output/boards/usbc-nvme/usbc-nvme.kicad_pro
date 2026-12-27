@@ -154,24 +154,108 @@
       "meta": {
         "version": 4
       },
-      "rule_severities": null,
+      "rule_severities": {
+        "annular_width": "error",
+        "assertion_failure": "error",
+        "clearance": "error",
+        "connection_width": "warning",
+        "copper_edge_clearance": "error",
+        "copper_outside_board": "warning",
+        "copper_sliver": "warning",
+        "courtyards_overlap": "error",
+        "creepage": "error",
+        "diff_pair_gap_out_of_range": "error",
+        "diff_pair_uncoupled_length_too_long": "error",
+        "drill_out_of_range": "error",
+        "duplicate_footprints": "warning",
+        "extra_footprint": "warning",
+        "flex_bend_crossing_angle": "warning",
+        "flex_bend_keepout": "error",
+        "flex_coverlay_opening": "error",
+        "flex_missing_teardrop": "warning",
+        "flex_stacked_copper": "warning",
+        "flex_stiffener_clearance": "error",
+        "flex_structure": "error",
+        "flex_transition_keepout": "error",
+        "footprint": "error",
+        "footprint_filters_mismatch": "ignore",
+        "footprint_scaled_with_pads": "warning",
+        "footprint_symbol_field_mismatch": "warning",
+        "footprint_symbol_mismatch": "warning",
+        "footprint_type_mismatch": "ignore",
+        "hole_aspect_ratio": "error",
+        "hole_clearance": "error",
+        "hole_to_hole": "warning",
+        "holes_co_located": "warning",
+        "invalid_outline": "error",
+        "isolated_copper": "warning",
+        "item_on_disabled_layer": "error",
+        "items_not_allowed": "error",
+        "length_out_of_range": "error",
+        "lib_footprint_issues": "warning",
+        "lib_footprint_mismatch": "warning",
+        "line_width": "warning",
+        "malformed_courtyard": "error",
+        "malformed_microvia_stack_span": "error",
+        "microvia_crosses_core": "warning",
+        "microvia_drill_out_of_range": "error",
+        "microvia_spans_dielectrics": "warning",
+        "microvia_stack_depth": "error",
+        "microvia_stack_not_filled": "warning",
+        "mirrored_text_on_front_layer": "warning",
+        "missing_courtyard": "ignore",
+        "missing_footprint": "warning",
+        "missing_tuning_profile": "warning",
+        "net_chain_return_path": "error",
+        "net_chain_stub_length": "error",
+        "net_chain_tuning_profiles": "error",
+        "net_conflict": "warning",
+        "nonmirrored_text_on_back_layer": "warning",
+        "npth_inside_courtyard": "error",
+        "padstack": "warning",
+        "pth_inside_courtyard": "error",
+        "shorting_items": "error",
+        "silk_edge_clearance": "warning",
+        "silk_over_copper": "warning",
+        "silk_overlap": "warning",
+        "skew_out_of_range": "error",
+        "solder_mask_bridge": "error",
+        "starved_thermal": "error",
+        "text_height": "warning",
+        "text_on_edge_cuts": "error",
+        "through_hole_pad_without_hole": "error",
+        "too_many_vias": "error",
+        "track_angle": "error",
+        "track_dangling": "warning",
+        "track_not_centered_on_via": "ignore",
+        "track_on_post_machined_layer": "error",
+        "track_segment_length": "error",
+        "track_width": "error",
+        "tracks_crossing": "error",
+        "tuning_profile_track_geometries": "ignore",
+        "unconnected_items": "error",
+        "unresolved_variable": "error",
+        "via_dangling": "warning",
+        "via_diameter": "error",
+        "via_stitch_overlap": "error"
+      },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.127,
+        "min_clearance": 0.15,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
-        "min_hole_clearance": 0.2,
+        "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.25,
         "min_microvia_diameter": 0.2,
         "min_microvia_drill": 0.1,
-        "min_resolved_spokes": 1,
+        "min_resolved_spokes": 2,
         "min_silk_clearance": 0.0,
         "min_silk_line_width": 0.08,
         "min_text_height": 0.8,
-        "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.127,
-        "min_via_annular_width": 0.15,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.15,
+        "min_via_annular_width": 0.1,
         "min_via_diameter": 0.5,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
@@ -578,19 +662,54 @@
       {
         "clearance": 0.127,
         "diff_pair_gap": 0.15,
-        "diff_pair_width": 0.2,
+        "diff_pair_width": 0.17,
         "name": "PCIE",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
-        "schematic_color": "rgb(30, 132, 73)",
-        "track_width": 0.2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.17,
         "tuning_profile": "",
         "via_diameter": 0.5,
         "via_drill": 0.2
       },
       {
         "clearance": 0.127,
-        "name": "PWR_3V3",
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.17,
+        "name": "PCIe 85R",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgb(169, 50, 118)",
+        "track_width": 0.17,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.2
+      },
+      {
+        "clearance": 0.127,
+        "name": "PWR",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "clearance": 0.127,
+        "name": "Power 1V0",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgb(108, 52, 131)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "clearance": 0.127,
+        "name": "Power 3V3",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgb(192, 57, 43)",
@@ -601,7 +720,7 @@
       },
       {
         "clearance": 0.127,
-        "name": "PWR_5V",
+        "name": "Power 5V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgb(211, 84, 0)",
@@ -612,31 +731,11 @@
       },
       {
         "clearance": 0.127,
-        "name": "PWR_CORE",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
-        "schematic_color": "rgb(169, 50, 118)",
-        "track_width": 0.3,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3
-      },
-      {
         "name": "SPI",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
-        "schematic_color": "rgb(108, 52, 131)",
-        "tuning_profile": ""
-      },
-      {
-        "clearance": 0.127,
-        "diff_pair_gap": 0.15,
-        "diff_pair_width": 0.2,
-        "name": "USB_HS",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
-        "schematic_color": "rgb(20, 143, 119)",
-        "track_width": 0.2,
+        "schematic_color": "rgb(110, 75, 42)",
+        "track_width": 0.15,
         "tuning_profile": "",
         "via_diameter": 0.5,
         "via_drill": 0.2
@@ -644,12 +743,38 @@
       {
         "clearance": 0.127,
         "diff_pair_gap": 0.15,
-        "diff_pair_width": 0.2,
-        "name": "USB_SS",
+        "diff_pair_width": 0.15,
+        "name": "USB 2.0 90R",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgb(20, 143, 119)",
+        "track_width": 0.15,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.2
+      },
+      {
+        "clearance": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.15,
+        "name": "USB SuperSpeed 90R",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgb(31, 97, 141)",
-        "track_width": 0.2,
+        "track_width": 0.15,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.2
+      },
+      {
+        "clearance": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.15,
+        "name": "USB_SS",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
         "tuning_profile": "",
         "via_diameter": 0.5,
         "via_drill": 0.2
@@ -664,56 +789,52 @@
     "netclass_assignments": {},
     "netclass_patterns": [
       {
-        "netclass": "USB_SS",
+        "netclass": "USB SuperSpeed 90R",
         "pattern": "*USB_TX*"
       },
       {
-        "netclass": "USB_SS",
+        "netclass": "USB SuperSpeed 90R",
         "pattern": "*USB_RX*"
       },
       {
-        "netclass": "USB_HS",
+        "netclass": "USB 2.0 90R",
         "pattern": "*USB_D_*"
       },
       {
-        "netclass": "PCIE",
+        "netclass": "PCIe 85R",
         "pattern": "*PCIE_*"
+      },
+      {
+        "netclass": "Power 5V",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power 5V",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Power 3V3",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Power 3V3",
+        "pattern": "+3V3A"
+      },
+      {
+        "netclass": "Power 3V3",
+        "pattern": "*AVDD33"
+      },
+      {
+        "netclass": "Power 1V0",
+        "pattern": "+1V0"
+      },
+      {
+        "netclass": "Power 1V0",
+        "pattern": "*VR_LX"
       },
       {
         "netclass": "SPI",
         "pattern": "*SPI_*"
-      },
-      {
-        "netclass": "USB_SS",
-        "pattern": "USB_TX*"
-      },
-      {
-        "netclass": "USB_SS",
-        "pattern": "USB_RX*"
-      },
-      {
-        "netclass": "PCIE",
-        "pattern": "PCIE_*"
-      },
-      {
-        "netclass": "USB_HS",
-        "pattern": "USB_D_*"
-      },
-      {
-        "netclass": "PWR_5V",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "PWR_3V3",
-        "pattern": "+3V3"
-      },
-      {
-        "netclass": "PWR_CORE",
-        "pattern": "+1V05"
-      },
-      {
-        "netclass": "PWR_CORE",
-        "pattern": "+2V5"
       }
     ]
   },
@@ -886,7 +1007,7 @@
       {
         "filename": "usbc-nvme.kicad_sch",
         "name": "usbc-nvme",
-        "uuid": "698975f3-fa18-4482-88ea-66755605fe2a"
+        "uuid": "0357ac4e-80bb-4eae-ad24-61b440cbc55c"
       }
     ],
     "used_designators": "",
@@ -894,7 +1015,7 @@
   },
   "sheets": [
     [
-      "698975f3-fa18-4482-88ea-66755605fe2a",
+      "0357ac4e-80bb-4eae-ad24-61b440cbc55c",
       "usbc-nvme"
     ]
   ],

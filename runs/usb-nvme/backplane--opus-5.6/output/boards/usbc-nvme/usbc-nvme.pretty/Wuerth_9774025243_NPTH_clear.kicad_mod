@@ -1,0 +1,394 @@
+(kicad_footprint_lib
+	(version 20261031)
+	(generator "kicad_footprint_editor")
+	(generator_version "10.99")
+	(footprint "Wuerth_9774025243_NPTH_clear"
+		(layer "F.Cu")
+		(descr "Mounting Hardware, inside through hole M2, height 2.5, Wuerth electronics 9774025243 (https://www.we-online.com/components/products/datasheet/9774025243R.pdf)")
+		(tags "Mounting M2 9774025243")
+		(property "Reference" "REF**"
+			(at 0 -3.6 0)
+			(layer "F.SilkS")
+			(uuid "866ee3cf-e9d9-49ba-b493-ec4d3ce36a1d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "Wuerth_9774025243_NPTH_clear"
+			(at 0 3.6 0)
+			(layer "F.Fab")
+			(uuid "31e6c95d-5d0b-4c7a-bf9d-39820f82391c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "82e1ebae-7234-4dbb-8a64-17c3b63d32b2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "20587402-63dc-4ce8-bb34-766720a426b9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "mounting_hardware/Wuerth_SMT_spacer"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "377dadca-a897-49bc-954d-34bc0c96eb02")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd allow_soldermask_bridges)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 2.9 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "bee9cf16-7b77-41d7-891b-c14a250477be")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 2.175 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "22e70e3d-4e70-48ed-b044-26fa8117d31e")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "eb52e859-795d-46d2-bf73-b10b1982ddec")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "" smd custom
+			(at -1.453104 -1.453104)
+			(size 0.505 0.505)
+			(layers "F.Paste")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_arc
+					(start -0.424767 1.053104)
+					(mid 0.095459 0.095459)
+					(end 1.053104 -0.424767)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.516693 1.053104)
+					(mid 0.03182 0.03182)
+					(end 1.053104 -0.516693)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.608448 1.053104)
+					(mid -0.03182 -0.03182)
+					(end 1.053104 -0.608448)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.700056 1.053104)
+					(mid -0.095459 -0.095459)
+					(end 1.053104 -0.700056)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.791534 1.053104)
+					(mid -0.159099 -0.159099)
+					(end 1.053104 -0.791534)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.882896 1.053104)
+					(mid -0.222739 -0.222739)
+					(end 1.053104 -0.882896)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -0.974157 1.053104)
+					(mid -0.286378 -0.286378)
+					(end 1.053104 -0.974157)
+					(width 0.2)
+				)
+				(gr_line
+					(start 1.053104 -0.424767)
+					(end 1.053104 -0.974157)
+					(width 0.2)
+				)
+				(gr_line
+					(start -0.424767 1.053104)
+					(end -0.974157 1.053104)
+					(width 0.2)
+				)
+			)
+			(uuid "574a8ab9-5008-4063-9f98-ce40f969d786")
+		)
+		(pad "" smd custom
+			(at -1.453104 1.453104)
+			(size 0.505 0.505)
+			(layers "F.Paste")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_arc
+					(start 1.053104 0.424767)
+					(mid 0.095459 -0.095459)
+					(end -0.424767 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.516693)
+					(mid 0.03182 -0.03182)
+					(end -0.516693 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.608448)
+					(mid -0.03182 0.03182)
+					(end -0.608448 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.700056)
+					(mid -0.095459 0.095459)
+					(end -0.700056 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.791534)
+					(mid -0.159099 0.159099)
+					(end -0.791534 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.882896)
+					(mid -0.222739 0.222739)
+					(end -0.882896 -1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 1.053104 0.974157)
+					(mid -0.286378 0.286378)
+					(end -0.974157 -1.053104)
+					(width 0.2)
+				)
+				(gr_line
+					(start -0.424767 -1.053104)
+					(end -0.974157 -1.053104)
+					(width 0.2)
+				)
+				(gr_line
+					(start 1.053104 0.424767)
+					(end 1.053104 0.974157)
+					(width 0.2)
+				)
+			)
+			(uuid "4915a775-d9a5-4218-b031-9e2a864597ac")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3 3)
+			(drill 3)
+			(layers "*.Cu" "*.Mask")
+			(uuid "9dbc448c-154c-446e-8823-b1e51bb14a7a")
+		)
+		(pad "" smd custom
+			(at 1.453104 -1.453104)
+			(size 0.505 0.505)
+			(layers "F.Paste")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_arc
+					(start -1.053104 -0.424767)
+					(mid -0.095459 0.095459)
+					(end 0.424767 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.516693)
+					(mid -0.03182 0.03182)
+					(end 0.516693 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.608448)
+					(mid 0.03182 -0.03182)
+					(end 0.608448 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.700056)
+					(mid 0.095459 -0.095459)
+					(end 0.700056 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.791534)
+					(mid 0.159099 -0.159099)
+					(end 0.791534 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.882896)
+					(mid 0.222739 -0.222739)
+					(end 0.882896 1.053104)
+					(width 0.2)
+				)
+				(gr_arc
+					(start -1.053104 -0.974157)
+					(mid 0.286378 -0.286378)
+					(end 0.974157 1.053104)
+					(width 0.2)
+				)
+				(gr_line
+					(start 0.424767 1.053104)
+					(end 0.974157 1.053104)
+					(width 0.2)
+				)
+				(gr_line
+					(start -1.053104 -0.424767)
+					(end -1.053104 -0.974157)
+					(width 0.2)
+				)
+			)
+			(uuid "877324ab-5efc-4dc7-ab43-59f2136163b5")
+		)
+		(pad "" smd custom
+			(at 1.453104 1.453104)
+			(size 0.505 0.505)
+			(layers "F.Paste")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_arc
+					(start 0.424767 -1.053104)
+					(mid -0.095459 -0.095459)
+					(end -1.053104 0.424767)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.516693 -1.053104)
+					(mid -0.03182 -0.03182)
+					(end -1.053104 0.516693)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.608448 -1.053104)
+					(mid 0.03182 0.03182)
+					(end -1.053104 0.608448)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.700056 -1.053104)
+					(mid 0.095459 0.095459)
+					(end -1.053104 0.700056)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.791534 -1.053104)
+					(mid 0.159099 0.159099)
+					(end -1.053104 0.791534)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.882896 -1.053104)
+					(mid 0.222739 0.222739)
+					(end -1.053104 0.882896)
+					(width 0.2)
+				)
+				(gr_arc
+					(start 0.974157 -1.053104)
+					(mid 0.286378 0.286378)
+					(end -1.053104 0.974157)
+					(width 0.2)
+				)
+				(gr_line
+					(start -1.053104 0.424767)
+					(end -1.053104 0.974157)
+					(width 0.2)
+				)
+				(gr_line
+					(start 0.424767 -1.053104)
+					(end 0.974157 -1.053104)
+					(width 0.2)
+				)
+			)
+			(uuid "972fa1ea-e803-4210-8ec5-fb612471201a")
+		)
+		(pad "1" smd custom
+			(at 2.2 0)
+			(size 0.85 0.85)
+			(layers "F.Cu" "F.Mask")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -2.2 0)
+					(end 0 0)
+					(width 0.9)
+					(fill no)
+				)
+			)
+			(uuid "3ffac9e1-6125-434f-be16-52b2adcb5613")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Mounting_Wuerth.3dshapes/Mounting_Wuerth_WA-SMSI-M2_H2.5mm_9774025243.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

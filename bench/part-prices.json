@@ -193,6 +193,11 @@
 			{ "ladder": 100, "usd": 0.895 }
 		]
 	},
+	"JMS583-QHFA3A": {
+		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 2.2088 }]
+	},
 	"JMS583": {
 		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
 		"minBuy": 1,

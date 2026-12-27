@@ -29,6 +29,7 @@ const IGNORED = [
 	'.venv/',
 	'__pycache__/',
 	'*-backups/',
+	'*.whl',
 	'*.lck',
 	'*.pdf',
 	'*.zip',

@@ -110,7 +110,7 @@ export const readBom = Effect.fn('readBom')(function* (path: string) {
 		qty: column(/^(qty|quantity)/i),
 		mpn: column(/mfg part|mpn|manufacturer part/i),
 		fit: column(/^(fit|populate)$/i),
-		notes: column(/^notes?$/i)
+		notes: column(/\bnotes?$/i)
 	};
 
 	if (columns.qty < 0 || columns.mpn < 0)
