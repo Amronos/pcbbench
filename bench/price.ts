@@ -4,7 +4,7 @@ import { Command } from 'effect/cli';
 import { readRunInfo, runDirectory, updateMetrics } from './board.ts';
 import { readBom } from './bom.ts';
 import { Lcsc, type LcscProduct } from './lcsc.ts';
-import { BATCH_BOARDS, runIdArgument } from './runs.ts';
+import { BATCH_BOARDS, RunFiles, runIdArgument } from './runs.ts';
 
 const Tier = Schema.Struct({ ladder: Schema.Number, usd: Schema.Number });
 
@@ -174,7 +174,7 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		const [width, height] = quote.options.size_mm.split('x').map(Number);
 		const boardSizeMm = { width, height };
 
-		const { bom: bomPath } = yield* readRunInfo(runId);
+		const { bom: bomPath } = yield* readRunInfo(runId, RunFiles);
 
 		const bom = yield* readBom(`${runDir}/output/${bomPath}`);
 		const lcscColumn = bom.column(/lcsc/i);

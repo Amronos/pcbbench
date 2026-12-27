@@ -219,14 +219,20 @@ export function resultIdentity<Fields extends Schema.Struct.Fields>(run: Run, fi
 	});
 }
 
-export const RunFiles = Schema.Struct({
+// All a run needs for inspection. Unfinished boards have no fab files.
+export const RunBoard = Schema.Struct({
 	board: Schema.String,
-	bom: Schema.String,
-	placement: Schema.String,
-	fabZip: Schema.String,
+	fabZip: Schema.NullOr(Schema.String),
 	versions: Schema.StructWithRest(Schema.Struct({ kicad: Schema.String }), [
 		Schema.Record(Schema.String, Schema.String)
 	])
+});
+
+export const RunFiles = Schema.Struct({
+	...RunBoard.fields,
+	bom: Schema.String,
+	placement: Schema.String,
+	fabZip: Schema.String
 });
 
 export function decodeRunInfo(run: Run, input: string) {

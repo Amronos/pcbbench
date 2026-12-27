@@ -184,6 +184,11 @@
 			{ "ladder": 100, "usd": 0.895 }
 		]
 	},
+	"JMS583": {
+		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 2.2088 }]
+	},
 	"ASM2362": {
 		"source": "https://www.findchips.com/detail/ASM2362/Asmedia-Technology-Inc",
 		"minBuy": 5,

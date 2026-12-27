@@ -6,7 +6,7 @@ import { Jlcpcb } from './jlcpcb.ts';
 import { Lcsc, type LcscError } from './lcsc.ts';
 import { Fix } from './price.ts';
 import { round } from './geometry.ts';
-import { BATCH_BOARDS } from './runs.ts';
+import { BATCH_BOARDS, RunFiles } from './runs.ts';
 
 const PLACEMENT_TOLERANCE_MM = 0.5;
 
@@ -65,7 +65,7 @@ const percent = (count: number, total: number) => Math.round((count / total) * 1
 const hasValue = (cell = '') => /\w/.test(cell) && !/^(n\/?a|none|-)$/i.test(cell);
 
 export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: string) {
-	const run = yield* readRun(runId);
+	const run = yield* readRun(runId, RunFiles);
 
 	const { fixes, drc, fab } = yield* readMetrics(runId, CheckedMetrics).pipe(
 		Effect.catchTag('SchemaError', () =>

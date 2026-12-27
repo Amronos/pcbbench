@@ -7,7 +7,7 @@ import { readRun, RENDER_SIZE, RENDERS, updateMetrics } from './board.ts';
 import { exec, run } from './command.ts';
 import { bySeverity, DrcReport, floorRules, Project, summarizeDrc, Violation } from './drc.ts';
 import { matchFab } from './fab-match.ts';
-import { runIdArgument } from './runs.ts';
+import { RunBoard, runIdArgument } from './runs.ts';
 
 const Drc = Schema.fromJsonString(
 	Schema.Struct({ ...DrcReport.fields, schematic_parity: Schema.Array(Schema.Unknown) })
@@ -31,7 +31,7 @@ const inspect = Effect.fn('inspect')(function* ({
 	readonly kicadCli: string;
 }) {
 	const fs = yield* FileSystem.FileSystem;
-	const { runDir, info, board, footprints, parts, copperLayers } = yield* readRun(runId);
+	const { runDir, info, board, footprints, parts, copperLayers } = yield* readRun(runId, RunBoard);
 
 	// kicad-cli writes a local-settings .kicad_prl next to the board when there is none.
 	const localSettings = board.replace(/\.kicad_pcb$/, '.kicad_prl');
@@ -89,13 +89,9 @@ const inspect = Effect.fn('inspect')(function* ({
 			: [])
 	];
 
-	const fab = yield* matchFab(
-		kicadCli,
-		board,
-		`${runDir}/output/${info.fabZip}`,
-		expectedLayers,
-		work
-	);
+	const fab = info.fabZip
+		? yield* matchFab(kicadCli, board, `${runDir}/output/${info.fabZip}`, expectedLayers, work)
+		: undefined;
 
 	// KiCad reports each model it can't load while exporting a mesh, using its own path resolution.
 	const glb = yield* exec(

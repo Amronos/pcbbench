@@ -21,16 +21,49 @@ const layerName = (token: string) =>
 				.map((word) => word[0]!.toUpperCase() + word.slice(1))
 				.join('.');
 
+// Files named after a board's custom layer names still state their layer in the X2 FileFunction attribute.
+const LAYER_OF_FUNCTION = new Map([
+	['Copper,Top', 'F.Cu'],
+	['Copper,Bot', 'B.Cu'],
+	['Soldermask,Top', 'F.Mask'],
+	['Soldermask,Bot', 'B.Mask'],
+	['Paste,Top', 'F.Paste'],
+	['Paste,Bot', 'B.Paste'],
+	['Legend,Top', 'F.Silkscreen'],
+	['Legend,Bot', 'B.Silkscreen'],
+	['Profile,NP', 'Edge.Cuts']
+]);
+
+function layerOfContents(text: string) {
+	const [kind, ...rest] = text.match(/TF\.FileFunction,([^*\r\n]+)/)?.[1]?.split(',') ?? [];
+	const inner = kind === 'Copper' && rest[1] === 'Inr' && rest[0]?.match(/^L(\d+)$/)?.[1];
+
+	// Gerber X2 counts copper layers from the top, so In1 is L2.
+	if (inner) return `In${Number(inner) - 1}.Cu`;
+
+	if (kind === 'MixedPlating' && !text.includes('NonPlated')) return 'PTH';
+
+	return LAYER_OF_FUNCTION.get(`${kind},${kind === 'Copper' ? rest[1] : rest[0]}`);
+}
+
 const layerFiles = Effect.fn('layerFiles')(function* (dir: string) {
-	const files = yield* (yield* FileSystem.FileSystem).glob('**/*', { root: dir });
+	const fs = yield* FileSystem.FileSystem;
+	const layers = new Map<string, string>();
 
-	return new Map(
-		files.flatMap((file) => {
-			const token = file.match(LAYER_IN_FILE_NAME)?.[1];
+	for (const file of yield* fs.glob('**/*', { root: dir })) {
+		const path = `${dir}/${file}`;
+		const token = file.match(LAYER_IN_FILE_NAME)?.[1];
 
-			return token ? [[layerName(token), `${dir}/${file}`] as const] : [];
-		})
-	);
+		const layer = token
+			? layerName(token)
+			: /\.(g\w{1,2}|gbr|drl)$/i.test(file)
+				? layerOfContents(yield* fs.readFileString(path))
+				: undefined;
+
+		if (layer) layers.set(layer, path);
+	}
+
+	return layers;
 });
 
 const litPixels = (...args: string[]) =>

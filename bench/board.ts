@@ -1,6 +1,6 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
 import { arc, arcThrough, boundingBox, frame } from './geometry.ts';
-import { RunFiles } from './runs.ts';
+import type { RunBoard } from './runs.ts';
 
 // The child lists of an s-expression, found by matching parentheses outside quoted strings.
 function children(expr: string, head: string) {
@@ -245,14 +245,15 @@ export const RENDERS = {
 
 export const RENDER_SIZE = ['--quality', 'high', '--width', '1600', '--height', '1200'];
 
-const RunInfo = Schema.fromJsonString(RunFiles);
-
-export const readRunInfo = Effect.fn('readRunInfo')(function* (runId: string) {
+// Each script decodes only the info.json files it needs.
+export const readRunInfo = Effect.fn('readRunInfo')(function* <
+	S extends Schema.ConstraintDecoder<Pick<typeof RunBoard.Type, 'board'>>
+>(runId: string, files: S) {
 	const text = yield* (yield* FileSystem.FileSystem).readFileString(
 		`${runDirectory(runId)}/info.json`
 	);
 
-	return yield* Schema.decodeEffect(RunInfo)(text);
+	return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(files))(text);
 });
 
 export function parseFootprints(pcb: string) {
@@ -286,9 +287,11 @@ export function parseBoard(pcb: string) {
 
 export type Board = ReturnType<typeof parseBoard>;
 
-export const readRun = Effect.fn('readRun')(function* (runId: string) {
+export const readRun = Effect.fn('readRun')(function* <
+	S extends Schema.ConstraintDecoder<Pick<typeof RunBoard.Type, 'board'>>
+>(runId: string, files: S) {
 	const runDir = runDirectory(runId);
-	const info = yield* readRunInfo(runId);
+	const info = yield* readRunInfo(runId, files);
 	const board = `${runDir}/output/${info.board}`;
 	const pcb = yield* (yield* FileSystem.FileSystem).readFileString(board);
 
