@@ -24,6 +24,6 @@ Results are on [the website](https://pcb-bench.vercel.app). AI costs are calcula
 
 The Backplane and Sprocket drivers record how the agent builds the design. `collect.ts` writes it to `runs/<run-id>/recording/`:
 
-- `recording.bundle`: a git bundle of snapshots. Branch `disk` snapshots the work folder every 3 seconds when it changed. Branch `live` snapshots every board and root schematic open in a KiCad IPC server every 15 seconds, saved or not. Backplane's headless KiCad serves boards only, so its schematics are in `disk` alone. Each commit message is its time. Clone it with `git clone -b disk recording.bundle`.
+- `recording.bundle`: a git bundle of snapshots. Branch `disk` snapshots the work folder every 3 seconds when it changed. Branch `live` snapshots every board and root schematic open in a KiCad IPC server, saved or not, with a second between snapshots. Backplane's headless KiCad serves boards only, so its schematics are in `disk` alone. Each commit message is its time. Clone it with `git clone -b disk recording.bundle`.
 - `transcript.jsonl`: prompts, replies and tool calls from all threads in Backplane (Claude Code or Codex) and Sprocket runs. The recorder clips fields at 32,000 characters.
 - `snapshots.jsonl`: each commit with its files and the id of the last tool call that started before it.

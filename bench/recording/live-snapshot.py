@@ -8,19 +8,25 @@ import os
 import shutil
 import sys
 
-from kipy import KiCad
-from kipy.proto.common.types import DocumentType
-
 out = sys.argv[1]
-shutil.rmtree(out, ignore_errors=True)
-os.makedirs(out)
-saved = 0
 runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 # KiCad's default socket folder, then Backplane's.
 sockets = sorted(
     glob.glob("/tmp/kicad/**/*.sock", recursive=True)
     + glob.glob(f"{runtime_dir}/backplane/kicad/*/*.sock")
 )
+
+if not sockets:
+    print(0)
+    sys.exit()
+
+# Importing kipy is slow, so skip it while KiCad is closed.
+from kipy import KiCad
+from kipy.proto.common.types import DocumentType
+
+shutil.rmtree(out, ignore_errors=True)
+os.makedirs(out)
+saved = 0
 
 for n, socket in enumerate(sockets):
     kicad = KiCad(socket_path=f"ipc://{socket}", timeout_ms=5000)

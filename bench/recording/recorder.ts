@@ -8,7 +8,8 @@ export const RECORDING_REPO = 'recording.git';
 
 export type Source = 'disk' | 'live';
 
-const EVERY: Record<Source, Duration.Input> = { disk: '3 seconds', live: '15 seconds' };
+// Sprocket's agents start a KiCad server per script, and many last only a few seconds.
+const EVERY: Record<Source, Duration.Input> = { disk: '3 seconds', live: '1 second' };
 
 export const gitCommand = (
 	gitDir: string,
