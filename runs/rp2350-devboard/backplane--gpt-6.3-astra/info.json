@@ -1,0 +1,20 @@
+{
+	"runId": "rp2350-devboard/backplane--gpt-6.3-astra",
+	"harness": "backplane",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "cd9f8fdb4cdaf831a17aebcc8c9ce93c8458517fe289c5e59ad01dfd4d4872ed",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/Orbit/Orbit.kicad_pcb",
+	"bom": "fab/BOM.csv",
+	"placement": "fab/Placement.csv",
+	"fabZip": "fab/Orbit-Gerbers.zip"
+}

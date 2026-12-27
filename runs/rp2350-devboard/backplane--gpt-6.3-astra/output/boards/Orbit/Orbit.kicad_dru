@@ -1,0 +1,29 @@
+(version 2)
+
+(rule "Module thermal holes"
+	(condition "A.memberOfFootprint('U4')")
+	(constraint hole_size (min 0.2mm))
+)
+
+(rule "USB locating holes"
+	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+	(constraint hole_clearance (min 0.18mm))
+)
+
+(rule "Fine via"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.4mm))
+	(constraint hole_size (min 0.2mm))
+)
+
+(rule "QFN filled power breakout"
+	(condition "A.Type == 'Via' && B.memberOfFootprint('U1')")
+	(constraint clearance (min 0.1mm))
+	(constraint hole_clearance (min 0.19mm))
+)
+
+(rule "VIN filled via to core regulator"
+	(condition "A.Type == 'Via' && A.NetName == '+3V3' && B.Type == 'Track' && (B.NetName == 'VCORE' || B.NetName == 'Net-(U1-VREG_LX)')")
+	(constraint clearance (min 0.11mm))
+	(constraint hole_clearance (min 0.21mm))
+)

@@ -1,6 +1,0 @@
-(version 2)
-
-(rule "Precision edge routing"
-	(condition "A.Type != 'Zone'")
-	(constraint edge_clearance (min 0.15mm))
-)

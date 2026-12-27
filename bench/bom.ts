@@ -15,7 +15,20 @@ export const parseCsv = (text: string) =>
 			)
 		);
 
-export const splitRefs = (refs: string) => refs.split(/[\s,;]+/).filter(Boolean);
+export const splitRefs = (refs: string) =>
+	refs
+		.split(/[\s,;]+/)
+		.filter(Boolean)
+		.flatMap((ref) => {
+			const [, prefix, first, last] = ref.match(/^([A-Z]+)(\d+)-\1(\d+)$/) ?? [];
+
+			return prefix
+				? Array.from(
+						{ length: Number(last) - Number(first) + 1 },
+						(_, index) => `${prefix}${Number(first) + index}`
+					)
+				: [ref];
+		});
 
 const XML_ENTITIES = new Map([
 	['&lt;', '<'],
@@ -93,7 +106,7 @@ export const readBom = Effect.fn('readBom')(function* (path: string) {
 		header.findIndex((name) => pattern.test(name.replace(/^\*/, '')));
 
 	const columns = {
-		refs: column(/designator|references|^refs$/i),
+		refs: column(/designator|references?|^refs?$/i),
 		qty: column(/^(qty|quantity)/i),
 		mpn: column(/mfg part|mpn|manufacturer part/i),
 		fit: column(/^(fit|populate)$/i),

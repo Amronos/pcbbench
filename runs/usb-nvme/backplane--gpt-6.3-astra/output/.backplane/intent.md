@@ -1,6 +1,6 @@
 # Goal
-Bus-powered USB-C 10 Gb/s to NVMe SSD adapter for full PCBWay assembly.
+Design an original bus-powered USB-C 10 Gb/s NVMe adapter for full PCBWay fabrication and assembly.
 # Parts
-Adapter in boards/nvme/ for PCBWay fabrication and assembly.
+Adapter, boards/adapter, M-key 2230 through 2280 with activity LED, for PCBWay assembly.
 # Notes
-M-key 2230 through 2280, activity LED. Deliver manufacturing files in fab/ and decisions in README.md.
+Deliver KiCad files, fab/ and README.md. No development boards or copied board designs.

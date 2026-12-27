@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { parseSheet } from './bom.ts';
+import { parseSheet, splitRefs } from './bom.ts';
+
+test('expands reference ranges', () => {
+	expect(splitRefs('C1-C4,C13, C18-C19')).toEqual(['C1', 'C2', 'C3', 'C4', 'C13', 'C18', 'C19']);
+});
 
 test('reads a sheet with inline strings, numbers and skipped cells', () => {
 	const sheet = `<sheetData>
