@@ -142,7 +142,8 @@ export function hottestOnPath(
 		});
 
 		vias.forEach((via, v) => {
-			if (endpoints.some((end) => distance(end, via) <= via.size / 2)) join(id, viaId(v));
+			if (pointToSegment(via, track.start, track.end) <= (track.width + via.size) / 2)
+				join(id, viaId(v));
 		});
 
 		fills.forEach((fill, f) => {

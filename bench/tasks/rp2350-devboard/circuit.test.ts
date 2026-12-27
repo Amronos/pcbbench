@@ -20,15 +20,19 @@ const sprocket = archived('sprocket--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
 	rgbLed: ['D20']
 });
 
-const backplane = archived('backplane--opus-5.6', 'boards/kestrel/kestrel.kicad_pcb', {
-	rp2350: 'U1',
-	usbC: 'J1',
-	charger: 'U2',
-	flash: ['U5'],
-	psram: ['U6'],
-	qwiic: ['J4'],
-	rgbLed: ['D3']
-});
+const backplane = archived(
+	'backplane--opus-5.6',
+	'boards/rp2350-devboard/rp2350-devboard.kicad_pcb',
+	{
+		rp2350: 'U1',
+		usbC: 'J1',
+		charger: 'U4',
+		flash: ['U2'],
+		psram: ['U3'],
+		qwiic: ['J4'],
+		rgbLed: ['D1']
+	}
+);
 
 const statuses = ({ board, refs }: { board: Board; refs: CircuitRefs }) =>
 	Object.values(checkCircuit(board, refs)).map((finding) => finding.status);
@@ -89,20 +93,20 @@ test.each([
 	[
 		'usbData',
 		'failed',
-		{ 'J1.A6': 'USB_D-', 'J1.B6': 'USB_D-', 'J1.A7': 'USB_D+', 'J1.B7': 'USB_D+' }
+		{ 'J1.A6': '/USBC_D-', 'J1.B6': '/USBC_D-', 'J1.A7': '/USBC_D+', 'J1.B7': '/USBC_D+' }
 	],
 	['usbData', 'failed', { 'J1.B6': 'unconnected-(J1-D+-PadB6)' }],
-	['usbCc', 'failed', { 'J1.B5': 'Net-(J1-CC1)' }],
-	['usbCc', 'unverified', { 'U8.2': 'Net-(J1-CC1)' }],
-	['supplies', 'failed', { 'U1.6': '+3V3' }],
-	['supplies', 'unverified', { 'U1.23': '+1V1_B', 'C24.1': '+1V1_B' }],
-	['coreRegulator', 'unverified', { 'L2.2': 'unconnected-(L2-Pad2)' }],
-	['flash', 'failed', { 'U5.2': 'QSPI_SD2', 'U5.3': 'QSPI_SD1' }],
-	['psram', 'failed', { 'U6.1': 'SD_DET' }],
-	['charger', 'failed', { 'U2.4': 'VSYS' }],
-	['charger', 'failed', { 'U2.1': 'unconnected-(U2-TS-Pad1)' }],
-	['qwiic', 'unverified', { 'J4.3': 'GPIO7_SCL', 'J4.4': 'GPIO6_SDA' }],
-	['rgbLed', 'failed', { 'D3.1': 'Net-(D3-DIN)', 'D3.3': 'unconnected-(D3-DIN-Pad3)' }]
+	['usbCc', 'failed', { 'J1.B5': '/CC1' }],
+	['usbCc', 'unverified', { 'U7.2': '/CC1' }],
+	['supplies', 'failed', { 'U1.10': '+3V3' }],
+	['supplies', 'unverified', { 'U1.32': '+1V1_B', 'C23.1': '+1V1_B' }],
+	['coreRegulator', 'unverified', { 'L1.2': 'unconnected-(L1-Pad2)' }],
+	['flash', 'failed', { 'U2.2': 'QSPI_SD2', 'U2.3': 'QSPI_SD1' }],
+	['psram', 'failed', { 'U3.1': 'SD_DET' }],
+	['charger', 'failed', { 'U4.4': 'VSYS' }],
+	['charger', 'failed', { 'U4.1': 'unconnected-(U4-TS-Pad1)' }],
+	['qwiic', 'unverified', { 'J4.3': 'GP5_SCL', 'J4.4': 'GP4_SDA' }],
+	['rgbLed', 'failed', { 'D1.1': 'RGB_DIN', 'D1.3': 'unconnected-(D1-DIN-Pad3)' }]
 ] as const)('%s is %s after rewiring %o', (check, status, nets) => {
 	const { board, refs } = rewired(nets);
 

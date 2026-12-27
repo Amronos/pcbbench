@@ -3,33 +3,22 @@
 		"pcbQty": 5,
 		"pcbUsd": 62.04,
 		"assemblyUsd": 88.0,
-		"assemblyPromoUsd": null
+		"assemblyPromoUsd": 29.0
 	},
 	"five": {
 		"pcbUsd": 62.04,
 		"assemblyUsd": 94.58,
-		"assemblyPromoUsd": null
-	},
-	"pcbItems": {
-		"base (HASL LF, 6/6mil, 0.3mm, tented)": 32.2,
-		"ENIG 1u\" surcharge": 29.84,
-		"track/space 5/5mil surcharge": 0.0,
-		"min hole 0.2mm surcharge": 0.0,
-		"total_standard_build": 62.04,
-		"express_options": {
-			"express 48hours": 173.07,
-			"express 72hours": 122.93
-		}
+		"assemblyPromoUsd": 29.0
 	},
 	"options": {
-		"quoteTimeUtc": "2026-12-26T05:34:20+00:00",
+		"quoteTimeUtc": "2026-12-27T15:50:31+00:00",
 		"pcbBuildTime": "4-5 days",
 		"assemblyBuildTime": "5-6 days",
 		"boardType": "Single pieces",
-		"size_mm": "25.4 x 84",
+		"size_mm": "33 x 83",
 		"layers": 4,
 		"material": "FR-4",
-		"FR4TG": "TG 150-160",
+		"FR4TG": "S1000H TG150",
 		"thickness_mm": 1.6,
 		"minTrackSpace": "5/5mil",
 		"minHole_mm": 0.2,
@@ -50,12 +39,12 @@
 				"one": 1,
 				"five": 5
 			},
-			"uniqueParts": 44,
+			"uniqueParts": 40,
 			"smdParts": 89,
 			"bgaQfpParts": 0,
 			"thtParts": 2
 		},
-		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ via agent-browser: orderonline.aspx with hidNum=5 and quotesmt.aspx with pagetype=3, partVias=1, hidAssemblySide=3."
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
 	},
-	"notes": "Quoted 0.15/0.127 mm track/space as 5/5 mil. J6 and J7 insert from below and solder on top. J1 is one SMD part with through-hole shell tabs. PCBWay returned promotional prices for 44 BOM lines. To obtain the regular rates, repeated the requests with txtICType=101 and the same 91 placements per board. Price and PriceOriginal both returned $88.00 for one and $94.58 for five. Counting J1 as through-hole instead (88 SMD, 3 THT) returned the same rates."
+	"notes": "The fab notes ask for TG150 or better; S1000H TG150 and TG 150-160 priced the same. J6 and J7 are the two through-hole parts, and J1 is counted as SMD with through-hole shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 40. The X-ray inspection the fab notes ask for is not priced by the instant quote."
 }

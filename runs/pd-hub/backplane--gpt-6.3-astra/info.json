@@ -4,7 +4,7 @@
 	"model": "gpt-6.3-astra",
 	"reasoning": "medium",
 	"attempt": 1,
-	"promptSha256": "46698f301c209492cf34b4ff0c20f6c089def5506d3d14477cd5c281c6a64dc5",
+	"promptSha256": "be771d8d7c758db399ddfa23c1b9031b26d1de411ce9b4d913137c1c1c16543d",
 	"machine": "linux",
 	"versions": {
 		"backplane": "backplane-hub 0.17.3",
@@ -13,7 +13,7 @@
 		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
 	},
 	"skippedLargeFiles": [],
-	"board": "boards/Hub/Hub.kicad_pcb",
+	"board": "boards/hub/hub.kicad_pcb",
 	"bom": null,
 	"placement": null,
 	"fabZip": null

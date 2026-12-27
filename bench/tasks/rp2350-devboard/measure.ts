@@ -73,12 +73,24 @@ export type Rp2350Run = CheckedRun & {
 function checkFeatures({ bom, footprints, adcNets }: Rp2350Run) {
 	const status = (refs: string[]) => ({ status: refs.length ? 'found' : 'needsReview', refs });
 
-	// A divider: a resistor from a battery net to an ADC input.
+	const switchedNets = new Set(
+		footprints.flatMap((footprint) => {
+			const channel = footprint.pads.filter((pad) => !/^G/i.test(pad.pinFunction));
+
+			return /^Q\d/.test(footprint.ref) && channel.some((pad) => BATTERY_NET.test(pad.net))
+				? channel.map((pad) => pad.net).filter((net) => !isGround(net))
+				: [];
+		})
+	);
+
+	// A divider: a resistor from a battery net, or a transistor switching one, to an ADC input.
 	const dividers = footprints.filter(
 		(footprint) =>
 			/^R\d/.test(footprint.ref) &&
 			footprint.pads.some((pad) => adcNets.has(pad.net)) &&
-			footprint.pads.some((pad) => !adcNets.has(pad.net) && BATTERY_NET.test(pad.net))
+			footprint.pads.some(
+				(pad) => !adcNets.has(pad.net) && (BATTERY_NET.test(pad.net) || switchedNets.has(pad.net))
+			)
 	);
 
 	return {

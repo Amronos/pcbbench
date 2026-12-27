@@ -117,6 +117,34 @@ export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (
 	return priceRequests(requests, prices);
 });
 
+const ClaudeCodeRetry = Schema.Struct({
+	subtype: Schema.Literal('api_error'),
+	timestamp: Schema.String,
+	retryInMs: Schema.Number
+});
+
+export const claudeCodeRetryMs = Effect.fn('claudeCodeRetryMs')(function* (dir: string) {
+	const files = yield* logEntries(dir, (path) => path.endsWith('.jsonl'), ClaudeCodeRetry);
+
+	const waits = files
+		.flat()
+		.map(({ timestamp, retryInMs }) => ({ start: Date.parse(timestamp), wait: retryInMs }))
+		.toSorted((a, b) => a.start - b.start);
+
+	// Claude Code logs a long wait again every 30 seconds with the time left, so waits overlap.
+	let total = 0;
+	let countedUntil = 0;
+
+	for (const { start, wait } of waits) {
+		const end = start + wait;
+
+		total += Math.max(0, end - Math.max(start, countedUntil));
+		countedUntil = Math.max(countedUntil, end);
+	}
+
+	return total;
+});
+
 const CodexEntry = Schema.Struct({
 	payload: Schema.Struct({
 		type: Schema.Literal('token_count'),

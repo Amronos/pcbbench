@@ -232,7 +232,10 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				<li>
 					<strong>AI cost.</strong> The run's token usage at API list prices, including subagents.
 				</li>
-				<li><strong>Time.</strong> How long the agent was working.</li>
+				<li>
+					<strong>Time.</strong> How long the agent was working, without waits between retried API
+					requests.
+				</li>
 				<li>
 					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,
 					without shipping. PCBWay makes at least 5 PCBs, so 1 board means 5 PCBs with 1 assembled.

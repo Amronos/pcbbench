@@ -25,7 +25,7 @@ import {
 	WORK_FOLDER,
 	type Run
 } from './runs.ts';
-import { claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
+import { claudeCodeRetryMs, claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
 
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
@@ -153,16 +153,21 @@ const HARNESSES: Record<Run['harness'], CollectedHarness> = {
 				? claudeCodeTranscript(`${logsDir}/backplane/claude-projects`)
 				: codexTranscript(`${logsDir}/backplane/codex-sessions`),
 		timing: (logsDir, run) =>
-			readJson(
-				`${logsDir}/backplane/summary.json`,
-				resultIdentity(run, BackplaneSummary.fields)
-			).pipe(
-				Effect.map((summary) => ({
+			Effect.all([
+				readJson(`${logsDir}/backplane/summary.json`, resultIdentity(run, BackplaneSummary.fields)),
+				BACKPLANE_CLI[run.model] === 'claude'
+					? claudeCodeRetryMs(`${logsDir}/backplane/claude-projects`)
+					: Effect.succeed(0)
+			]).pipe(
+				Effect.map(([summary, retryMs]) => ({
 					workDir: summary.workDir,
 					promptSha256: summary.promptSha256,
 					startedAt: summary.startedAt,
 					finishedAt: summary.endedAt,
-					minutes: summary.minutes,
+					minutes: minutesBetween(
+						Date.parse(summary.startedAt) + retryMs,
+						Date.parse(summary.endedAt)
+					),
 					endedBy: summary.status
 				}))
 			),

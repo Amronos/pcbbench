@@ -30,3 +30,9 @@ test('a short neck between wide traces adds no heat', () => {
 	expect(wide).toBeGreaterThan(0);
 	expect(riseC(track(0, 9.7, 2), track(9.7, 10.3, 0.2), track(10.3, 20, 2))).toBe(wide);
 });
+
+test('a wide trace connects to a via beside its end', () => {
+	const via = `(via (at 10 0) (size 0.5) (drill 0.2) (layers "F.Cu" "B.Cu") (net "VBAT"))`;
+
+	expect(riseC(track(0, 9.6, 1.2), via, track(10.4, 20, 1.2))).toBeGreaterThan(0);
+});
