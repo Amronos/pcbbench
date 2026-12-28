@@ -41,7 +41,8 @@ const moved = (footprint: Footprint, dx: number, dy: number): Footprint => {
 		x: footprint.x + dx,
 		y: footprint.y + dy,
 		pads: footprint.pads.map((pad) => ({ ...shift(pad), outline: pad.outline.map(shift) })),
-		courtyard: footprint.courtyard.map(shift)
+		courtyard: footprint.courtyard.map(shift),
+		body: footprint.body.map(shift)
 	};
 };
 
@@ -124,6 +125,7 @@ const tvs = (ref: string, cathode: string, anode: string, at: Point): Footprint 
 		hasModel: false,
 		pads: [pad('1', cathode, -1), pad('2', anode, 1)],
 		courtyard: [],
+		body: [],
 		zones: [],
 		silkscreen: []
 	};

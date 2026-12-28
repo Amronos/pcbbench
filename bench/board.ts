@@ -155,6 +155,13 @@ function parseFootprint(block: string, fileVersion: number) {
 		}
 	);
 
+	const graphicsOn = (layer: 'CrtYd' | 'Fab') =>
+		['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']
+			.flatMap((kind) => children(block, kind))
+			.filter((graphic) => layersOf(graphic)[0]?.endsWith(`.${layer}`))
+			.flatMap(points)
+			.map(toBoard);
+
 	return {
 		ref: block.match(/\(property "Reference" "([^"]*)"/)?.[1] ?? '',
 		value: block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '',
@@ -170,11 +177,8 @@ function parseFootprint(block: string, fileVersion: number) {
 			!['board_only', 'exclude_from_bom', 'dnp'].some((attr) => attrs.includes(attr)),
 		hasModel: block.includes('(model '),
 		pads,
-		courtyard: ['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']
-			.flatMap((kind) => children(block, kind))
-			.filter((graphic) => /\(layer "[FB]\.CrtYd"\)/.test(graphic))
-			.flatMap(points)
-			.map(toBoard),
+		courtyard: graphicsOn('CrtYd'),
+		body: graphicsOn('Fab'),
 		zones: children(block, 'zone').map((zone) =>
 			parseZone(zone, fileVersion >= FIRST_FOOTPRINT_FRAME_ZONES ? toBoard : undefined)
 		),

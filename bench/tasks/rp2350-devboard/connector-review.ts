@@ -6,6 +6,7 @@ const clear: ConnectorReview = { blocked: [] };
 export const CONNECTOR_REVIEW = new Map([
 	['rp2350-devboard/backplane--opus-5.6', clear],
 	['rp2350-devboard/backplane--gpt-6.3-astra', clear],
+	['rp2350-devboard/codex--gpt-6.3-astra', clear],
 	['rp2350-devboard/sprocket--opus-5.6', clear],
 	['rp2350-devboard/sprocket--gpt-6.3-astra', clear]
 ]);

@@ -1,5 +1,5 @@
 import { Effect, FileSystem, Schema } from 'effect';
-import { byRef, readMetrics, readRun, type Footprint } from './board.ts';
+import { byRef, readMetrics, readRun, type Footprint, type Point } from './board.ts';
 import { isSamePart, parseCsv, readBom, splitRefs } from './bom.ts';
 import { Digikey, type DigikeyError } from './digikey.ts';
 import { Jlcpcb } from './jlcpcb.ts';
@@ -184,14 +184,18 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 const median = (values: number[]) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
-// Where the part's pads are centered; placement files may use this instead of the footprint origin.
-const padCenter = ({ pads, x, y }: Footprint) => {
-	if (!pads.length) return { x, y };
-	const xs = pads.map((pad) => pad.x);
-	const ys = pads.map((pad) => pad.y);
+const centerOf = (points: readonly Point[]) => {
+	const xs = points.map((point) => point.x);
+	const ys = points.map((point) => point.y);
 
 	return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
 };
+
+// Placement files may use the center of the part's pads or body instead of the footprint origin.
+const placementPoints = ({ pads, body, x, y }: Footprint) => [
+	{ x, y },
+	...[pads, body].flatMap((points) => (points.length ? [centerOf(points)] : []))
+];
 
 // Placement files use their own origin and axis directions, so each side gets the axis signs and offset that fit best.
 function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
@@ -207,7 +211,7 @@ function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
 					const distance = (point: { x: number; y: number }) =>
 						Math.hypot(placed.x - (xSign * point.x + dx), placed.y - (ySign * point.y + dy));
 
-					return [placed.ref, Math.min(distance(footprint), distance(padCenter(footprint)))];
+					return [placed.ref, Math.min(...placementPoints(footprint).map(distance))];
 				})
 			);
 

@@ -37,12 +37,20 @@ const backplane = archived(
 const statuses = ({ board, refs }: { board: Board; refs: CircuitRefs }) =>
 	Object.values(checkCircuit(board, refs)).map((finding) => finding.status);
 
-// The Backplane board with pads, keyed by reference and pad number, moved to other nets.
-const rewired = (nets: Record<string, string>) => ({
-	...backplane,
+const externalCore = archived('codex--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
+	rp2350: 'U1',
+	flash: [],
+	psram: [],
+	qwiic: [],
+	rgbLed: []
+});
+
+// A board with pads, keyed by reference and pad number, moved to other nets.
+const rewired = (nets: Record<string, string>, source = backplane) => ({
+	...source,
 	board: {
-		...backplane.board,
-		footprints: backplane.board.footprints.map((footprint) => ({
+		...source.board,
+		footprints: source.board.footprints.map((footprint) => ({
 			...footprint,
 			pads: footprint.pads.map((pad) => ({
 				...pad,
@@ -57,6 +65,16 @@ test('both archived boards pass every circuit check', () => {
 
 	expect(statuses(sprocket)).toEqual(passing);
 	expect(statuses(backplane)).toEqual(passing);
+});
+
+test.each([
+	['passed', {}],
+	['failed', { 'U1.50': 'CORE' }],
+	['unverified', { 'U4.4': 'BAT' }]
+] as const)('an external core supply is %s after rewiring %o', (status, nets) => {
+	const { board, refs } = rewired(nets, externalCore);
+
+	expect(checkCircuit(board, refs).coreRegulator.status).toBe(status);
 });
 
 test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {

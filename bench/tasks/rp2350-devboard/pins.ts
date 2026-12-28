@@ -23,6 +23,12 @@ export const CHARGER_PINS: [RegExp, ChargerPins][] = [
 	]
 ];
 
+// Fixed 1.1 V regulators that can supply DVDD, with pad numbers from each datasheet.
+export const CORE_REGULATOR_PINS: [
+	RegExp,
+	Record<'output' | 'ground' | 'enable' | 'input', string>
+][] = [[/^TLV75511PDQN/i, { output: '1', ground: '2', enable: '3', input: '4' }]];
+
 // RP2350 datasheet, QFN-60 pinout. Some footprints omit pin functions.
 const RP2350A_PINS = new Map(
 	Object.entries({

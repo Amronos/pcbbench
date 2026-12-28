@@ -8,7 +8,7 @@ export const onNet = (footprint: Footprint, net: string) =>
 // Copper pads; some footprints add unnumbered paste-only pads.
 export const terminals = (footprint: Footprint) => footprint.pads.filter((pad) => pad.number);
 
-export const isTwoTerminal = (footprint: Footprint, prefix: 'R' | 'C') =>
+export const isTwoTerminal = (footprint: Footprint, prefix: 'R' | 'C' | 'D') =>
 	new RegExp(`^${prefix}\\d`).test(footprint.ref) && terminals(footprint).length === 2;
 
 export const isResistor = (footprint: Footprint) => isTwoTerminal(footprint, 'R');

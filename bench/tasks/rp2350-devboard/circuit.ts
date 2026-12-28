@@ -10,7 +10,7 @@ import {
 	terminals
 } from '../../netlist.ts';
 import { severity, worst as worstStatus, type Status } from '../../rubric.ts';
-import { CHARGER_PINS, rp2350Pin } from './pins.ts';
+import { CHARGER_PINS, CORE_REGULATOR_PINS, rp2350Pin } from './pins.ts';
 
 // A confirmed miswiring fails; a design the audit can't follow, such as a PD controller on CC, is unverified.
 export type Finding = { status: Status; detail: string };
@@ -311,6 +311,35 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 			: pass('every supply pin connected, DVDD on its own net');
 	}
 
+	// The RP2350 datasheet's external core supply leaves VREG_LX open and grounds VREG_FB.
+	function checkExternalCore(core: string, fb: string): Finding {
+		const suppliers = chipsOn(new Set([core]), [rp2350]);
+		const regulator = suppliers.length === 1 ? byRef.get(suppliers[0]!) : undefined;
+
+		const pins = CORE_REGULATOR_PINS.find(([pattern]) => pattern.test(regulator?.mpn ?? ''))?.[1];
+
+		if (!regulator || !pins)
+			return unverified(
+				suppliers.length
+					? `external core supply: DVDD (${core}) from ${suppliers.join(', ')}`
+					: 'VREG_LX floats and no U part supplies DVDD'
+			);
+
+		const wired =
+			padNet(regulator, pins.output) === core &&
+			isGround(padNet(regulator, pins.ground)) &&
+			[pins.input, pins.enable].every((pin) => ioSupply.has(padNet(regulator, pin)));
+
+		return worst([
+			wired
+				? pass(`${regulator.ref} ${regulator.mpn} supplies DVDD (${core}) with 1.1 V`)
+				: unverified(`can't follow how ${regulator.ref} ${regulator.mpn} supplies DVDD (${core})`),
+			isGround(fb)
+				? pass('VREG_FB grounded')
+				: fail(`VREG_FB on ${fb || 'no net'}, not ground, with an external core supply`)
+		]);
+	}
+
 	function checkCoreRegulator(): Finding {
 		if (coreNets.size !== 1 || !rpPads('VREG_FB').length)
 			return unverified('Cannot identify a single DVDD net and feedback pin');
@@ -333,13 +362,8 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 			]);
 
 		if (connected(lx)) return unverified(`no L inductor on VREG_LX (${lx})`);
-		const external = chipsOn(new Set([core]), [rp2350]);
 
-		return unverified(
-			external.length
-				? `external core supply: DVDD (${core}) from ${external.join(', ')}, VREG_FB on ${fb || 'no net'}`
-				: 'VREG_LX floats and no U part supplies DVDD'
-		);
+		return checkExternalCore(core, fb);
 	}
 
 	const memoryPads = (memory: Footprint) => {

@@ -45,6 +45,15 @@
 		"minBuy": 1,
 		"tiers": [{ "ladder": 1, "usd": 0.99 }]
 	},
+	"SC1509(13)": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-13/26241107",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.59 },
+			{ "ladder": 10, "usd": 1.343 },
+			{ "ladder": 50, "usd": 1.1764 }
+		]
+	},
 	"744325330": {
 		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/744325330/1638574",
 		"minBuy": 1,

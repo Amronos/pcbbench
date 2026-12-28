@@ -1,0 +1,76 @@
+KESTREL  /  REV A                                      TURNKEY RFQ AND BUILD
+68.00 x 48.00 mm bare PCB       6 copper layers       77 components per board
+
+Request PCBWay procurement, fabrication, stencil, top assembly, soldering
+of J1 shell stakes, inspection, electrical bare-board test and depanelization.
+Quote the Advanced PCB process. Confirm feasibility, parts availability and
+any substitutions before release. Build a first article before a batch.
+
+FILE CONTROL
+Kestrel-PCB.zip           Gerber X2, Excellon PTH and NPTH, Gerber job file
+Kestrel-BOM.csv           30 order lines, quantities per finished board
+Kestrel-Centroid.csv      77 placements, mm, TOP, CCW degrees viewed from top
+Kestrel-Assembly.pdf      Reference and terminal 1 map. Zoom for small parts.
+Kestrel-Test.ipc          IPC-D-356A electrical reference
+Kestrel-Schematic.pdf     Functional reference
+
+PCB
+Use supplied single-up data. Origin is lower left viewed from component side.
+Route on the centreline of the GM1 contour. X = 0 to 68, Y = 0 to 48 mm.
+The job graphic extent includes the 0.05 mm stroke. No V-score on the board.
+FR-4 Tg >= 150 C, finished 1.60 mm +/-10%, lead-free ENIG, green LPI both
+sides, white legend both sides, IPC Class 2. Electrical test all boards.
+
+Layer    File   Function                    Copper
+1        GTL    top signals and parts       35 um finished
+2        G1     ground                      18 um
+3        G2     signals                     18 um
+4        G3     signals                     18 um
+5        G4     3.3 V                       18 um
+6        GBL    bottom signals              35 um finished
+
+Use 0.5 oz starting outer foil or finer for fine-line processing. Nominal
+dielectrics from top in mm are 0.110 / 0.200 / 0.818 / 0.200 / 0.110.
+Target 90 ohm differential +/-10% over L2 for the straight USB trunk between
+J1 and R8/R9 (L1 0.18 mm traces, 0.32 mm gap). Confirm the pressed stack
+and impedance with CAM. Exclude component and connector breakouts from
+impedance control. Obtain approval for geometry or functional stack changes.
+
+Design limits are 0.125 mm track, 0.110 mm clearance, 0.105 mm via annulus.
+All 0.20 mm plated drills require resin fill, planarization and copper cap
+(IPC-4761 Type VII). Include the 200 vias AND the 12 pad-19 thermal holes
+under U7, separate drill tools T1 and T2. This includes via-in-pad. Do not
+substitute tenting. Preserve all mask openings over capped surfaces.
+Keep the 34 plated 1.00 mm access holes (T4) OPEN. J1 requires four plated
+0.60 mm wide routed shell slots (T3) and two unplated 0.65 mm locating holes.
+Use supplied solder mask with zero nominal expansion, maintaining isolation
+at U1, U4 and J1. Confirm registration and fine-pitch mask webs at CAM review.
+Top fiducials are 1 mm ENIG circles at (2,46.1), (65.75,46), (65.75,2.3).
+
+ASSEMBLY
+All BOM lines fitted. Lead-free top reflow. Use GTP as stencil aperture data.
+Use process-qualified fine-pitch stencil, suggested 0.10 mm, and review U4
+1 mm DQN, U1 0.4 mm pitch QFN and exposed pad paste windows. X-ray hidden
+joints, especially U1, U4, U5, U6 and U7. Inspect QFN edges, J1 pins and
+both ends of D1/D2. Solder all four J1 shield stakes as a secondary operation
+as needed. No bottom parts. J5, J6 and J7 are PCB features, no header parts.
+
+Coordinates use footprint datums except U7 which uses the body centroid.
+Check nozzle and feeder offsets, connector asymmetry and rotations against
+the terminal 1 map before placement. U7 body centre is (3.90,24.00), footprint
+datum (7.00,24.00), pad 1 (1.00,15.25). Its antenna projects 6.10 mm beyond
+the left edge. Provide clearance during panelization, transport and separation.
+Keep fixtures, rails and breakaway tabs clear of U7 and all connector mouths.
+J1/J2 face north. J3/J4 face east. J2 pin 2 is positive at (57.00,39.95).
+D1 and D2 cathodes face inward. D3 pad 1 is southeast. U5 pad 1 is southeast.
+Use the specified 3.3 V PSRAM SN package, 208 mil flash, V6 LED and antenna
+radio module. Confirm RP2350A stepping A4 or later. No battery, microSD card,
+cable or programmer supplied. No firmware programming or key provisioning.
+
+FIRST ARTICLE
+Inspect polarity and joints before applying power. Check for shorts between
+VBUS, BAT, SYS, 3V3, CORE and GND. With J2 empty apply current-limited 5 V
+at J1. Check SYS near 4.4 V at C22, 3.3 V at J6 pin 1 and 1.1 V at C18.
+Use J6 pin 5 as GND. Stop for abnormal current or heating. Hold SW1 BOOT,
+tap SW2 RESET, then release BOOT. Check RP2350 USB boot enumeration with
+a data cable in each orientation. Do not attach a live cell for factory test.

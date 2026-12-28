@@ -1,0 +1,11 @@
+Found 0 violations
+Saved ERC Report to verification/ERC.txt
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to verification/DRC.txt
+Wrote position data to '/tmp/tmphxoa3cs6/pos.csv'.
+77 fitted devices and 30 order lines checked against schematic MPN fields.
+Centroids, rotation, side and package match PCB after U7 body offset.
+Selected rail, memory, USB, radio, expansion and peripheral pins match the interface map.
+PCB archive intact. Six copper layers, top paste for every BOM reference, four shell slots and two locating holes checked.

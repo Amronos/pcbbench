@@ -35,7 +35,7 @@ const FEATURES = {
 	psram: /\b(APS6404|APS1604|LY68L|IPS6404|ESP-PSRAM)/i,
 	usbC: /\b(TYPE-C|USB4105|USB4085|USB4110|GCT-USB4)/i,
 	wifiBle: /\b(RMC20452|SC1169|CYW43439|ESP32-(C3|C5|C6|C61|S3)|ESP32-WROOM-32|NINA-W1)/i,
-	microSd: /\b(104031|DM3AT|MEM2051|MEM2067|TF-01A)/i,
+	microSd: /\b(104031|DM3[A-Z]|MEM2051|MEM2067|TF-01A)/i,
 	qwiic: /\b[SB]M04B-SRSS/i,
 	rgbLed: /\b(WS281[0-9]|SK6812|SK6805|APA102|SK9822|XL-\d+RGBC-WS|LC8812|IN-PI)/i
 };
@@ -365,6 +365,15 @@ export const checkUsb = Effect.fnUntraced(function* (
 	const onBoth = (footprint: Footprint) =>
 		[plus, minus].every((nets) => footprint.pads.some((pad) => nets.includes(pad.net)));
 
+	const lineDiodes = [plus, minus].map((nets) =>
+		footprints.filter(
+			(footprint) =>
+				isTwoTerminal(footprint, 'D') &&
+				footprint.pads.some((pad) => nets.includes(pad.net)) &&
+				footprint.pads.some((pad) => isGround(pad.net))
+		)
+	);
+
 	return {
 		dPlusNets: plus,
 		dMinusNets: minus,
@@ -376,9 +385,12 @@ export const checkUsb = Effect.fnUntraced(function* (
 		differentialOhms: pair
 			? differentialImpedance(copper.stackup, pair.layer, pair.widthMm, pair.gapMm)
 			: null,
-		esd: footprints
-			.filter((footprint) => footprint !== rp2350 && footprint !== connector && onBoth(footprint))
-			.map((footprint) => footprint.ref)
+		esd: [
+			...footprints.filter(
+				(footprint) => footprint !== rp2350 && footprint !== connector && onBoth(footprint)
+			),
+			...(lineDiodes.every((diodes) => diodes.length) ? lineDiodes.flat() : [])
+		].map((footprint) => footprint.ref)
 	};
 });
 
