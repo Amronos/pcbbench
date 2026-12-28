@@ -14,9 +14,9 @@ export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh'
 
 export const RunConfig = Schema.Struct({
 	task: TaskId,
-	harness: Schema.Literals(['codex-desktop', 'backplane', 'sprocket']),
+	harness: Schema.Literals(['claude-code', 'codex', 'backplane', 'sprocket']),
 	model: ModelId,
-	machine: Schema.Literals(['mac', 'linux']),
+	machine: Schema.Literal('linux'),
 	effort: ReasoningEffort,
 	attempt: Schema.Int.check(Schema.isGreaterThan(0))
 });
@@ -37,7 +37,8 @@ export const CLI_MODEL: Record<ModelId, string> = {
 	'gpt-6.3-astra': 'gpt-6.3-astra'
 };
 
-export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
+// The CLI that runs each model, on its own or under Backplane.
+export const MODEL_CLI: Record<ModelId, 'claude' | 'codex'> = {
 	'opus-5.6': 'claude',
 	'opus-5.5': 'claude',
 	'gpt-6.3-astra': 'codex'
@@ -160,7 +161,6 @@ export function run(
 	task: TaskId,
 	harness: Harness,
 	model: ModelId,
-	machine: Run['machine'],
 	{ effort = DEFAULT_EFFORT, attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
 ): Run {
 	const suffix = isOriginal(effort, attempt) ? '' : `--${effort}--${attempt}`;
@@ -170,7 +170,7 @@ export function run(
 		task,
 		harness,
 		model,
-		machine,
+		machine: 'linux',
 		effort,
 		attempt
 	};
@@ -189,10 +189,12 @@ export function registerRuns(runs: readonly Run[]) {
 
 export const RUNS = registerRuns(
 	(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
-		run(task, 'backplane', 'opus-5.6', 'linux'),
-		run(task, 'sprocket', 'opus-5.6', 'linux'),
-		run(task, 'sprocket', 'gpt-6.3-astra', 'linux'),
-		run(task, 'backplane', 'gpt-6.3-astra', 'linux')
+		run(task, 'backplane', 'opus-5.6'),
+		run(task, 'sprocket', 'opus-5.6'),
+		run(task, 'claude-code', 'opus-5.6'),
+		run(task, 'sprocket', 'gpt-6.3-astra'),
+		run(task, 'backplane', 'gpt-6.3-astra'),
+		run(task, 'codex', 'gpt-6.3-astra')
 	])
 );
 

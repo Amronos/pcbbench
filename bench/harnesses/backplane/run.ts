@@ -5,7 +5,7 @@ import type { PlatformError } from 'effect/PlatformError';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { startRecorder } from '../../recording/recorder.ts';
 import {
-	BACKPLANE_CLI,
+	MODEL_CLI,
 	CLI_MODEL,
 	MODELS,
 	WALL_CLOCK_LIMIT_HOURS,
@@ -124,7 +124,7 @@ const run = Effect.fn('run')(function* ({
 	);
 
 	const cliModel = CLI_MODEL[model];
-	const provider = BACKPLANE_CLI[model];
+	const provider = MODEL_CLI[model];
 	const work = `${HOME}/${WORK_FOLDER}`;
 	const home = `${HOME}/pcbbench-hub`;
 	const out = `${HOME}/pcbbench-results/${runId}`;

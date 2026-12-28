@@ -3,7 +3,7 @@
 Results are on [the website](https://pcb-bench.vercel.app). AI costs are calculated at API list prices: `collect.ts` applies `LIST_PRICES` in [bench/runs.ts](bench/runs.ts) to each run's token usage.
 
 1. Register the attempt in `RUNS` in [bench/runs.ts](bench/runs.ts).
-2. Set up a machine and start the run as in the harness's README: [Backplane](bench/harnesses/backplane/README.md), [Codex desktop](bench/harnesses/codex-desktop/README.md) or [Sprocket](bench/harnesses/sprocket/README.md).
+2. Set up a machine and start the run as in the harness's README: [Backplane](bench/harnesses/backplane/README.md), [Claude Code and Codex](bench/harnesses/cli/README.md) or [Sprocket](bench/harnesses/sprocket/README.md).
 3. From `bench/`, collect the run, then set `board`, `bom`, `placement` and `fabZip` in `runs/<run-id>/info.json`. For Sprocket runs, copy the token usage and cost from the thread in the web UI into `metrics.json`.
 
    ```shell
@@ -22,8 +22,8 @@ Results are on [the website](https://pcb-bench.vercel.app). AI costs are calcula
 
 ## Recordings
 
-The Backplane and Sprocket drivers record how the agent builds the design. `collect.ts` writes it to `runs/<run-id>/recording/`:
+The drivers record how the agent builds the design. `collect.ts` writes it to `runs/<run-id>/recording/`:
 
 - `recording.bundle`: a git bundle of snapshots. Branch `disk` snapshots the work folder every 3 seconds when it changed. Branch `live` snapshots every board and root schematic open in a KiCad IPC server, saved or not, with a second between snapshots. Backplane's headless KiCad serves boards only, so its schematics are in `disk` alone. Each commit message is its time. Clone it with `git clone -b disk recording.bundle`.
-- `transcript.jsonl`: prompts, replies and tool calls from all threads in Backplane (Claude Code or Codex) and Sprocket runs. The recorder clips fields at 32,000 characters.
+- `transcript.jsonl`: prompts, replies and tool calls from all threads. The recorder clips fields at 32,000 characters.
 - `snapshots.jsonl`: each commit with its files and the id of the last tool call that started before it.

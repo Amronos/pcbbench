@@ -15,7 +15,7 @@ import {
 	type TranscriptEvent
 } from './recording/timeline.ts';
 import {
-	BACKPLANE_CLI,
+	MODEL_CLI,
 	kicadFullVersion,
 	LIST_PRICES,
 	minutesBetween,
@@ -64,7 +64,6 @@ type CollectedHarness = {
 	timing: (logsDir: string, run: Run) => Read<Timing>;
 	// Null when the harness keeps usage out of reach, so it is added to metrics.json by hand.
 	usage: (logsDir: string, run: Run) => Read<PricedUsage | null>;
-	// Linux boxes are asked directly; the Codex driver records the Mac's versions when the run starts.
 	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
 	// The folder holding the driver's results, including the KiCad recording.
 	results: string;
@@ -88,20 +87,12 @@ const readJsonOr = <S extends Schema.ConstraintDecoder<unknown>>(
 		Effect.flatMap((exists) => (exists ? readJson(path, schema) : Effect.succeed(missing)))
 	);
 
-// Older Backplane and Codex results didn't record the working directory.
+// Older Backplane results didn't record the working directory.
 const WorkDir = Schema.NonEmptyString.pipe(
 	Schema.withDecodingDefaultKey(Effect.succeed(LEGACY_FOLDER))
 );
 
-const CodexResult = Schema.Struct({
-	workDir: WorkDir,
-	startedAt: Schema.String,
-	finishedAt: Schema.String,
-	outcome: Schema.String,
-	versions: Schema.Record(Schema.String, Schema.String)
-});
-
-const BackplaneSummary = Schema.Struct({
+const CliSummary = Schema.Struct({
 	workDir: WorkDir,
 	startedAt: Schema.String,
 	endedAt: Schema.String,
@@ -120,62 +111,58 @@ const SprocketResult = Schema.Struct({
 
 const results = (runId: string, source: string) => `${source}pcbbench-results/${runId}/`;
 
+// Backplane, Claude Code and Codex runs keep the CLI's session logs and a summary in the same layout.
+const cliLogs = (results: string): Pick<CollectedHarness, 'transcript' | 'timing' | 'usage'> => ({
+	transcript: (logsDir, run) =>
+		MODEL_CLI[run.model] === 'claude'
+			? claudeCodeTranscript(`${logsDir}/${results}/claude-projects`)
+			: codexTranscript(`${logsDir}/${results}/codex-sessions`),
+	timing: (logsDir, run) =>
+		Effect.all([
+			readJson(`${logsDir}/${results}/summary.json`, resultIdentity(run, CliSummary.fields)),
+			MODEL_CLI[run.model] === 'claude'
+				? claudeCodeRetryMs(`${logsDir}/${results}/claude-projects`)
+				: Effect.succeed(0)
+		]).pipe(
+			Effect.map(([summary, retryMs]) => ({
+				workDir: summary.workDir,
+				promptSha256: summary.promptSha256,
+				startedAt: summary.startedAt,
+				finishedAt: summary.endedAt,
+				minutes: minutesBetween(
+					Date.parse(summary.startedAt) + retryMs,
+					Date.parse(summary.endedAt)
+				),
+				endedBy: summary.status
+			}))
+		),
+	usage: (logsDir, run) =>
+		(MODEL_CLI[run.model] === 'claude' ? claudeCodeUsage : codexUsage)(
+			logsDir,
+			LIST_PRICES[run.model]
+		)
+});
+
+const cliHarness = (
+	harness: Run['harness'],
+	versionName: string,
+	command: string
+): CollectedHarness => ({
+	logs: (runId, source) => [[results(runId, source), harness]],
+	results: harness,
+	...cliLogs(harness),
+	versions: (_, shell) =>
+		shell(`echo "${versionName}=$(${command} --version)"
+echo "kicad=${kicadFullVersion('kicad-cli')}"`).pipe(Effect.map(parseVersions))
+});
+
 const HARNESSES: Record<Run['harness'], CollectedHarness> = {
-	'codex-desktop': {
-		logs: (runId, source) => [[results(runId, source), 'codex-desktop']],
-		results: 'codex-desktop',
-		transcript: () => Effect.succeed(null),
-		timing: (logsDir, run) =>
-			readJson(
-				`${logsDir}/codex-desktop/result.json`,
-				resultIdentity(run, CodexResult.fields)
-			).pipe(
-				Effect.map((result) => ({
-					workDir: result.workDir,
-					promptSha256: result.promptSha256,
-					startedAt: result.startedAt,
-					finishedAt: result.finishedAt,
-					minutes: minutesBetween(Date.parse(result.startedAt), Date.parse(result.finishedAt)),
-					endedBy: result.outcome === 'task_complete' ? 'done' : result.outcome
-				}))
-			),
-		usage: (logsDir, run) => codexUsage(logsDir, LIST_PRICES[run.model]),
-		versions: (logsDir) =>
-			readJson(`${logsDir}/codex-desktop/result.json`, CodexResult).pipe(
-				Effect.map((result) => result.versions)
-			)
-	},
+	'claude-code': cliHarness('claude-code', 'claudeCode', '~/.local/bin/claude'),
+	codex: cliHarness('codex', 'codex', 'codex'),
 	backplane: {
 		logs: (runId, source) => [[results(runId, source), 'backplane']],
 		results: 'backplane',
-		transcript: (logsDir, run) =>
-			BACKPLANE_CLI[run.model] === 'claude'
-				? claudeCodeTranscript(`${logsDir}/backplane/claude-projects`)
-				: codexTranscript(`${logsDir}/backplane/codex-sessions`),
-		timing: (logsDir, run) =>
-			Effect.all([
-				readJson(`${logsDir}/backplane/summary.json`, resultIdentity(run, BackplaneSummary.fields)),
-				BACKPLANE_CLI[run.model] === 'claude'
-					? claudeCodeRetryMs(`${logsDir}/backplane/claude-projects`)
-					: Effect.succeed(0)
-			]).pipe(
-				Effect.map(([summary, retryMs]) => ({
-					workDir: summary.workDir,
-					promptSha256: summary.promptSha256,
-					startedAt: summary.startedAt,
-					finishedAt: summary.endedAt,
-					minutes: minutesBetween(
-						Date.parse(summary.startedAt) + retryMs,
-						Date.parse(summary.endedAt)
-					),
-					endedBy: summary.status
-				}))
-			),
-		usage: (logsDir, run) =>
-			(BACKPLANE_CLI[run.model] === 'claude' ? claudeCodeUsage : codexUsage)(
-				logsDir,
-				LIST_PRICES[run.model]
-			),
+		...cliLogs('backplane'),
 		versions: (_, shell) =>
 			shell(`echo "backplane=$(~/.local/share/backplane/builds/*/backplane-hub --version)"
 echo "claudeCode=$(~/.local/bin/claude --version)"

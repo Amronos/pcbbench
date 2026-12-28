@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { Effect, Schema } from 'effect';
 import { registerRuns, renderPrompt, resultIdentity, run, runSetup } from './runs.ts';
 
-const config = ['rp2350-devboard', 'sprocket', 'opus-5.6', 'linux'] as const;
+const config = ['rp2350-devboard', 'sprocket', 'opus-5.6'] as const;
 const first = run(...config);
 const repeat = run(...config, { attempt: 2 });
 const high = run(...config, { effort: 'high' });
