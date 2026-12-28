@@ -1,5 +1,4 @@
 import { Effect, FileSystem, Option, Schema, SchemaTransformation } from 'effect';
-import { ChildProcess } from 'effect/process';
 import { run } from '../command.ts';
 import { isCodexRollout } from '../usage.ts';
 import { gitCommand, RECORDING_REPO, type Source } from './recorder.ts';
@@ -452,7 +451,7 @@ export const writeRecording = Effect.fn('writeRecording')(function* (
 
 	if (events) {
 		// Claude Code tells the agent the account's email, and its context summaries can repeat it.
-		const email = (yield* run(ChildProcess.make('git', ['config', 'user.email']))).trim();
+		const email = /[\w.+%-]{1,64}@[\w.-]+\.[a-z]{2,}\b/gi;
 
 		yield* fs.writeFileString(
 			`${outDir}/transcript.jsonl`,

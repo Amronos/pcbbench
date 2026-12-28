@@ -102,8 +102,26 @@
 	},
 	"parts": {
 		"lines": 35,
-		"inStockPercent": 97.1,
+		"inStockPercent": 91.4,
 		"notStocked": [
+			{
+				"refs": "HW2",
+				"mpn": "M2x2.5 pan head machine screw, steel",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "HW3",
+				"mpn": "M2x2.5 pan head machine screw, steel",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
 			{
 				"refs": "U1",
 				"mpn": "JMS583-QHFA3A",
@@ -161,11 +179,13 @@
 			"199 DRC errors"
 		],
 		"assembly": [
-			"not stocked for 5 boards: U1"
+			"not stocked for 5 boards: HW2; HW3; U1"
 		],
 		"bomLines": {
 			"total": 35,
 			"needingFixes": [
+				"HW2",
+				"HW3",
 				"U1"
 			]
 		}

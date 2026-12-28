@@ -47,7 +47,6 @@
 		"tiers": [{ "ladder": 1, "usd": 0.052 }]
 	},
 	"M2x2.5 pan head machine screw, steel": {
-		"buyMpn": "50M020040P005",
 		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
 		"minBuy": 1,
 		"tiers": [
