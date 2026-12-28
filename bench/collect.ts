@@ -1,20 +1,19 @@
 import { BunRuntime, BunServices } from '@effect/platform-bun';
 import { Console, Effect, FileSystem, Option, Schema } from 'effect';
-import type { PlatformError } from 'effect/PlatformError';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { runDirectory } from './board.ts';
-import { run as runCommand, type CommandError } from './command.ts';
+import { run as runCommand } from './command.ts';
 import {
 	claudeCodeTranscript,
 	codexTranscript,
 	sprocketTranscript,
-	writeRecording,
-	type TranscriptEvent
+	writeRecording
 } from './recording/timeline.ts';
 import {
+	CLI_SESSIONS,
 	MODEL_CLI,
 	kicadFullVersion,
 	LIST_PRICES,
@@ -25,7 +24,7 @@ import {
 	WORK_FOLDER,
 	type Run
 } from './runs.ts';
-import { claudeCodeRetryMs, claudeCodeUsage, codexUsage, type PricedUsage } from './usage.ts';
+import { claudeCodeResultUsage, claudeCodeRetryMs, claudeCodeUsage, codexUsage } from './usage.ts';
 
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
@@ -39,37 +38,6 @@ const CREDENTIALS =
 class CollectError extends Schema.TaggedError<CollectError>()('CollectError', {
 	message: Schema.String
 }) {}
-
-type Timing = {
-	workDir: string;
-	startedAt: string;
-	finishedAt: string;
-	minutes: number;
-	endedBy: string;
-	promptSha256: string;
-};
-
-type Shell = (
-	script: string
-) => Effect.Effect<string, CommandError | PlatformError, ChildProcessSpawner.ChildProcessSpawner>;
-
-type Read<A> = Effect.Effect<
-	A,
-	CommandError | PlatformError | Schema.SchemaError,
-	FileSystem.FileSystem | ChildProcessSpawner.ChildProcessSpawner
->;
-
-type CollectedHarness = {
-	logs: (runId: string, source: string) => [from: string, local: string][];
-	timing: (logsDir: string, run: Run) => Read<Timing>;
-	// Null when the harness keeps usage out of reach, so it is added to metrics.json by hand.
-	usage: (logsDir: string, run: Run) => Read<PricedUsage | null>;
-	versions: (logsDir: string, shell: Shell) => Read<Record<string, string>>;
-	// The folder holding the driver's results, including the KiCad recording.
-	results: string;
-	// Return null to skip writing transcript.jsonl.
-	transcript: (logsDir: string, run: Run) => Read<TranscriptEvent[] | null>;
-};
 
 const readJson = <S extends Schema.ConstraintDecoder<unknown>>(path: string, schema: S) =>
 	FileSystem.FileSystem.pipe(
@@ -109,102 +77,70 @@ const SprocketResult = Schema.Struct({
 	exitCode: Schema.Number
 });
 
-const results = (runId: string, source: string) => `${source}pcbbench-results/${runId}/`;
+const readLogs = Effect.fn('readLogs')(function* (logsDir: string, run: Run) {
+	const results = `${logsDir}/${run.harness}`;
 
-// Backplane, Claude Code and Codex runs keep the CLI's session logs and a summary in the same layout.
-const cliLogs = (results: string): Pick<CollectedHarness, 'transcript' | 'timing' | 'usage'> => ({
-	transcript: (logsDir, run) =>
-		MODEL_CLI[run.model] === 'claude'
-			? claudeCodeTranscript(`${logsDir}/${results}/claude-projects`)
-			: codexTranscript(`${logsDir}/${results}/codex-sessions`),
-	timing: (logsDir, run) =>
-		Effect.all([
-			readJson(`${logsDir}/${results}/summary.json`, resultIdentity(run, CliSummary.fields)),
-			MODEL_CLI[run.model] === 'claude'
-				? claudeCodeRetryMs(`${logsDir}/${results}/claude-projects`)
-				: Effect.succeed(0)
-		]).pipe(
-			Effect.map(([summary, retryMs]) => ({
-				workDir: summary.workDir,
-				promptSha256: summary.promptSha256,
-				startedAt: summary.startedAt,
-				finishedAt: summary.endedAt,
-				minutes: minutesBetween(
-					Date.parse(summary.startedAt) + retryMs,
-					Date.parse(summary.endedAt)
-				),
-				endedBy: summary.status
-			}))
-		),
-	usage: (logsDir, run) =>
-		(MODEL_CLI[run.model] === 'claude' ? claudeCodeUsage : codexUsage)(
-			logsDir,
-			LIST_PRICES[run.model]
-		)
-});
+	if (run.harness === 'sprocket') {
+		const result = yield* readJson(
+			`${results}/result.json`,
+			resultIdentity(run, SprocketResult.fields)
+		);
 
-const cliHarness = (
-	harness: Run['harness'],
-	versionName: string,
-	command: string
-): CollectedHarness => ({
-	logs: (runId, source) => [[results(runId, source), harness]],
-	results: harness,
-	...cliLogs(harness),
-	versions: (_, shell) =>
-		shell(`echo "${versionName}=$(${command} --version)"
-echo "kicad=${kicadFullVersion('kicad-cli')}"`).pipe(Effect.map(parseVersions))
-});
-
-const HARNESSES: Record<Run['harness'], CollectedHarness> = {
-	'claude-code': cliHarness('claude-code', 'claudeCode', '~/.local/bin/claude'),
-	codex: cliHarness('codex', 'codex', 'codex'),
-	backplane: {
-		logs: (runId, source) => [[results(runId, source), 'backplane']],
-		results: 'backplane',
-		...cliLogs('backplane'),
-		versions: (_, shell) =>
-			shell(`echo "backplane=$(~/.local/share/backplane/builds/*/backplane-hub --version)"
-echo "claudeCode=$(~/.local/bin/claude --version)"
-echo "codex=$(codex --version)"
-kicad=$(ls -d ~/.local/share/backplane/kicad/*/ | head -1)
-echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`).pipe(Effect.map(parseVersions))
-	},
-	sprocket: {
-		logs: (runId, source) => [
-			[results(runId, source), 'sprocket'],
-			[`${source}.sprocket/transcripts/`, 'sprocket-transcripts']
-		],
-		results: 'sprocket',
-		transcript: (logsDir, run) =>
-			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
-				Effect.flatMap(({ threadId }) =>
-					sprocketTranscript(`${logsDir}/sprocket-transcripts`, threadId)
-				)
-			),
-		timing: (logsDir, run) =>
-			readJson(`${logsDir}/sprocket/result.json`, resultIdentity(run, SprocketResult.fields)).pipe(
-				Effect.map((result) => ({
-					workDir: result.workDir,
-					promptSha256: result.promptSha256,
-					startedAt: result.startedAt,
-					finishedAt: result.finishedAt,
-					// Runs resumed after server errors record only the time a turn was running.
-					minutes:
-						result.activeMinutes ??
-						minutesBetween(Date.parse(result.startedAt), Date.parse(result.finishedAt)),
-					endedBy: result.exitCode === 0 ? 'done' : `exit ${result.exitCode}`
-				}))
-			),
-		// Sprocket keeps token usage and cost in its cloud, shown on the thread in the web UI.
-		usage: () => Effect.succeed(null),
-		versions: (_, shell) =>
-			shell(`echo "sprocket=$(sprocket --version)"
-echo "kicadConnector=$(ls ~/.sprocket/connectors/kicad | grep '^v')"
-echo "kicad=${kicadFullVersion('~/.sprocket/connectors/kicad/v*/bin/kicad-cli')}"`).pipe(
-				Effect.map(parseVersions)
-			)
+		return {
+			workDir: result.workDir,
+			promptSha256: result.promptSha256,
+			startedAt: result.startedAt,
+			finishedAt: result.finishedAt,
+			// Resumed runs exclude the time between turns.
+			minutes:
+				result.activeMinutes ??
+				minutesBetween(Date.parse(result.startedAt), Date.parse(result.finishedAt)),
+			endedBy: result.exitCode === 0 ? 'done' : `exit ${result.exitCode}`,
+			// Sprocket usage is entered by hand from the thread in the web UI.
+			usage: null,
+			transcript: yield* sprocketTranscript(`${logsDir}/sprocket-transcripts`, result.threadId)
+		};
 	}
+
+	const summary = yield* readJson(
+		`${results}/summary.json`,
+		resultIdentity(run, CliSummary.fields)
+	);
+
+	const cli = MODEL_CLI[run.model];
+	const sessions = `${results}/${CLI_SESSIONS[cli].saved}`;
+	const retryMs = cli === 'claude' ? yield* claudeCodeRetryMs(sessions) : 0;
+	const claudeUsage = run.harness === 'claude-code' ? claudeCodeResultUsage : claudeCodeUsage;
+	const usage = cli === 'claude' ? claudeUsage : codexUsage;
+	const transcript = cli === 'claude' ? claudeCodeTranscript : codexTranscript;
+
+	return {
+		workDir: summary.workDir,
+		promptSha256: summary.promptSha256,
+		startedAt: summary.startedAt,
+		finishedAt: summary.endedAt,
+		minutes: minutesBetween(Date.parse(summary.startedAt) + retryMs, Date.parse(summary.endedAt)),
+		endedBy: summary.status,
+		usage: yield* usage(results, LIST_PRICES[run.model]),
+		transcript: yield* transcript(sessions)
+	};
+});
+
+const claudeVersion = 'echo "claudeCode=$(~/.local/bin/claude --version)"';
+const codexVersion = 'echo "codex=$(codex --version)"';
+const kicadVersion = `echo "kicad=${kicadFullVersion('kicad-cli')}"`;
+
+const VERSION_SCRIPTS: Record<Run['harness'], string> = {
+	'claude-code': `${claudeVersion}\n${kicadVersion}`,
+	codex: `${codexVersion}\n${kicadVersion}`,
+	backplane: `echo "backplane=$(~/.local/share/backplane/builds/*/backplane-hub --version)"
+${claudeVersion}
+${codexVersion}
+kicad=$(ls -d ~/.local/share/backplane/kicad/*/ | head -1)
+echo "kicad=$(basename $kicad) ($(cat $kicad/SOURCE_COMMIT))"`,
+	sprocket: `echo "sprocket=$(sprocket --version)"
+echo "kicadConnector=$(ls ~/.sprocket/connectors/kicad | grep '^v')"
+echo "kicad=${kicadFullVersion('~/.sprocket/connectors/kicad/v*/bin/kicad-cli')}"`
 };
 
 // Without a host, the run happened on this machine.
@@ -240,7 +176,6 @@ const FinalFiles = Schema.Struct({
 
 const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<string>) {
 	const fs = yield* FileSystem.FileSystem;
-	const harness = HARNESSES[run.harness];
 	const { source, shell } = machine(host);
 	const runDir = runDirectory(run.id);
 
@@ -250,12 +185,21 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 
 	yield* fs.makeDirectory(logsDir, { recursive: true });
 
-	for (const [from, local] of harness.logs(run.id, source)) {
-		// Stale sessions from a discarded attempt would count toward both usage and the transcript.
-		yield* rsync(['--delete', '-e', ssh, from, `${logsDir}/${local}`]);
-	}
+	// Stale sessions from a discarded attempt would count toward both usage and the transcript.
+	const results = `${logsDir}/${run.harness}`;
 
-	const { workDir, promptSha256, ...timing } = yield* harness.timing(logsDir, run);
+	yield* rsync(['--delete', '-e', ssh, `${source}pcbbench-results/${run.id}/`, results]);
+
+	if (run.harness === 'sprocket')
+		yield* rsync([
+			'--delete',
+			'-e',
+			ssh,
+			`${source}.sprocket/transcripts/`,
+			`${logsDir}/sprocket-transcripts`
+		]);
+
+	const { workDir, promptSha256, usage, transcript, ...timing } = yield* readLogs(logsDir, run);
 	const folder = yield* Schema.decodeUnknownEffect(WorkFolder)(basename(workDir));
 	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
 
@@ -282,13 +226,8 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 	]);
 
 	const skipped = yield* shell(`find ${folder} -type f -size +${MAX_FILE_SIZE}`);
-	const usage = yield* harness.usage(logsDir, run);
 
-	yield* writeRecording(
-		`${logsDir}/${harness.results}`,
-		`${runDir}/recording`,
-		yield* harness.transcript(logsDir, run)
-	);
+	yield* writeRecording(results, `${runDir}/recording`, transcript);
 
 	const collected = {
 		...timing,
@@ -317,7 +256,7 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		attempt: run.attempt,
 		promptSha256,
 		machine: run.machine,
-		versions: yield* harness.versions(logsDir, shell),
+		versions: parseVersions(yield* shell(VERSION_SCRIPTS[run.harness])),
 		skippedLargeFiles: skipped.split('\n').filter(Boolean),
 		board,
 		bom,

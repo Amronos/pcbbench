@@ -2,10 +2,12 @@ import { expect, test } from 'bun:test';
 import { Schema } from 'effect';
 import { floorRules, Project, shortedNets } from './drc.ts';
 
-test.each(['{"rules":{},"rule_severities":null}', '{"rules":{}}'])(
-	'projects without severity overrides still get the manufacturing checks: %s',
-	(settings) => {
-		const project = Schema.decodeSync(Project)(`{"board":{"design_settings":${settings}}}`);
+test.each([null, undefined])(
+	'manufacturing checks apply when rule_severities is %s',
+	(rule_severities) => {
+		const project = Schema.decodeSync(Project)(
+			JSON.stringify({ board: { design_settings: { rules: {}, rule_severities } } })
+		);
 
 		expect(floorRules(project).board.design_settings.rule_severities).toMatchObject({
 			clearance: 'error',

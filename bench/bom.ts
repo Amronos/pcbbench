@@ -78,6 +78,7 @@ export const normalizePartNumber = (number: string) =>
 // Raspberry Pi parts go by an order code (SC1509-A4) or a stepping-marked name (RP2350A0A4) as well as the part name.
 const RASPBERRY_PI_PARTS: [RegExp, string][] = [
 	[/^(SC1509|RP2350A0A\d)/, 'RP2350A'],
+	[/^(SC1510|RP2350B0A\d)/, 'RP2350B'],
 	[/^SC1169/, 'RMC20452T']
 ];
 
@@ -98,25 +99,35 @@ export class BomColumnsError extends Schema.TaggedError<BomColumnsError>()('BomC
 	message: Schema.String
 }) {}
 
-export const readBom = Effect.fn('readBom')(function* (path: string) {
-	const [header = [], ...rows] = yield* readTable(path);
+// PCBWay's BOM template marks required columns with a leading *.
+const columnMatching = (header: string[], pattern: RegExp) =>
+	header.findIndex((name) => pattern.test(name.replace(/^\*/, '')));
 
-	// PCBWay's BOM template marks required columns with a leading *.
-	const column = (pattern: RegExp) =>
-		header.findIndex((name) => pattern.test(name.replace(/^\*/, '')));
+const QTY_COLUMN = /^(qty|quantity)/i;
+const MPN_COLUMN = /mfg part|mpn|manufacturer part/i;
+
+export const readBom = Effect.fn('readBom')(function* (path: string) {
+	const table = yield* readTable(path);
+
+	// Some BOMs put a title above the header.
+	const headerRow = table.findIndex(
+		(row) => columnMatching(row, QTY_COLUMN) >= 0 && columnMatching(row, MPN_COLUMN) >= 0
+	);
+
+	if (headerRow < 0)
+		return yield* new BomColumnsError({ message: `No quantity and MPN columns in ${path}` });
+
+	const header = table[headerRow] ?? [];
+	const rows = table.slice(headerRow + 1);
+	const column = (pattern: RegExp) => columnMatching(header, pattern);
 
 	const columns = {
 		refs: column(/designator|references?|^refs?$/i),
-		qty: column(/^(qty|quantity)/i),
-		mpn: column(/mfg part|mpn|manufacturer part/i),
+		qty: column(QTY_COLUMN),
+		mpn: column(MPN_COLUMN),
 		fit: column(/^(fit|populate)$/i),
 		notes: column(/\bnotes?$/i)
 	};
-
-	if (columns.qty < 0 || columns.mpn < 0)
-		return yield* new BomColumnsError({
-			message: `No quantity or MPN column in ${header.join(',')}`
-		});
 
 	const lines: BomLine[] = rows.map((row) => ({
 		refs: row[columns.refs] ?? '',

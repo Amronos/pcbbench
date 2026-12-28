@@ -1,11 +1,11 @@
 import { Effect, FileSystem, Schema } from 'effect';
-import { byRef, readMetrics, readRun, type Footprint, type Point } from './board.ts';
+import { byRef, readMetrics, readRun, type Footprint, type Pad, type Point } from './board.ts';
 import { isSamePart, parseCsv, readBom, splitRefs } from './bom.ts';
 import { Digikey, type DigikeyError } from './digikey.ts';
 import { Jlcpcb } from './jlcpcb.ts';
 import { Lcsc, type LcscError } from './lcsc.ts';
 import { Fix } from './price.ts';
-import { round } from './geometry.ts';
+import { boundingBox, round } from './geometry.ts';
 import { BATCH_BOARDS, RunFiles } from './runs.ts';
 
 const PLACEMENT_TOLERANCE_MM = 0.5;
@@ -36,6 +36,10 @@ const SUPPLIERS: {
 	// There's no Mouser lookup, so any Mouser number counts.
 	{ name: 'Mouser', column: /mouser/i, isNumberFor: () => Effect.succeed(true) }
 ];
+
+// PCBWay's BOM template has no supplier columns, so some BOMs write "LCSC C90057" in the notes.
+const supplierInNotes = (row: string[], supplier: string) =>
+	(supplier === 'LCSC' && row.join(' ').match(/\bLCSC:? C\d+\b/)?.[0]) || '';
 
 const CheckedMetrics = Schema.Struct({
 	fixes: Schema.Array(Fix),
@@ -116,7 +120,7 @@ const checkSuppliers = Effect.fn('checkSuppliers')(function* ({ bom, fittedLines
 		let hasValid = false;
 
 		for (const { name, column, isNumberFor } of SUPPLIERS) {
-			const number = line.row[bom.column(column)] ?? '';
+			const number = line.row[bom.column(column)] ?? supplierInNotes(line.row, name);
 
 			if (!hasValue(number)) continue;
 
@@ -184,21 +188,26 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 const median = (values: number[]) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
-const centerOf = (points: readonly Point[]) => {
-	const xs = points.map((point) => point.x);
-	const ys = points.map((point) => point.y);
-
-	return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-};
-
 // Placement files may use the center of the part's pads or body instead of the footprint origin.
-const placementPoints = ({ pads, body, x, y }: Footprint) => [
-	{ x, y },
-	...[pads, body].flatMap((points) => (points.length ? [centerOf(points)] : []))
-];
+function placementPoints({ pads, body, x, y }: Footprint) {
+	const candidates = [{ x, y }];
+
+	for (const points of [pads, body]) {
+		if (!points.length) continue;
+		const [min, , max] = boundingBox(points);
+		candidates.push({ x: (min!.x + max!.x) / 2, y: (min!.y + max!.y) / 2 });
+	}
+
+	return candidates;
+}
 
 // Placement files use their own origin and axis directions, so each side gets the axis signs and offset that fit best.
 function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
+	const candidates = pairs.map(({ placed, footprint }) => ({
+		placed,
+		points: placementPoints(footprint)
+	}));
+
 	let best = { deviations: new Map<string, number>(), score: Infinity };
 
 	for (const xSign of [1, -1]) {
@@ -207,11 +216,11 @@ function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
 			const dy = median(pairs.map(({ placed, footprint }) => placed.y - ySign * footprint.y));
 
 			const deviations = new Map(
-				pairs.map(({ placed, footprint }) => {
-					const distance = (point: { x: number; y: number }) =>
+				candidates.map(({ placed, points }) => {
+					const distance = (point: Point) =>
 						Math.hypot(placed.x - (xSign * point.x + dx), placed.y - (ySign * point.y + dy));
 
-					return [placed.ref, Math.min(...placementPoints(footprint).map(distance))];
+					return [placed.ref, Math.min(...points.map(distance))];
 				})
 			);
 
@@ -262,6 +271,10 @@ const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
 		)
 	};
 });
+
+// Some footprints leave mounting pads unnumbered, and some add unnumbered paste-only pads.
+const isCopperPad = ({ number, type, layers }: Pad) =>
+	number || (type !== 'np_thru_hole' && layers.some((layer) => layer.endsWith('.Cu')));
 
 // Libraries differ in whether repeated contacts share a number and whether thermal vias count as pads, so either count may match.
 const padCounts = (numbers: string[]) => ({ total: numbers.length, unique: new Set(numbers).size });
@@ -317,8 +330,8 @@ const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: C
 			const footprintPads = padCounts(
 				byReference
 					.get(ref)
-					?.pads.map((pad) => pad.number)
-					.filter(Boolean) ?? []
+					?.pads.filter(isCopperPad)
+					.map((pad) => pad.number) ?? []
 			);
 
 			if (

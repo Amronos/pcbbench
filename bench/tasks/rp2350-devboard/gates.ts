@@ -307,7 +307,9 @@ export function checkGates(run: Rp2350Run, features: Features) {
 		return { crystal: missing, buttons: missing, powerPath: missing };
 	}
 
-	const pinNet = (pin: string) => rp2350.pads.find((pad) => rp2350Pin(pad) === pin)?.net ?? '';
+	const pinNet = (pin: string) =>
+		rp2350.pads.find((pad) => rp2350Pin(rp2350, pad) === pin)?.net ?? '';
+
 	const lineOf = (ref: string) => run.bom.lines.find((line) => splitRefs(line.refs).includes(ref));
 
 	const netlist: Netlist = {

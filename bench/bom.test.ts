@@ -1,5 +1,9 @@
+import { BunServices } from '@effect/platform-bun';
 import { expect, test } from 'bun:test';
-import { parseSheet, splitRefs } from './bom.ts';
+import { Effect } from 'effect';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { parseSheet, readBom, splitRefs } from './bom.ts';
 
 test('expands reference ranges', () => {
 	expect(splitRefs('C1-C4,C13, C18-C19')).toEqual(['C1', 'C2', 'C3', 'C4', 'C13', 'C18', 'C19']);
@@ -22,4 +26,17 @@ test('reads a sheet with inline strings, numbers and skipped cells', () => {
 		['*Designator', '', '*Qty'],
 		['R1 & R2', '', '2']
 	]);
+});
+
+test('finds the header below a title row', async () => {
+	const path = `${mkdtempSync(`${tmpdir()}/bom-`)}/bom.csv`;
+
+	writeFileSync(
+		path,
+		'Bill of materials (quantities per board)\n*Designator,*Qty,*Mfg Part #\nR1 R2,2,ABC-1\n'
+	);
+
+	const { lines } = await Effect.runPromise(readBom(path).pipe(Effect.provide(BunServices.layer)));
+
+	expect(lines).toMatchObject([{ refs: 'R1 R2', qty: 2, mpn: 'ABC-1', fitted: true }]);
 });

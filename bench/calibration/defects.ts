@@ -81,7 +81,7 @@ const footprint = ({ board }: Variant, ref: string) => {
 
 const powerPins = (rp2350: Footprint) =>
 	rp2350.pads.filter((pad) =>
-		/^(IOVDD|DVDD|QSPI_IOVDD|USB_OTP_VDD|ADC_AVDD|VREG_VIN|VREG_AVDD)$/.test(rp2350Pin(pad))
+		/^(IOVDD|DVDD|QSPI_IOVDD|USB_OTP_VDD|ADC_AVDD|VREG_VIN|VREG_AVDD)$/.test(rp2350Pin(rp2350, pad))
 	);
 
 const decouplingCaps = (board: Board, net: string) =>

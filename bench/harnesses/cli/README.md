@@ -1,22 +1,27 @@
 # Claude Code and Codex harness
 
-Runs Claude Code or Codex on its own, with stock KiCad, on any Ubuntu 24.04 or newer x86_64 machine with about 20 GB free. One run per machine at a time.
+Use a dedicated x86_64 machine with Ubuntu 24.04 or newer and about 20 GB free. Both CLIs run with full access. The Codex harness replaces `~/.codex/config.toml`.
 
 ## Set up
 
-1. Clone the repo and run `bench/harnesses/cli/setup.sh`. It installs KiCad 11.0.0-rc1 with its libraries, Claude Code, Codex, bun and the repo's packages.
-2. Sign in with the subscriptions: `claude auth login` and `codex login --device-auth`.
+1. Clone the repo and run `bench/harnesses/cli/setup.sh`. It installs stock KiCad 11.0.0-rc1 and its libraries, Claude Code, Codex, Bun and the repo's packages.
+2. Sign in with `claude auth login` and `codex login --device-auth`.
+3. Save a snapshot of the home directory. Restore it between runs so the next agent starts with an empty `~/project` and no session history.
 
 ## Run
 
-On the run machine, from the repo, in `tmux`:
+Run one benchmark at a time from the repo root in `tmux`. Use a run ID and model from [`runs.ts`](../../runs.ts):
 
 ```shell
 bun bench/harnesses/cli/run.ts <run-id> <model>
 ```
 
-The model decides the CLI: Claude models run in Claude Code (`claude -p`), GPT models in Codex (`codex exec`). Both run with full access, and subagents default to the run's model and effort. The account's own connectors and computer use are off.
+Claude models use `claude -p`. GPT models use `codex exec`. Subagents default to the run's model and effort. Account connectors and computer use are off.
 
-The work happens in an empty `~/project`, and the results go to `~/pcbbench-results/<run-id>/`. Before the next run, restore the home folder to its state after setup, so nothing the last agent left can help the next one.
+For a smoke test, append `--smoke` to the run ID and pass the smoke prompt as the third argument:
 
-To check a machine first, use the run id with a `--smoke` suffix and add `bench/harnesses/sprocket/smoke.md`.
+```shell
+bun bench/harnesses/cli/run.ts rp2350-devboard/codex--gpt-6.3-astra--smoke gpt-6.3-astra bench/harnesses/sprocket/smoke.md
+```
+
+Collect `~/project` and `~/pcbbench-results/<run-id>/` before restoring the snapshot.

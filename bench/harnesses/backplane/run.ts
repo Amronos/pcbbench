@@ -7,6 +7,7 @@ import { startRecorder } from '../../recording/recorder.ts';
 import {
 	MODEL_CLI,
 	CLI_MODEL,
+	CLI_SESSIONS,
 	MODELS,
 	WALL_CLOCK_LIMIT_HOURS,
 	WORK_FOLDER,
@@ -484,12 +485,9 @@ const run = Effect.fn('run')(function* ({
 	for (const f of ['events.jsonl', 'hub.log'])
 		if (yield* fs.exists(`${home}/${f}`)) yield* fs.copyFile(`${home}/${f}`, `${out}/${f}`);
 
-	for (const [from, to] of [
-		['.claude/projects', 'claude-projects'],
-		['.codex/sessions', 'codex-sessions']
-	]) {
-		if (yield* fs.exists(`${HOME}/${from}`))
-			yield* fs.copy(`${HOME}/${from}`, `${out}/${to}`, { overwrite: true });
+	for (const { source, saved } of Object.values(CLI_SESSIONS)) {
+		if (yield* fs.exists(`${HOME}/${source}`))
+			yield* fs.copy(`${HOME}/${source}`, `${out}/${saved}`, { overwrite: true });
 	}
 
 	const summary = {

@@ -120,11 +120,22 @@ const inspect = Effect.fn('inspect')(function* ({
 
 	const layers = `${runDir}/renders/layers`;
 	const prefix = `${basename(board, '.kicad_pcb')}-`;
+
+	// KiCad names plots after the designer's layer names, such as GND for In1.Cu.
+	const renamedLayers = new Map(
+		[
+			...(yield* fs.readFileString(board)).matchAll(
+				/^\s*\(\d+ "([FB]|In\d+)\.Cu" \w+ "([^"]+)"\)/gm
+			)
+		].map(([, side, name = '']) => [name.replaceAll('.', '_'), `${side}_Cu`])
+	);
+
 	yield* fs.remove(layers, { recursive: true, force: true });
 	yield* fs.makeDirectory(layers, { recursive: true });
 
 	for (const svg of yield* fs.readDirectory(`${work}/layers`)) {
-		const png = svg.slice(prefix.length).replace(/\.svg$/, '.png');
+		const plotted = svg.slice(prefix.length).replace(/\.svg$/, '');
+		const png = `${renamedLayers.get(plotted) ?? plotted}.png`;
 		yield* run(
 			ChildProcess.make`rsvg-convert -w 2400 -b white -o ${layers}/${png} ${work}/layers/${svg}`
 		);

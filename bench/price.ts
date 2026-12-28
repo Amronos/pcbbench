@@ -163,12 +163,12 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		const fs = yield* FileSystem.FileSystem;
 		const runDir = runDirectory(runId);
 
+		const overrides = yield* Schema.decodeEffect(PriceOverrides)(
+			yield* fs.readFileString(`${import.meta.dir}/part-prices.json`)
+		);
+
 		const priceOverrides = new Map(
-			Object.entries(
-				yield* Schema.decodeEffect(PriceOverrides)(
-					yield* fs.readFileString(`${import.meta.dir}/part-prices.json`)
-				)
-			).map(([mpn, override]) => [normalize(mpn), override])
+			Object.entries(overrides).map(([mpn, override]) => [normalize(mpn), override])
 		);
 
 		const quote = yield* Schema.decodeEffect(PcbwayQuote)(

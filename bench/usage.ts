@@ -123,6 +123,44 @@ const ClaudeCodeRetry = Schema.Struct({
 	retryInMs: Schema.Number
 });
 
+const ClaudeCodeResult = Schema.Struct({
+	type: Schema.Literal('result'),
+	modelUsage: Schema.Record(
+		Schema.String,
+		Schema.Struct({
+			inputTokens: Schema.Number,
+			cacheReadInputTokens: Schema.Number,
+			cacheCreationInputTokens: Schema.Number,
+			cacheCreationEphemeral1hInputTokens: Schema.Number,
+			outputTokens: Schema.Number,
+			thinkingTokens: Schema.Number
+		})
+	)
+});
+
+// `claude -p` ends with running totals that include web search's own model calls, which the session logs leave out.
+export const claudeCodeResultUsage = Effect.fn('claudeCodeResultUsage')(function* (
+	dir: string,
+	prices: ListPrices
+) {
+	const files = yield* logEntries(dir, (path) => path === 'stdout.log', ClaudeCodeResult);
+	const result = files.flat().at(-1);
+
+	if (!result) return yield* claudeCodeUsage(dir, prices);
+
+	const requests = Object.values(result.modelUsage).map((counts) => ({
+		input: counts.inputTokens,
+		cacheRead: counts.cacheReadInputTokens,
+		cacheWrite: counts.cacheCreationInputTokens,
+		cacheWrite1h: counts.cacheCreationEphemeral1hInputTokens,
+		output: counts.outputTokens,
+		reasoning: counts.thinkingTokens,
+		contextTokens: 0
+	}));
+
+	return priceRequests(requests, prices);
+});
+
 export const claudeCodeRetryMs = Effect.fn('claudeCodeRetryMs')(function* (dir: string) {
 	const files = yield* logEntries(dir, (path) => path.endsWith('.jsonl'), ClaudeCodeRetry);
 

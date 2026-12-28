@@ -37,8 +37,12 @@ export const CLI_MODEL: Record<ModelId, string> = {
 	'gpt-6.3-astra': 'gpt-6.3-astra'
 };
 
-// The CLI that runs each model, on its own or under Backplane.
-export const MODEL_CLI: Record<ModelId, 'claude' | 'codex'> = {
+export const CLI_SESSIONS = {
+	claude: { source: '.claude/projects', saved: 'claude-projects' },
+	codex: { source: '.codex/sessions', saved: 'codex-sessions' }
+};
+
+export const MODEL_CLI: Record<ModelId, keyof typeof CLI_SESSIONS> = {
 	'opus-5.6': 'claude',
 	'opus-5.5': 'claude',
 	'gpt-6.3-astra': 'codex'
@@ -188,7 +192,7 @@ export function registerRuns(runs: readonly Run[]) {
 }
 
 export const RUNS = registerRuns(
-	(['rp2350-devboard', 'usb-nvme', 'pd-hub'] as const).flatMap((task) => [
+	TaskId.literals.flatMap((task) => [
 		run(task, 'backplane', 'opus-5.6'),
 		run(task, 'sprocket', 'opus-5.6'),
 		run(task, 'claude-code', 'opus-5.6'),

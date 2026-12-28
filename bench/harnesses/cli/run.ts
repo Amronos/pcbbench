@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { startRecorder } from '../../recording/recorder.ts';
 import {
 	CLI_MODEL,
+	CLI_SESSIONS,
 	MODEL_CLI,
 	MODELS,
 	WALL_CLOCK_LIMIT_HOURS,
@@ -24,25 +25,12 @@ class CliError extends Schema.TaggedError<CliError>()('CliError', {
 	message: Schema.String
 }) {}
 
-type Cli = {
-	harness: Run['harness'];
-	loginStatus: string[];
-	login: string;
-	sessions: string;
-	savedSessions: string;
-	args: (model: string, effort: Run['effort'], prompt: string) => string[];
-	env: (model: string, effort: Run['effort']) => Record<string, string>;
-	config?: (model: string, effort: Run['effort']) => string;
-};
-
-const CLIS: Record<'claude' | 'codex', Cli> = {
+const CLIS = {
 	claude: {
 		harness: 'claude-code',
 		loginStatus: ['auth', 'status'],
 		login: 'claude auth login',
-		sessions: `${HOME}/.claude/projects`,
-		savedSessions: 'claude-projects',
-		args: (model, effort, prompt) => [
+		args: (prompt: string, model: string, effort: Run['effort']) => [
 			'-p',
 			'--dangerously-skip-permissions',
 			'--model',
@@ -54,7 +42,7 @@ const CLIS: Record<'claude' | 'codex', Cli> = {
 			'--verbose',
 			prompt
 		],
-		env: (model, effort) => ({
+		env: (model: string, effort: Run['effort']) => ({
 			ANTHROPIC_DEFAULT_OPUS_MODEL: model,
 			ANTHROPIC_DEFAULT_SONNET_MODEL: model,
 			ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
@@ -74,17 +62,18 @@ const CLIS: Record<'claude' | 'codex', Cli> = {
 		harness: 'codex',
 		loginStatus: ['login', 'status'],
 		login: 'codex login --device-auth',
-		sessions: `${HOME}/.codex/sessions`,
-		savedSessions: 'codex-sessions',
-		args: (_model, _effort, prompt) => [
+		args: (prompt: string) => [
 			'exec',
 			'--skip-git-repo-check',
 			'--dangerously-bypass-approvals-and-sandbox',
 			'--json',
 			prompt
 		],
-		env: () => ({}),
-		config: (model, effort) => `model = "${model}"
+		env: () => ({})
+	}
+} as const;
+
+const codexConfig = (model: string, effort: Run['effort']) => `model = "${model}"
 model_reasoning_effort = "${effort}"
 check_for_update_on_startup = false
 
@@ -95,15 +84,15 @@ default_subagent_reasoning_effort = "${effort}"
 [features]
 apps = false
 computer_use = false
-`
-	}
-};
+`;
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
 const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFile?: string) {
 	const command = MODEL_CLI[model];
 	const cli = CLIS[command];
+	const { source, saved } = CLI_SESSIONS[command];
+	const sessions = `${HOME}/${source}`;
 	const cliModel = CLI_MODEL[model];
 
 	const { prompt, effort, provenance } = yield* renderPrompt(runId, cli.harness, model, promptFile);
@@ -113,7 +102,7 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 	const resultDir = `${HOME}/pcbbench-results/${runId}`;
 
 	// Saved sessions also hold Claude Code's memory of the work folder.
-	for (const dir of [WORK_DIR, resultDir, cli.sessions]) {
+	for (const dir of [WORK_DIR, resultDir, sessions]) {
 		yield* fs.makeDirectory(dir, { recursive: true });
 
 		if ((yield* fs.readDirectory(dir)).length > 0)
@@ -141,8 +130,8 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 
 	if (signedIn !== 0) return yield* new CliError({ message: `sign in with \`${cli.login}\`` });
 
-	if (cli.config)
-		yield* fs.writeFileString(`${HOME}/.codex/config.toml`, cli.config(cliModel, effort));
+	if (command === 'codex')
+		yield* fs.writeFileString(`${HOME}/.codex/config.toml`, codexConfig(cliModel, effort));
 
 	yield* fs.writeFileString(`${resultDir}/prompt.md`, prompt);
 
@@ -156,7 +145,7 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 
 	const exitCode = yield* Effect.gen(function* () {
 		const child = yield* spawner.spawn(
-			ChildProcess.make(command, cli.args(cliModel, effort, prompt), {
+			ChildProcess.make(command, cli.args(prompt, cliModel, effort), {
 				...options,
 				forceKillAfter: '30 seconds'
 			})
@@ -177,7 +166,7 @@ const run = Effect.fn('run')(function* (runId: string, model: ModelId, promptFil
 	const ended = yield* Clock.currentTimeMillis;
 
 	yield* flushRecording;
-	yield* fs.copy(cli.sessions, `${resultDir}/${cli.savedSessions}`);
+	yield* fs.copy(sessions, `${resultDir}/${saved}`);
 
 	const status = Option.match(exitCode, {
 		onNone: () => 'timeout',

@@ -1,0 +1,40 @@
+KESTREL-2350 rev A: PCBWay ORDER NOTES
+Turnkey order: PCB fabrication + assembly. All parts are to be fitted; there are no DNP parts.
+
+FILES
+  kestrel2350_gerbers.zip      Gerber RS-274X (X2) + Excellon drill, PTH and NPTH separate
+  kestrel2350_bom.xlsx         BOM in PCBWay's column layout
+  kestrel2350_centroid.csv     Pick-and-place, mm, origin = lower-left board corner (same origin as Gerbers)
+  kestrel2350_assembly.pdf     Assembly drawing with every designator, pin 1 and polarity
+  kestrel2350_schematic.pdf, kestrel2350_netlist.ipc (IPC-D-356), kestrel2350.step, *_drill_map.pdf: reference
+
+PCB SPECIFICATION
+  Size                 34.0 x 85.5 mm, single board (assembler may panelise; add rails, fiducials are on the board)
+  Layers / thickness   4 layers, 1.6 mm, FR-4 TG150 or better
+  Layer order          F_Cu (.gtl), GND (.g1), PWR (.g2), B_Cu (.gbl)
+  Stackup              PCBWay standard 4-layer 1.6 mm: 7628 prepreg ~0.186 mm / core ~1.03 mm / 7628 ~0.186 mm
+  Copper               1 oz outer, 1 oz inner
+  Min track / space    0.13 / 0.127 mm (5 mil)
+  Min drill            0.20 mm finished, 0.15 mm annular ring
+  Surface finish       ENIG
+  Solder mask          Green, both sides. Vias TENTED both sides. NO via filling or capping needed.
+  Silkscreen           White, both sides
+  Impedance            Not controlled. USB is full speed (12 Mbit/s); keep the stackup above.
+  Electrical test      100 % flying probe
+  Board outline        Routed. If panelised, NO V-cut or tabs at SW1 (left edge) or the USB and microSD (top edge):
+                       SW1's knob and J1 may overhang. Place tabs clear of J2, J6 and the antenna end.
+
+ASSEMBLY
+  SMD on the TOP side only (96 parts). J1 also has 4 through-hole shell stakes.
+  2 through-hole headers (J4, J5): insert from the BOTTOM, long pins down, solder on TOP. Fit after reflow, square to the board.
+  Lead-free. Stencil: 0.10 mm recommended (0.4 mm pitch QFN-80).
+  X-ray U2, U3, U4, U5 (hidden or exposed pads).
+  Pay attention to polarity / rotation:
+    U4  RP2350B must be stepping A4. Pin 1 is top-left.
+    L2  polarised inductor: the dot faces LEFT (pad 1, +1V1), board viewed from the top with USB up.
+    D1, D2, D3  cathode at the red dot in the assembly drawing. D4: must be WS2812B-2020-V6.
+    U7  antenna end at the bottom board edge.
+  Centroid rotations use KiCad library orientation, counter-clockwise positive. Check each against the assembly drawing.
+  No substitutions without approval except where the BOM note allows it.
+  No programming needed.
+  Please send first-article photos of both sides before completing the batch.

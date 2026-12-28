@@ -165,8 +165,11 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 	const padNet = (footprint: Footprint, number: string) =>
 		terminals(footprint).find((pad) => pad.number === number)?.net ?? '';
 
-	const rpTerminals = rp2350 ? terminals(rp2350) : [];
-	const rpPads = (pin: string) => rpTerminals.filter((pad) => rp2350Pin(pad) === pin);
+	const rpPins = rp2350
+		? terminals(rp2350).map((pad) => ({ ...pad, pin: rp2350Pin(rp2350, pad) }))
+		: [];
+
+	const rpPads = (pin: string) => rpPins.filter((pad) => pad.pin === pin);
 
 	const rpNet = (pin: string) => rpPads(pin)[0]?.net ?? '';
 
@@ -174,9 +177,9 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 		if (!connected(net)) return undefined;
 		const nets = reach(net);
 
-		const gpio = rpTerminals
+		const gpio = rpPins
 			.filter((pad) => nets.has(pad.net))
-			.map((pad) => rp2350Pin(pad).match(/^GPIO(\d+)/)?.[1])
+			.map((pad) => pad.pin.match(/^GPIO(\d+)/)?.[1])
 			.find((number) => number !== undefined);
 
 		return gpio === undefined ? undefined : Number(gpio);
@@ -313,17 +316,16 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 
 	// The RP2350 datasheet's external core supply leaves VREG_LX open and grounds VREG_FB.
 	function checkExternalCore(core: string, fb: string): Finding {
-		const suppliers = chipsOn(new Set([core]), [rp2350]);
-		const regulator = suppliers.length === 1 ? byRef.get(suppliers[0]!) : undefined;
+		const suppliers = chipsOn(coreNets, [rp2350]);
+		const [ref] = suppliers;
 
-		const pins = CORE_REGULATOR_PINS.find(([pattern]) => pattern.test(regulator?.mpn ?? ''))?.[1];
+		if (!ref) return unverified('VREG_LX floats and no U part supplies DVDD');
 
-		if (!regulator || !pins)
-			return unverified(
-				suppliers.length
-					? `external core supply: DVDD (${core}) from ${suppliers.join(', ')}`
-					: 'VREG_LX floats and no U part supplies DVDD'
-			);
+		const regulator = byRef.get(ref)!;
+		const pins = CORE_REGULATOR_PINS.find(([pattern]) => pattern.test(regulator.mpn))?.[1];
+
+		if (suppliers.length > 1 || !pins)
+			return unverified(`external core supply: DVDD (${core}) from ${suppliers.join(', ')}`);
 
 		const wired =
 			padNet(regulator, pins.output) === core &&
@@ -346,24 +348,25 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 		const [lx, fb] = [rpNet('VREG_LX'), rpNet('VREG_FB')];
 		const [core = ''] = coreNets;
 
+		if (!connected(lx)) return checkExternalCore(core, fb);
+
 		const inductor = footprints.find(
 			(footprint) =>
 				/^L\d/.test(footprint.ref) && terminals(footprint).length === 2 && onNet(footprint, lx)
 		);
 
-		if (inductor && connected(lx))
-			return worst([
-				otherNet(inductor, lx) === core
-					? pass(`VREG_LX → ${inductor.ref} → DVDD (${core})`)
-					: fail(`${inductor.ref} takes VREG_LX to ${otherNet(inductor, lx)}, not DVDD (${core})`),
-				fb === core
-					? pass('VREG_FB on DVDD')
-					: fail(`VREG_FB on ${fb || 'no net'}, not DVDD (${core})`)
-			]);
+		if (!inductor) return unverified(`no L inductor on VREG_LX (${lx})`);
 
-		if (connected(lx)) return unverified(`no L inductor on VREG_LX (${lx})`);
+		const output = otherNet(inductor, lx);
 
-		return checkExternalCore(core, fb);
+		return worst([
+			output === core
+				? pass(`VREG_LX → ${inductor.ref} → DVDD (${core})`)
+				: fail(`${inductor.ref} takes VREG_LX to ${output}, not DVDD (${core})`),
+			fb === core
+				? pass('VREG_FB on DVDD')
+				: fail(`VREG_FB on ${fb || 'no net'}, not DVDD (${core})`)
+		]);
 	}
 
 	const memoryPads = (memory: Footprint) => {

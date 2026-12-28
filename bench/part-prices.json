@@ -26,6 +26,20 @@
 			{ "ladder": 25, "usd": 0.266 }
 		]
 	},
+	"150060VS75000": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/150060VS75000/4489906",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.15 },
+			{ "ladder": 50, "usd": 0.142 },
+			{ "ladder": 100, "usd": 0.1239 }
+		]
+	},
+	"SC1510-A4": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1510-A4/26241109",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 1.15 }]
+	},
 	"SC1169": {
 		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1169/26763182",
 		"minBuy": 1,
@@ -293,5 +307,14 @@
 		"source": "https://rptronics.com/ettinger-05-81-020-spacer-bushing-2mm-length-2-2mm-internal-diameter-4mm-external-diameter-black,125626.html",
 		"minBuy": 20,
 		"tiers": [{ "ladder": 20, "usd": 0.224 }]
+	},
+	"GRM1555C1H140JA01D": {
+		"source": "https://www.xonelec.com/mpn/murata/grm1555c1h140ja01d",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.0285 },
+			{ "ladder": 100, "usd": 0.0201 },
+			{ "ladder": 500, "usd": 0.0169 }
+		]
 	}
 }

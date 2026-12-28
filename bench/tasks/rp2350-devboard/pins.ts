@@ -1,4 +1,4 @@
-import type { Pad } from '../../board.ts';
+import type { Footprint, Pad } from '../../board.ts';
 
 type ChargerPins = Record<
 	'input' | 'system' | 'battery' | 'ts' | 'ce' | 'en1' | 'en2' | 'ilim' | 'iset',
@@ -93,10 +93,96 @@ const RP2350A_PINS = new Map(
 	})
 );
 
+// RP2350 datasheet, QFN-80 pinout.
+const RP2350B_PINS = new Map(
+	Object.entries({
+		1: 'GPIO4',
+		2: 'GPIO5',
+		3: 'GPIO6',
+		4: 'GPIO7',
+		5: 'IOVDD',
+		6: 'GPIO8',
+		7: 'GPIO9',
+		8: 'GPIO10',
+		9: 'GPIO11',
+		10: 'DVDD',
+		11: 'GPIO12',
+		12: 'GPIO13',
+		13: 'GPIO14',
+		14: 'GPIO15',
+		15: 'IOVDD',
+		16: 'GPIO16',
+		17: 'GPIO17',
+		18: 'GPIO18',
+		19: 'GPIO19',
+		20: 'GPIO20',
+		21: 'GPIO21',
+		22: 'GPIO22',
+		23: 'GPIO23',
+		24: 'IOVDD',
+		25: 'GPIO24',
+		26: 'GPIO25',
+		27: 'GPIO26',
+		28: 'GPIO27',
+		29: 'IOVDD',
+		30: 'XIN',
+		31: 'XOUT',
+		32: 'DVDD',
+		33: 'SWCLK',
+		34: 'SWDIO',
+		35: 'RUN',
+		36: 'GPIO28',
+		37: 'GPIO29',
+		38: 'GPIO30',
+		39: 'GPIO31',
+		40: 'GPIO32',
+		41: 'IOVDD',
+		42: 'GPIO33',
+		43: 'GPIO34',
+		44: 'GPIO35',
+		45: 'GPIO36',
+		46: 'GPIO37',
+		47: 'GPIO38',
+		48: 'GPIO39',
+		49: 'GPIO40/ADC0',
+		50: 'IOVDD',
+		51: 'DVDD',
+		52: 'GPIO41/ADC1',
+		53: 'GPIO42/ADC2',
+		54: 'GPIO43/ADC3',
+		55: 'GPIO44/ADC4',
+		56: 'GPIO45/ADC5',
+		57: 'GPIO46/ADC6',
+		58: 'GPIO47/ADC7',
+		59: 'ADC_AVDD',
+		60: 'IOVDD',
+		61: 'VREG_AVDD',
+		62: 'VREG_PGND',
+		63: 'VREG_LX',
+		64: 'VREG_VIN',
+		65: 'VREG_FB',
+		66: 'USB_DM',
+		67: 'USB_DP',
+		68: 'USB_OTP_VDD',
+		69: 'QSPI_IOVDD',
+		70: 'QSPI_SD3',
+		71: 'QSPI_SCLK',
+		72: 'QSPI_SD0',
+		73: 'QSPI_SD2',
+		74: 'QSPI_SD1',
+		75: 'QSPI_SS',
+		76: 'IOVDD',
+		77: 'GPIO0',
+		78: 'GPIO1',
+		79: 'GPIO2',
+		80: 'GPIO3'
+	})
+);
+
 // KiCad writes active-low pin names with an overbar, as in ~{QSPI_SS}_60 or QSPI_~{SS}_60. Some
 // libraries list alternate functions or notes, as in USB_DP/UART1_TX or RUN(RESET#), or write QSPI_SSn.
 // Only the ADC alternate is kept, as in GPIO26/ADC0.
-export const rp2350Pin = (pad: Pad) =>
+export const rp2350Pin = (rp2350: Footprint, pad: Pad) =>
 	pad.pinFunction
 		.split('/')
 		.filter((name, index) => index === 0 || /^ADC\d/.test(name))
@@ -105,5 +191,7 @@ export const rp2350Pin = (pad: Pad) =>
 		.replace(/_\d+$/, '')
 		.replace(/~\{|\}/g, '')
 		.replace(/^QSPI_SSn$/, 'QSPI_SS') ||
-	RP2350A_PINS.get(pad.number) ||
+	(rp2350.pads.some(({ number }) => number === '80') ? RP2350B_PINS : RP2350A_PINS).get(
+		pad.number
+	) ||
 	'';

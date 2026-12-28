@@ -4,7 +4,7 @@ import { Effect } from 'effect';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { LIST_PRICES } from './runs.ts';
-import { claudeCodeRetryMs, codexUsage } from './usage.ts';
+import { claudeCodeResultUsage, claudeCodeRetryMs, codexUsage } from './usage.ts';
 
 const counts = ([input, cached, output]: number[]) => ({
 	input_tokens: input,
@@ -65,4 +65,31 @@ test('codex requests are priced once each, at long-context rates above 272K inpu
 	});
 	// $0.84 for the first request, then 210K × $16 + 90K × $0.80 + 1K × $60 per million.
 	expect(usage.costUsd).toBe(4.33);
+});
+
+test("Claude Code's final totals set the usage", async () => {
+	const dir = mkdtempSync(`${tmpdir()}/claude-result-`);
+
+	const result = {
+		type: 'result',
+		modelUsage: {
+			'claude-opus-5-6': {
+				inputTokens: 100_000,
+				cacheReadInputTokens: 1_000_000,
+				cacheCreationInputTokens: 200_000,
+				cacheCreationEphemeral1hInputTokens: 50_000,
+				outputTokens: 10_000,
+				thinkingTokens: 4000
+			}
+		}
+	};
+
+	writeFileSync(`${dir}/stdout.log`, `{"type":"system"}\n${JSON.stringify(result)}\n`);
+
+	const usage = await Effect.runPromise(
+		claudeCodeResultUsage(dir, LIST_PRICES['opus-5.6']).pipe(Effect.provide(BunServices.layer))
+	);
+
+	// 100K × $4 + 1M × $0.20 + 150K × $5 + 50K × $8 + 10K × $20 per million.
+	expect(usage.costUsd).toBe(1.95);
 });

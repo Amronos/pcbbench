@@ -122,6 +122,12 @@ export type Zone = ReturnType<typeof parseZone>;
 // From this board file version on, zones inside footprints are stored in the footprint's frame rather than the board's.
 const FIRST_FOOTPRINT_FRAME_ZONES = 20260616;
 
+// Datasheet pinouts for boards whose pads carry no pin functions.
+const DATASHEET_PINS: [RegExp, Record<string, string>][] = [
+	[/^USBLC6-2SC6/i, { 1: 'I/O1', 2: 'GND', 3: 'I/O2', 4: 'I/O2', 5: 'VBUS', 6: 'I/O1' }],
+	[/^AO3401/i, { 1: 'G', 2: 'S', 3: 'D' }]
+];
+
 function parseFootprint(block: string, fileVersion: number) {
 	const header = block.slice(0, block.search(/\(property |\(descr |\(pad /));
 
@@ -138,6 +144,13 @@ function parseFootprint(block: string, fileVersion: number) {
 	// Child positions are stored unrotated, relative to the footprint.
 	const toBoard = frame({ x, y }, rotation);
 
+	const value = block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '';
+	const mpn = block.match(/\(property "MPN" "([^"]*)"/)?.[1] ?? '';
+
+	const datasheetPins = DATASHEET_PINS.find(
+		([pattern]) => pattern.test(mpn) || pattern.test(value)
+	)?.[1];
+
 	const pads = [...block.matchAll(/\(pad "([^"]*)" (\w+) (\w+)[\s\S]*?(?=\(pad "|$)/g)].map(
 		([pad, number = '', type = '', kind = '']) => {
 			const at = toBoard(point(pad, 'at'));
@@ -146,7 +159,7 @@ function parseFootprint(block: string, fileVersion: number) {
 				number,
 				type,
 				net: netOf(pad),
-				pinFunction: pad.match(/\(pinfunction "([^"]*)"/)?.[1] ?? '',
+				pinFunction: pad.match(/\(pinfunction "([^"]*)"/)?.[1] ?? datasheetPins?.[number] ?? '',
 				layers: layersOf(pad),
 				// Pad angles are stored relative to the board, not the footprint.
 				outline: padOutline(kind, point(pad, 'size')).map(frame(at, angleOf(pad))),
@@ -155,17 +168,23 @@ function parseFootprint(block: string, fileVersion: number) {
 		}
 	);
 
-	const graphicsOn = (layer: 'CrtYd' | 'Fab') =>
-		['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']
-			.flatMap((kind) => children(block, kind))
-			.filter((graphic) => layersOf(graphic)[0]?.endsWith(`.${layer}`))
-			.flatMap(points)
-			.map(toBoard);
+	const courtyard: Point[] = [];
+	const body: Point[] = [];
+
+	for (const kind of ['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']) {
+		for (const graphic of children(block, kind)) {
+			const [layer] = layersOf(graphic);
+
+			if (layer?.endsWith('.CrtYd')) courtyard.push(...points(graphic).map(toBoard));
+
+			if (layer?.endsWith('.Fab')) body.push(...points(graphic).map(toBoard));
+		}
+	}
 
 	return {
 		ref: block.match(/\(property "Reference" "([^"]*)"/)?.[1] ?? '',
-		value: block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '',
-		mpn: block.match(/\(property "MPN" "([^"]*)"/)?.[1] ?? '',
+		value,
+		mpn,
 		side: header.includes('(layer "B.Cu")') ? ('bottom' as const) : ('top' as const),
 		x,
 		y,
@@ -177,8 +196,8 @@ function parseFootprint(block: string, fileVersion: number) {
 			!['board_only', 'exclude_from_bom', 'dnp'].some((attr) => attrs.includes(attr)),
 		hasModel: block.includes('(model '),
 		pads,
-		courtyard: graphicsOn('CrtYd'),
-		body: graphicsOn('Fab'),
+		courtyard,
+		body,
 		zones: children(block, 'zone').map((zone) =>
 			parseZone(zone, fileVersion >= FIRST_FOOTPRINT_FRAME_ZONES ? toBoard : undefined)
 		),
