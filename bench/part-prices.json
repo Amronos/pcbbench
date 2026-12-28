@@ -40,6 +40,28 @@
 		"minBuy": 1,
 		"tiers": [{ "ladder": 1, "usd": 1.15 }]
 	},
+	"XFL4015-471MEB": { "buyMpn": "XFL4015-471MEC", "lcsc": "C18221164" },
+	"SWPA4030S4R7MT": {
+		"source": "https://jlcpcb.com/partdetail/C57269",
+		"minBuy": 5,
+		"tiers": [{ "ladder": 1, "usd": 0.052 }]
+	},
+	"M2x2.5 pan head machine screw, steel": {
+		"buyMpn": "50M020040P005",
+		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.14 },
+			{ "ladder": 5, "usd": 0.116 },
+			{ "ladder": 10, "usd": 0.106 }
+		]
+	},
+	"M2 flat washer DIN 125 / ISO 7089, 5 x 0.3 mm, steel": {
+		"buyMpn": "MFWZ 002",
+		"source": "https://www.digikey.com/en/products/detail/bfirst-industrial/MFWZ-002/274977",
+		"minBuy": 100,
+		"tiers": [{ "ladder": 100, "usd": 0.0373 }]
+	},
 	"SC1169": {
 		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1169/26763182",
 		"minBuy": 1,

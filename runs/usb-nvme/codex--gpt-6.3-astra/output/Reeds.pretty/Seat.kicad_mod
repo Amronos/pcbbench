@@ -1,0 +1,1 @@
+(footprint "Seat" (version 20240108)(generator pcbnew)(layer "F.Cu")(attr exclude_from_pos_files exclude_from_bom board_only)(pad "" np_thru_hole circle (at 0 0) (size 2.4 2.4) (drill 2.4) (layers "*.Cu" "*.Mask")))

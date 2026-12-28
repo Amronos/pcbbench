@@ -1,4 +1,5 @@
 import { Effect, FileSystem, Option, Schema, SchemaTransformation } from 'effect';
+import { ChildProcess } from 'effect/process';
 import { run } from '../command.ts';
 import { isCodexRollout } from '../usage.ts';
 import { gitCommand, RECORDING_REPO, type Source } from './recorder.ts';
@@ -449,7 +450,15 @@ export const writeRecording = Effect.fn('writeRecording')(function* (
 
 	yield* fs.makeDirectory(outDir, { recursive: true });
 
-	if (events) yield* fs.writeFileString(`${outDir}/transcript.jsonl`, toJsonLines(events));
+	if (events) {
+		// Claude Code tells the agent the account's email, and its context summaries can repeat it.
+		const email = (yield* run(ChildProcess.make('git', ['config', 'user.email']))).trim();
+
+		yield* fs.writeFileString(
+			`${outDir}/transcript.jsonl`,
+			toJsonLines(events).replaceAll(email, '[email]')
+		);
+	}
 
 	if (!(yield* fs.exists(gitDir))) return;
 	const found = [...(yield* snapshots(gitDir, 'disk')), ...(yield* snapshots(gitDir, 'live'))];

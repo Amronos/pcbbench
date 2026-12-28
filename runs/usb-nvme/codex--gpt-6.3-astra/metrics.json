@@ -1,0 +1,256 @@
+{
+	"startedAt": "2026-12-28T09:10:32.200Z",
+	"finishedAt": "2026-12-28T09:28:47.948Z",
+	"minutes": 18.26,
+	"endedBy": "done",
+	"tokens": {
+		"input": 133773,
+		"cacheRead": 7901559,
+		"cacheWrite": 0,
+		"output": 41766,
+		"reasoning": 4145
+	},
+	"costUsd": 5.9,
+	"costSource": "Token usage at API list prices",
+	"boardCost": {
+		"afterFixes": false,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 780.44,
+			"assemblyUsd": 88,
+			"componentsUsd": 21.97,
+			"totalUsd": 890.41
+		},
+		"fiveBoards": {
+			"pcbUsd": 780.44,
+			"assemblyUsd": 88,
+			"componentsUsd": 84.04,
+			"totalUsd": 952.48,
+			"perBoardUsd": 190.5
+		},
+		"pricedAt": "2026-12-28T11:14:45.929Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 193,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {
+			"annular_width": 193
+		},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0,
+			"In2.Cu": 0,
+			"In3.Cu": 0,
+			"In4.Cu": 0,
+			"In5.Cu": 0,
+			"In6.Cu": 0,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 59,
+		"refs": [
+			"C1",
+			"C2",
+			"C3",
+			"C4",
+			"C5",
+			"C6",
+			"C7",
+			"C8",
+			"C9",
+			"C10",
+			"C11",
+			"C12",
+			"C13",
+			"C14",
+			"C15",
+			"C16",
+			"C17",
+			"C18",
+			"C19",
+			"C20",
+			"C21",
+			"C22",
+			"C23",
+			"C24",
+			"C25",
+			"C26",
+			"C27",
+			"C28",
+			"C29",
+			"C30",
+			"C31",
+			"C32",
+			"C33",
+			"C34",
+			"C35",
+			"C36",
+			"C37",
+			"D1",
+			"J1",
+			"J2",
+			"L1",
+			"L2",
+			"R1",
+			"R2",
+			"R3",
+			"R4",
+			"R5",
+			"R6",
+			"R7",
+			"R8",
+			"R9",
+			"R10",
+			"R11",
+			"U1",
+			"U2",
+			"U3",
+			"U4",
+			"U5",
+			"Y1"
+		]
+	},
+	"boardSizeMm": {
+		"width": 120,
+		"height": 40
+	},
+	"fixes": [],
+	"bom": {
+		"lines": 25,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 0
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 25,
+		"inStockPercent": 88,
+		"notStocked": [
+			{
+				"refs": "C21, C22",
+				"mpn": "GRM1555C1H140JA01D",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 10
+			},
+			{
+				"refs": "U1",
+				"mpn": "JMS583",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "Y1",
+				"mpn": "TSX-3225 25.0000MF10Z-K",
+				"lcsc": "C6340336",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			}
+		],
+		"discontinued": [
+			{
+				"refs": "C11, C12, C13, C14, C15, C17, C36, C37",
+				"mpn": "GRM21BR61A106KE19L",
+				"lcsc": "C77073",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "C18, C23",
+				"mpn": "GRM188R61A475KE15D",
+				"lcsc": "C71633",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "U4",
+				"mpn": "W25X40CLSNIG",
+				"lcsc": "C113674",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "U5",
+				"mpn": "MAX809TTRG",
+				"lcsc": "C236052",
+				"discontinuedAt": [
+					"LCSC",
+					"Digi-Key"
+				]
+			}
+		],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 25,
+		"validPercent": {
+			"LCSC": 0,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 0,
+		"invalid": []
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [
+			"193 DRC errors"
+		],
+		"assembly": [
+			"not stocked for 5 boards: C21, C22; U1; Y1"
+		],
+		"bomLines": {
+			"total": 25,
+			"needingFixes": [
+				"C21, C22",
+				"U1",
+				"Y1"
+			]
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

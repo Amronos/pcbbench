@@ -1,0 +1,91 @@
+REEDS   /   A1                                      PCBWAY FULL TURNKEY RFQ
+40 x 120 mm  |  eight layers  |  all components on top  |  lead free
+
+RELEASE STATUS
+Quote procurement, fabrication, programming if needed, assembly of every
+BOM line, installation of Hardware.csv and first-article test. No consigned
+parts, bare-board-only deliveries or partial population. SSD and cable are
+test equipment, excluded from shipment. This is an engineering prototype.
+
+Resolve the following with the component supplier before committing material.
+JMS583 is the device family. Request a traceable production QFN64 8 x 8 mm,
+0.4 mm pitch, EP 4.46 mm per JMicron PDS-17001 rev 2.1. Obtain the complete
+order code including ROM and revision from JMicron sales or fae@jmicron.com.
+Require support for USB 10 Gb/s, both CC orientations with 5.1k external Rd,
+PCIe Gen3 x2, direct reference clock, 25 MHz crystal, GPIO6 VBUS detect,
+GPIO4 sinking the activity LED and Winbond W25X40CLSNIG on GPIO0..3.
+Verify the exposed pad is GND. Confirm the REXT termination and power-up
+straps with the vendor for the quoted part. No unverified salvaged ICs.
+
+Obtain a written U4 boot disposition with the U1 quote. If this ROM boots
+with erased U4 and provides these functions, fit a verified erased part.
+If a programmed device is required, quote licensed preprogrammed flash
+from JMicron or obtain the approved full production image, settings and
+programming instructions directly from JMicron. Program before reflow,
+read back and compare. Record revision, image identity and verify result.
+Do not load arbitrary enclosure firmware. No binary or VID/PID grant
+is included. If the vendor cannot support this configuration, report the
+exception before fabrication. The assembly is not validated for blank flash.
+
+FABRICATION
+Use the files in gerber/ or their identical copies in Reeds-A1-Gerbers.zip.
+Metric Gerber X2 and Excellon with one common lower-left datum. IPC-D-356A
+is the bare-board test reference. Follow the centreline of Edge_Cuts.
+Nominal profile 40.00 x 120.00 mm, tolerance +/-0.15 mm. See Assembly.pdf
+page 2 for the suggested buildup. Finished 1.20 mm +/-10%, ENIG, Tg >= 170 C,
+low-loss FR4, green LPI both sides, white legend front. Quote IPC Class 2.
+Nominal outer finished copper 35 um, inner 18 um. Mask openings as supplied.
+Keep the mask webs between fine-pitch lands. Do not expose solderable vias
+outside mask openings. Minimum design clearance 0.10 mm.
+
+Fill ALL 193 plated 0.160 mm via holes with nonconductive resin, planarize,
+copper cap and plate over both faces per IPC-4761 Type VII. Via lands 0.36 mm.
+Many are directly in solder pads. Adjust drill compensation for the process.
+Never fill the four J1 plated slots. Two are 0.60 x 1.60 and two are
+0.60 x 2.10 mm finished. Leave NPTHs unplated including J2 locator holes
+1.10 and 1.80 mm and four SSD clearance holes 2.40 mm. Hold locator hole
+diameters within +/-0.05 mm. Perform 100% net test. Keep panel tabs clear of
+the overhanging J1 mouth. Use a routed panel with process rails as needed.
+
+CONTROLLED IMPEDANCE
+Target tolerance +/-10% on uniform runs. Net names may have a leading slash.
+Nominal trace widths in mm. Pitch is centre-to-centre and varies near pads.
+L1 and L8 reference L2 and L7 GND respectively. L6 is between L5 and L7.
+  90 ohm  L1/L8   0.160    TX1, UT1, TX2, UT2, UR1, UR2 suffixes _P and _N
+  85 ohm  L1      0.170    PR0, PR1, PT0, PT1, SSD0, SSD1 suffixes _P and _N
+ 100 ohm  L1      0.130    REF_P and REF_N
+  90 ohm  L6      0.140    D_P and D_N main USB 2.0 run
+Typical line pitches 0.40 and 0.50 mm. Preserve the local breakouts and
+coupling pads. Supply field-solved stackup and line widths for review before
+build. Confirm coupon results with lot. No blind or buried holes.
+
+ASSEMBLY AND FIRST ARTICLE
+BOM.csv and Placement.csv contain the 59 electrical parts. All populated.
+Follow Assembly.pdf page 1, which identifies every part including the small
+passives without silk references. Positive X right, Y up, rotation in degrees
+CCW from KiCad library zero. Reconcile reel rotations and J1 pickup centre
+with actual parts. Solder all four J1 shell tabs and both J2 anchor pads.
+X-ray hidden joints. Inspect polarized parts against the drawing. Send
+first-article photos, BOM exceptions, device markings and test results.
+
+1. Check isolation between VBUS, SYS5, 3V3, 1V0 and GND with power off,
+   allowing for semiconductor paths. Check J1 shell to ground continuity.
+2. Use a protected 5 V USB-C source advertising 3 A. Start without drive.
+   Measure SYS5 at C11, 3V3 at C13, 1V0 at C17 and LDO at C23. Use the
+   capacitor GND terminals as references. Target 4.5-5.5 V SYS5, 3.3 V
+   +/-5% on 3V3, 0.95-1.10 V core and 3.3 V +/-10% LDO. Confirm 25 MHz
+   with a low capacitance probe and RESET_N low for at least 120 ms after
+   supplies stabilize. Verify sequencing per PDS-17001 table 25.
+3. With power removed, fit a known-good low-power x2-capable Gen3 NVMe
+   test SSD. Verify the screw position and 2.45 mm spacer seat the module
+   parallel to the host without strain. Check fit of all four lengths.
+4. Use a known Gen 2 host and 10 Gb/s C-to-C cable with 3 A capability.
+   Verify SuperSpeedPlus enumeration, UASP, SSD identity, capacity and
+   activity response at D1 under I/O in BOTH plug orientations. Check 10
+   Gb/s negotiated speed, not just the connector type. On Linux use lsusb
+   -t and look for 10000M and uas. Write and read back a checksummed 4 GiB
+   test file on a scratch volume. Check for link resets and data errors.
+   Record peak input current and rail minima during startup and transfers.
+   Repeat after cold boot and suspend/resume. Investigate any dropout.
+5. Disconnect power and remove test media. Install one Hardware.csv set at
+   the 2280 hole. No permanent staking or threadlocker. Pack ESD-safe.

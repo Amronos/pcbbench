@@ -1,0 +1,46 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 780.44,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 780.44,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T10:52:55+00:00",
+		"pcbBuildTime": "11-12 days",
+		"boardType": "Single pieces",
+		"size_mm": "120 x 40",
+		"layers": 8,
+		"material": "FR-4",
+		"FR4TG": "S1000-2M TG170",
+		"thickness_mm": 1.2,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.15,
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 25,
+			"smdParts": 59,
+			"bgaQfpParts": 0,
+			"thtParts": 0
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The fab notes ask for all 0.16 mm vias filled and capped (Type VII), Tg 170 or higher and four controlled impedances. The 0.16 mm drills are quoted as 0.15 mm, the nearest size the form offers below them; with 0.2 mm holes the same board is $723.65. J1 is counted as SMD with through-hole shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 25. The low-loss laminate, X-ray inspection, flash programming, first-article test and SSD mounting hardware the notes ask for are not priced by the instant quote."
+}

@@ -56,6 +56,7 @@ const PricedLines = Schema.fromJsonString(
 			refs: Schema.String,
 			qty: Schema.Number,
 			mpn: Schema.String,
+			buyMpn: Schema.String,
 			source: Schema.String
 		})
 	)
@@ -297,8 +298,8 @@ const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: C
 
 		if (code && !product) return yield* new CheckError({ message: `LCSC has no ${code}` });
 		const lcscStock = product?.stockNumber ?? 0;
-		const jlcpcbStock = yield* jlcpcb.stock(line.mpn, code);
-		const digikeyPart = yield* digikey.part(line.mpn);
+		const jlcpcbStock = yield* jlcpcb.stock(line.buyMpn, code);
+		const digikeyPart = yield* digikey.part(line.buyMpn);
 
 		if (Math.max(lcscStock, jlcpcbStock, digikeyPart.stock) < needed)
 			notStocked.push({
