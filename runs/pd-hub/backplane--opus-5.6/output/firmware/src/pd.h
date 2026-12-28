@@ -1,41 +1,66 @@
-/* USB-C hub PD controller: hardware-independent interface.
- * pd.c holds the protocol and policy; board.c (STM32G0B1) and test/test_pd.c (host simulation) implement hal_*. */
+/* USB Power Delivery 2.0 message layer shared by both ports.
+ * Portable C: no hardware access, so the same code runs in the host tests. */
 #ifndef PD_H
 #define PD_H
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { CHG, UP, NPORT };                         /* J1 charger input, J2 laptop port */
-enum { SOP, SOP1, NSOP };                        /* SOP, SOP' (cable plug) */
-enum cc_mode { CC_OPEN, CC_RD, CC_RP };          /* Rp advertises 3 A unless hal_rp_ng() */
-enum sw { SW_BUCKIN, SW_HV, SW_SRC5, SW_SINK, SW_BUCK, SW_DISCH, SW_VCONN, SW_VCONN1, SW_VCONN2,
-          SW_MUX_ON, SW_MUX_CC1, SW_VBUS_DET, SW_HUB_RUN, SW_PORTS_1A5, SW_LED_PD, SW_LED_FAULT, NSW };
-enum sense { V_CHG, V_UP, V_5V, I_HV, I_BUCK, NSENSE };                 /* mV, mA */
-enum good { PG_BUCKIN, PG_HV, PG_SRC5, PG_BUCK, OK_VCONN, OK_TPD, NGOOD };
+#define MS(x) ((uint32_t)(x) * 1000u)
 
-/* provided by the board */
-uint32_t hal_ms(void);
-uint32_t hal_us(void);
-void hal_lock(void);
-void hal_unlock(void);
-void hal_sw(enum sw s, bool on);
-int  hal_sense(enum sense s);
-bool hal_good(enum good g);
-void hal_cc(int port, enum cc_mode m, int cc);   /* cc: 0 both lines, 1 or 2 only that line */
-void hal_rp_ng(int port, bool ng);               /* source: Rp 1.5 A = "sink must not start" */
-int  hal_cc_level(int port, int cc);             /* 0..3, meaning depends on Rd or Rp (RM0444 table 248) */
-void hal_rx(int port, bool on, int cc);
-void hal_tx(int port, int sop, const uint8_t *d, int n);   /* answers with pd_tx_done_isr() */
-bool hal_tx_busy(int port);
-void hal_tx_hard_reset(int port);
+enum { SOP = 0, SOP_P = 1 };
 
-/* provided by pd.c */
-void pd_init(void);
-void pd_task(void);                              /* call continuously, at least every 0.3 ms */
-void pd_rx_isr(int port, int sop, const uint8_t *d, int n);
-void pd_hard_reset_isr(int port);
-void pd_tx_done_isr(int port, bool sent);
+/* control messages */
+enum { C_GOODCRC = 1, C_GOTOMIN, C_ACCEPT, C_REJECT, C_PING, C_PS_RDY, C_GET_SRC_CAP,
+       C_GET_SNK_CAP, C_DR_SWAP, C_PR_SWAP, C_VCONN_SWAP, C_WAIT, C_SOFT_RESET };
+/* data messages */
+enum { D_SRC_CAP = 1, D_REQUEST, D_BIST, D_SNK_CAP, D_VDM = 15 };
 
-struct pd_info { int chg_mv, chg_ma, up_mv, up_ma; bool up_src, up_dfp, usb_on; int cable_ma, reserve_ma, state[NPORT]; };
-void pd_info(struct pd_info *i);
+#define HDR_TYPE(h) ((h) & 0x1Fu)
+#define HDR_NDO(h)  (((h) >> 12) & 7u)
+#define HDR_ID(h)   (((h) >> 9) & 7u)
+#define HDR_EXT(h)  (((h) >> 15) & 1u)
+
+/* fixed supply PDO */
+#define PDO_IS_FIXED(p) (((p) >> 30) == 0)
+#define PDO_MV(p) ((((p) >> 10) & 0x3FFu) * 50u)
+#define PDO_MA(p) (((p) & 0x3FFu) * 10u)
+#define PDO_FIXED(mv, ma) ((((uint32_t)(mv) / 50u) << 10) | ((uint32_t)(ma) / 10u))
+
+typedef struct {
+    uint16_t hdr;
+    uint8_t  sop;
+    uint32_t obj[7];
+} pd_msg_t;
+
+/* Physical layer, one per port (UCPD on the board, a simulator in the tests).
+ * phy_send returns false while the transmitter or the line is busy.
+ * The PHY itself answers every good message with GoodCRC. */
+bool phy_send(int port, const pd_msg_t *m);
+void phy_hard_reset(int port);
+
+typedef enum { TX_IDLE, TX_WAIT_LINE, TX_WAIT_CRC, TX_DONE, TX_FAIL } tx_state_t;
+
+typedef struct {
+    int        port;
+    bool       src, dfp;               /* roles written in our headers */
+    uint8_t    tx_id[2], rx_id[2];     /* rx_id 0xFF: nothing received yet */
+    tx_state_t tx;
+    uint8_t    retry;
+    uint32_t   t_tx;
+    pd_msg_t   out;
+} prl_t;
+
+void prl_init(prl_t *p, int port, bool src, bool dfp);
+void prl_reset(prl_t *p);
+bool prl_ready(const prl_t *p);
+/* start a message; false if one is still in flight */
+bool prl_ctrl(prl_t *p, uint8_t type, uint32_t now);
+bool prl_data(prl_t *p, uint8_t sop, uint8_t type, const uint32_t *obj, uint8_t n, uint32_t now);
+void prl_run(prl_t *p, uint32_t now);
+/* A TX_DONE / TX_FAIL result is reported once. */
+tx_state_t prl_result(prl_t *p);
+/* true if the message is new and must be handled by the policy engine */
+bool prl_rx(prl_t *p, const pd_msg_t *m);
+
+static inline bool expired(uint32_t now, uint32_t t) { return (int32_t)(now - t) >= 0; }
 #endif

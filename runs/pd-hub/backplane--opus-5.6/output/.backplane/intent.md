@@ -1,13 +1,10 @@
 # Goal
-A USB-C hub PCB that PCBWay can fabricate and fully assemble: 10 Gb/s hub with 100 W-rated charge-through.
-
+A USB-C hub that PCBWay can fabricate and fully assemble: 10 Gb/s USB, and a USB-C PD input that charges the laptop through the upstream port at up to 100 W.
 # Parts
-- USB-C hub: `boards/usb-c-hub/`, the hub board (6 layers), to be ordered from PCBWay with full assembly. Fab package in `fab/`.
-- PD firmware: `firmware/`, code for the STM32G0B1 on the board.
-
+- usbc-hub: `boards/usbc-hub/`, the hub circuit board, to be ordered (assembled)
 # Notes
-- USB-C upstream to the laptop, USB 3.2 Gen 2 (10 Gb/s).
-- USB-C Power Delivery input charges the laptop through the upstream port, up to 100 W.
-- Two USB-C and two USB-A downstream ports, 10 Gb/s each.
+- 1 upstream USB-C at 10 Gb/s, 1 USB-C PD charger input, 2 downstream USB-C and 2 downstream USB-A at 10 Gb/s.
 - Overcurrent protection on each downstream port.
-- Everything else is our choice; decisions are recorded in README.md.
+- Own design: not copied from a board, not built around a development board. Datasheets and reference designs are fine.
+- PCBWay sources and fits every component.
+- Deliver the KiCad project, a `fab/` folder and a `README.md`.

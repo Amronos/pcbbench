@@ -1,0 +1,164 @@
+(kicad_footprint_lib
+	(version 20261031)
+	(generator "kicad_footprint_editor")
+	(generator_version "10.99")
+	(footprint "ST_QFN-2L_1.6x1.0mm"
+		(layer "F.Cu")
+		(descr "ST QFN-2L 1.6x1.0x0.55mm TVS, footprint per DS14419 fig. 14, pin 1 cathode")
+		(tags "TVS ESDA25P35-1U1M")
+		(property "Reference" "REF**"
+			(at 0 -1.4 0)
+			(layer "F.SilkS")
+			(uuid "efbafa2d-8df9-4a0f-b536-bc89b67321ec")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "ST_QFN-2L_1.6x1.0mm"
+			(at 0 1.4 0)
+			(layer "F.Fab")
+			(uuid "383be28c-36a5-4986-a4cf-7ef67cfac58a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a49d2d6f-bbdb-42cb-b0af-bddcf8ec7ad7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c9225291-57ed-479b-abbf-a6ed5d1bf188")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.15 -0.55)
+			(end -1.15 0.55)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "3f3c58e8-02e1-47fc-a139-a4ea81eb6a11")
+		)
+		(fp_rect
+			(start -1.1 -0.8)
+			(end 1.1 0.8)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "11dc04a9-8a1e-48be-a2e0-9dbacce62862")
+		)
+		(fp_line
+			(start -0.8 -0.1)
+			(end -0.4 -0.5)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "626478f8-7f5e-4886-b94f-876ab851207d")
+		)
+		(fp_line
+			(start -0.8 0.5)
+			(end -0.8 -0.1)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "0813a134-158e-49d0-8176-d2434872dc3f")
+		)
+		(fp_line
+			(start -0.4 -0.5)
+			(end 0.8 -0.5)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "f089c5ed-e00d-43cf-bb8d-070c761fb945")
+		)
+		(fp_line
+			(start 0.8 -0.5)
+			(end 0.8 0.5)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "1ce741a7-84a8-4526-9141-3fdd0e0f9663")
+		)
+		(fp_line
+			(start 0.8 0.5)
+			(end -0.8 0.5)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "1f5f03fe-2d9c-4ce7-97ce-676e4e789307")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "93ad1a8c-ea15-4e58-a18a-c382f118e79f")
+			(effects
+				(font
+					(size 0.5 0.5)
+					(thickness 0.08)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.625 0)
+			(size 0.55 0.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.091)
+			(uuid "8a440f38-21b7-4531-9d82-bd742bd4d373")
+		)
+		(pad "2" smd roundrect
+			(at 0.625 0)
+			(size 0.55 0.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.091)
+			(uuid "8d67460f-c07b-4e20-b0ce-814c97799d5a")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_0603_1608Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

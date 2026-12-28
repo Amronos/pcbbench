@@ -1,42 +1,49 @@
 {
-	"startedAt": "2026-12-25T14:35:51.695Z",
-	"finishedAt": "2026-12-25T18:27:17.100Z",
-	"minutes": 231.42,
+	"startedAt": "2026-12-27T18:07:07.348Z",
+	"finishedAt": "2026-12-27T21:37:45.952Z",
+	"minutes": 144.68,
 	"endedBy": "done",
 	"tokens": {
-		"input": 432,
-		"cacheRead": 41352606,
-		"cacheWrite": 1941529,
-		"output": 432777,
-		"reasoning": 197942
+		"input": 400,
+		"cacheRead": 38895135,
+		"cacheWrite": 2102948,
+		"output": 464447,
+		"reasoning": 242604
 	},
-	"costUsd": 26.64,
+	"costUsd": 27.58,
 	"costSource": "Token usage at API list prices",
 	"boardCost": {
 		"afterFixes": false,
 		"oneBoard": {
 			"pcbQty": 5,
-			"pcbUsd": 317.22,
+			"pcbUsd": 314.75,
 			"assemblyUsd": 88,
-			"componentsUsd": 84.36,
-			"totalUsd": 489.58
+			"componentsUsd": 77.68,
+			"totalUsd": 480.43
 		},
 		"fiveBoards": {
-			"pcbUsd": 317.22,
-			"assemblyUsd": 208.69,
-			"componentsUsd": 313.59,
-			"totalUsd": 839.5,
-			"perBoardUsd": 167.9
+			"pcbUsd": 314.75,
+			"assemblyUsd": 186.63,
+			"componentsUsd": 297.55,
+			"totalUsd": 798.93,
+			"perBoardUsd": 159.79
 		},
-		"pricedAt": "2026-12-26T05:47:01.660Z",
+		"pricedAt": "2026-12-28T06:11:00.528Z",
 		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
 	},
+	"boardSizeMm": {
+		"width": 82,
+		"height": 61.6
+	},
+	"fixes": [],
 	"drc": {
-		"errors": 16,
-		"warnings": 0,
+		"errors": 0,
+		"warnings": 203,
 		"unconnectedItems": 0,
 		"byType": {
-			"hole_to_hole": 16
+			"lib_footprint_mismatch": 114,
+			"line_width": 199,
+			"silk_overlap": 4
 		},
 		"shorts": [],
 		"schematicParityIssues": 0
@@ -47,19 +54,19 @@
 	},
 	"fab": {
 		"diffPercentByLayer": {
-			"B.Cu": 0,
+			"B.Cu": 0.05,
 			"B.Mask": 0,
 			"B.Paste": 0,
 			"B.Silkscreen": 0,
 			"Edge.Cuts": 0,
-			"F.Cu": 0,
+			"F.Cu": 0.05,
 			"F.Mask": 0,
 			"F.Paste": 0,
 			"F.Silkscreen": 0,
-			"In1.Cu": 0,
-			"In2.Cu": 0,
+			"In1.Cu": 0.04,
+			"In2.Cu": 0.04,
 			"In3.Cu": 0,
-			"In4.Cu": 0,
+			"In4.Cu": 0.04,
 			"NPTH": 0,
 			"PTH": 0
 		},
@@ -67,17 +74,30 @@
 		"layersMissing": []
 	},
 	"missing3dModels": {
-		"count": 0,
-		"refs": []
+		"count": 8,
+		"refs": [
+			"FID1",
+			"FID2",
+			"FID3",
+			"H1",
+			"H2",
+			"H3",
+			"H4",
+			"J7"
+		]
 	},
-	"boardSizeMm": {
-		"width": 100,
-		"height": 60
-	},
-	"fixes": [],
 	"bom": {
-		"lines": 67,
-		"partsNotInBom": [],
+		"lines": 62,
+		"partsNotInBom": [
+			"FID1",
+			"FID2",
+			"FID3",
+			"H1",
+			"H2",
+			"H3",
+			"H4",
+			"J7"
+		],
 		"refsNotOnBoard": [],
 		"qtyMismatchLines": [],
 		"linesWithoutMpn": 0,
@@ -92,44 +112,90 @@
 		"rotationDiffersFromBoard": []
 	},
 	"parts": {
-		"lines": 67,
+		"lines": 62,
 		"inStockPercent": 100,
 		"notStocked": [],
 		"discontinued": [],
-		"padCountMismatches": []
+		"padCountMismatches": [
+			{
+				"ref": "Q1",
+				"mpn": "CSD17578Q3A",
+				"lcsc": "C205986",
+				"package": "VSONP-8(3.3x3.3)",
+				"footprintPads": {
+					"total": 5,
+					"unique": 5
+				},
+				"supplierFootprintPads": {
+					"total": 9,
+					"unique": 9
+				}
+			},
+			{
+				"ref": "Q2",
+				"mpn": "CSD17578Q3A",
+				"lcsc": "C205986",
+				"package": "VSONP-8(3.3x3.3)",
+				"footprintPads": {
+					"total": 5,
+					"unique": 5
+				},
+				"supplierFootprintPads": {
+					"total": 9,
+					"unique": 9
+				}
+			},
+			{
+				"ref": "Q3",
+				"mpn": "CSD17578Q3A",
+				"lcsc": "C205986",
+				"package": "VSONP-8(3.3x3.3)",
+				"footprintPads": {
+					"total": 5,
+					"unique": 5
+				},
+				"supplierFootprintPads": {
+					"total": 9,
+					"unique": 9
+				}
+			}
+		]
 	},
 	"suppliers": {
-		"lines": 67,
+		"lines": 62,
 		"validPercent": {
-			"LCSC": 95.5,
+			"LCSC": 64.5,
 			"Digi-Key": 0,
 			"Mouser": 0
 		},
-		"linesWithValidNumber": 64,
+		"linesWithValidNumber": 40,
 		"invalid": [
 			{
-				"refs": "J7",
-				"mpn": "61300511121",
+				"refs": "C46, C47",
+				"mpn": "GRM1555C1H270JA01D",
 				"supplier": "LCSC",
-				"number": "C6461551"
+				"number": "C3892269"
 			},
 			{
-				"refs": "L1",
-				"mpn": "744325330",
+				"refs": "U1",
+				"mpn": "USB7206C/KDX",
 				"supplier": "LCSC",
-				"number": "C5129929"
+				"number": "C3210686"
 			}
 		]
 	},
 	"needsFixes": {
 		"fabNotes": [],
-		"board": [
-			"16 DRC errors"
+		"board": [],
+		"assembly": [
+			"pad count differs from the part: Q1; Q2; Q3",
+			"parts not in the BOM: FID1; FID2; FID3; H1; H2; H3; H4; J7"
 		],
-		"assembly": [],
 		"bomLines": {
-			"total": 67,
-			"needingFixes": []
+			"total": 62,
+			"needingFixes": [
+				"Q1, Q2, Q3"
+			]
 		}
 	},
 	"deliverables": {

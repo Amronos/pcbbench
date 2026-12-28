@@ -1,83 +1,122 @@
-# USB-C 10 Gb/s hub with 100 W charge-through
+# USB-C hub with 100 W charging input
 
-A 100 x 60 mm, 6-layer hub board for PCBWay fabrication and full assembly. One USB-C cable goes to the laptop. A USB-C charger can feed the hub and charge the laptop through that same cable.
+A 82 × 61.6 mm USB hub board for a laptop. PCBWay can make the bare board and fit every part.
 
-![Top](fab/docs/top.png)
+**Status:** the design is complete and passes its software checks. No board has been built, and the firmware has never run on hardware. Order a small first batch and test it before you order more.
 
-**Status: designed and checked on a computer only. No board has been built, and the firmware has never run on hardware.** Build a few prototypes before a volume order.
+![Top](docs/board-top.png)
 
-| Requirement | How it is met |
+| Connector | Function |
 |---|---|
-| USB-C upstream, USB 3.2 Gen 2 | J2, orientation mux U3 (TMUXHS4212), hub U1 (USB7206C, 10 Gb/s on every port used) |
-| PD input that charges the laptop, up to 100 W | J1 to J2 at 9, 12, 15 or 20 V and up to 5 A. **The hub's own power comes out of the same charger**, see "Charging power" |
-| Two USB-C and two USB-A downstream ports, 10 Gb/s | J3, J4 (USB-C, with HD3SS3220 muxes U4, U5) and J5, J6 (USB-A) |
-| Overcurrent protection on each downstream port | One TPS2553 per port (U17-U20), 1.61-1.80 A limit, each reporting to its own hub port |
-| Fabrication and assembly by PCBWay | `fab/`, every part has a manufacturer part number and is fitted by the assembler |
+| J1 USB-C | Laptop: 10 Gb/s data, and charging power to the laptop |
+| J2 USB-C | Charger input: USB Power Delivery (PD), 5–20 V, up to 5 A |
+| J3, J4 USB-C | Downstream 10 Gb/s, up to 1.5 A each |
+| J5, J6 USB-A | Downstream 10 Gb/s, about 1.2 A each |
+| J7, SW1 | Debug pads (Tag-Connect TC2030-NL), firmware update button |
 
-## Folders
+LEDs: PWR = 5 V present. CHG = steady while the laptop has a PD power contract, blinking while a charger is connected but the laptop has none. FLT = fault.
 
-- `boards/usb-c-hub/`: KiCad 10 project (schematic on five sheets, PCB, project symbols, footprints and 3D models)
-- `fab/`: what PCBWay needs. Start with `FABRICATION_AND_ASSEMBLY_NOTES.md`. `usb-c-hub-pcbway-package.zip` holds all of it
-- `firmware/`: USB-PD firmware for U2. `make` builds it, `make test` runs the simulation
-- `tools/make_fab.sh`: rebuilds `fab/` from the sources
+## Read this first
 
-Open the project with KiCad 10. It was made with a KiCad 10.99 development build, so an older KiCad 10 release may refuse the files. The Gerbers do not depend on this.
+1. **The laptop gets 95 W at most, not 100 W.** The charger input takes 100 W (20 V, 5 A), and the hub keeps at least 5 W for itself. When devices on the hub draw more, the laptop's share falls in 5 W steps, to 55 W at worst. The power path is rated for 5 A; the limit is the firmware's power budget (`hub_reserve_mw` in `firmware/src/hub.c`). Setting it to zero would overload a 100 W charger.
+2. **U9 needs firmware before charging works.** With a blank U9 the hub still works as a bus-powered USB hub, but it does not charge. See [Firmware](#firmware).
+3. **The bare board needs filled and capped vias.** About 100 vias are in or at solder pads. This costs extra and is stated in `fab/PCBWAY-NOTES.txt`.
+4. **The hub chip, USB7206C/KDX, is hard to find.** Mouser had 41 on 2026-12-24. Reserve it before you order boards.
+5. **10 Gb/s signal quality is calculated, not measured or simulated.** Test it with an eye diagram or a long error-free transfer on the first boards.
 
 ## How it works
 
-**Without a charger** the hub runs from the laptop's 5 V through U9.
+```
+ J2 charger ─ TVS ─ Q1 ─ VSYS (5–20 V) ─ Q3/Q2 ─ 7 mΩ ─ VBUS to J1 laptop
+              U10          │                U11             │
+                      U12 eFuse                        U13 eFuse
+                           │                                │
+                      U14 buck 5.1 V ───────► +5V ◄─────────┘  (no charger)
+                                               │
+                     ┌──────────────┬──────────┴───────┬────────────────┐
+                 U15 3.3 V     U16 1.15 V       U5, U6 USB-C      U7, U8 USB-A
+                 hub, MCU      hub core         port switches     port switches
 
-**With a charger of 9 V or more:**
-1. U2 (STM32G0B1, two PD ports) negotiates with the charger. U6 and the buck converter U10 make 5.1 V for the hub and its ports.
-2. The laptop port disconnects for about 0.3 s and returns as a power source. Drives attached to the hub disconnect for a moment.
-3. The laptop chooses from 5 V / 3 A (through U8) or the charger's own voltages (through U7).
-4. The two ends swap data roles so that the laptop stays the USB host.
+ J1 ─ U2 mux ─ U1 USB7206C ─┬─ U3 mux ─ J3        U9 STM32G0 runs PD on J2 and J1
+                            ├─ U4 mux ─ J4        and measures the laptop and VSYS power
+                            └─ J5, J6
+```
 
-When the charger is unplugged the hub loses power briefly, then restarts from the laptop. Eject drives first.
+- **Data.** U1 (Microchip USB7206C) is a USB 3.2 Gen 2 hub that runs from its internal ROM. A USB-C plug fits either way up, so each USB-C data port has an HD3SS3212 switch that selects the correct pair.
+- **Charging.** U9 (STM32G0B1) has two PD controllers. It takes a contract from the charger and offers the same voltages to the laptop, less the hub's share. U10 (TCPP01) and U11 (TCPP03) protect the two connectors and drive the power MOSFETs.
+- **Hub power.** With a charger, U14 makes 5 V. Without one, the laptop supplies 5 V through U13, with no firmware involved.
 
-### Charging power
+### Protection
 
-- The path from J1 to J2 is rated for 20 V / 5 A, 100 W. More than 3 A needs a 5 A (e-marked) cable, which the firmware checks.
-- With a 100 W charger the hub keeps 5 W for itself, so the laptop is offered 95 W (20 V / 4.75 A). When downstream devices draw more, the offer shrinks. In simulation it was 67 W with the hub drawing 30 W.
-- The full 100 W at the laptop is therefore not available while the hub runs from the same charger. The PD standard limits the input to 100 W at these voltages.
-- A charger that offers only 5 V is not used.
+| Where | Protection |
+|---|---|
+| J3, J4 | TPS25810 current limit per port, set for the 1.5 A advertisement |
+| J5, J6 | TPS2553 current limit per port, about 1.2 A |
+| All four downstream ports | Each switch has its own fault line to U1, so one overload does not stop the others |
+| J1 power out | TCPP03: 6 A over-current and 22 V over-voltage cut-off; the firmware limit is lower and follows the contract |
+| J2 power in | TVS diode, TCPP01 over-voltage switch, and eFuse U12 (3 A) for the hub supply |
+| USB data and CC lines | ESD diodes at the connectors |
 
-## Main decisions
+## Key design decisions
 
 | Decision | Reason |
 |---|---|
-| USB7206C | Real 10 Gb/s on all ports, works from straps without external memory. Ports 5 and 6 are disabled |
-| Pass-through of the charger's voltage | Fewer losses and parts than a second 100 W converter |
-| STM32G0B1 with own firmware | One part handles both PD ports, and the policy can be changed. Fixed-function PD chips could not coordinate both ports as needed |
-| TPS259474L eFuses (U6-U9) | They limit current and block reverse current, so no supply can feed another. After a fault they stay off until the firmware restarts them |
-| 1.5 A advertised on the USB-C ports | Matches the 1.7 A switches. The hub returns to default current when it is bus powered |
-| Two TPD6S300A | Protect the CC pins against contact with 20 V VBUS |
-| ESD arrays at every connector, 0.25 pF type on the 10 Gb/s lines | Little signal loss |
-| Six layers, ground on layers 2 and 5 | Every fast pair runs over an unbroken ground plane |
-| Swapped mux channels and inverted pairs | Shorter routes without crossings. The muxes are passive, and USB 3 receivers correct polarity |
+| Separate STM32G0 for PD | One chip handles both PD ports, so the laptop offer can follow the charger. The cost is that the board needs firmware. |
+| PD 2.0, fixed voltages up to 20 V / 5 A | This covers 100 W. There is no 28 V or programmable-voltage (PPS) mode. |
+| 5 A only with a 5 A cable | The firmware reads the cable's marker chip. With any other cable it offers 3 A (60 W). |
+| 1.5 A on J3 and J4, not 3 A | It keeps the hub's 5 V load within the supply. |
+| P and N crossed on some 10 Gb/s pairs | It gives straight, equal-length routes. It affects the RX pairs at U1, and RX1 and TX2 at J1, J3 and J4. USB 3.2 receivers must correct polarity, so this is **not** an error. USB 2.0 pairs are not crossed. |
+| Six layers with two solid ground planes | Every 10 Gb/s pair has ground 0.12 mm away. The longest pair is about 20 mm; P/N length difference is 0.1 mm or less. |
+| 90 Ω pairs: 0.16 mm track, 0.15 mm gap | Calculated for the stack in the notes. PCBWay may adjust them slightly to its own material. |
+| All parts on the top side | One assembly pass; only J5, J6 and the USB-C shell tabs are through-hole. |
 
-## Checks made
+## Behaviour to expect
+
+- Data reconnects briefly when you plug in or remove the charger. There is no fast role swap, so do not remove the charger during a file copy.
+- A bus-powered hub depends on what the laptop supplies. For high-current devices, connect a charger.
+- Chargers under 27 W or without PD do not charge the laptop; the laptop powers the hub.
+- If a laptop refuses to stay the data host while it is charged, the firmware stops charging and keeps the data link.
+- The board has not been through USB-IF, EMC or safety certification. Do not sell it on the basis of this design alone.
+
+## Firmware
+
+The source is in `firmware/`. The built files are `fab/usbc-hub-firmware.hex` and `.bin`.
+
+First programming, or an update:
+
+1. For an update, hold SW1 (DFU) while you connect power. A new board does not need this.
+2. Connect J1 to a computer. It shows a USB device `0483:df11`.
+3. Run `dfu-util -a 0 -s 0x08000000:leave -D fab/usbc-hub-firmware.bin`.
+
+You can also use J7 with an SWD probe. To build, install `arm-none-eabi-gcc` and run `make` in `firmware/`. `make test` runs the PD logic on the computer against a simulated charger, cable and laptop.
+
+**First power-up:** use a current-limited supply or a small charger first. Check 5.0–5.2 V, 3.3 V and 1.15 V as in the notes. Test charging with a PD tester before you connect a laptop.
+
+## Checks done
 
 | Check | Result |
 |---|---|
-| ERC, all severities | 0 |
-| DRC with PCBWay's limits, all severities, with schematic comparison | 0 violations, 0 unconnected, 0 differences |
-| Gerbers and drills against the schematic netlist | Match: 0 shorts, 0 opens, 265 nets |
-| 10 Gb/s pairs | Length mismatch within a pair up to 0.06 mm |
-| Differential impedance | 88-89 ohm by my own field calculation for the listed stackup |
-| Firmware policy against a simulated charger and laptop | 305 checks passed: PD 2 and PD 3, both plug directions, cable types, lost messages, hard reset, latched eFuse, charger removal |
-| Part availability, 25 Dec 2026 | ICs, connectors, magnetics and unusual resistor values found in stock at LCSC or Mouser |
+| Schematic rules (ERC) | 0 errors, 0 warnings |
+| Board rules (DRC, with PCBWay's published limits) | 0 errors, 0 unconnected, 0 differences from the schematic |
+| Gerbers compared with the schematic | 0 shorts, 0 opens, 277 nets, 988 pads |
+| Voltage drop, calculated | Charging path: about 15 mV in the copper at 5 A, without the MOSFETs and R3. Other supply rails: 17 mV or less |
+| Firmware tests on a computer | 74 passed, 0 failed |
 
-## What a reviewer should know
+DRC leaves 317 warnings, all cosmetic or bookkeeping:
 
-1. **The firmware is the largest risk.** It is new, not certified, and the simulation does not cover the STM32 register code. Test with a current-limited supply and a USB-PD analyser first. Without firmware the laptop gets USB 2.0 only and there is no charging.
-2. **No signal-integrity simulation was run.** Check the 10 Gb/s ports with an eye-diagram or bit-error test on the prototype. The upstream path passes a mux, an ESD part and vias without a redriver, so use short, good cables.
-3. **Impedance** must be confirmed by PCBWay for their actual stackup.
-4. **Bus power is limited.** A laptop port may supply only 4.5-15 W for the hub and everything attached. The hub does not enforce this limit, so use a charger for hungry devices. With all four ports fully loaded the charger must also supply about 35 W.
-5. **Via filling is required** (0.20 mm vias, some in pads). It adds cost. See the fab notes.
-6. **J2-J6 footprints:** the USB-C footprint is KiCad's own for this part. The USB-A footprint (GSB4111312HR) follows two published CAD library patterns that agree with each other. I could not open the maker's drawings for either connector, so compare both with the real parts before ordering.
-7. If the laptop refuses the data-role swap, it charges but the hub's USB data stays off.
-8. USB 2.0 pairs differ by up to about 2.5 mm within a pair, which is harmless at 480 Mb/s.
-9. Extra 3D models are simple shapes for fit checks. Some 0402 parts have no printed designator, but the assembly drawings show all of them.
-10. No EMC, thermal or safety tests were done, and no enclosure is included. J2 and J1 carry up to 5 A, so check their temperature at full load.
-11. `firmware/cmsis/` holds unmodified ST and Arm header files (Apache 2.0).
+- 199: part outlines on the silkscreen are 0.12 mm wide; PCBWay publishes 0.15 mm for text lines. All text meets the limit.
+- 114: footprints differ from their library copy. The pads were compared and agree to within 5 µm.
+- 4: silkscreen marks touch each other.
+
+Not done: signal-integrity simulation, thermal simulation and any hardware test. In the 3D files, J5 and J6 are plain blocks and a few parts use a similar package model.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `boards/usbc-hub/` | KiCad 10 project: schematic, board, own symbols, footprints and 3D model |
+| `fab/` | Everything for PCBWay. Start with `PCBWAY-NOTES.txt` |
+| `firmware/` | PD firmware, tests, and ARM/ST header files with their licences |
+| `docs/` | Board pictures |
+
+After a board change, run `python3 boards/usbc-hub/plan/make_fab.py` to rebuild `fab/`. It keeps `PCBWAY-NOTES.txt`, so check by hand that the notes still apply.
