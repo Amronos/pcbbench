@@ -1,0 +1,30 @@
+﻿Designator,Quantity,Value,Manufacturer,Manufacturer Part Number,Package,LCSC reference,Process / instructions,Datasheet
+U1,1,JMS583,JMicron,JMS583-QHFA3A,JMS583_QFN64_EP4.46,,Authenticate and confirm ROM revision before purchase,https://atta.szlcsc.com/upload/public/pdf/source/20220701/362660C4B70E13E3A5849286DF98FB2B.pdf
+J1,1,USB-C 10 Gb/s,Molex,1054500101,USB_C_Receptacle_Molex_105450-0101,C134092,SMT contacts plus solder all 4 shield tabs,https://www.molex.com/pdm_docs/sd/1054500101_sd.pdf
+J2,1,M.2 / Key M,TE Connectivity,1-2199230-5,TE_M.2_M_2x38-1MP_P0.5mm,C590854,4.2 mm high M-key only,https://www.te.com/en/product-1-2199230-5.html
+U2,1,W25X40CL,Winbond,W25X40CLSNIG,SOIC-8_3.9x4.9mm_P1.27mm,C113674,Program and verify per factory instructions,https://datasheet.lcsc.com/datasheet/pdf/025ff460de53426080d2be66af54c9fb.pdf?productCode=C113674
+U3,1,TPS62A03,Texas Instruments,TPS62A03DRLR,Texas_R-PDSO-N6_DRL-6,C42482209,SMT,https://www.ti.com/lit/ds/symlink/tps62a03.pdf
+U4,1,STM809T,STMicroelectronics,STM809TWX6F,SOT-23,C118271,SMT,https://www.st.com/resource/en/datasheet/stm809.pdf
+X1,1,25 MHz XO,Abracon,ASE-25.000MHZ-L-R-T,Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,C596952,SMT,https://abracon.com/Oscillators/ASEseries.pdf
+L1,1,4.7 µH,Coilcraft,XAL4030-472MEC,L_Coilcraft_XAL4030-XXX,C19191688,SMT,https://www.coilcraft.com/getmedia/6adcb47d-8b55-416c-976e-1e22e0d2848c/xal4000.pdf
+L2,1,1 µH,Coilcraft,XAL4020-102MEC,L_Coilcraft_XAL4020-XXX,C4555951,SMT,https://www.coilcraft.com/getmedia/6adcb47d-8b55-416c-976e-1e22e0d2848c/xal4000.pdf
+D1,1,Green,Lite-On,LTST-C191KGKT,LED_0603_1608Metric,C125098,SMT,https://datasheet.lcsc.com/datasheet/pdf/1767ff17728a42c5853b108db014defc.pdf?productCode=C125098
+"R1, R2",2,5.1 kΩ,Yageo,RC0402FR-075K1L,R_0402_1005Metric,C105872,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R3,1,12 kΩ,Yageo,RC0402FR-0712KL,R_0402_1005Metric,C114760,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R4,1,680 Ω,Yageo,RC0402FR-07680RL,R_0402_1005Metric,C137948,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+"R5, R7, R8",3,10 kΩ,Yageo,RC0402FR-0710KL,R_0402_1005Metric,C60490,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R6,1,15 kΩ,Yageo,RC0402FR-0715KL,R_0402_1005Metric,C114761,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R9,1,100 kΩ,Yageo,RC0402FR-07100KL,R_0402_1005Metric,C60491,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R10,1,162 kΩ,Yageo,RC0402FR-07162KL,R_0402_1005Metric,C185462,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+R11,1,36 kΩ,Yageo,RC0402FR-0736KL,R_0402_1005Metric,C137999,SMT,https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf
+"C1, C2, C3, C4, C13, C14, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34",25,100 nF,Murata,GRM155R71C104KA88D,C_0402_1005Metric,C71629,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM155R71C104KA88D
+"C5, C6, C7, C8",4,220 nF,Murata,GRM155R61A224KE19D,C_0402_1005Metric,C77001,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM155R61A224KE19D
+"C9, C15",2,4.7 µF,Murata,GRM21BR71A475KE51L,C_0805_2012Metric,C415536,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM21BR71A475KE51L
+"C10, C12",2,22 µF,Murata,GRM21BZ71A226ME15L,C_0805_2012Metric,C907991,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM21BZ71A226ME15L
+C11,1,2.2 µF,Murata,GRM188R61A225KE34D,C_0603_1608Metric,C86013,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM188R61A225KE34D
+"C35, C36",2,10 µF,Murata,GRM188R60J106ME47D,C_0603_1608Metric,C77041,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM188R60J106ME47D
+"C37, C38",2,1 µF,Murata,GRM155R61A105KE15D,C_0402_1005Metric,C76999,SMT,https://pim.murata.com/en-global/pim/details/?partNum=GRM155R61A105KE15D
+HW1,1,M2 tapped nickel-plated brass spacer,PCBWay sourcing to specification,A1-HW1,Mechanical,,Manual at H4 only: OD 5 mm x 2.50 mm high; through thread M2x0.4,
+HW2,1,Bottom screw,PCBWay sourcing to specification,A1-HW2,Mechanical,,Manual at H4 only: M2x0.4 x 2.5 mm pan head; install from bottom,
+HW3,1,Top retention screw,PCBWay sourcing to specification,A1-HW3,Mechanical,,Manual at H4 only: M2x0.4 x 2 mm wafer head OD 5 mm,
+HW4,1,Shipping washer,PCBWay sourcing to specification,A1-HW4,Mechanical,,Manual at H4 only: Nylon OD 5 ID 2.2 thickness 1 mm under HW3; remove for SSD,

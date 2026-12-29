@@ -83,6 +83,43 @@
 			{ "ladder": 100, "usd": 0.0413 }
 		]
 	},
+	"A1-HW1": {
+		"buyMpn": "9774025243R",
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774025243R/5320622",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.16 },
+			{ "ladder": 10, "usd": 1.098 }
+		]
+	},
+	"A1-HW2": {
+		"buyMpn": "50M020040P005",
+		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.14 },
+			{ "ladder": 5, "usd": 0.116 },
+			{ "ladder": 10, "usd": 0.106 }
+		]
+	},
+	"A1-HW3": {
+		"buyMpn": "B01ILW3TS8",
+		"source": "https://www.amazon.com/dp/B01ILW3TS8",
+		"minBuy": 50,
+		"tiers": [{ "ladder": 50, "usd": 0.1198 }]
+	},
+	"A1-HW4": {
+		"buyMpn": "HPW-2.2-5-1-N",
+		"source": "https://www.govolition.com/product/V94-HPW-2.2-5-1-N",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.94 },
+			{ "ladder": 2, "usd": 1.27 },
+			{ "ladder": 4, "usd": 0.95 },
+			{ "ladder": 6, "usd": 0.79 },
+			{ "ladder": 12, "usd": 0.69 }
+		]
+	},
 	"M2 flat washer DIN 125 / ISO 7089, 5 x 0.3 mm, steel": {
 		"buyMpn": "MFWZ 002",
 		"source": "https://www.digikey.com/en/products/detail/bfirst-industrial/MFWZ-002/274977",

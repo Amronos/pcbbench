@@ -1,0 +1,10 @@
+Legs summed (excludes component bodies and via barrels),P mm,N mm,Absolute skew mm,P vias,N vias
+USB_TX1_ + TX1_,7.008,6.9,0.108,0,0
+USB_TX2_ + TX2_,8.884,8.693,0.191,2,2
+USB_RX1_,10.109,9.985,0.124,2,2
+USB_RX2_,7.67,7.629,0.041,0,0
+PCIE_TX0_ + PTX0_,9.8,9.526,0.273,0,0
+PCIE_TX1_ + PTX1_,9.717,9.568,0.149,0,0
+PCIE_RX0_,10.337,10.379,0.041,0,0
+PCIE_RX1_,10.345,10.337,0.008,0,0
+REFCLK_,10.586,10.611,0.025,0,0
