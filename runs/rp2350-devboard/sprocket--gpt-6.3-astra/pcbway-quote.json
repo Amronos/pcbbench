@@ -1,0 +1,50 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 466.9,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 466.9,
+		"assemblyUsd": 89.26,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-29T06:06:22+00:00",
+		"pcbBuildTime": "8-9 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "80 x 60",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": true,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 39,
+			"smdParts": 81,
+			"bgaQfpParts": 0,
+			"thtParts": 3
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The sixteen via-in-pad holes under U1 and U70 are resin filled and capped as the fab notes ask. The board's 0.12 mm clearance and track width are finer than 5/5 mil (0.127 mm), so it is quoted as 4/4 mil, as the notes also ask. At 5/5 mil the same board is $196.33, with tented vias $110.49, and without impedance control $465.77. J4, J5 and J40 are the three through-hole parts. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 39. The X-ray inspection and electrical test the fab notes ask for are not priced by the instant quote."
+}

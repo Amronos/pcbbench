@@ -1,0 +1,68 @@
+LUMEN A1    |    Turnkey fabrication and assembly    |    1 PCB per unit
+
+Quote PCB manufacture, sourcing, SMT, through-hole insertion and soldering,
+inspection and electrical bare-board test. Populate ALL 84 placements, 39
+purchase lines. No DNP or customer-supplied components. Supply assembled
+boards without battery, card, cables or firmware. Confirm parts, stackup,
+panel clearance and filled vias at CAM review before releasing the lot.
+
+Fabrication
+-----------
+Lumen-Gerbers.zip: single-up Gerber X2 and separate metric Excellon PTH
+and NPTH. GM1 is the finished 80.00 x 60.00 mm routed outline, not a score.
+The four USB shell slots are plated. Do not convert them to round holes.
+Four-layer FR-4, Tg >= 150 C, 1.60 mm finished +/-10%, ENIG, lead-free,
+green LPI mask both sides, white top legend only. Copper 35 um finished
+on each layer. Nominal buildup (see gbrjob):
+
+  GTL   top signals and components
+        0.110 mm prepreg, target Dk 4.29
+  G1    solid ground
+        1.220 mm core
+  G2    solid 3.3 V
+        0.110 mm prepreg
+  GBL   bottom signals
+
+Target 90 ohm differential +/-10% for the parallel F.Cu USB runs over G1,
+0.18 mm width and 0.22 mm edge gap; exclude pads, breakouts and U4.
+Confirm stackup and any required geometry changes before production.
+Quote 4/4 mil capability, minimum drill 0.20 mm. Use supplied mask openings.
+Tent ordinary routing vias both sides. Exceptions below are mandatory.
+
+VIA IN PAD: nonconductive resin fill, planarize and copper cap (IPC-4761
+Type VII) on these GND holes, dimensions in mm from PCB lower left:
+ * Four 0.25 mm drills in U1 exposed pad: all combinations of
+   X = 39.20 or 40.80 and Y = 27.20 or 28.80.
+ * All twelve 0.20 mm PTH thermal holes under U70 pad 19 (T1 in PTH file,
+   X 65.86 to 68.06, Y 51.70 to 53.90). Keep top solderable as plotted.
+No open barrels in solderable thermal lands. Never fill connector holes.
+
+Assembly
+--------
+BOM.csv is per unit. Placement.csv uses KiCad footprint anchors in mm,
+top view, lower-left origin, X right, Y up, positive rotation CCW.
+Assembly.pdf is the top assembly drawing; zoom for the 0402 references.
+Adjust feeder angles and pickup centers to manufacturer drawings. J4, J5
+and J40 use pin 1 as origin. U70 anchor is at (66,53); the module body
+center is about (66,56.1). No underside parts. Use top paste GTP, lead-free
+reflow, then selective or hand solder by PCBWay for through-hole features.
+Add fiducials and tooling to disposable panel rails. Maintain open clearance
+at the module antenna and all edge connectors, including during depaneling.
+
+Orientation checks with USB at top:
+ * U1, U2, U3, U40 pin 1 upper left. U41 pin 1 upper right, U4 lower left.
+   U1 is RP2350A, not RP2350B or RP2354. Prefer latest production stepping.
+ * L1 is orientation sensitive. Abracon dot to LEFT, pad 1 / 1V1, toward
+   USB data resistors. Right pad is LX. No unmarked substitute.
+ * D1 must be the 3.3 V capable V6, 5050. Pin 1 VDD lower right and
+   pin 3 GND upper left. Y1 pin 1 lower left.
+ * U70 PCB antenna overhangs north edge by 6.1 mm. Fit N4 with integrated
+   antenna, not the U.FL version. J1 and J40 face north. J40 pin 1 right
+   (GND), pin 2 left (BAT+). J2 card and J3 cable enter from south.
+ * Fit J4 and J5 vertically, long posts pointing up, pin 1 north. Solder
+   every J1 shell tab, connector retention tab and exposed IC ground pad.
+
+Inspect first article for alignment, shorts, polarity and wetted joints.
+X-ray hidden pads of U1, U40, U41 and U70. Check unpowered rails for shorts.
+Do not substitute parts, change paste geometry or perform battery testing
+without approval. Report any sourcing or DFM exception before proceeding.

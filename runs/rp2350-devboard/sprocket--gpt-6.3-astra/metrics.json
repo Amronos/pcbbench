@@ -1,0 +1,460 @@
+{
+	"startedAt": "2026-12-29T05:09:37.830Z",
+	"finishedAt": "2026-12-29T05:30:41.699Z",
+	"minutes": 21.06,
+	"endedBy": "done",
+	"tokens": {
+		"input": 1060146,
+		"cacheRead": 15409756,
+		"cacheWrite": 0,
+		"output": 58052,
+		"reasoning": 3752
+	},
+	"costUsd": 16.97,
+	"costSource": "Sprocket thread usage in the web UI",
+	"boardCost": {
+		"afterFixes": false,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 466.9,
+			"assemblyUsd": 88,
+			"componentsUsd": 34.04,
+			"totalUsd": 588.94
+		},
+		"fiveBoards": {
+			"pcbUsd": 466.9,
+			"assemblyUsd": 89.26,
+			"componentsUsd": 122.4,
+			"totalUsd": 678.56,
+			"perBoardUsd": 135.71
+		},
+		"pricedAt": "2026-12-29T06:07:54.500Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 163,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {
+			"annular_width": 163
+		},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0,
+			"In2.Cu": 0,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 0,
+		"refs": []
+	},
+	"boardSizeMm": {
+		"width": 80,
+		"height": 60
+	},
+	"fixes": [],
+	"bom": {
+		"lines": 39,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 0
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 39,
+		"inStockPercent": 100,
+		"notStocked": [],
+		"discontinued": [],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 39,
+		"validPercent": {
+			"LCSC": 0,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 0,
+		"invalid": []
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [
+			"163 DRC errors"
+		],
+		"assembly": [],
+		"bomLines": {
+			"total": 39,
+			"needingFixes": []
+		}
+	},
+	"features": {
+		"rp2350": {
+			"status": "found",
+			"refs": [
+				"U1"
+			]
+		},
+		"qspiFlash": {
+			"status": "found",
+			"refs": [
+				"U2"
+			]
+		},
+		"psram": {
+			"status": "found",
+			"refs": [
+				"U3"
+			]
+		},
+		"usbC": {
+			"status": "found",
+			"refs": [
+				"J1"
+			]
+		},
+		"wifiBle": {
+			"status": "found",
+			"refs": [
+				"U70"
+			]
+		},
+		"microSd": {
+			"status": "found",
+			"refs": [
+				"J2"
+			]
+		},
+		"qwiic": {
+			"status": "found",
+			"refs": [
+				"J3"
+			]
+		},
+		"rgbLed": {
+			"status": "found",
+			"refs": [
+				"D1"
+			]
+		},
+		"chargerWithPowerPath": {
+			"status": "found",
+			"refs": [
+				"U40"
+			]
+		},
+		"batteryMonitoring": {
+			"status": "found",
+			"refs": [
+				"R43"
+			]
+		}
+	},
+	"design": {
+		"decoupling": {
+			"maxMm": 3.7,
+			"pinsWithin": 14,
+			"powerPins": 14,
+			"pins": [
+				{
+					"pin": "IOVDD",
+					"pad": "1",
+					"net": "/3V3",
+					"capacitor": "C4",
+					"mm": 1.27
+				},
+				{
+					"pin": "DVDD",
+					"pad": "6",
+					"net": "/1V1",
+					"capacitor": "C5",
+					"mm": 1.27
+				},
+				{
+					"pin": "IOVDD",
+					"pad": "11",
+					"net": "/3V3",
+					"capacitor": "C6",
+					"mm": 1.27
+				},
+				{
+					"pin": "IOVDD",
+					"pad": "20",
+					"net": "/3V3",
+					"capacitor": "C7",
+					"mm": 2.15
+				},
+				{
+					"pin": "DVDD",
+					"pad": "23",
+					"net": "/1V1",
+					"capacitor": "C8",
+					"mm": 1.29
+				},
+				{
+					"pin": "IOVDD",
+					"pad": "30",
+					"net": "/3V3",
+					"capacitor": "C9",
+					"mm": 1.24
+				},
+				{
+					"pin": "IOVDD",
+					"pad": "38",
+					"net": "/3V3",
+					"capacitor": "C10",
+					"mm": 1.27
+				},
+				{
+					"pin": "DVDD",
+					"pad": "39",
+					"net": "/1V1",
+					"capacitor": "C11",
+					"mm": 1.45
+				},
+				{
+					"pin": "ADC_AVDD",
+					"pad": "44",
+					"net": "/3V3",
+					"capacitor": "C12",
+					"mm": 1.29
+				},
+				{
+					"pin": "IOVDD",
+					"pad": "45",
+					"net": "/3V3",
+					"capacitor": "C13",
+					"mm": 1.36
+				},
+				{
+					"pin": "VREG_AVDD",
+					"pad": "46",
+					"net": "/VREG_A",
+					"capacitor": "C3",
+					"mm": 1.89
+				},
+				{
+					"pin": "VREG_VIN",
+					"pad": "49",
+					"net": "/3V3",
+					"capacitor": "C1",
+					"mm": 1.2
+				},
+				{
+					"pin": "USB_OTP_VDD",
+					"pad": "53",
+					"net": "/3V3",
+					"capacitor": "C14",
+					"mm": 1.68
+				},
+				{
+					"pin": "QSPI_IOVDD",
+					"pad": "54",
+					"net": "/3V3",
+					"capacitor": "C14",
+					"mm": 1.45
+				}
+			]
+		},
+		"battery": {
+			"fuelGauges": [],
+			"dividers": [
+				{
+					"top": "R43",
+					"bottom": "R44",
+					"topOhms": 10000,
+					"bottomOhms": 10000,
+					"bufferedBy": null,
+					"microampsAtFullCharge": 210,
+					"switchedBy": null
+				}
+			]
+		},
+		"usb": {
+			"dPlusNets": [
+				"/USB_D+",
+				"/MCU_D+"
+			],
+			"dMinusNets": [
+				"/USB_D-",
+				"/MCU_D-"
+			],
+			"dPlusMm": 24.3,
+			"dMinusMm": 23.31,
+			"mismatchMm": 0.99,
+			"vias": 0,
+			"pair": {
+				"layer": "F.Cu",
+				"widthMm": 0.18,
+				"gapMm": 0.22,
+				"lengthMm": 10.33
+			},
+			"differentialOhms": 88.2,
+			"esd": [
+				"U4"
+			]
+		},
+		"antennaKeepout": {
+			"module": "U70",
+			"keepouts": [
+				{
+					"owner": "U70",
+					"name": "",
+					"layers": [
+						"F.Cu",
+						"B.Cu",
+						"In1.Cu",
+						"In2.Cu"
+					],
+					"notAllowed": [
+						"tracks",
+						"vias",
+						"pads",
+						"copperpour",
+						"footprints"
+					],
+					"copperInside": {
+						"tracks": 0,
+						"vias": 0,
+						"zoneFills": [],
+						"pads": []
+					}
+				}
+			]
+		}
+	},
+	"gates": {
+		"crystal": {
+			"status": "passed",
+			"reason": "Y1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1 kΩ; load caps /XIN: C15 15 pF; /XTAL: C16 15 pF; needs 10.5–17.5 pF per side for 3 pF stray",
+			"refs": [
+				"Y1",
+				"R2",
+				"C15",
+				"C16"
+			]
+		},
+		"buttons": {
+			"status": "passed",
+			"reason": "QSPI_SS (/FLASH_CS) → R5 → SW1 → GND; RUN (/RUN) → SW2 → GND",
+			"refs": [
+				"R5",
+				"SW1",
+				"SW2"
+			]
+		},
+		"powerPath": {
+			"status": "passed",
+			"reason": "U40 BQ24074RGTR: U40 IN (/VBUS) is on J1 VBUS; BAT (/BAT) goes to J40; U41 TPS63001DRCR makes /3V3 from OUT (/SYS)",
+			"refs": [
+				"U40",
+				"J1",
+				"J40",
+				"U41"
+			]
+		}
+	},
+	"layout": {
+		"thermal": {
+			"fraction": 0.148,
+			"pads": [
+				{
+					"ref": "U1",
+					"net": "/GND",
+					"vias": 4,
+					"minVias": 9,
+					"planeOnOtherLayer": true,
+					"share": 0.4444444444444444
+				},
+				{
+					"ref": "U40",
+					"net": "/GND",
+					"vias": 0,
+					"minVias": 5,
+					"planeOnOtherLayer": true,
+					"share": 0
+				},
+				{
+					"ref": "U41",
+					"net": "/GND",
+					"vias": 0,
+					"minVias": 4,
+					"planeOnOtherLayer": true,
+					"share": 0
+				}
+			]
+		},
+		"grounding": {
+			"usb": {
+				"nets": [
+					"/USB_D+",
+					"/MCU_D+",
+					"/USB_D-",
+					"/MCU_D-"
+				]
+			},
+			"qspi": {
+				"nets": [
+					"/Q3",
+					"/QCLK",
+					"/Q0",
+					"/Q2",
+					"/Q1",
+					"/FLASH_CS"
+				]
+			},
+			"microSd": {
+				"nets": [
+					"/SD_D2",
+					"/SD_CS",
+					"/SD_MOSI",
+					"/SD_SCK",
+					"/SD_MISO",
+					"/SD_D1",
+					"unconnected-(J2-CDA-Pad9)",
+					"unconnected-(J2-CDB-Pad10)"
+				]
+			}
+		},
+		"silkscreen": {
+			"fraction": 1,
+			"minTextHeightMm": 0.8,
+			"texts": 39,
+			"textsBelowMin": 0,
+			"smallestTextMm": 0.8
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

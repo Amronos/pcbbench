@@ -10,14 +10,14 @@ const archived = (run: string, file: string, refs: CircuitRefs) => ({
 	refs
 });
 
-const sprocket = archived('sprocket--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
-	rp2350: 'U1',
+const sprocket = archived('sprocket--opus-5.6', 'kestrel.kicad_pcb', {
+	rp2350: 'U4',
 	usbC: 'J1',
-	charger: 'U10',
-	flash: ['U2'],
-	psram: ['U3'],
-	qwiic: ['J21'],
-	rgbLed: ['D20']
+	charger: 'U2',
+	flash: ['U5'],
+	psram: ['U6'],
+	qwiic: ['J5'],
+	rgbLed: ['D2']
 });
 
 const backplane = archived(
@@ -78,7 +78,7 @@ test.each([
 });
 
 test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {
-	const { board, refs } = archived('sprocket--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
+	const { board, refs } = archived('codex--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
 		rp2350: 'U1',
 		flash: [],
 		psram: ['U3'],

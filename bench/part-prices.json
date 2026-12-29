@@ -53,6 +53,11 @@
 		"minBuy": 5,
 		"tiers": [{ "ladder": 1, "usd": 0.052 }]
 	},
+	"SWPA4030S2R2MT": {
+		"source": "https://jlcpcb.com/partdetail/C36409",
+		"minBuy": 5,
+		"tiers": [{ "ladder": 1, "usd": 0.0582 }]
+	},
 	"M2x2.5 pan head machine screw, steel": {
 		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
 		"minBuy": 1,
