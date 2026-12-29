@@ -371,6 +371,36 @@
 		],
 		"lcsc": "C77001"
 	},
+	"GRM21BR71H225KA12L": {
+		"buyMpn": "CL21B225KBYNNNE",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no GRM21BR71H225KA12L, and Murata makes no 2.2uF 50V X7R 0805",
+				"fix": "Priced Samsung CL21B225KBYNNNE, a 2.2uF 50V X7R 0805"
+			}
+		],
+		"lcsc": "C2762602"
+	},
+	"0039300040": {
+		"source": "https://www.digikey.com/en/products/detail/molex/0039300040/930321",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.29 },
+			{ "ladder": 10, "usd": 1.1 }
+		]
+	},
+	"RC2512FR-071KL": {
+		"buyMpn": "RC2512FK-071KL",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no RC2512FR-071KL; Yageo ships 2512 only on embossed tape (K)",
+				"fix": "Priced RC2512FK-071KL, the same 1k 1% 2512 resistor"
+			}
+		],
+		"lcsc": "C189504"
+	},
 	"GRM31CR61A226KE15L": {
 		"buyMpn": "GRM31CR61A226KE19L",
 		"fixes": [

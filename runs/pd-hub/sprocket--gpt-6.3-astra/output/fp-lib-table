@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "Hub")(type "KiCad")(uri "${KIPRJMOD}/lib/Hub.pretty")(options "")(descr "Horizon custom footprints")))
