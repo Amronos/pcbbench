@@ -1,0 +1,51 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 140.22,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 140.22,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-29T07:10:36+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "124 x 28",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 32,
+			"smdParts": 69,
+			"bgaQfpParts": 0,
+			"thtParts": 0
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "5/5 mil covers the board's 0.15 mm track and clearance rules, and 6/6 mil quotes the same. The only vias in pads are in the thermal pads of U1 and U2, which the notes leave open on top and tented on the bottom, so no filling is priced. J1 is counted as SMD with through-hole shell tabs. The M.2 standoff H4 and the two M2 screws are fitted by hand and left out of the part counts. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 32. X-ray inspection, flash programming, the electrical test and hand-fitting the standoff and screws are not priced by the instant quote, and U1 must come from a broker."
+}

@@ -1,0 +1,19 @@
+{
+	"runId": "usb-nvme/sprocket--opus-5.6",
+	"harness": "sprocket",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "a98fd30825e441d911b95acf5acdbb2c4b154a6386ebe805576c11ce36f49fdd",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "nvme_adapter.kicad_pcb",
+	"bom": "fab/bom.csv",
+	"placement": "fab/centroid.csv",
+	"fabZip": "fab/nvme_adapter_gerbers.zip"
+}
