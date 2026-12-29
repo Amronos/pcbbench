@@ -442,22 +442,20 @@ const toJsonLines = (rows: readonly unknown[]) =>
 export const writeRecording = Effect.fn('writeRecording')(function* (
 	resultsDir: string,
 	outDir: string,
-	events: readonly TranscriptEvent[] | null
+	events: readonly TranscriptEvent[]
 ) {
 	const fs = yield* FileSystem.FileSystem;
 	const gitDir = `${resultsDir}/${RECORDING_REPO}`;
 
 	yield* fs.makeDirectory(outDir, { recursive: true });
 
-	if (events) {
-		// Claude Code tells the agent the account's email, and its context summaries can repeat it.
-		const email = /[\w.+%-]{1,64}@[\w.-]+\.[a-z]{2,}\b/gi;
+	// Claude Code tells the agent the account's email, and its context summaries can repeat it.
+	const email = /[\w.+%-]{1,64}@[\w.-]+\.[a-z]{2,}\b/gi;
 
-		yield* fs.writeFileString(
-			`${outDir}/transcript.jsonl`,
-			toJsonLines(events).replaceAll(email, '[email]')
-		);
-	}
+	yield* fs.writeFileString(
+		`${outDir}/transcript.jsonl`,
+		toJsonLines(events).replaceAll(email, '[email]')
+	);
 
 	if (!(yield* fs.exists(gitDir))) return;
 	const found = [...(yield* snapshots(gitDir, 'disk')), ...(yield* snapshots(gitDir, 'live'))];
@@ -465,7 +463,7 @@ export const writeRecording = Effect.fn('writeRecording')(function* (
 	if (found.length === 0) return;
 	yield* fs.writeFileString(
 		`${outDir}/snapshots.jsonl`,
-		toJsonLines(link(events ?? [], found).toSorted((a, b) => a.at.localeCompare(b.at)))
+		toJsonLines(link(events, found).toSorted((a, b) => a.at.localeCompare(b.at)))
 	);
 	yield* git(gitDir, ['bundle', 'create', '-q', `${outDir}/recording.bundle`, '--all']);
 });

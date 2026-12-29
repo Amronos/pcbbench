@@ -3,7 +3,6 @@ import { Console, Effect, FileSystem, Option, Schema } from 'effect';
 import { Argument, Command } from 'effect/cli';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { homedir } from 'node:os';
-import { basename } from 'node:path';
 import { runDirectory } from './board.ts';
 import { run as runCommand } from './command.ts';
 import {
@@ -29,8 +28,6 @@ import { claudeCodeResultUsage, claudeCodeRetryMs, claudeCodeUsage, codexUsage }
 // GitHub rejects files over 100 MB; agents sometimes leave large downloads in their folder.
 const MAX_FILE_SIZE = '50M';
 const SSH_OPTIONS = ['-o', 'BatchMode=yes'];
-const LEGACY_FOLDER = 'pcbbench-run';
-const WorkFolder = Schema.Literals([WORK_FOLDER, LEGACY_FOLDER]);
 
 const CREDENTIALS =
 	'gh[opsu]_[A-Za-z0-9]{30,}|\\bsk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|\\bnt_(live|test)_[A-Za-z0-9_]{20,}';
@@ -55,13 +52,7 @@ const readJsonOr = <S extends Schema.ConstraintDecoder<unknown>>(
 		Effect.flatMap((exists) => (exists ? readJson(path, schema) : Effect.succeed(missing)))
 	);
 
-// Older Backplane results didn't record the working directory.
-const WorkDir = Schema.NonEmptyString.pipe(
-	Schema.withDecodingDefaultKey(Effect.succeed(LEGACY_FOLDER))
-);
-
 const CliSummary = Schema.Struct({
-	workDir: WorkDir,
 	startedAt: Schema.String,
 	endedAt: Schema.String,
 	minutes: Schema.Number,
@@ -69,7 +60,6 @@ const CliSummary = Schema.Struct({
 });
 
 const SprocketResult = Schema.Struct({
-	workDir: Schema.NonEmptyString,
 	threadId: Schema.optional(Schema.NonEmptyString),
 	startedAt: Schema.String,
 	finishedAt: Schema.String,
@@ -87,7 +77,6 @@ const readLogs = Effect.fn('readLogs')(function* (logsDir: string, run: Run) {
 		);
 
 		return {
-			workDir: result.workDir,
 			promptSha256: result.promptSha256,
 			startedAt: result.startedAt,
 			finishedAt: result.finishedAt,
@@ -115,7 +104,6 @@ const readLogs = Effect.fn('readLogs')(function* (logsDir: string, run: Run) {
 	const transcript = cli === 'claude' ? claudeCodeTranscript : codexTranscript;
 
 	return {
-		workDir: summary.workDir,
 		promptSha256: summary.promptSha256,
 		startedAt: summary.startedAt,
 		finishedAt: summary.endedAt,
@@ -201,8 +189,7 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 			`${logsDir}/sprocket-transcripts`
 		]);
 
-	const { workDir, promptSha256, usage, transcript, ...timing } = yield* readLogs(logsDir, run);
-	const folder = yield* Schema.decodeUnknownEffect(WorkFolder)(basename(workDir));
+	const { promptSha256, usage, transcript, ...timing } = yield* readLogs(logsDir, run);
 	const previous = yield* readJsonOr(`${runDir}/metrics.json`, Schema.JsonObject, {});
 
 	if (previous.startedAt && previous.startedAt !== timing.startedAt)
@@ -223,11 +210,11 @@ const collect = Effect.fn('collect')(function* (run: Run, host: Option.Option<st
 		'--exclude=__pycache__',
 		'-e',
 		ssh,
-		`${source}${folder}/`,
+		`${source}${WORK_FOLDER}/`,
 		`${runDir}/output/`
 	]);
 
-	const skipped = yield* shell(`find ${folder} -type f -size +${MAX_FILE_SIZE}`);
+	const skipped = yield* shell(`find ${WORK_FOLDER} -type f -size +${MAX_FILE_SIZE}`);
 
 	yield* writeRecording(results, `${runDir}/recording`, transcript);
 
