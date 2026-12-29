@@ -37,11 +37,10 @@
 	},
 	"fixes": [],
 	"drc": {
-		"errors": 113,
+		"errors": 0,
 		"warnings": 2,
 		"unconnectedItems": 0,
 		"byType": {
-			"annular_width": 113,
 			"silk_edge_clearance": 2
 		},
 		"shorts": [],
@@ -142,9 +141,7 @@
 	},
 	"needsFixes": {
 		"fabNotes": [],
-		"board": [
-			"113 DRC errors"
-		],
+		"board": [],
 		"assembly": [
 			"not stocked for 5 boards: D1; J3"
 		],

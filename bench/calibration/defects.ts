@@ -468,12 +468,12 @@ const shortToGround = (pcb: string, board: Board) => {
 
 export const TEXT_DEFECTS: ReadonlyArray<TextDefect> = [
 	{
-		id: 'track-0.08mm',
-		description: "One QSPI clock segment narrowed to 0.08 mm, below PCBWay's 0.1 mm",
+		id: 'track-0.06mm',
+		description: "One QSPI clock segment narrowed to 0.06 mm, below PCBWay's 3 mil",
 		check: 'DRC errors',
 		expect: 'lower',
 		edit: (pcb) =>
-			editSegment(pcb, QSPI_NET, (segment) => segment.replace(/\(width [\d.]+\)/, '(width 0.08)'))
+			editSegment(pcb, QSPI_NET, (segment) => segment.replace(/\(width [\d.]+\)/, '(width 0.06)'))
 	},
 	{
 		id: 'track-shorted-to-gnd',

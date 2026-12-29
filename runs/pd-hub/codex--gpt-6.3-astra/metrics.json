@@ -37,12 +37,11 @@
 	},
 	"fixes": [],
 	"drc": {
-		"errors": 263,
+		"errors": 64,
 		"warnings": 0,
 		"unconnectedItems": 0,
 		"byType": {
-			"hole_to_hole": 64,
-			"annular_width": 199
+			"hole_to_hole": 64
 		},
 		"shorts": [],
 		"schematicParityIssues": 0
@@ -403,7 +402,7 @@
 	"needsFixes": {
 		"fabNotes": [],
 		"board": [
-			"263 DRC errors"
+			"64 DRC errors"
 		],
 		"assembly": [
 			"not stocked for 5 boards: C53; J1, J2, J3; J4, J5; R12, R16; U2"

@@ -32,12 +32,10 @@
 		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
 	},
 	"drc": {
-		"errors": 199,
+		"errors": 0,
 		"warnings": 0,
 		"unconnectedItems": 0,
-		"byType": {
-			"annular_width": 199
-		},
+		"byType": {},
 		"shorts": [],
 		"schematicParityIssues": 0
 	},
@@ -119,9 +117,7 @@
 	},
 	"needsFixes": {
 		"fabNotes": [],
-		"board": [
-			"199 DRC errors"
-		],
+		"board": [],
 		"assembly": [
 			"not stocked for 5 boards: J2"
 		],

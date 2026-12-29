@@ -14,11 +14,10 @@
 	"costSource": "Token usage at API list prices",
 	"boardCost": null,
 	"drc": {
-		"errors": 48,
+		"errors": 0,
 		"warnings": 5,
 		"unconnectedItems": 418,
 		"byType": {
-			"annular_width": 48,
 			"silk_edge_clearance": 4,
 			"silk_over_copper": 1
 		},
