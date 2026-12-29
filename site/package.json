@@ -8,6 +8,7 @@
 		"dev": "bun run renders && astro dev",
 		"build": "bun run renders && astro build",
 		"preview": "astro preview",
+		"deploy": "bun run build && cf deploy ./dist",
 		"check": "bun run renders && astro check"
 	},
 	"dependencies": {
@@ -21,6 +22,7 @@
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@types/bun": "catalog:",
+		"cf": "^1.3.0",
 		"typescript": "^6.0.0"
 	}
 }
