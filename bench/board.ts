@@ -183,6 +183,7 @@ function parseFootprint(block: string, fileVersion: number) {
 
 	return {
 		ref: block.match(/\(property "Reference" "([^"]*)"/)?.[1] ?? '',
+		libId,
 		value,
 		mpn,
 		side: header.includes('(layer "B.Cu")') ? ('bottom' as const) : ('top' as const),

@@ -237,7 +237,7 @@ export const RunBoard = Schema.Struct({
 export const RunFiles = Schema.Struct({
 	...RunBoard.fields,
 	bom: Schema.String,
-	placement: Schema.String,
+	placement: Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]),
 	fabZip: Schema.String
 });
 

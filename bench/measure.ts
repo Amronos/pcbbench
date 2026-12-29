@@ -149,9 +149,9 @@ const checkSuppliers = Effect.fn('checkSuppliers')(function* ({ bom, fittedLines
 
 type Placed = { ref: string; x: number; y: number; rotation: number; side: 'top' | 'bottom' };
 
-const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: CheckedRun) {
+const readPlacementFile = Effect.fn('readPlacementFile')(function* (path: string) {
 	const [header = [], ...rows] = parseCsv(
-		yield* (yield* FileSystem.FileSystem).readFileString(`${output}/${info.placement}`)
+		yield* (yield* FileSystem.FileSystem).readFileString(path)
 	);
 
 	const column = (pattern: RegExp) => header.findIndex((name) => pattern.test(name));
@@ -166,7 +166,7 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 
 	if (Object.values(columns).some((index) => index < 0))
 		return yield* new CheckError({
-			message: `Unrecognized placement columns in ${info.placement}: ${header.join(',')}`
+			message: `Unrecognized placement columns in ${path}: ${header.join(',')}`
 		});
 
 	const mmPer = /mil/i.test(header[columns.x]!)
@@ -185,6 +185,11 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 		side: /^(b|bot|bottom|back)$/i.test(row[columns.side] ?? '') ? 'bottom' : 'top'
 	}));
 });
+
+const readPlacement = ({ output, info }: CheckedRun) =>
+	Effect.forEach([info.placement].flat(), (path) => readPlacementFile(`${output}/${path}`)).pipe(
+		Effect.map((files) => files.flat())
+	);
 
 const median = (values: number[]) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
@@ -280,6 +285,9 @@ const isCopperPad = ({ number, type, layers }: Pad) =>
 // Libraries differ in whether repeated contacts share a number and whether thermal vias count as pads, so either count may match.
 const padCounts = (numbers: string[]) => ({ total: numbers.length, unique: new Set(numbers).size });
 
+// These follow the maker's land pattern, which merges pins into the thermal pad, so they have fewer pads than LCSC's.
+const MERGED_PAD_FOOTPRINTS = new Set(['Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET']);
+
 const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: CheckedRun) {
 	const [lcsc, jlcpcb, digikey] = [yield* Lcsc, yield* Jlcpcb, yield* Digikey];
 
@@ -328,11 +336,12 @@ const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: C
 
 		// Connector libraries disagree on whether shield tabs and doubled contacts are separate pads.
 		for (const ref of splitRefs(line.refs).filter((ref) => !ref.startsWith('J'))) {
+			const footprint = byReference.get(ref);
+
+			if (footprint && MERGED_PAD_FOOTPRINTS.has(footprint.libId)) continue;
+
 			const footprintPads = padCounts(
-				byReference
-					.get(ref)
-					?.pads.filter(isCopperPad)
-					.map((pad) => pad.number) ?? []
+				footprint?.pads.filter(isCopperPad).map((pad) => pad.number) ?? []
 			);
 
 			if (

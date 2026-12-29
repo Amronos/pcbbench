@@ -114,6 +114,7 @@ const tvs = (ref: string, cathode: string, anode: string, at: Point): Footprint 
 
 	return {
 		ref,
+		libId: '',
 		value: SYNTHETIC_TVS_MPN,
 		mpn: SYNTHETIC_TVS_MPN,
 		side: 'top',

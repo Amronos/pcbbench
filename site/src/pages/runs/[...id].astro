@@ -172,7 +172,13 @@ const facts = [
 				<li><a href={run.files.output}>Work folder</a></li>
 				<li><a href={run.files.board}>KiCad board</a></li>
 				<li><a href={run.files.bom}>BOM</a></li>
-				<li><a href={run.files.placement}>Placement file</a></li>
+				{
+					run.files.placement.map((url, index, urls) => (
+						<li>
+							<a href={url}>Placement file{urls.length > 1 ? ` ${index + 1}` : ''}</a>
+						</li>
+					))
+				}
 				<li><a href={run.files.fabZip}>Gerber and drill zip</a></li>
 				<li><a href={run.files.info}>info.json</a></li>
 				<li><a href={run.files.metrics}>metrics.json</a></li>

@@ -116,50 +116,7 @@
 		"inStockPercent": 100,
 		"notStocked": [],
 		"discontinued": [],
-		"padCountMismatches": [
-			{
-				"ref": "Q1",
-				"mpn": "CSD17578Q3A",
-				"lcsc": "C205986",
-				"package": "VSONP-8(3.3x3.3)",
-				"footprintPads": {
-					"total": 5,
-					"unique": 5
-				},
-				"supplierFootprintPads": {
-					"total": 9,
-					"unique": 9
-				}
-			},
-			{
-				"ref": "Q2",
-				"mpn": "CSD17578Q3A",
-				"lcsc": "C205986",
-				"package": "VSONP-8(3.3x3.3)",
-				"footprintPads": {
-					"total": 5,
-					"unique": 5
-				},
-				"supplierFootprintPads": {
-					"total": 9,
-					"unique": 9
-				}
-			},
-			{
-				"ref": "Q3",
-				"mpn": "CSD17578Q3A",
-				"lcsc": "C205986",
-				"package": "VSONP-8(3.3x3.3)",
-				"footprintPads": {
-					"total": 5,
-					"unique": 5
-				},
-				"supplierFootprintPads": {
-					"total": 9,
-					"unique": 9
-				}
-			}
-		]
+		"padCountMismatches": []
 	},
 	"suppliers": {
 		"lines": 62,
@@ -188,14 +145,11 @@
 		"fabNotes": [],
 		"board": [],
 		"assembly": [
-			"pad count differs from the part: Q1; Q2; Q3",
 			"parts not in the BOM: FID1; FID2; FID3; H1; H2; H3; H4; J7"
 		],
 		"bomLines": {
 			"total": 62,
-			"needingFixes": [
-				"Q1, Q2, Q3"
-			]
+			"needingFixes": []
 		}
 	},
 	"deliverables": {

@@ -259,7 +259,7 @@ async function loadRun(run: (typeof gradedRuns)[number]) {
 			output: `${GITHUB}/tree/main/${dir}/output`,
 			board: outputUrl(run.id, info.board),
 			bom: outputUrl(run.id, info.bom),
-			placement: outputUrl(run.id, info.placement),
+			placement: [info.placement].flat().map((path) => outputUrl(run.id, path)),
 			fabZip: outputUrl(run.id, info.fabZip),
 			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
 		},

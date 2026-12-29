@@ -170,7 +170,9 @@ const rsync = (args: ReadonlyArray<string>) =>
 const FinalFiles = Schema.Struct({
 	board: Schema.optional(Schema.NullOr(Schema.String)),
 	bom: Schema.optional(Schema.NullOr(Schema.String)),
-	placement: Schema.optional(Schema.NullOr(Schema.String)),
+	placement: Schema.optional(
+		Schema.NullOr(Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]))
+	),
 	fabZip: Schema.optional(Schema.NullOr(Schema.String))
 });
 
