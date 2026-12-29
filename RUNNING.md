@@ -1,6 +1,6 @@
 # Running PCBBench
 
-Results are on [the website](https://pcb-bench.vercel.app). AI costs are calculated at API list prices: `collect.ts` applies `LIST_PRICES` in [bench/runs.ts](bench/runs.ts) to each run's token usage.
+Results are on [the website](https://pcbbench.dev). AI costs are calculated at API list prices: `collect.ts` applies `LIST_PRICES` in [bench/runs.ts](bench/runs.ts) to each run's token usage.
 
 1. Register the attempt in `RUNS` in [bench/runs.ts](bench/runs.ts).
 2. Set up a machine and start the run as in the harness's README: [Backplane](bench/harnesses/backplane/README.md), [Claude Code and Codex](bench/harnesses/cli/README.md) or [Sprocket](bench/harnesses/sprocket/README.md).

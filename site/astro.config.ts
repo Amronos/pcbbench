@@ -1,11 +1,8 @@
 import preact from '@astrojs/preact';
 import { defineConfig, fontProviders } from 'astro/config';
 
-// Vercel sets this to the production domain, which becomes the custom domain once one is added.
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'localhost:4321';
-
 export default defineConfig({
-	site: `https://${productionHost}`,
+	site: 'https://pcbbench.dev',
 	integrations: [preact()],
 	fonts: [
 		{
