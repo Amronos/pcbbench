@@ -1,27 +1,40 @@
 import type { Footprint, Pad } from '../../board.ts';
 
-type ChargerPins = Record<
-	'input' | 'system' | 'battery' | 'ts' | 'ce' | 'en1' | 'en2' | 'ilim' | 'iset',
-	string
->;
+type PowerPathPins = Record<'input' | 'system' | 'battery' | 'ts' | 'ce' | 'iset', string>;
+
+export type Charger =
+	| { family: 'BQ2407x'; pins: PowerPathPins & Record<'en1' | 'en2' | 'ilim', string> }
+	| { family: 'BQ25185'; pins: PowerPathPins & Record<'ilimVset', string> };
 
 // Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
-export const CHARGER_PINS: [RegExp, ChargerPins][] = [
+export const CHARGERS: [RegExp, Charger][] = [
 	[
 		/^BQ2407[2-59]RGT/i,
 		{
-			input: '13',
-			system: '10',
-			battery: '2',
-			ts: '1',
-			ce: '4',
-			en2: '5',
-			en1: '6',
-			ilim: '12',
-			iset: '16'
+			family: 'BQ2407x',
+			pins: {
+				input: '13',
+				system: '10',
+				battery: '2',
+				ts: '1',
+				ce: '4',
+				en2: '5',
+				en1: '6',
+				ilim: '12',
+				iset: '16'
+			}
+		}
+	],
+	[
+		/^BQ25185DLH/i,
+		{
+			family: 'BQ25185',
+			pins: { system: '1', battery: '2', ce: '4', ts: '6', ilimVset: '7', iset: '8', input: '10' }
 		}
 	]
 ];
+
+export const findCharger = (mpn: string) => CHARGERS.find(([pattern]) => pattern.test(mpn))?.[1];
 
 // Fixed 1.1 V regulators that can supply DVDD, with pad numbers from each datasheet.
 export const CORE_REGULATOR_PINS: [

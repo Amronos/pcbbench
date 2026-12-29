@@ -93,8 +93,8 @@ test('PSRAM chip select resolves to GPIO0 without MCU pin functions', () => {
 });
 
 test('USB data reaches the MCU across separate nets on each side of an ESD array', () => {
-	const { board, refs } = archived('sprocket--opus-5.6', 'rp2350-devboard.kicad_pcb', {
-		rp2350: 'U1',
+	const { board, refs } = archived('claude-code--opus-5.6', 'kestrel2350.kicad_pcb', {
+		rp2350: 'U4',
 		usbC: 'J1',
 		flash: [],
 		psram: [],

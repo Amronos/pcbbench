@@ -10,7 +10,7 @@ import {
 	terminals
 } from '../../netlist.ts';
 import { severity, worst as worstStatus, type Status } from '../../rubric.ts';
-import { CHARGER_PINS, CORE_REGULATOR_PINS, rp2350Pin } from './pins.ts';
+import { CORE_REGULATOR_PINS, findCharger, rp2350Pin } from './pins.ts';
 
 // A confirmed miswiring fails; a design the audit can't follow, such as a PD controller on CC, is unverified.
 export type Finding = { status: Status; detail: string };
@@ -102,6 +102,15 @@ const INPUT_MODES = new Map([
 	['low high', pass('input limit 500 mA (USB500)')],
 	['high low', pass('input limit set by ILIM')],
 	['high high', fail('EN1 and EN2 high hold the input in USB suspend')]
+]);
+
+const BQ25185 = { kIset: 300, isetOhms: [300, 30_000] } satisfies Record<string, number | OhmRange>;
+
+// BQ25185 ILIM/VSET resistors that set the 4.2 V single-cell Li-ion regulation voltage, with their input limits.
+const BQ25185_4V2_ILIM = new Map([
+	[24_000, 100],
+	[18_000, 500],
+	[13_000, 1100]
 ]);
 
 const NTC = /^(R|TH|RT|NTC)\d/;
@@ -444,17 +453,18 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 
 	function checkCharger(): Finding {
 		const charger = byRef.get(refs.charger ?? '');
-		const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];
+		const config = findCharger(charger?.mpn ?? '');
 
-		if (!charger || !pins) return unverified(`no pin table for charger ${charger?.mpn ?? ''}`);
-		const net = (pin: keyof typeof pins) => padNet(charger, pins[pin]);
-		const high = supplyNets(footprints, [net('input'), net('system'), net('battery'), io]);
+		if (!charger || !config) return unverified(`no pin table for charger ${charger?.mpn ?? ''}`);
+		const net = (pin: string) => padNet(charger, pin);
+		const { pins } = config;
+		const high = supplyNets(footprints, [net(pins.input), net(pins.system), net(pins.battery), io]);
 
-		// CE, EN1 and EN2 have internal pull-downs, so an open pin reads low.
-		const level = (pin: 'ce' | 'en1' | 'en2'): 'low' | 'gpio' | 'high' | 'unknown' => {
-			const pinNet = net(pin);
+		// The BQ2407x pulls CE, EN1 and EN2 down internally, so an open pin reads low there.
+		const level = (pinNet: string): 'low' | 'gpio' | 'high' | 'unknown' => {
+			if (isGround(pinNet)) return 'low';
 
-			if (isGround(pinNet) || !connected(pinNet)) return 'low';
+			if (!connected(pinNet)) return config.family === 'BQ2407x' ? 'low' : 'unknown';
 
 			if (gpioOn(pinNet) !== undefined) return 'gpio';
 
@@ -463,20 +473,14 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 			return resistorsToGround(pinNet).length ? 'low' : 'unknown';
 		};
 
-		const [ce, en2, en1] = [level('ce'), level('en2'), level('en1')];
-
 		const enable = {
 			low: pass('CE low'),
 			gpio: pass('CE driven by a GPIO'),
 			high: fail('CE is high, so the battery never charges'),
-			unknown: unverified(`CE on ${net('ce')}`)
-		}[ce];
+			unknown: unverified(`CE on ${net(pins.ce) || 'no net'}`)
+		}[level(net(pins.ce))];
 
-		const input =
-			INPUT_MODES.get(`${en2} ${en1}`) ??
-			(en1 === 'unknown' || en2 === 'unknown' ? unverified : pass)(`EN2 ${en2}, EN1 ${en1}`);
-
-		const tsNet = net('ts');
+		const tsNet = net(pins.ts);
 		const sensor = resistorsToGround(tsNet, NTC)[0];
 
 		const thermistor = sensor
@@ -487,7 +491,7 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 					? fail('TS is grounded, so the charger reads a hot fault and never charges')
 					: unverified(`TS on ${tsNet}`);
 
-		const program = (pin: 'iset' | 'ilim', label: string, ohms: OhmRange, k: number) => {
+		const program = (pin: string, label: string, ohms: OhmRange, k: number) => {
 			const [resistor] = resistorsToGround(net(pin));
 
 			if (!resistor) return fail(`${label} has no resistor to GND`);
@@ -503,14 +507,49 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 				: fail(`${label} → ${resistor.ref} ${resistor.value}, outside ${ohms.join('–')} Ω`);
 		};
 
+		if (config.family === 'BQ25185') {
+			const ilimVset = (): Finding => {
+				const [resistor] = resistorsToGround(net(config.pins.ilimVset));
+
+				if (!resistor) return fail('ILIM/VSET has no resistor to GND, so charging is disabled');
+				const value = readOhms(resistor.value);
+				const label = `ILIM/VSET → ${resistor.ref} ${resistor.value}`;
+
+				if (value === undefined) return unverified(`${label}, value unreadable`);
+
+				if (value < 1500) return fail(`${label} holds the charger in battery-only mode`);
+
+				if (value > 180_000) return fail(`${label} disables charging`);
+
+				const match = [...BQ25185_4V2_ILIM].find(([ohms]) => Math.abs(value - ohms) <= ohms * 0.05);
+
+				return match
+					? pass(`${label} (4.2 V, input limit ${match[1]} mA)`)
+					: unverified(`${label} doesn't select 4.2 V regulation`);
+			};
+
+			return worst([
+				enable,
+				thermistor,
+				program(pins.iset, 'ISET', BQ25185.isetOhms, BQ25185.kIset),
+				ilimVset()
+			]);
+		}
+
+		const [en2, en1] = [level(net(config.pins.en2)), level(net(config.pins.en1))];
+
+		const input =
+			INPUT_MODES.get(`${en2} ${en1}`) ??
+			(en1 === 'unknown' || en2 === 'unknown' ? unverified : pass)(`EN2 ${en2}, EN1 ${en1}`);
+
 		const ilimUsed = en2 !== 'low' && en1 !== 'high';
 
 		return worst([
 			enable,
 			input,
 			thermistor,
-			program('iset', 'ISET', BQ2407X.isetOhms, BQ2407X.kIset),
-			...(ilimUsed ? [program('ilim', 'ILIM', BQ2407X.ilimOhms, BQ2407X.kIlim)] : [])
+			program(pins.iset, 'ISET', BQ2407X.isetOhms, BQ2407X.kIset),
+			...(ilimUsed ? [program(config.pins.ilim, 'ILIM', BQ2407X.ilimOhms, BQ2407X.kIlim)] : [])
 		]);
 	}
 

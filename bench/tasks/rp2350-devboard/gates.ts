@@ -11,7 +11,7 @@ import {
 } from '../../netlist.ts';
 import type { Status } from '../../rubric.ts';
 import type { Features, Rp2350Run } from './measure.ts';
-import { CHARGER_PINS, rp2350Pin } from './pins.ts';
+import { findCharger, rp2350Pin } from './pins.ts';
 
 type Gate = { status: Status; reason: string; refs: string[] };
 
@@ -227,10 +227,10 @@ function checkPowerPath(
 ): Gate {
 	if (!charger) return unverified('No known power-path charger in the BOM');
 	const mpn = mpnOf(charger.ref);
-	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(mpn))?.[1];
+	const pins = findCharger(mpn)?.pins;
 
 	if (!pins)
-		return unverified(`No pin table for charger ${mpn}; add it to CHARGER_PINS`, [charger.ref]);
+		return unverified(`No pin table for charger ${mpn}; add it to CHARGERS`, [charger.ref]);
 
 	const pinOf = (number: string) => charger.pads.find((pad) => pad.number === number)?.net ?? '';
 	const [input, system, battery] = [pinOf(pins.input), pinOf(pins.system), pinOf(pins.battery)];
