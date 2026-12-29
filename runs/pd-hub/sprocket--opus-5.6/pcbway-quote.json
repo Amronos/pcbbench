@@ -1,0 +1,49 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 353.13,
+		"assemblyUsd": 88.0
+	},
+	"five": {
+		"pcbUsd": 353.13,
+		"assemblyUsd": 207.93
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-29T12:57:23+00:00",
+		"pcbBuildTime": "5-6 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "100 x 58",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "TG 150-160",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 67,
+			"smdParts": 234,
+			"bgaQfpParts": 1,
+			"thtParts": 6
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/",
+		"customStackup": true
+	},
+	"notes": "The fab notes ask for every 0.2 and 0.3 mm via resin filled and capped, which is every via on the board. Its smallest gap is 0.125 mm, which PCBWay's metric rounding of 5 mil covers, as the notes say; at 4/4 mil the PCB is $591.86. TG 150-160 as the notes ask. J201, J301, J601 and J701 are counted as through-hole parts for their shell tabs, with J801 and J901. U501, the LQFP-48, is the one QFP. With 67 unique parts the board is over the assembly promo limit. The X-ray inspection and programming U501 are not priced by the instant quote."
+}

@@ -1,0 +1,1208 @@
+[
+	{
+		"refs": "C101, C102, C103, C104, C105, C106, C107, C108, C109, C110",
+		"qty": 10,
+		"mpn": "GRM033R61A104KE15D",
+		"lcsc": "C76934",
+		"source": "LCSC C76934",
+		"buyMpn": "GRM033R61A104KE15D",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0024,
+			"usd": 0.24
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0024,
+			"usd": 0.24
+		}
+	},
+	{
+		"refs": "C111, C112, C113, C114, C115, C116, C117, C118, C120, C121, C122, C123, C124, C125, C126, C127, C128, C201, C203, C206, C209, C210, C302, C305, C307, C308, C313, C314, C406, C407, C413, C415, C416, C420, C501, C502, C503, C505, C602, C603, C606, C608, C702, C703, C706, C708, C804, C904",
+		"qty": 48,
+		"mpn": "CL05B104KB54PNC",
+		"lcsc": "C307331",
+		"source": "LCSC C307331",
+		"buyMpn": "CL05B104KB54PNC",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0086,
+			"usd": 0.86
+		},
+		"fiveBoards": {
+			"buy": 240,
+			"unitUsd": 0.0086,
+			"usd": 2.06
+		}
+	},
+	{
+		"refs": "C119, C129, C130, C417, C504",
+		"qty": 5,
+		"mpn": "CL05A475KP5NRNC",
+		"lcsc": "C368809",
+		"source": "LCSC C368809",
+		"buyMpn": "CL05A475KP5NRNC",
+		"oneBoard": {
+			"buy": 50,
+			"unitUsd": 0.0126,
+			"usd": 0.63
+		},
+		"fiveBoards": {
+			"buy": 50,
+			"unitUsd": 0.0126,
+			"usd": 0.63
+		}
+	},
+	{
+		"refs": "C131",
+		"qty": 1,
+		"mpn": "CC0402KRX7R9BB102",
+		"lcsc": "C106205",
+		"source": "LCSC C106205",
+		"buyMpn": "CC0402KRX7R9BB102",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0018,
+			"usd": 0.18
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0018,
+			"usd": 0.18
+		}
+	},
+	{
+		"refs": "C132, C133",
+		"qty": 2,
+		"mpn": "CC0402JRNPO9BN270",
+		"lcsc": "C107002",
+		"source": "LCSC C107002",
+		"buyMpn": "CC0402JRNPO9BN270",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0018,
+			"usd": 0.18
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0018,
+			"usd": 0.18
+		}
+	},
+	{
+		"refs": "C202, C207, C605, C705, C802, C902",
+		"qty": 6,
+		"mpn": "CL05A105KA5NQNC",
+		"lcsc": "C52923",
+		"source": "LCSC C52923",
+		"buyMpn": "CL05A105KA5NQNC",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.004,
+			"usd": 0.4
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.004,
+			"usd": 0.4
+		}
+	},
+	{
+		"refs": "C204, C205, C303, C304",
+		"qty": 4,
+		"mpn": "CC0402KRX7R9BB331",
+		"lcsc": "C106206",
+		"source": "LCSC C106206",
+		"buyMpn": "CC0402KRX7R9BB331",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0016,
+			"usd": 0.16
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0016,
+			"usd": 0.16
+		}
+	},
+	{
+		"refs": "C208, C301",
+		"qty": 2,
+		"mpn": "UMK107BBJ225KA-T",
+		"lcsc": "C268016",
+		"source": "LCSC C268016",
+		"buyMpn": "UMK107BBJ225KA-T",
+		"oneBoard": {
+			"buy": 10,
+			"unitUsd": 0.05,
+			"usd": 0.5
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.05,
+			"usd": 0.5
+		}
+	},
+	{
+		"refs": "C306, C401, C402, C403, C404, C405",
+		"qty": 6,
+		"mpn": "CL31A106KBHNNNE",
+		"lcsc": "C13585",
+		"source": "LCSC C13585",
+		"buyMpn": "CL31A106KBHNNNE",
+		"oneBoard": {
+			"buy": 10,
+			"unitUsd": 0.0719,
+			"usd": 0.72
+		},
+		"fiveBoards": {
+			"buy": 30,
+			"unitUsd": 0.0719,
+			"usd": 2.16
+		}
+	},
+	{
+		"refs": "C309, C311",
+		"qty": 2,
+		"mpn": "CC0402KRX7R9BB222",
+		"lcsc": "C106861",
+		"source": "LCSC C106861",
+		"buyMpn": "CC0402KRX7R9BB222",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0017,
+			"usd": 0.17
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0017,
+			"usd": 0.17
+		}
+	},
+	{
+		"refs": "C310, C312",
+		"qty": 2,
+		"mpn": "CC0402KRX7R9BB332",
+		"lcsc": "C107028",
+		"source": "LCSC C107028",
+		"buyMpn": "CC0402KRX7R9BB332",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0019,
+			"usd": 0.19
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0019,
+			"usd": 0.19
+		}
+	},
+	{
+		"refs": "C408, C409, C410, C411, C412",
+		"qty": 5,
+		"mpn": "CL21A226MAQNNNE",
+		"lcsc": "C45783",
+		"source": "LCSC C45783",
+		"buyMpn": "CL21A226MAQNNNE",
+		"oneBoard": {
+			"buy": 20,
+			"unitUsd": 0.0451,
+			"usd": 0.9
+		},
+		"fiveBoards": {
+			"buy": 25,
+			"unitUsd": 0.0451,
+			"usd": 1.13
+		}
+	},
+	{
+		"refs": "C414",
+		"qty": 1,
+		"mpn": "6TPE150MAZB",
+		"lcsc": "C79110",
+		"source": "LCSC C79110",
+		"buyMpn": "6TPE150MAZB",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 0.9545,
+			"usd": 0.95
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 0.9545,
+			"usd": 4.77
+		}
+	},
+	{
+		"refs": "C418",
+		"qty": 1,
+		"mpn": "CC0402JRNPO9BN181",
+		"lcsc": "C106999",
+		"source": "LCSC C106999",
+		"buyMpn": "CC0402JRNPO9BN181",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0039,
+			"usd": 0.39
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0039,
+			"usd": 0.39
+		}
+	},
+	{
+		"refs": "C419",
+		"qty": 1,
+		"mpn": "CC0402KRX7R9BB682",
+		"lcsc": "C93654",
+		"source": "LCSC C93654",
+		"buyMpn": "CC0402KRX7R9BB682",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0016,
+			"usd": 0.16
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0016,
+			"usd": 0.16
+		}
+	},
+	{
+		"refs": "C421, C424, C601, C604, C607, C701, C704, C707, C801, C901",
+		"qty": 10,
+		"mpn": "CL10A106KP8NNNC",
+		"lcsc": "C19702",
+		"source": "LCSC C19702",
+		"buyMpn": "CL10A106KP8NNNC",
+		"oneBoard": {
+			"buy": 20,
+			"unitUsd": 0.0132,
+			"usd": 0.26
+		},
+		"fiveBoards": {
+			"buy": 50,
+			"unitUsd": 0.0132,
+			"usd": 0.66
+		}
+	},
+	{
+		"refs": "C422, C423, C425, C426",
+		"qty": 4,
+		"mpn": "CL10A226MQ8NRNC",
+		"lcsc": "C59461",
+		"source": "LCSC C59461",
+		"buyMpn": "CL10A226MQ8NRNC",
+		"oneBoard": {
+			"buy": 20,
+			"unitUsd": 0.014,
+			"usd": 0.28
+		},
+		"fiveBoards": {
+			"buy": 20,
+			"unitUsd": 0.014,
+			"usd": 0.28
+		}
+	},
+	{
+		"refs": "C803, C903",
+		"qty": 2,
+		"mpn": "6TPE100MAZB",
+		"lcsc": "C79109",
+		"source": "LCSC C79109",
+		"buyMpn": "6TPE100MAZB",
+		"oneBoard": {
+			"buy": 2,
+			"unitUsd": 0.7387,
+			"usd": 1.48
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.5837,
+			"usd": 5.84
+		}
+	},
+	{
+		"refs": "D201, D202, D601, D602, D701, D702, D801, D901",
+		"qty": 8,
+		"mpn": "TPD4E02B04DQAR",
+		"lcsc": "C106794",
+		"source": "LCSC C106794",
+		"buyMpn": "TPD4E02B04DQAR",
+		"oneBoard": {
+			"buy": 8,
+			"unitUsd": 0.2894,
+			"usd": 2.32
+		},
+		"fiveBoards": {
+			"buy": 40,
+			"unitUsd": 0.2894,
+			"usd": 11.58
+		}
+	},
+	{
+		"refs": "D203, D603, D604, D703, D704, D802, D902",
+		"qty": 7,
+		"mpn": "TPD2E2U06DRLR",
+		"lcsc": "C1972959",
+		"source": "LCSC C1972959",
+		"buyMpn": "TPD2E2U06DRLR",
+		"oneBoard": {
+			"buy": 7,
+			"unitUsd": 0.3393,
+			"usd": 2.38
+		},
+		"fiveBoards": {
+			"buy": 35,
+			"unitUsd": 0.3393,
+			"usd": 11.88
+		}
+	},
+	{
+		"refs": "D204, D301",
+		"qty": 2,
+		"mpn": "TVS2200DRVR",
+		"lcsc": "C523793",
+		"source": "LCSC C523793",
+		"buyMpn": "TVS2200DRVR",
+		"oneBoard": {
+			"buy": 2,
+			"unitUsd": 1.896,
+			"usd": 3.79
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 1.6167,
+			"usd": 16.17
+		}
+	},
+	{
+		"refs": "D501",
+		"qty": 1,
+		"mpn": "LTST-C191KGKT",
+		"lcsc": "C125098",
+		"source": "LCSC C125098",
+		"buyMpn": "LTST-C191KGKT",
+		"oneBoard": {
+			"buy": 50,
+			"unitUsd": 0.0205,
+			"usd": 1.03
+		},
+		"fiveBoards": {
+			"buy": 50,
+			"unitUsd": 0.0205,
+			"usd": 1.03
+		}
+	},
+	{
+		"refs": "D502",
+		"qty": 1,
+		"mpn": "LTST-C190KFKT",
+		"lcsc": "C157740",
+		"source": "LCSC C157740",
+		"buyMpn": "LTST-C190KFKT",
+		"oneBoard": {
+			"buy": 50,
+			"unitUsd": 0.0261,
+			"usd": 1.31
+		},
+		"fiveBoards": {
+			"buy": 50,
+			"unitUsd": 0.0261,
+			"usd": 1.31
+		}
+	},
+	{
+		"refs": "J201, J601, J701",
+		"qty": 3,
+		"mpn": "1054500101",
+		"lcsc": "C134092",
+		"source": "LCSC C134092",
+		"buyMpn": "1054500101",
+		"oneBoard": {
+			"buy": 3,
+			"unitUsd": 0.8381,
+			"usd": 2.51
+		},
+		"fiveBoards": {
+			"buy": 15,
+			"unitUsd": 0.7106,
+			"usd": 10.66
+		}
+	},
+	{
+		"refs": "J301",
+		"qty": 1,
+		"mpn": "USB4105-GF-A",
+		"lcsc": "C3020560",
+		"source": "LCSC C3020560",
+		"buyMpn": "USB4105-GF-A",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 1.1282,
+			"usd": 1.13
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 1.1282,
+			"usd": 5.64
+		}
+	},
+	{
+		"refs": "J801, J901",
+		"qty": 2,
+		"mpn": "GSB4111312HR",
+		"lcsc": "C5429382",
+		"source": "LCSC C5429382",
+		"buyMpn": "GSB4111312HR",
+		"oneBoard": {
+			"buy": 2,
+			"unitUsd": 1.2931,
+			"usd": 2.59
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 1.0931,
+			"usd": 10.93
+		}
+	},
+	{
+		"refs": "L401",
+		"qty": 1,
+		"mpn": "XAL7070-472MEC",
+		"lcsc": "C3911513",
+		"source": "LCSC C3911513",
+		"buyMpn": "XAL7070-472MEC",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 6.8801,
+			"usd": 6.88
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 6.8801,
+			"usd": 34.4
+		}
+	},
+	{
+		"refs": "L402, L403",
+		"qty": 2,
+		"mpn": "DFE252012F-1R0M=P2",
+		"lcsc": "C435392",
+		"source": "LCSC C435392",
+		"buyMpn": "DFE252012F-1R0M=P2",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.1013,
+			"usd": 0.51
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.1013,
+			"usd": 1.01
+		}
+	},
+	{
+		"refs": "Q201, Q202, Q301, Q401, Q402",
+		"qty": 5,
+		"mpn": "CSD17577Q3A",
+		"lcsc": "C201632",
+		"source": "LCSC C201632",
+		"buyMpn": "CSD17577Q3A",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.5626,
+			"usd": 2.81
+		},
+		"fiveBoards": {
+			"buy": 25,
+			"unitUsd": 0.4666,
+			"usd": 11.67
+		}
+	},
+	{
+		"refs": "R101, R107, R108, R109, R110, R113, R202, R209, R301, R304, R308, R313, R408, R606, R706, R802, R902",
+		"qty": 17,
+		"mpn": "RC0402FR-0710KL",
+		"lcsc": "C60490",
+		"source": "LCSC C60490",
+		"buyMpn": "RC0402FR-0710KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		}
+	},
+	{
+		"refs": "R102, R103, R104, R105, R309, R604, R704",
+		"qty": 7,
+		"mpn": "RC0402FR-07200KL",
+		"lcsc": "C114763",
+		"source": "LCSC C114763",
+		"buyMpn": "RC0402FR-07200KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0012,
+			"usd": 0.12
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0012,
+			"usd": 0.12
+		}
+	},
+	{
+		"refs": "R106, R406",
+		"qty": 2,
+		"mpn": "RC0402FR-0712KL",
+		"lcsc": "C114760",
+		"source": "LCSC C114760",
+		"buyMpn": "RC0402FR-0712KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R111, R112, R114, R115, R116, R201, R204, R208, R303, R305, R401, R409, R411, R413, R414",
+		"qty": 15,
+		"mpn": "RC0402FR-07100KL",
+		"lcsc": "C60491",
+		"source": "LCSC C60491",
+		"buyMpn": "RC0402FR-07100KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0015,
+			"usd": 0.15
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0015,
+			"usd": 0.15
+		}
+	},
+	{
+		"refs": "R203",
+		"qty": 1,
+		"mpn": "RC0402FR-07560RL",
+		"lcsc": "C163460",
+		"source": "LCSC C163460",
+		"buyMpn": "RC0402FR-07560RL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R205, R206",
+		"qty": 2,
+		"mpn": "RC0402FR-072K2L",
+		"lcsc": "C114762",
+		"source": "LCSC C114762",
+		"buyMpn": "RC0402FR-072K2L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R207",
+		"qty": 1,
+		"mpn": "PA1206FRE470R005L",
+		"lcsc": "C723548",
+		"source": "LCSC C723548",
+		"buyMpn": "PA1206FRE470R005L",
+		"oneBoard": {
+			"buy": 10,
+			"unitUsd": 0.0852,
+			"usd": 0.85
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.0852,
+			"usd": 0.85
+		}
+	},
+	{
+		"refs": "R302",
+		"qty": 1,
+		"mpn": "RC0402FR-07604RL",
+		"lcsc": "C273693",
+		"source": "LCSC C273693",
+		"buyMpn": "RC0402FR-07604RL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R306",
+		"qty": 1,
+		"mpn": "RC0402FR-0737K4L",
+		"lcsc": "C185422",
+		"source": "LCSC C185422",
+		"buyMpn": "RC0402FR-0737K4L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0013,
+			"usd": 0.13
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0013,
+			"usd": 0.13
+		}
+	},
+	{
+		"refs": "R307",
+		"qty": 1,
+		"mpn": "RC0402FR-07953RL",
+		"lcsc": "C327322",
+		"source": "LCSC C327322",
+		"buyMpn": "RC0402FR-07953RL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R310, R404",
+		"qty": 2,
+		"mpn": "RC0402FR-0724K9L",
+		"lcsc": "C138027",
+		"source": "LCSC C138027",
+		"buyMpn": "RC0402FR-0724K9L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		}
+	},
+	{
+		"refs": "R311",
+		"qty": 1,
+		"mpn": "RC0402FR-0752K3L",
+		"lcsc": "C276275",
+		"source": "LCSC C276275",
+		"buyMpn": "RC0402FR-0752K3L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R312",
+		"qty": 1,
+		"mpn": "RC0402FR-071K1L",
+		"lcsc": "C138041",
+		"source": "LCSC C138041",
+		"buyMpn": "RC0402FR-071K1L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		}
+	},
+	{
+		"refs": "R402, R801, R901",
+		"qty": 3,
+		"mpn": "RC0402FR-0744K2L",
+		"lcsc": "C354260",
+		"source": "LCSC C354260",
+		"buyMpn": "RC0402FR-0744K2L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0013,
+			"usd": 0.13
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0013,
+			"usd": 0.13
+		}
+	},
+	{
+		"refs": "R403",
+		"qty": 1,
+		"mpn": "RC0402FR-0749K9L",
+		"lcsc": "C137969",
+		"source": "LCSC C137969",
+		"buyMpn": "RC0402FR-0749K9L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R405",
+		"qty": 1,
+		"mpn": "RC0402FR-0736K5L",
+		"lcsc": "C15011",
+		"source": "LCSC C15011",
+		"buyMpn": "RC0402FR-0736K5L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		}
+	},
+	{
+		"refs": "R407",
+		"qty": 1,
+		"mpn": "RC0402FR-0732K4L",
+		"lcsc": "C185425",
+		"source": "LCSC C185425",
+		"buyMpn": "RC0402FR-0732K4L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "R410",
+		"qty": 1,
+		"mpn": "RC0402FR-07453KL",
+		"lcsc": "C137978",
+		"source": "LCSC C137978",
+		"buyMpn": "RC0402FR-07453KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0005,
+			"usd": 0.05
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0005,
+			"usd": 0.05
+		}
+	},
+	{
+		"refs": "R412",
+		"qty": 1,
+		"mpn": "RC0402FR-0791KL",
+		"lcsc": "C327323",
+		"source": "LCSC C327323",
+		"buyMpn": "RC0402FR-0791KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0009,
+			"usd": 0.09
+		}
+	},
+	{
+		"refs": "R501, R502",
+		"qty": 2,
+		"mpn": "RC0402FR-071KL",
+		"lcsc": "C106235",
+		"source": "LCSC C106235",
+		"buyMpn": "RC0402FR-071KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		}
+	},
+	{
+		"refs": "R601, R607, R701, R707",
+		"qty": 4,
+		"mpn": "RC0402FR-074K7L",
+		"lcsc": "C105871",
+		"source": "LCSC C105871",
+		"buyMpn": "RC0402FR-074K7L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		}
+	},
+	{
+		"refs": "R602, R702",
+		"qty": 2,
+		"mpn": "RC0402FR-07499KL",
+		"lcsc": "C137971",
+		"source": "LCSC C137971",
+		"buyMpn": "RC0402FR-07499KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0011,
+			"usd": 0.11
+		}
+	},
+	{
+		"refs": "R603, R703",
+		"qty": 2,
+		"mpn": "RC0402FR-07910KL",
+		"lcsc": "C137927",
+		"source": "LCSC C137927",
+		"buyMpn": "RC0402FR-07910KL",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.0026,
+			"usd": 0.26
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.0026,
+			"usd": 0.26
+		}
+	},
+	{
+		"refs": "R605, R705",
+		"qty": 2,
+		"mpn": "RC0402FR-0730K1L",
+		"lcsc": "C138009",
+		"source": "LCSC C138009",
+		"buyMpn": "RC0402FR-0730K1L",
+		"oneBoard": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		},
+		"fiveBoards": {
+			"buy": 100,
+			"unitUsd": 0.001,
+			"usd": 0.1
+		}
+	},
+	{
+		"refs": "RN101, RN102, RN103",
+		"qty": 3,
+		"mpn": "YC124-JR-07100KL",
+		"lcsc": "C695189",
+		"source": "LCSC C695189",
+		"buyMpn": "YC124-JR-07100KL",
+		"oneBoard": {
+			"buy": 50,
+			"unitUsd": 0.01,
+			"usd": 0.5
+		},
+		"fiveBoards": {
+			"buy": 50,
+			"unitUsd": 0.01,
+			"usd": 0.5
+		}
+	},
+	{
+		"refs": "SW501",
+		"qty": 1,
+		"mpn": "B3U-1000P",
+		"lcsc": "C231329",
+		"source": "LCSC C231329",
+		"buyMpn": "B3U-1000P",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.1627,
+			"usd": 0.81
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 0.1627,
+			"usd": 0.81
+		}
+	},
+	{
+		"refs": "U101",
+		"qty": 1,
+		"mpn": "USB7206C/KDX",
+		"lcsc": "C3210681",
+		"source": "LCSC C3210681",
+		"buyMpn": "USB7206C/KDX",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 18.3898,
+			"usd": 18.39
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 18.3898,
+			"usd": 91.95
+		}
+	},
+	{
+		"refs": "U201",
+		"qty": 1,
+		"mpn": "HD3SS3212IRKSR",
+		"lcsc": "C544517",
+		"source": "LCSC C544517",
+		"buyMpn": "HD3SS3212IRKSR",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 1.9009,
+			"usd": 1.9
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 1.9009,
+			"usd": 9.5
+		}
+	},
+	{
+		"refs": "U202",
+		"qty": 1,
+		"mpn": "TCPP03-M20",
+		"lcsc": "C3662955",
+		"source": "LCSC C3662955",
+		"buyMpn": "TCPP03-M20",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 3.7657,
+			"usd": 3.77
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 3.7657,
+			"usd": 18.83
+		}
+	},
+	{
+		"refs": "U301",
+		"qty": 1,
+		"mpn": "TCPP01-M12",
+		"lcsc": "C1121848",
+		"source": "LCSC C1121848",
+		"buyMpn": "TCPP01-M12",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 1.1168,
+			"usd": 1.12
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 1.1168,
+			"usd": 5.58
+		}
+	},
+	{
+		"refs": "U302, U303",
+		"qty": 2,
+		"mpn": "TPS259470ARPWR",
+		"lcsc": "C3662799",
+		"source": "LCSC C3662799",
+		"buyMpn": "TPS259470ARPWR",
+		"oneBoard": {
+			"buy": 2,
+			"unitUsd": 1.4465,
+			"usd": 2.89
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 1.2057,
+			"usd": 12.06
+		}
+	},
+	{
+		"refs": "U401",
+		"qty": 1,
+		"mpn": "TPS552882RPMR",
+		"lcsc": "C3188898",
+		"source": "LCSC C3188898",
+		"buyMpn": "TPS552882RPMR",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 6.5566,
+			"usd": 6.56
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 6.5566,
+			"usd": 32.78
+		}
+	},
+	{
+		"refs": "U402, U403",
+		"qty": 2,
+		"mpn": "TLV62585PDRLR",
+		"lcsc": "C485118",
+		"source": "LCSC C485118",
+		"buyMpn": "TLV62585PDRLR",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.407,
+			"usd": 2.03
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.407,
+			"usd": 4.07
+		}
+	},
+	{
+		"refs": "U501",
+		"qty": 1,
+		"mpn": "STM32G0B1CBT6",
+		"lcsc": "C2847904",
+		"source": "LCSC C2847904",
+		"buyMpn": "STM32G0B1CBT6",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 7.2849,
+			"usd": 7.28
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 7.2849,
+			"usd": 36.42
+		}
+	},
+	{
+		"refs": "U601, U701",
+		"qty": 2,
+		"mpn": "HD3SS3220RNHR",
+		"lcsc": "C165155",
+		"source": "LCSC C165155",
+		"buyMpn": "HD3SS3220RNHR",
+		"oneBoard": {
+			"buy": 2,
+			"unitUsd": 2.5048,
+			"usd": 5.01
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 2.1682,
+			"usd": 21.68
+		}
+	},
+	{
+		"refs": "U602, U702, U801, U901",
+		"qty": 4,
+		"mpn": "TPS25221DBVR",
+		"lcsc": "C470965",
+		"source": "LCSC C470965",
+		"buyMpn": "TPS25221DBVR",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.258,
+			"usd": 1.29
+		},
+		"fiveBoards": {
+			"buy": 20,
+			"unitUsd": 0.258,
+			"usd": 5.16
+		}
+	},
+	{
+		"refs": "U603, U703",
+		"qty": 2,
+		"mpn": "SN74LVC1G97DBVR",
+		"lcsc": "C128411",
+		"source": "LCSC C128411",
+		"buyMpn": "SN74LVC1G97DBVR",
+		"oneBoard": {
+			"buy": 5,
+			"unitUsd": 0.1252,
+			"usd": 0.63
+		},
+		"fiveBoards": {
+			"buy": 10,
+			"unitUsd": 0.1252,
+			"usd": 1.25
+		}
+	},
+	{
+		"refs": "Y101",
+		"qty": 1,
+		"mpn": "ABM8-25.000MHZ-B2-T",
+		"lcsc": "C596899",
+		"source": "LCSC C596899",
+		"buyMpn": "ABM8-25.000MHZ-B2-T",
+		"oneBoard": {
+			"buy": 1,
+			"unitUsd": 0.5462,
+			"usd": 0.55
+		},
+		"fiveBoards": {
+			"buy": 5,
+			"unitUsd": 0.5462,
+			"usd": 2.73
+		}
+	}
+]

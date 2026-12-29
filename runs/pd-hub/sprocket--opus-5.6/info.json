@@ -1,0 +1,22 @@
+{
+	"runId": "pd-hub/sprocket--opus-5.6",
+	"harness": "sprocket",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "bbe22ee3368de297315c1e92addbab3fec9a103292542202a627428184cce88a",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "usb-c-hub.kicad_pcb",
+	"bom": "fab/bom.csv",
+	"placement": [
+		"fab/centroid-top.csv",
+		"fab/centroid-bottom.csv"
+	],
+	"fabZip": "fab/usb-c-hub-gerbers.zip"
+}
