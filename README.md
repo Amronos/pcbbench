@@ -2,7 +2,7 @@
 
 PCBBench compares PCB designs made by AI agents. Inspect the KiCad files, see which checks failed and compare the time and cost of each attempt.
 
-[Results](https://pcb-bench.vercel.app) · [Runner instructions](RUNNING.md) · [Task catalog](bench/suite/catalog.ts)
+[Results](https://pcbbench.dev) · [Runner instructions](RUNNING.md) · [Task catalog](bench/suite/catalog.ts)
 
 ## Choose a task
 
