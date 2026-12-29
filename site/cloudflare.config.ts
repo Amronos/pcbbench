@@ -5,6 +5,7 @@ export default defineConfig({
 	worker: {
 		name: 'pcbbench',
 		compatibilityDate: '2026-12-29',
-		domains: ['pcbbench.dev']
+		domains: ['pcbbench.dev'],
+		previewUrls: true
 	}
 });
