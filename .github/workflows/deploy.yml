@@ -31,7 +31,7 @@ jobs:
       url: ${{ steps.deploy.outputs.url }}
     defaults:
       run:
-        shell: 'nix develop ./pcbbench-shell -c bash -e {0}'
+        shell: 'nix develop ../pcbbench-shell -c bash -e {0}'
         working-directory: site
     steps:
       - uses: actions/checkout@v7.0.1
@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        shell: 'nix develop ./pcbbench-shell -c bash -e {0}'
+        shell: 'nix develop ../pcbbench-shell -c bash -e {0}'
         working-directory: site
     steps:
       - uses: actions/checkout@v7.0.1
