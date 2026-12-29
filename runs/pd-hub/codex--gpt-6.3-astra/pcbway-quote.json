@@ -1,0 +1,49 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 1127.78,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 1127.78,
+		"assemblyUsd": 158.48
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T18:35:27+00:00",
+		"pcbBuildTime": "13-14 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "106 x 85",
+		"layers": 12,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "3/3mil",
+		"minHole_mm": 0.15,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 49,
+			"smdParts": 169,
+			"bgaQfpParts": 0,
+			"thtParts": 6
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/"
+	},
+	"notes": "The fab notes ask for every 0.15 mm via resin filled and capped (Type VII), 0.10 mm clearance and 90 ohm USB impedance, so it is quoted at 3/3 mil with all vias filled; with tented vias the PCB is $957.38, and 4/4 mil or a custom stackup didn't change the price. The notes ask for a high-Tg low-loss laminate and 18 um inner copper; the quote uses the form's S1000H TG150 and 1 oz. J1-J5 are counted as through-hole parts for their shell and contact rows, with J6. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo price for one board uses the real 49, and five boards get no promo. Flash programming of U10, X-ray and first article inspection are not priced by the instant quote, and the fab notes put the build on hold because the PD controller's flash image is missing."
+}

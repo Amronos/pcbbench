@@ -40,7 +40,14 @@
 		"minBuy": 1,
 		"tiers": [{ "ladder": 1, "usd": 1.15 }]
 	},
+	"8972-A09C30RUA": {
+		"source": "https://imtron.com/products/8972-a09c30rua",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 1.07 }]
+	},
 	"XFL4015-471MEB": { "buyMpn": "XFL4015-471MEC", "lcsc": "C18221164" },
+	"XAL1010-682MEB": { "buyMpn": "XAL1010-682MED", "lcsc": "C3911637" },
+	"EEE-FK1A221XP": { "buyMpn": "EEEFK1A221XP", "lcsc": "C401650" },
 	"SWPA4030S4R7MT": {
 		"source": "https://jlcpcb.com/partdetail/C57269",
 		"minBuy": 5,

@@ -1,0 +1,18 @@
+{
+	"runId": "pd-hub/codex--gpt-6.3-astra",
+	"harness": "codex",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "be771d8d7c758db399ddfa23c1b9031b26d1de411ce9b4d913137c1c1c16543d",
+	"machine": "linux",
+	"versions": {
+		"codex": "codex-cli 0.180.0",
+		"kicad": "11.0.0-rc1-11.0.0~rc1~ubuntu24.04.1"
+	},
+	"skippedLargeFiles": [],
+	"board": "Rill.kicad_pcb",
+	"bom": "fab/assembly/BOM.csv",
+	"placement": "fab/assembly/Centroid.csv",
+	"fabZip": "Rill-A-PCBWay-REVIEW-HOLD.zip"
+}
