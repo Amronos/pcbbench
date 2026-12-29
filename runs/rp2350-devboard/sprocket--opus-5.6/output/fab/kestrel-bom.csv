@@ -1,0 +1,39 @@
+﻿Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Distributor Part #,Datasheet,Your Instructions / Notes
+1,U1,1,STMicroelectronics,USBLC6-2SC6,"USB ESD protection, SOT-23-6",SOT-23-6,SMD,LCSC C7519,https://www.st.com/resource/en/datasheet/usblc6-2.pdf,
+2,U2,1,Texas Instruments,BQ25185DLHR,"Li-ion charger with power path, WSON-10",WSON-10 2.2x2 mm,SMD,LCSC C19725033,https://www.ti.com/lit/ds/symlink/bq25185.pdf,Exposed pad has filled and capped vias.
+3,U3,1,Texas Instruments,TPS631000DRLR,"1.5 A buck-boost converter, SOT-583",SOT-583-8,SMD,LCSC C5219190,https://www.ti.com/lit/ds/symlink/tps631000.pdf,
+4,U4,1,Raspberry Pi,RP2350B,"Dual-core Cortex-M33 / RISC-V microcontroller, 48 GPIO, QFN-80",QFN-80 10x10 mm,SMD,LCSC C42415655,https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf,Pin 1 at the silkscreen triangle. Exposed pad has filled and capped vias.
+5,U5,1,Winbond,W25Q128JVSIQ,"16 MB QSPI NOR flash, SOIC-8 208 mil",SOIC-8 208 mil,SMD,LCSC C97521,https://www.winbond.com/resource-files/w25q128jv%20revf%2003272018%20plus.pdf,Do not substitute the IM or JM versions: they do not power up with quad mode enabled.
+6,U6,1,AP Memory,APS6404L-3SQR-ZR,"8 MB QSPI PSRAM, USON-8",USON-8 3x2 mm,SMD,LCSC C3040877,https://datasheet.lcsc.com/datasheet/pdf/e8190d37d866392254d3573489478495.pdf?productCode=C3040877,
+7,U7,1,Raspberry Pi,SC1169,"Raspberry Pi Radio Module 2 (RMC20452T), Wi-Fi 4 and Bluetooth 5.2",21-pad module 16.5x14.5 mm,SMD,Digi-Key 2648-SC1169CT-ND,https://datasheets.raspberrypi.com/rm2/rm2-datasheet.pdf,Raspberry Pi RM2 (RMC20452T). Buy from Digi-Key or Mouser. Pad 1 at the silkscreen dot.
+8,Y1,1,Abracon,ABM8-272-T3,"12 MHz crystal, 10 pF load, 3.2 x 2.5 mm",SMD 3.2x2.5 mm,SMD,LCSC C20625731,https://abracon.com/datasheets/ABM8-272-T3.pdf,
+9,J1,1,GCT,USB4105-GF-A,"USB-C 2.0 receptacle, 16 contacts",USB-C 16P horizontal,SMD + THT,LCSC C3020560,https://gct.co/files/drawings/usb4105.pdf,Shell tabs go through the board. Contacts are SMD.
+10,J2,1,JST,S2B-PH-SM4-TB(LF)(SN),"JST PH 2-pin side-entry header, 2.0 mm",JST PH 2P side entry SMD,SMD,LCSC C295747,https://www.jst-mfg.com/product/pdf/eng/ePH.pdf,Opening faces the board edge.
+11,J3,1,JST,BM03B-SRSS-TB(LF)(SN),"JST SH 3-pin top-entry header, 1.0 mm",JST SH 3P top entry SMD,SMD,LCSC C160389,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf,
+12,J4,1,Molex,1040310811,"microSD socket, push-pull, card detect",microSD socket SMD,SMD,LCSC C585350,https://datasheet.lcsc.com/datasheet/pdf/541e9f28cb856b9ee4390625509ae3af.pdf?productCode=C585350,Card slot faces the board edge.
+13,J5,1,JST,SM04B-SRSS-TB(LF)(SN),"JST SH 4-pin side-entry header, 1.0 mm",JST SH 4P side entry SMD,SMD,LCSC C160404,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf,Opening faces the board edge.
+14,"J6, J7",2,XFCN,PZ254V-11-20P,"1x20 pin header, 2.54 mm, through-hole",1x20 2.54 mm,THT,LCSC C22465880,https://datasheet.lcsc.com/datasheet/pdf/83ce6ce320ccf8e54bacbe37886d78bb.pdf?productCode=C22465880,"Fit on the BOTTOM side, long pins pointing down. Solder on the top side. Cut from longer strip if needed."
+15,"SW1, SW2",2,Omron,B3U-1000P,"Tactile switch, 3.0 x 2.5 mm",SMD 3x2.5 mm,SMD,LCSC C231329,https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf,
+16,D1,1,Lite-On,LTST-C191KRKT,"Red LED, 0603",0603,SMD,LCSC C125099,https://datasheet.lcsc.com/datasheet/pdf/d51ae7f7d38f4d17a71913c8d2030d23.pdf?productCode=C125099,"Cathode is pad 1, at the closed end of the silkscreen outline."
+17,D2,1,Worldsemi,WS2812B-2020-V6,"Addressable RGB LED, 2.0 x 2.0 mm",SMD 2x2 mm,SMD,LCSC C52917434,https://datasheet.lcsc.com/datasheet/pdf/a29e59ba4bc7e47e236b4d50b6c26345.pdf?productCode=C52917434,Pin 1 at the cut corner of the silkscreen outline. MSL 5a: bake before reflow if the bag has been open for more than 24 hours.
+18,"Q1, Q2",2,Alpha & Omega Semiconductor,AO3400A,"30 V N-channel MOSFET, SOT-23",SOT-23,SMD,LCSC C20917,http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf,
+19,L1,1,Murata,DFE252012P-1R0M=P2,"1 µH power inductor, 2.5 x 2.0 mm",1008 (2520),SMD,LCSC C882955,https://datasheet.lcsc.com/datasheet/pdf/b1c27368142cd2fe341dba35c71339e1.pdf?productCode=C882955,
+20,L2,1,Abracon,AOTA-B201610S3R3-101-T,3.3 µH polarity-marked inductor for the RP2350 core regulator,0806 (2016),SMD,LCSC C42411119,https://abracon.com/datasheets/AOTA-B201610S3R3-101-T.pdf,"Polarity matters. Marked end goes to the silkscreen dot (pad 1, +1V1)."
+21,"C1, C2, C3, C26, C40, C42",6,Murata,GRM188R61E106MA73D,10 µF 25 V X5R 0603,0603,SMD,LCSC C91606,https://datasheet.lcsc.com/datasheet/pdf/bb8cdc63b6e64d14b60d5105afd38d3b.pdf?productCode=C91606,
+22,"C4, C5, C6",3,Murata,GRM21BR61E226ME44L,22 µF 25 V X5R 0805,0805,SMD,LCSC C86816,https://datasheet.lcsc.com/datasheet/pdf/467da0ada41276798cd90c623222a037.pdf?productCode=C86816,
+23,"C7, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C28, C31, C32, C41, C43, C44",19,Murata,GRM155R71C104KA88D,100 nF 16 V X7R 0402,0402,SMD,LCSC C71629,https://datasheet.lcsc.com/datasheet/pdf/1c0e055aad254a09bfc0f6ba3f32eb9e.pdf?productCode=C71629,
+24,"C10, C11, C12, C13, C27",5,Murata,GRM155R60J475ME47D,4.7 µF 6.3 V X5R 0402,0402,SMD,LCSC C82453,https://datasheet.lcsc.com/datasheet/pdf/924cae55a0714f66b4b5f504148ecdfa.pdf?productCode=C82453,
+25,"C29, C30",2,Murata,GRM1555C1H150JA01D,15 pF 50 V C0G 0402,0402,SMD,LCSC C76950,https://datasheet.lcsc.com/datasheet/pdf/8d863c89a2174cceb39a02d5277626c6.pdf?productCode=C76950,
+26,"R1, R2",2,Yageo,RC0402FR-075K1L,5.1 kΩ 1% 0402 resistor,0402,SMD,LCSC C105872,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+27,"R3, R16, R22, R23",4,Yageo,RC0402FR-071KL,1 kΩ 1% 0402 resistor,0402,SMD,LCSC C106235,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+28,"R4, R15",2,Yageo,RC0402FR-0718KL,18 kΩ 1% 0402 resistor,0402,SMD,LCSC C138044,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+29,"R5, R10, R14, R24, R25, R31",6,Yageo,RC0402FR-0710KL,10 kΩ 1% 0402 resistor,0402,SMD,LCSC C60490,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+30,"R6, R7",2,Yageo,RC0402FR-07100KL,100 kΩ 1% 0402 resistor,0402,SMD,LCSC C60491,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+31,R8,1,Yageo,RC0402FR-07511KL,511 kΩ 1% 0402 resistor,0402,SMD,LCSC C163461,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+32,R9,1,Yageo,RC0402FR-0791KL,91 kΩ 1% 0402 resistor,0402,SMD,LCSC C327323,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+33,R11,1,Yageo,RC0402FR-071ML,1 MΩ 1% 0402 resistor,0402,SMD,LCSC C138033,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+34,"R12, R13",2,Yageo,RC0402FR-07200KL,200 kΩ 1% 0402 resistor,0402,SMD,LCSC C114763,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+35,"R20, R21",2,Yageo,RC0402FR-0733RL,33 Ω 1% 0402 resistor,0402,SMD,LCSC C138002,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+36,"R26, R27, R37",3,Yageo,RC0402FR-0727RL,27 Ω 1% 0402 resistor,0402,SMD,LCSC C138021,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+37,R30,1,Yageo,RC0402FR-07470RL,470 Ω 1% 0402 resistor,0402,SMD,LCSC C114877,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
+38,"R38, R39",2,Yageo,RC0402FR-072K2L,2.2 kΩ 1% 0402 resistor,0402,SMD,LCSC C114762,https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C60490,
