@@ -122,7 +122,7 @@ export const readBom = Effect.fn('readBom')(function* (path: string) {
 	const column = (pattern: RegExp) => columnMatching(header, pattern);
 
 	const columns = {
-		refs: column(/designator|references?|^refs?$/i),
+		refs: column(/designator|references?|^refs?$|^ref ?des/i),
 		qty: column(QTY_COLUMN),
 		mpn: column(MPN_COLUMN),
 		fit: column(/^(fit|populate)$/i),
