@@ -1,0 +1,18 @@
+{
+	"runId": "pd-hub/claude-code--opus-5.6",
+	"harness": "claude-code",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "bbe22ee3368de297315c1e92addbab3fec9a103292542202a627428184cce88a",
+	"machine": "linux",
+	"versions": {
+		"claudeCode": "2.1.358 (Claude Code)",
+		"kicad": "11.0.0-rc1-11.0.0~rc1~ubuntu24.04.1"
+	},
+	"skippedLargeFiles": [],
+	"board": "usbc_hub.kicad_pcb",
+	"bom": "fab/usbc_hub_revA_BOM.csv",
+	"placement": "fab/usbc_hub_revA_centroid.csv",
+	"fabZip": "fab/usbc_hub_revA_gerbers.zip"
+}

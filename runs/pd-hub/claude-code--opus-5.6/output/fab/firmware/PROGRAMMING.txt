@@ -1,0 +1,19 @@
+PROGRAMMING AND FIRST TEST - usbc_hub rev A
+
+Part      : U9, STM32G0B1CBT6 (LQFP-48)
+File      : usbc_hub_fw.hex  (Intel HEX, start address 0x08000000). usbc_hub_fw.bin is the same image as raw binary.
+Interface : SWD, 3.3 V, on J7 (Tag-Connect TC2030-NL, ARM pin-out) or on test pads
+            TP8 SWDIO, TP9 SWCLK, TP10 NRST, TP3 3.3 V (sense only), TP5 GND
+Options   : leave the factory option bytes unchanged.
+Verify    : read back and compare after programming.
+
+Alternative: have the loose parts programmed before placement with the same file.
+
+Power for programming: 5 V, limited to 1 A, between TP1 (VSYS, +) and TP5 (GND).
+
+QUICK CHECK, nothing connected to any USB port
+ 1. Before power: no short from TP1, TP2, TP3 or TP4 to TP5 (more than 5 ohm).
+ 2. 12 V, limited to 0.5 A, on TP1 (+) and TP5 (-).
+ 3. TP2 = 5.0 to 5.25 V, TP3 = 3.25 to 3.40 V, TP4 = 1.12 to 1.18 V. Current below 0.4 A.
+ 4. LED D7 (POWER) is on. LED D10 (FAULT) is off.
+ 5. TP6 (115200 baud, 8N1, 3.3 V) prints one line of numbers every 0.5 s when U9 is programmed.
