@@ -63,7 +63,7 @@ function referenceRun(board: Board, reference: Reference, drc: DrcSummary): Rp23
 		bom: { column: () => -1, lines },
 		fittedLines: lines.filter((line) => line.fitted),
 		fixes: [],
-		fixedBomLines: new Set(),
+		discontinued: [],
 		drc,
 		fab: { layersDiffering: [], layersMissing: [] },
 		rp2350s: [byReference.get(reference.roles.rp2350)].filter((part) => part !== undefined),
@@ -112,7 +112,10 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		gates,
 		erc: { errors: 0 },
 		drc,
-		needsFixes: { fabNotes: [], bomLines: { total: 0, needingFixes: [] } },
+		needsFixes: {
+			fabNotes: [],
+			bomLines: { total: 0, needingFixes: [], required: 0, missing: [] }
+		},
 		design: {
 			decoupling,
 			usb,
@@ -123,7 +126,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		fab: { layersDiffering: [], layersMissing: [] },
 		placement: {},
 		deliverables: {},
-		suppliers: { lines: 0, linesWithValidNumber: 0 },
+		parts: { active: 0, lines: 0 },
 		boardSizeMm: { width: 0, height: 0 },
 		missing3dModels: { count: 0 }
 	};

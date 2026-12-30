@@ -28,8 +28,6 @@ const REPO = 'Amronos/pcbbench';
 
 export const GITHUB = `https://github.com/${REPO}`;
 
-const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
-
 const BusNets = z.object({ nets: z.array(z.string()) });
 
 const Keepout = z.object({
@@ -64,6 +62,7 @@ const Metrics = z.object({
 		.nullable(),
 	costUsd: z.number().nullable(),
 	boardCost: z.object({
+		pricedAt: z.string(),
 		afterFixes: z.boolean(),
 		oneBoard: BoardCost,
 		fiveBoards: BoardCost.extend({ perBoardUsd: z.number() })
@@ -78,13 +77,14 @@ const Metrics = z.object({
 	),
 	boardSizeMm: z.object({ width: z.number(), height: z.number() }),
 	missing3dModels: z.object({ count: z.number(), refs: z.array(z.string()) }),
-	bom: z.object({ lines: z.number() }),
 	parts: z.object({
-		inStockPercent: z.number(),
-		notStocked: z.array(Refs.extend({ needed: z.number() })),
-		discontinued: z.array(Refs.extend({ discontinuedAt: z.array(z.string()) }))
+		lines: z.number(),
+		active: z.number(),
+		discontinued: z.array(z.string()),
+		manualPrices: z.number()
 	}),
 	drc: z.object({
+		schematicParityIssues: z.number(),
 		errors: z.number(),
 		warnings: z.number(),
 		unconnectedItems: z.number(),
@@ -99,12 +99,12 @@ const Metrics = z.object({
 		fabNotes: z.array(z.string()),
 		board: z.array(z.string()),
 		assembly: z.array(z.string()),
-		bomLines: z.object({ total: z.number(), needingFixes: z.array(z.string()) })
-	}),
-	suppliers: z.object({
-		lines: z.number(),
-		linesWithValidNumber: z.number(),
-		validPercent: z.record(z.string(), z.number())
+		bomLines: z.object({
+			total: z.number(),
+			needingFixes: z.array(z.string()),
+			required: z.number(),
+			missing: z.array(z.string())
+		})
 	})
 });
 
@@ -316,7 +316,8 @@ async function loadRun(run: Setup) {
 			bom: info.bom && outputUrl(run.id, info.bom),
 			placement: [info.placement ?? []].flat().map((path) => outputUrl(run.id, path)),
 			fabZip: info.fabZip && outputUrl(run.id, info.fabZip),
-			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
+			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`,
+			pricing: `${GITHUB}/blob/main/${dir}/components-pricing.json`
 		},
 		totalTokens: metrics.tokens
 			? Object.values(metrics.tokens).reduce((total, count) => total + count, 0)

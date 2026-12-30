@@ -2,7 +2,7 @@ import { BunRuntime, BunServices } from '@effect/platform-bun';
 import { Console, DateTime, Effect, FileSystem, Layer, Schema } from 'effect';
 import { Command } from 'effect/cli';
 import { readRunInfo, runDirectory, updateMetrics } from './board.ts';
-import { readBom } from './bom.ts';
+import { isSamePart, readBom } from './bom.ts';
 import { Lcsc, type LcscProduct } from './lcsc.ts';
 import { BATCH_BOARDS, RunFiles, runIdArgument } from './runs.ts';
 
@@ -55,6 +55,7 @@ const PcbwayQuote = Schema.fromJsonString(
 type Line = { refs: string; qty: number; mpn: string; lcsc: string | null };
 
 type Part = {
+	lifecycle: 'active' | 'discontinued' | 'unknown';
 	source: string;
 	buyMpn: string;
 	minBuy: number;
@@ -70,9 +71,19 @@ const round = (usd: number) => Math.round(usd * 100) / 100;
 
 const normalize = (mpn: string) => mpn.replaceAll(/[\s-]/g, '').toLowerCase();
 
+export function lifecycle(cycle: LcscProduct['productCycle']): Part['lifecycle'] {
+	if (cycle === 'normal') return 'active';
+
+	if (cycle === 'stop_product' || cycle === 'obsolete' || cycle === 'discontinued')
+		return 'discontinued';
+
+	return 'unknown';
+}
+
 const toPart = (product: LcscProduct | null): Part | null =>
 	product?.productPriceList?.length
 		? {
+				lifecycle: lifecycle(product.productCycle),
 				source: `LCSC ${product.productCode}`,
 				buyMpn: product.productModel,
 				minBuy: product.minBuyNumber,
@@ -89,9 +100,11 @@ const partByMpn = Effect.fnUntraced(function* (mpn: string) {
 	for (const keyword of new Set([mpn, mpn.replaceAll('-', '')])) {
 		const matches = yield* lcsc.exactMatches(keyword);
 
-		const best = matches
-			.filter((product) => normalize(product.productModel) === normalize(mpn))
-			.sort((a, b) => b.stockNumber - a.stockNumber)[0];
+		const candidates = matches.filter(
+			(p) => isSamePart(mpn, p.productModel) && p.productPriceList?.length
+		);
+
+		const best = candidates.find((p) => lifecycle(p.productCycle) === 'active') ?? candidates[0];
 
 		if (best) return toPart(best);
 	}
@@ -99,25 +112,32 @@ const partByMpn = Effect.fnUntraced(function* (mpn: string) {
 	return null;
 });
 
-const lookUpPart = (line: Line, override: PriceOverride | undefined) => {
-	if (!override) return line.lcsc ? partByCode(line.lcsc) : partByMpn(line.mpn);
+const lookUpPart = Effect.fnUntraced(function* (line: Line, override: PriceOverride | undefined) {
+	const mpn = override?.buyMpn ?? line.mpn;
+	const code = override && 'lcsc' in override ? override.lcsc : line.lcsc;
 
-	if ('lcsc' in override) return partByCode(override.lcsc);
+	if (code) {
+		const part = yield* partByCode(code);
 
-	return Effect.succeed<Part>({ buyMpn: line.mpn, ...override });
-};
+		if (part && isSamePart(mpn, part.buyMpn)) return part;
+	}
+
+	const current = yield* partByMpn(mpn);
+
+	if (current || !override || 'lcsc' in override) return current;
+
+	return { buyMpn: line.mpn, ...override, lifecycle: 'unknown' } satisfies Part;
+});
 
 const findPart = Effect.fn('findPart')(function* (line: Line, override: PriceOverride | undefined) {
 	const part = yield* lookUpPart(line, override);
 
-	if (!part)
+	if (!part?.tiers.length || part.tiers.some((tier) => tier.usd <= 0))
 		return yield* new MissingPriceError({
 			message: `No price for ${line.mpn} (${line.refs}); add it to part-prices.json`
 		});
 
-	return override
-		? { ...part, buyMpn: override.buyMpn ?? part.buyMpn, fixes: override.fixes }
-		: part;
+	return { ...part, fixes: override?.fixes };
 });
 
 function cost({ minBuy, tiers }: Pick<Part, 'minBuy' | 'tiers'>, needed: number) {
@@ -127,7 +147,7 @@ function cost({ minBuy, tiers }: Pick<Part, 'minBuy' | 'tiers'>, needed: number)
 	return { buy, unitUsd, usd: round(buy * unitUsd) };
 }
 
-const priceLine = Effect.fn('priceLine')(function* (
+export const priceLine = Effect.fn('priceLine')(function* (
 	line: Line,
 	override: PriceOverride | undefined
 ) {
@@ -189,8 +209,10 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 				: []
 		);
 
-		const priced = yield* Effect.forEach(lines, (line) =>
-			priceLine(line, priceOverrides.get(normalize(line.mpn)))
+		const priced = yield* Effect.forEach(
+			lines,
+			(line) => priceLine(line, priceOverrides.get(normalize(line.mpn))),
+			{ concurrency: 4 }
 		);
 
 		const fiveBoards = scenarioCost(priced, quote.five, 'fiveBoards');
@@ -206,7 +228,7 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 			fiveBoards: { ...fiveBoards, perBoardUsd: round(fiveBoards.totalUsd / BATCH_BOARDS) },
 			pricedAt: DateTime.formatIso(yield* DateTime.now),
 			source:
-				"PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+				"PCB and assembly from PCBWay's instant quote (pcbway-quote.json), shipping excluded. One board means 5 bare PCBs with 1 assembled. Components (components-pricing.json) use LCSC prices at the required quantity or minimum order, with manual estimates from bench/part-prices.json when unavailable. Prices include any changes listed in fixes."
 		};
 
 		yield* fs.writeFileString(
@@ -224,7 +246,18 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 			}))
 		);
 
-		yield* updateMetrics(runId, { boardSizeMm, fixes, boardCost });
+		const parts = {
+			lines: priced.length,
+			active: priced.filter(
+				(line) => line.lifecycle === 'active' && isSamePart(line.mpn, line.buyMpn)
+			).length,
+			discontinued: priced.flatMap((line) =>
+				line.lifecycle === 'discontinued' ? [line.buyMpn] : []
+			),
+			manualPrices: priced.filter((line) => !line.source.startsWith('LCSC ')).length
+		};
+
+		yield* updateMetrics(runId, { boardSizeMm, fixes, boardCost, parts, suppliers: undefined });
 	})
 );
 

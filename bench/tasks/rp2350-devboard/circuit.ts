@@ -10,7 +10,15 @@ import {
 	terminals
 } from '../../netlist.ts';
 import { severity, worst as worstStatus, type Status } from '../../rubric.ts';
-import { CORE_REGULATOR_PINS, findCharger, rp2350Pin } from './pins.ts';
+import {
+	BATTERY_FULL_VOLTS,
+	CORE_REGULATOR_PINS,
+	findCharger,
+	MEMORY_POWER,
+	radioPins,
+	rp2350Pin,
+	SD_POWER
+} from './pins.ts';
 
 // A confirmed miswiring fails; a design the audit can't follow, such as a PD controller on CC, is unverified.
 export type Finding = { status: Status; detail: string };
@@ -36,6 +44,9 @@ export const CIRCUIT_LABELS = new Map([
 	['flash', 'QSPI flash wiring'],
 	['psram', 'PSRAM wiring'],
 	['charger', 'Charger configuration'],
+	['microSd', 'microSD supply and host bus'],
+	['wifiBle', 'Wi-Fi and BLE supply, enables and host bus'],
+	['batteryMonitoring', 'Battery voltage at the RP2350 ADC'],
 	['qwiic', 'Qwiic connector'],
 	['rgbLed', 'RGB LED data and supply']
 ]);
@@ -57,7 +68,7 @@ const MEMORY_PADS = {
 	io0: '5',
 	clk: '6',
 	io3: '7',
-	vcc: '8'
+	vcc: MEMORY_POWER
 };
 
 const QSPI_LINES = [
@@ -119,6 +130,9 @@ export type CircuitRefs = {
 	rp2350?: string;
 	usbC?: string;
 	charger?: string;
+	microSd?: string;
+	wifiBle?: string;
+	batteryMonitoring?: readonly string[];
 	flash: readonly string[];
 	psram: readonly string[];
 	qwiic: readonly string[];
@@ -182,17 +196,14 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 
 	const rpNet = (pin: string) => rpPads(pin)[0]?.net ?? '';
 
-	const gpioOn = (net: string) => {
-		if (!connected(net)) return undefined;
-		const nets = reach(net);
+	const gpios = rpPins.flatMap((pad) => {
+		const number = pad.pin.match(/^GPIO(\d+)/)?.[1];
 
-		const gpio = rpPins
-			.filter((pad) => nets.has(pad.net))
-			.map((pad) => pad.pin.match(/^GPIO(\d+)/)?.[1])
-			.find((number) => number !== undefined);
+		return number === undefined ? [] : [{ ...pad, gpio: Number(number) }];
+	});
 
-		return gpio === undefined ? undefined : Number(gpio);
-	};
+	const findGpio = (nets: Set<string>) => gpios.find((pad) => nets.has(pad.net));
+	const gpioOn = (net: string) => (connected(net) ? findGpio(reach(net))?.gpio : undefined);
 
 	const coreNets = new Set(rpPads('DVDD').map((pad) => pad.net));
 	const io = rpNet('IOVDD');
@@ -553,6 +564,169 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 		]);
 	}
 
+	function checkRails(part: Footprint, power: readonly string[], ground: readonly string[]) {
+		return worst(
+			[...power, ...ground].map((number) => {
+				const net = padNet(part, number);
+				const detail = `${part.ref}.${number} on ${net || 'no net'}`;
+
+				if (!connected(net) || ground.includes(number) !== isGround(net)) return fail(detail);
+
+				return isGround(net) || ioSupply.has(net) ? pass(detail) : unverified(detail);
+			})
+		);
+	}
+
+	// PIO and software buses can use arbitrary GPIOs. Follow series termination but not
+	// pull-ups or the RM2's 10 kΩ IRQ link as if they carried high-speed data.
+	function checkBus(part: Footprint, pins: [string, string][], sharedData = false) {
+		const used = new Map<string, string>();
+
+		return worst(
+			pins.map(([role, number]) => {
+				const net = padNet(part, number);
+				const label = `${part.ref}.${number} ${role}`;
+
+				if (!connected(net) || isGround(net) || ioSupply.has(net))
+					return fail(`${label} on ${net || 'no net'}`);
+
+				const nets = new Set([net]);
+
+				for (const resistor of resistorsTo(net, (other) => !isPower(footprints, other)))
+					if (resistor.isPart && inRange(readOhms(resistor.value), [0, 1000]))
+						nets.add(otherNet(resistor, net));
+
+				const gpio = findGpio(nets);
+
+				if (!gpio) {
+					const via = chipsOn(nets, [part, rp2350]);
+
+					return via.length || gpioOn(net) !== undefined
+						? unverified(`${label} on ${net}, check intervening components`)
+						: fail(`${label} on ${net} reaches no GPIO`);
+				}
+
+				const previous = used.get(gpio.number);
+
+				if (previous && !(sharedData && previous === 'DI' && role === 'DO'))
+					return fail(`${label} shares ${gpio.pin} with ${previous}`);
+				used.set(gpio.number, role);
+
+				return pass(`${label} on ${gpio.pin}`);
+			})
+		);
+	}
+
+	function checkSd(): Finding {
+		const slot = byRef.get(refs.microSd ?? '');
+
+		if (!slot || !rp2350) return unverified('no microSD socket or RP2350 found');
+
+		// SPI needs DAT3 as CS. Native one-bit SD can leave it pulled high.
+		const cs = padNet(slot, '2');
+		const bus = Object.entries({ CLK: '5', CMD: '3', DAT0: '7' });
+
+		if (gpioOn(cs) !== undefined || !resistorsTo(cs, (net) => ioSupply.has(net)).length)
+			bus.push(['DAT3', '2']);
+
+		return worst([checkRails(slot, [SD_POWER], ['6']), checkBus(slot, bus)]);
+	}
+
+	function checkRadio(): Finding {
+		const radio = byRef.get(refs.wifiBle ?? '');
+		const pins = radio && radioPins(radio);
+
+		if (!radio || !pins || !rp2350) return unverified('no known radio module or RP2350 found');
+
+		const enables = pins.enables.map((number) => {
+			const net = padNet(radio, number);
+			const detail = `${radio.ref}.${number} enable on ${net || 'no net'}`;
+
+			if (!connected(net) || isGround(net)) return fail(detail);
+
+			if (Object.values(pins.bus).some((pin) => padNet(radio, pin) === net))
+				return fail(`${detail} shares a bus line`);
+
+			return gpioOn(net) !== undefined ||
+				ioSupply.has(net) ||
+				resistorsTo(net, (other) => ioSupply.has(other)).length
+				? pass(detail)
+				: unverified(detail);
+		});
+
+		return worst([
+			checkRails(radio, pins.power, pins.ground),
+			...enables,
+			checkBus(radio, Object.entries(pins.bus), pins.family === 'RM2')
+		]);
+	}
+
+	function checkMonitor(): Finding {
+		const charger = byRef.get(refs.charger ?? '');
+		const pins = findCharger(charger?.mpn ?? '')?.pins;
+		const [ref] = refs.batteryMonitoring ?? [];
+		const top = byRef.get(ref ?? '');
+
+		if (!charger || !pins || !rp2350 || !top || !/^R\d/.test(top.ref))
+			return unverified('no known charger and ADC divider; check gauge or buffer separately');
+
+		const battery = padNet(charger, pins.battery);
+		const adc = rpPins.find((pad) => /\/ADC\d/.test(pad.pin) && pad.net && onNet(top, pad.net));
+
+		if (!adc) return fail(`${top.ref} does not reach an ADC pin`);
+		const source = otherNet(top, adc.net);
+
+		if (
+			!top.isPart ||
+			!connected(source) ||
+			!connected(battery) ||
+			isGround(source) ||
+			isGround(adc.net) ||
+			ioSupply.has(adc.net)
+		)
+			return fail(`${top.ref} on ${source} and ${adc.net}, expected a cell divider`);
+
+		if (source !== battery) {
+			const chip = footprints.find(
+				(part) =>
+					part.isPart && /^Q\d/.test(part.ref) && onNet(part, source) && onNet(part, battery)
+			);
+
+			if (!chip) return unverified(`${source} is not charger BAT (${battery})`);
+
+			// BSS8402DW complementary pair: NMOS sinks the PMOS gate, R pulls it back to BAT.
+			if (!/^BSS8402DW/i.test(chip.mpn)) return unverified(`check ${chip.ref} switch pinout`);
+			const net = (pin: string) => padNet(chip, pin);
+
+			if (
+				net('4') !== battery ||
+				net('3') !== source ||
+				!isGround(net('1')) ||
+				isGround(net('2')) ||
+				ioSupply.has(net('2')) ||
+				net('5') !== net('6') ||
+				gpioOn(net('2')) === undefined ||
+				!resistorsTo(net('5'), (other) => other === battery).length
+			)
+				return fail(`${chip.ref} cannot switch BAT into ${top.ref} under GPIO control`);
+		}
+
+		const [bottom, extra] = resistorsToGround(adc.net).filter((part) => part.isPart);
+
+		if (!bottom) return fail(`${adc.pin} has no divider resistor to ground`);
+		const high = readOhms(top.value);
+		const low = readOhms(bottom.value);
+
+		if (extra || high === undefined || low === undefined)
+			return unverified(`check divider values at ${adc.pin}`);
+
+		if (!high || !low) return fail(`${top.ref}/${bottom.ref} has a zero-ohm leg`);
+		const volts = (BATTERY_FULL_VOLTS * low) / (high + low);
+		const detail = `${battery} via ${top.ref}/${bottom.ref} to ${adc.pin}: ${volts.toFixed(2)} V at full charge`;
+
+		return volts > 3.3 ? fail(`${detail}, above ADC range`) : pass(detail);
+	}
+
 	function checkQwiic(ref: string): Finding {
 		const qwiic = byRef.get(ref);
 
@@ -658,6 +832,9 @@ export function checkCircuit({ footprints }: Board, refs: CircuitRefs) {
 		flash: needs(!!rp2350, () => checkMemories(refs.flash, 'flash'), 'no RP2350 found'),
 		psram: needs(!!rp2350, () => checkMemories(refs.psram, 'psram'), 'no RP2350 found'),
 		charger: checkCharger(),
+		microSd: checkSd(),
+		wifiBle: checkRadio(),
+		batteryMonitoring: checkMonitor(),
 		qwiic: needs(
 			!!rp2350 && refs.qwiic.length > 0,
 			() => worst(refs.qwiic.map(checkQwiic)),

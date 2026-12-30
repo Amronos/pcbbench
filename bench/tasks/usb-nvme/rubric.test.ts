@@ -28,6 +28,11 @@ for (const [path, esd] of [
 		expect(share('Activity')).toBe(1);
 		expect(share('M.2 retention')).toBe(1);
 		expect(share('USB input')).toBe(1);
+		expect(share('USB 2')).toBe(1);
+		expect(share('USB-C orientation')).toBe(1);
+		expect(share('M.2 regulator')).toBe(1);
+		expect(share('Local supply')).toBeGreaterThan(0.5);
+		expect(share('Pair impedance')).toBeGreaterThan(0.5);
 		expect(share('USB ESD')).toBe(esd);
 		expect(share('Ground under')).toBeGreaterThan(0);
 	});
@@ -42,7 +47,6 @@ test('broken paths lose credit even with the same parts and signal names', () =>
 	pad('J2', '50').net = '';
 	pad('D1', '1').net = 'GND';
 	part('H3').pads[0]!.x += 2;
-	board.copper.tracks = [];
 	const checks = taskChecks(board);
 	const share = (label: string) => checks.find((check) => check.label.startsWith(label))!.share;
 
@@ -51,9 +55,57 @@ test('broken paths lose credit even with the same parts and signal names', () =>
 	expect(share('PCIe clock')).toBe(3 / 4);
 	expect(share('M.2 retention')).toBe(3 / 4);
 	expect(share('Activity')).toBe(0);
-	expect(share('Differential')).toBe(0);
-	expect(share('Pair proximity')).toBe(0);
-	expect(share('Ground under')).toBe(0);
+	expect(share('Differential')).toBeLessThanOrEqual(8 / 9);
+});
+
+test('assigned pads without copper earn only mechanical points', () => {
+	const board = archived(stride);
+	board.copper.tracks = [];
+	board.copper.vias = [];
+	board.copper.zones = [];
+	const scored = taskChecks(board).filter((c) => c.share > 0);
+	expect(scored.map((c) => c.label)).toEqual([
+		'M.2 retention hole positions',
+		'M.2 fastener clearance'
+	]);
+});
+
+test('a gap inside one TX leg removes routing credit despite stubs on both ends', () => {
+	const board = archived(stride);
+
+	const trace = board.copper.tracks
+		.filter((t) => t.net === 'USB_TX1_P')
+		.sort((a, b) => Math.abs(b.start.x - b.end.x) - Math.abs(a.start.x - a.end.x))[0]!;
+
+	const at = (t: number) => ({
+		x: trace.start.x + t * (trace.end.x - trace.start.x),
+		y: trace.start.y + t * (trace.end.y - trace.start.y)
+	});
+
+	board.copper.tracks.push({ ...trace, start: at(0.8) });
+	trace.end = at(0.2);
+	const checks = taskChecks(board);
+
+	for (const label of ['SuperSpeed', 'TX coupling'])
+		expect(checks.find((c) => c.label.startsWith(label))!.share).toBe(7 / 8);
+});
+
+test('bad divider, undersized caps, missing stack and obstructed seat lose independent credit', () => {
+	const board = archived(stride);
+	const part = (ref: string) => board.footprints.find((f) => f.ref === ref)!;
+	part('R10').value = '10k';
+
+	for (const cap of board.parts.filter((p) => /^C\d/.test(p.ref))) cap.value = '10pF';
+	board.copper.stackup = [];
+	const hole = part('H1').pads[0]!;
+	part('R3').pads[0]!.outline = hole.outline;
+	const checks = taskChecks(board);
+	const share = (label: string) => checks.find((c) => c.label.startsWith(label))!.share;
+
+	for (const label of ['M.2 regulator', 'TX coupling', 'Local supply', 'Pair impedance'])
+		expect(share(label)).toBe(0);
+	expect(share('M.2 fastener')).toBe(3 / 4);
+	expect(share('Pair proximity')).toBeGreaterThan(0.8);
 });
 
 test('absent pads cannot match one another', () => {

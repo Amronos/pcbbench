@@ -18,7 +18,9 @@ Every board gets a score out of 100. Each task assigns 60 points to its required
 
 The score is the sum of `points × share` across all checks. A check worth 8 points with a share of 0.75 earns 6 points. No failed or unverified check can erase points earned elsewhere or leave the board unscored.
 
-Only the RP2350 task has [pre-order qualification](https://pcbbench.dev/tasks/rp2350-devboard#qualification). It assesses whether the board can be ordered as delivered, independently of the score.
+The USB tasks trace routed copper between critical pads. The RP2350 checks include radio and microSD wiring, battery monitoring and local bypass capacitors. Only the RP2350 task has [pre-order qualification](https://pcbbench.dev/tasks/rp2350-devboard#qualification), independent of the score.
+
+One point measures the fraction of priced BOM lines confirmed active. [Pricing](RUNNING.md) records current LCSC prices and flags manual estimates. Neither inventory nor price affects the score.
 
 ## Work offline
 

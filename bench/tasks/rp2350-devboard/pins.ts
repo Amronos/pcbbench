@@ -1,13 +1,38 @@
 import type { Footprint, Pad } from '../../board.ts';
 
+// Raspberry Pi RM2 and Espressif ESP32-C3-WROOM-02 module pin tables.
+export function radioPins({ mpn, value }: Footprint) {
+	if (/^(RMC20452|SC1169|RM2\b)/i.test(mpn || value))
+		return {
+			family: 'RM2',
+			power: ['14', '16'],
+			ground: ['1', '4', '7', '11', '15', '21'],
+			enables: ['12', '13'],
+			bus: { CLK: '3', CS: '9', DI: '5', DO: '6' }
+		} as const;
+
+	if (/^ESP32-C3-WROOM-02/i.test(mpn || value))
+		return {
+			family: 'C3',
+			power: ['1'],
+			ground: ['9', '19'],
+			enables: ['2'],
+			bus: { RX: '11', TX: '12' }
+		} as const;
+}
+
+export const SD_POWER = '4';
+export const MEMORY_POWER = '8';
+export const BATTERY_FULL_VOLTS = 4.2;
+
 type PowerPathPins = Record<'input' | 'system' | 'battery' | 'ts' | 'ce' | 'iset', string>;
 
-export type Charger =
+type Charger =
 	| { family: 'BQ2407x'; pins: PowerPathPins & Record<'en1' | 'en2' | 'ilim', string> }
 	| { family: 'BQ25185'; pins: PowerPathPins & Record<'ilimVset', string> };
 
 // Pad numbers from each charger's datasheet; the RGT package pinout is shared across the BQ2407x family.
-export const CHARGERS: [RegExp, Charger][] = [
+const CHARGERS: [RegExp, Charger][] = [
 	[
 		/^BQ2407[2-59]RGT/i,
 		{
@@ -192,9 +217,7 @@ const RP2350B_PINS = new Map(
 	})
 );
 
-// KiCad writes active-low pin names with an overbar, as in ~{QSPI_SS}_60 or QSPI_~{SS}_60. Some
-// libraries list alternate functions or notes, as in USB_DP/UART1_TX or RUN(RESET#), or write QSPI_SSn.
-// Only the ADC alternate is kept, as in GPIO26/ADC0, and it comes from the datasheet when a library leaves it out.
+// Keep ADC aliases for battery monitoring. KiCad libraries may omit them or mark active-low pins with ~{}.
 export const rp2350Pin = (rp2350: Footprint, pad: Pad) => {
 	const named = pad.pinFunction
 		.split('/')
@@ -205,10 +228,8 @@ export const rp2350Pin = (rp2350: Footprint, pad: Pad) => {
 		.replace(/~\{|\}/g, '')
 		.replace(/^QSPI_SSn$/, 'QSPI_SS');
 
-	const datasheet =
-		(rp2350.pads.some(({ number }) => number === '80') ? RP2350B_PINS : RP2350A_PINS).get(
-			pad.number
-		) ?? '';
+	const isQfn80 = rp2350.pads.some(({ number }) => number === '80');
+	const datasheet = (isQfn80 ? RP2350B_PINS : RP2350A_PINS).get(pad.number) ?? '';
 
 	return !named || datasheet.startsWith(`${named}/`) ? datasheet : named;
 };

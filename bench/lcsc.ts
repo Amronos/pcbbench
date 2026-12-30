@@ -8,10 +8,7 @@ export const LcscProduct = Schema.Struct({
 	productCode: Schema.String,
 	productModel: Schema.String,
 	minBuyNumber: Schema.Number,
-	stockNumber: Schema.Number,
 	productCycle: nullable(Schema.String),
-	encapStandard: nullable(Schema.String),
-	edaSvgInfo: nullable(Schema.Struct({ pcbSvg: nullable(Schema.String) })),
 	productPriceList: nullable(
 		Schema.Array(Schema.Struct({ ladder: Schema.Number, usdPrice: Schema.Number }))
 	)
@@ -40,8 +37,6 @@ export class Lcsc extends Context.Service<
 	{
 		productByCode(code: string): Effect.Effect<LcscProduct | null, LcscError>;
 		exactMatches(keyword: string): Effect.Effect<ReadonlyArray<LcscProduct>, LcscError>;
-		// LCSC's own footprint for the part, as an SVG with one element per pad.
-		footprintPadNumbers(product: LcscProduct): Effect.Effect<Array<string>, LcscError>;
 	}
 >()('pcbbench/bench/Lcsc') {
 	static readonly layer = Layer.effect(
@@ -77,20 +72,7 @@ export class Lcsc extends Context.Service<
 				return result?.exactMatchResult ?? [];
 			}, Effect.mapError(toLcscError));
 
-			const footprintPadNumbers = Effect.fn('Lcsc.footprintPadNumbers')(function* (
-				product: LcscProduct
-			) {
-				const svgUrl = product.edaSvgInfo?.pcbSvg;
-
-				if (!svgUrl) return [];
-				const svg = yield* (yield* client.get(`https:${svgUrl}`)).text;
-
-				return [...svg.matchAll(/<[^>]*c_partid="part_pad"[^>]*>/g)].flatMap(
-					([tag]) => tag.match(/\bnumber="([^"]+)"/)?.[1] ?? []
-				);
-			}, Effect.mapError(toLcscError));
-
-			return Lcsc.of({ productByCode, exactMatches, footprintPadNumbers });
+			return Lcsc.of({ productByCode, exactMatches });
 		})
 	).pipe(Layer.provide(FetchHttpClient.layer));
 }

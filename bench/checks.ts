@@ -131,7 +131,7 @@ export const bomLinesOrderable = (lines?: {
 	total: number;
 	needingFixes: readonly string[];
 }): Unscored => ({
-	label: 'BOM lines orderable as written',
+	label: 'BOM references, quantities and MPNs agree',
 	...(lines
 		? counted(lines.total - lines.needingFixes.length, lines.total, 'lines')
 		: yes(false, 'No BOM'))
@@ -154,16 +154,6 @@ export const deliverables = (delivered: Record<string, boolean>): Unscored => {
 		...counted(items.filter(Boolean).length, items.length, 'delivered')
 	};
 };
-
-export const supplierNumbers = (suppliers?: {
-	lines: number;
-	linesWithValidNumber: number;
-}): Unscored => ({
-	label: 'Supplier part numbers',
-	...(suppliers
-		? counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
-		: yes(false, 'No BOM'))
-});
 
 export const models3d = (parts: number, missing: number): Unscored => {
 	const share = parts ? 1 - missing / parts : 0;

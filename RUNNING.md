@@ -10,7 +10,7 @@ Results are on [the website](https://pcbbench.dev). AI costs are calculated at A
    bun collect.ts <run-id> [user@host]
    ```
 
-4. Save the PCBWay quote as `runs/<run-id>/pcbway-quote.json`, then price and check the board. `inspect.ts` needs the `kicad-cli` of the run's KiCad version. It runs DRC with the board's minimums raised to PCBWay's and writes the renders and layer images. `check.ts` needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET`.
+4. Save the PCBWay quote as `runs/<run-id>/pcbway-quote.json`, then price and check the board. `inspect.ts` needs the `kicad-cli` of the run's KiCad version. It runs DRC with the board's minimums raised to PCBWay's and writes the renders and layer images. `price.ts` refreshes LCSC prices and lifecycle status. Review any manual prices in `part-prices.json` against their linked sources. `check.ts` uses the saved results offline.
 
    ```shell
    bun price.ts <run-id>

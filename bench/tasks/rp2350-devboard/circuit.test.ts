@@ -14,6 +14,9 @@ const sprocket = archived('sprocket--opus-5.6', 'kestrel.kicad_pcb', {
 	rp2350: 'U4',
 	usbC: 'J1',
 	charger: 'U2',
+	microSd: 'J4',
+	wifiBle: 'U7',
+	batteryMonitoring: ['R12'],
 	flash: ['U5'],
 	psram: ['U6'],
 	qwiic: ['J5'],
@@ -27,6 +30,9 @@ const backplane = archived(
 		rp2350: 'U1',
 		usbC: 'J1',
 		charger: 'U4',
+		microSd: 'J3',
+		wifiBle: 'U6',
+		batteryMonitoring: ['R13'],
 		flash: ['U2'],
 		psram: ['U3'],
 		qwiic: ['J4'],
@@ -39,6 +45,10 @@ const statuses = ({ board, refs }: { board: Board; refs: CircuitRefs }) =>
 
 const externalCore = archived('codex--gpt-6.3-astra', 'Kestrel.kicad_pcb', {
 	rp2350: 'U1',
+	charger: 'U5',
+	microSd: 'J3',
+	wifiBle: 'U7',
+	batteryMonitoring: ['R13'],
 	flash: [],
 	psram: [],
 	qwiic: [],
@@ -60,11 +70,40 @@ const rewired = (nets: Record<string, string>, source = backplane) => ({
 	}
 });
 
-test('both archived boards pass every circuit check', () => {
+test('RM2 shared data, terminated SD clocks and direct or switched ADC dividers pass', () => {
 	const passing = Array(CIRCUIT_LABELS.size).fill('passed');
 
 	expect(statuses(sprocket)).toEqual(passing);
 	expect(statuses(backplane)).toEqual(passing);
+});
+
+test('C3 UART, SPI and direct divider resolve by pad number without pin functions', () => {
+	const { wifiBle, microSd, batteryMonitoring } = checkCircuit(
+		externalCore.board,
+		externalCore.refs
+	);
+
+	expect([wifiBle.status, microSd.status, batteryMonitoring.status]).toEqual([
+		'passed',
+		'passed',
+		'passed'
+	]);
+	expect(batteryMonitoring.detail).toContain('2.10 V');
+});
+
+test.each([
+	['U7.11', 'HOST_RX'],
+	['U7.2', 'GND'],
+	['U7.1', '']
+] as const)('C3 wiring fails after moving %s to %s', (pin, net) => {
+	const { board, refs } = rewired({ [pin]: net }, externalCore);
+	expect(checkCircuit(board, refs).wifiBle.status).toBe('failed');
+});
+
+test('a divider that overdrives the ADC at full charge fails', () => {
+	const { board, refs } = rewired({}, externalCore);
+	board.footprints.find((part) => part.ref === 'R14')!.value = '1M';
+	expect(checkCircuit(board, refs).batteryMonitoring.status).toBe('failed');
 });
 
 test.each([
@@ -123,6 +162,17 @@ test.each([
 	['psram', 'failed', { 'U3.1': 'SD_DET' }],
 	['charger', 'failed', { 'U4.4': 'VSYS' }],
 	['charger', 'failed', { 'U4.1': 'unconnected-(U4-TS-Pad1)' }],
+	['microSd', 'failed', { 'J3.4': 'GND' }],
+	['microSd', 'failed', { 'J3.6': '+3V3' }],
+	['microSd', 'failed', { 'R27.1': 'open' }],
+	['microSd', 'failed', { 'J3.7': 'SD_CMD' }],
+	['wifiBle', 'failed', { 'U6.13': 'GND' }],
+	['wifiBle', 'failed', { 'U6.14': '' }],
+	['wifiBle', 'failed', { 'U6.9': 'WL_CLK' }],
+	['wifiBle', 'failed', { 'R25.1': 'open' }],
+	['batteryMonitoring', 'failed', { 'Q1.2': 'GND' }],
+	['batteryMonitoring', 'failed', { 'R14.2': '' }],
+	['batteryMonitoring', 'failed', { 'U1.58': 'open' }],
 	['qwiic', 'unverified', { 'J4.3': 'GP5_SCL', 'J4.4': 'GP4_SDA' }],
 	['rgbLed', 'failed', { 'D1.1': 'RGB_DIN', 'D1.3': 'unconnected-(D1-DIN-Pad3)' }]
 ] as const)('%s is %s after rewiring %o', (check, status, nets) => {

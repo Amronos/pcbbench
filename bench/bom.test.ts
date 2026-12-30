@@ -4,6 +4,18 @@ import { Effect } from 'effect';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parseSheet, readBom, splitRefs } from './bom.ts';
+import { assessSourcing } from './sourcing.ts';
+
+test('checks fitted references, quantities and part numbers against the board', () => {
+	const parts = ['R1', 'R2', 'R3'].map((ref) => ({ ref, mpn: 'ABC', libId: 'R' }));
+	const line = { refs: 'R1-R2', qty: 2, mpn: 'ABC', fitted: true, row: [] };
+	const result = assessSourcing([line, { ...line, refs: 'R2', mpn: 'DEF' }], parts, []);
+
+	expect(result.bomLines.missing).toEqual(['R3']);
+	expect(result.issues[0]).toContain('duplicate reference');
+	expect(result.issues[1]).toContain('quantity differs');
+	expect(result.issues[1]).toContain('R2 board MPN ABC');
+});
 
 test('expands reference ranges', () => {
 	expect(splitRefs('C1-C4,C13, C18-C19')).toEqual(['C1', 'C2', 'C3', 'C4', 'C13', 'C18', 'C19']);

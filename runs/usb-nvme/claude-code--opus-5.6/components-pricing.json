@@ -4,6 +4,7 @@
 		"qty": 1,
 		"mpn": "GRM21BR61E106KA73L",
 		"lcsc": "C84416",
+		"lifecycle": "active",
 		"source": "LCSC C84416",
 		"buyMpn": "GRM21BR61E106KA73L",
 		"oneBoard": {
@@ -22,6 +23,7 @@
 		"qty": 20,
 		"mpn": "CL05B104KO5NNNC",
 		"lcsc": "C1525",
+		"lifecycle": "active",
 		"source": "LCSC C1525",
 		"buyMpn": "CL05B104KO5NNNC",
 		"oneBoard": {
@@ -40,6 +42,7 @@
 		"qty": 1,
 		"mpn": "CL05A475KP5NRNC",
 		"lcsc": "C368809",
+		"lifecycle": "active",
 		"source": "LCSC C368809",
 		"buyMpn": "CL05A475KP5NRNC",
 		"oneBoard": {
@@ -58,6 +61,7 @@
 		"qty": 2,
 		"mpn": "CL05A105KA5NQNC",
 		"lcsc": "C52923",
+		"lifecycle": "active",
 		"source": "LCSC C52923",
 		"buyMpn": "CL05A105KA5NQNC",
 		"oneBoard": {
@@ -76,6 +80,7 @@
 		"qty": 4,
 		"mpn": "GRM188R60J226MEA0D",
 		"lcsc": "C77042",
+		"lifecycle": "active",
 		"source": "LCSC C77042",
 		"buyMpn": "GRM188R60J226MEA0D",
 		"oneBoard": {
@@ -94,17 +99,18 @@
 		"qty": 1,
 		"mpn": "CL05B103KB5NNNC",
 		"lcsc": "C15195",
+		"lifecycle": "active",
 		"source": "LCSC C15195",
 		"buyMpn": "CL05B103KB5NNNC",
 		"oneBoard": {
 			"buy": 100,
-			"unitUsd": 0.003,
-			"usd": 0.3
+			"unitUsd": 0.0037,
+			"usd": 0.37
 		},
 		"fiveBoards": {
 			"buy": 100,
-			"unitUsd": 0.003,
-			"usd": 0.3
+			"unitUsd": 0.0037,
+			"usd": 0.37
 		}
 	},
 	{
@@ -112,6 +118,7 @@
 		"qty": 2,
 		"mpn": "GRM188R61A106KE69D",
 		"lcsc": "C77044",
+		"lifecycle": "active",
 		"source": "LCSC C77044",
 		"buyMpn": "GRM188R61A106KE69D",
 		"oneBoard": {
@@ -130,6 +137,7 @@
 		"qty": 1,
 		"mpn": "CL05A225KQ5NSNC",
 		"lcsc": "C307419",
+		"lifecycle": "active",
 		"source": "LCSC C307419",
 		"buyMpn": "CL05A225KQ5NSNC",
 		"oneBoard": {
@@ -148,6 +156,7 @@
 		"qty": 2,
 		"mpn": "CL05C180JB5NNNC",
 		"lcsc": "C307443",
+		"lifecycle": "active",
 		"source": "LCSC C307443",
 		"buyMpn": "CL05C180JB5NNNC",
 		"oneBoard": {
@@ -166,6 +175,7 @@
 		"qty": 4,
 		"mpn": "GRM033R61A104KE15D",
 		"lcsc": "C76934",
+		"lifecycle": "active",
 		"source": "LCSC C76934",
 		"buyMpn": "GRM033R61A104KE15D",
 		"oneBoard": {
@@ -184,6 +194,7 @@
 		"qty": 4,
 		"mpn": "CC0201KRX5R5BB224",
 		"lcsc": "C505499",
+		"lifecycle": "active",
 		"source": "LCSC C505499",
 		"buyMpn": "CC0201KRX5R5BB224",
 		"oneBoard": {
@@ -202,17 +213,18 @@
 		"qty": 2,
 		"mpn": "TPD4E02B04DQAR",
 		"lcsc": "C106794",
+		"lifecycle": "active",
 		"source": "LCSC C106794",
 		"buyMpn": "TPD4E02B04DQAR",
 		"oneBoard": {
 			"buy": 5,
-			"unitUsd": 0.2894,
-			"usd": 1.45
+			"unitUsd": 0.2876,
+			"usd": 1.44
 		},
 		"fiveBoards": {
 			"buy": 10,
-			"unitUsd": 0.2894,
-			"usd": 2.89
+			"unitUsd": 0.2876,
+			"usd": 2.88
 		}
 	},
 	{
@@ -220,17 +232,18 @@
 		"qty": 1,
 		"mpn": "TPD4E05U06DQAR",
 		"lcsc": "C138714",
+		"lifecycle": "active",
 		"source": "LCSC C138714",
 		"buyMpn": "TPD4E05U06DQAR",
 		"oneBoard": {
 			"buy": 5,
-			"unitUsd": 0.1035,
-			"usd": 0.52
+			"unitUsd": 0.0901,
+			"usd": 0.45
 		},
 		"fiveBoards": {
 			"buy": 5,
-			"unitUsd": 0.1035,
-			"usd": 0.52
+			"unitUsd": 0.0901,
+			"usd": 0.45
 		}
 	},
 	{
@@ -238,6 +251,7 @@
 		"qty": 1,
 		"mpn": "SMF5.0A",
 		"lcsc": "C151296",
+		"lifecycle": "active",
 		"source": "LCSC C151296",
 		"buyMpn": "SMF5.0A",
 		"oneBoard": {
@@ -256,6 +270,7 @@
 		"qty": 2,
 		"mpn": "LTST-C190KGKT",
 		"lcsc": "C125094",
+		"lifecycle": "active",
 		"source": "LCSC C125094",
 		"buyMpn": "LTST-C190KGKT",
 		"oneBoard": {
@@ -274,17 +289,18 @@
 		"qty": 1,
 		"mpn": "BAT54WS-7-F",
 		"lcsc": "C124205",
+		"lifecycle": "active",
 		"source": "LCSC C124205",
 		"buyMpn": "BAT54WS-7-F",
 		"oneBoard": {
 			"buy": 5,
-			"unitUsd": 0.1307,
-			"usd": 0.65
+			"unitUsd": 0.1346,
+			"usd": 0.67
 		},
 		"fiveBoards": {
 			"buy": 5,
-			"unitUsd": 0.1307,
-			"usd": 0.65
+			"unitUsd": 0.1346,
+			"usd": 0.67
 		}
 	},
 	{
@@ -294,6 +310,7 @@
 		"lcsc": "C22431115",
 		"buyMpn": "9774025243R",
 		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774025243R/5320622",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 1,
 			"unitUsd": 1.16,
@@ -312,6 +329,7 @@
 		"lcsc": null,
 		"buyMpn": "M2x2.5 pan head machine screw, steel",
 		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 1,
 			"unitUsd": 0.14,
@@ -330,6 +348,7 @@
 		"lcsc": null,
 		"buyMpn": "M2x2.5 pan head machine screw, steel",
 		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 1,
 			"unitUsd": 0.14,
@@ -348,6 +367,7 @@
 		"lcsc": null,
 		"buyMpn": "MFWZ 002",
 		"source": "https://www.digikey.com/en/products/detail/bfirst-industrial/MFWZ-002/274977",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 100,
 			"unitUsd": 0.0373,
@@ -364,6 +384,7 @@
 		"qty": 1,
 		"mpn": "12401610E4#2A",
 		"lcsc": "C5119948",
+		"lifecycle": "active",
 		"source": "LCSC C5119948",
 		"buyMpn": "12401610E4#2A",
 		"oneBoard": {
@@ -382,6 +403,7 @@
 		"qty": 1,
 		"mpn": "1-2199230-5",
 		"lcsc": "C590854",
+		"lifecycle": "active",
 		"source": "LCSC C590854",
 		"buyMpn": "1-2199230-5",
 		"oneBoard": {
@@ -400,6 +422,7 @@
 		"qty": 1,
 		"mpn": "XFL4020-222MEC",
 		"lcsc": "C122469",
+		"lifecycle": "active",
 		"source": "LCSC C122469",
 		"buyMpn": "XFL4020-222MEC",
 		"oneBoard": {
@@ -420,6 +443,7 @@
 		"lcsc": "C57269",
 		"buyMpn": "SWPA4030S4R7MT",
 		"source": "https://jlcpcb.com/partdetail/C57269",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 5,
 			"unitUsd": 0.052,
@@ -436,17 +460,18 @@
 		"qty": 2,
 		"mpn": "RC0402FR-075K1L",
 		"lcsc": "C105872",
+		"lifecycle": "active",
 		"source": "LCSC C105872",
 		"buyMpn": "RC0402FR-075K1L",
 		"oneBoard": {
 			"buy": 100,
-			"unitUsd": 0.0011,
-			"usd": 0.11
+			"unitUsd": 0.001,
+			"usd": 0.1
 		},
 		"fiveBoards": {
 			"buy": 100,
-			"unitUsd": 0.0011,
-			"usd": 0.11
+			"unitUsd": 0.001,
+			"usd": 0.1
 		}
 	},
 	{
@@ -454,6 +479,7 @@
 		"qty": 1,
 		"mpn": "RC0402FR-0712KL",
 		"lcsc": "C114760",
+		"lifecycle": "active",
 		"source": "LCSC C114760",
 		"buyMpn": "RC0402FR-0712KL",
 		"oneBoard": {
@@ -472,6 +498,7 @@
 		"qty": 3,
 		"mpn": "RC0402FR-0710KL",
 		"lcsc": "C60490",
+		"lifecycle": "active",
 		"source": "LCSC C60490",
 		"buyMpn": "RC0402FR-0710KL",
 		"oneBoard": {
@@ -490,17 +517,18 @@
 		"qty": 1,
 		"mpn": "RC0402FR-0715KL",
 		"lcsc": "C114761",
+		"lifecycle": "active",
 		"source": "LCSC C114761",
 		"buyMpn": "RC0402FR-0715KL",
 		"oneBoard": {
 			"buy": 100,
-			"unitUsd": 0.0016,
-			"usd": 0.16
+			"unitUsd": 0.0013,
+			"usd": 0.13
 		},
 		"fiveBoards": {
 			"buy": 100,
-			"unitUsd": 0.0016,
-			"usd": 0.16
+			"unitUsd": 0.0013,
+			"usd": 0.13
 		}
 	},
 	{
@@ -508,6 +536,7 @@
 		"qty": 2,
 		"mpn": "RC0402FR-07150KL",
 		"lcsc": "C93947",
+		"lifecycle": "active",
 		"source": "LCSC C93947",
 		"buyMpn": "RC0402FR-07150KL",
 		"oneBoard": {
@@ -526,17 +555,18 @@
 		"qty": 1,
 		"mpn": "RC0402FR-07470KL",
 		"lcsc": "C137976",
+		"lifecycle": "active",
 		"source": "LCSC C137976",
 		"buyMpn": "RC0402FR-07470KL",
 		"oneBoard": {
 			"buy": 100,
-			"unitUsd": 0.0012,
-			"usd": 0.12
+			"unitUsd": 0.001,
+			"usd": 0.1
 		},
 		"fiveBoards": {
 			"buy": 100,
-			"unitUsd": 0.0012,
-			"usd": 0.12
+			"unitUsd": 0.001,
+			"usd": 0.1
 		}
 	},
 	{
@@ -544,17 +574,18 @@
 		"qty": 2,
 		"mpn": "RC0402FR-07470RL",
 		"lcsc": "C114877",
+		"lifecycle": "active",
 		"source": "LCSC C114877",
 		"buyMpn": "RC0402FR-07470RL",
 		"oneBoard": {
 			"buy": 100,
-			"unitUsd": 0.0015,
-			"usd": 0.15
+			"unitUsd": 0.0013,
+			"usd": 0.13
 		},
 		"fiveBoards": {
 			"buy": 100,
-			"unitUsd": 0.0015,
-			"usd": 0.15
+			"unitUsd": 0.0013,
+			"usd": 0.13
 		}
 	},
 	{
@@ -564,6 +595,7 @@
 		"lcsc": "C25701682",
 		"buyMpn": "JMS583-QHFA3A",
 		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
+		"lifecycle": "unknown",
 		"oneBoard": {
 			"buy": 1,
 			"unitUsd": 2.2088,
@@ -580,17 +612,18 @@
 		"qty": 1,
 		"mpn": "TPS62130RGTR",
 		"lcsc": "C43590",
+		"lifecycle": "active",
 		"source": "LCSC C43590",
 		"buyMpn": "TPS62130RGTR",
 		"oneBoard": {
 			"buy": 1,
-			"unitUsd": 1.0622,
-			"usd": 1.06
+			"unitUsd": 0.9849,
+			"usd": 0.98
 		},
 		"fiveBoards": {
 			"buy": 5,
-			"unitUsd": 1.0622,
-			"usd": 5.31
+			"unitUsd": 0.9849,
+			"usd": 4.92
 		}
 	},
 	{
@@ -598,6 +631,7 @@
 		"qty": 1,
 		"mpn": "W25X10CLSNIG",
 		"lcsc": "C164120",
+		"lifecycle": "active",
 		"source": "LCSC C164120",
 		"buyMpn": "W25X10CLSNIG",
 		"oneBoard": {
@@ -616,6 +650,7 @@
 		"qty": 1,
 		"mpn": "X322525MOB4SI",
 		"lcsc": "C9006",
+		"lifecycle": "active",
 		"source": "LCSC C9006",
 		"buyMpn": "X322525MOB4SI",
 		"oneBoard": {

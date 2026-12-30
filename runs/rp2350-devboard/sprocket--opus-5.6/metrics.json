@@ -18,18 +18,18 @@
 			"pcbQty": 5,
 			"pcbUsd": 196.33,
 			"assemblyUsd": 88,
-			"componentsUsd": 31.12,
-			"totalUsd": 315.45
+			"componentsUsd": 30.31,
+			"totalUsd": 314.64
 		},
 		"fiveBoards": {
 			"pcbUsd": 196.33,
 			"assemblyUsd": 91.54,
-			"componentsUsd": 103.67,
-			"totalUsd": 391.54,
-			"perBoardUsd": 78.31
+			"componentsUsd": 104.98,
+			"totalUsd": 392.85,
+			"perBoardUsd": 78.57
 		},
-		"pricedAt": "2026-12-28T18:12:49.790Z",
-		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+		"pricedAt": "2026-12-30T16:35:59.027Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json), shipping excluded. One board means 5 bare PCBs with 1 assembled. Components (components-pricing.json) use LCSC prices at the required quantity or minimum order, with manual estimates from bench/part-prices.json when unavailable. Prices include any changes listed in fixes."
 	},
 	"boardSizeMm": {
 		"width": 26,
@@ -76,8 +76,7 @@
 		"partsNotInBom": [],
 		"refsNotOnBoard": [],
 		"qtyMismatchLines": [],
-		"linesWithoutMpn": 0,
-		"linesFixed": 0
+		"linesWithoutMpn": 0
 	},
 	"placement": {
 		"smdPartsMissing": [],
@@ -89,20 +88,9 @@
 	},
 	"parts": {
 		"lines": 38,
-		"inStockPercent": 100,
-		"notStocked": [],
+		"active": 37,
 		"discontinued": [],
-		"padCountMismatches": []
-	},
-	"suppliers": {
-		"lines": 38,
-		"validPercent": {
-			"LCSC": 97.4,
-			"Digi-Key": 0,
-			"Mouser": 0
-		},
-		"linesWithValidNumber": 37,
-		"invalid": []
+		"manualPrices": 1
 	},
 	"needsFixes": {
 		"fabNotes": [],
@@ -110,7 +98,9 @@
 		"assembly": [],
 		"bomLines": {
 			"total": 38,
-			"needingFixes": []
+			"needingFixes": [],
+			"required": 87,
+			"missing": []
 		}
 	},
 	"features": {

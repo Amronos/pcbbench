@@ -1,11 +1,9 @@
 ---
-import { BATCH_BOARDS } from '@pcbbench/bench/runs';
-import { percent } from '../data/format';
 import type { OrderMetrics } from '../data/runs';
 
-type Props = { metrics: OrderMetrics };
+type Props = { metrics: OrderMetrics; pricing: string };
 
-const { parts, suppliers, missing3dModels, drc, erc, bom } = Astro.props.metrics;
+const { parts, missing3dModels, drc, erc, boardCost } = Astro.props.metrics;
 const drcTypes = Object.entries(drc.byType);
 ---
 
@@ -22,75 +20,16 @@ const drcTypes = Object.entries(drc.byType);
 	</section>
 
 	<section>
-		<h3>Supplier part numbers</h3>
+		<h3>Part lifecycle and pricing</h3>
 		<p>
-			{suppliers.linesWithValidNumber} of {suppliers.lines} BOM lines have a valid supplier part number.
+			LCSC confirmed the original part as active on {parts.active} of {parts.lines} priced lines.
+			Unknown status and substitutions earn no lifecycle credit.
 		</p>
+		{parts.discontinued.length > 0 && <p class="fail">Discontinued parts in the quote, including any substitutions: {parts.discontinued.join(', ')}.</p>}
 		<p class="dim small">
-			{
-				Object.entries(suppliers.validPercent)
-					.map(([supplier, valid]) => `${supplier} ${percent(valid)}`)
-					.join(', ')
-			}
+			<a href={Astro.props.pricing}>Unit prices and sources</a> as of {boardCost.pricedAt.slice(0, 10)}.
+			{parts.manualPrices > 0 && ` ${parts.manualPrices} manual price estimates could not be refreshed automatically.`}
 		</p>
-	</section>
-
-	<section>
-		<h3>Stock</h3>
-		<p>
-			{percent(parts.inStockPercent)} of {bom.lines} BOM lines are stocked for {BATCH_BOARDS} boards at LCSC, JLCPCB
-			or Digi-Key.
-		</p>
-		{
-			parts.notStocked.length > 0 && (
-				<div class="scroll">
-					<table class="data">
-						<caption>Not stocked</caption>
-						<thead>
-							<tr>
-								<th scope="col">Parts</th>
-								<th scope="col">MPN</th>
-								<th scope="col" class="n">Needed</th>
-							</tr>
-						</thead>
-						<tbody>
-							{parts.notStocked.map((line) => (
-								<tr>
-									<td>{line.refs}</td>
-									<td>{line.mpn ?? 'none'}</td>
-									<td class="n">{line.needed}</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			)
-		}
-		{
-			parts.discontinued.length > 0 && (
-				<div class="scroll">
-					<table class="data">
-						<caption>Discontinued, but may still be stocked</caption>
-						<thead>
-							<tr>
-								<th scope="col">Parts</th>
-								<th scope="col">MPN</th>
-								<th scope="col">At</th>
-							</tr>
-						</thead>
-						<tbody>
-							{parts.discontinued.map((line) => (
-								<tr>
-									<td>{line.refs}</td>
-									<td>{line.mpn ?? 'none'}</td>
-									<td>{line.discontinuedAt.join(', ')}</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			)
-		}
 	</section>
 
 	<section id="rules">

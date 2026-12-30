@@ -14,8 +14,10 @@ export const pins = (fp: Footprint, numbers: (number | string)[]) => numbers.map
 export const distinct = (nets: string[]) =>
 	nets.every(Boolean) && new Set(nets).size === nets.length;
 
-// Upstream first. Each row gives the first D, TX and RX pads, then the optional orientation pin.
-const usb7206 = [
+type Port = [usb2: number, tx: number, rx: number, orientation?: number];
+
+// Upstream first. Each pair starts at the listed pad.
+const usb7206: Port[] = [
 	[89, 91, 94],
 	[5, 7, 10],
 	[14, 16, 19],
@@ -23,7 +25,7 @@ const usb7206 = [
 	[34, 36, 39]
 ];
 
-const q7 = [
+const q7: Port[] = [
 	[55, 49, 52],
 	[9, 3, 6],
 	[18, 12, 15],
@@ -31,7 +33,7 @@ const q7 = [
 	[37, 31, 34]
 ];
 
-const q8 = [
+const q8: Port[] = [
 	[65, 55, 60, 68],
 	[11, 1, 6, 70],
 	[20, 14, 17],
@@ -54,12 +56,16 @@ export const usb2 = (fp: Footprint) => pins(fp, typeC(fp) ? ['A6', 'A7'] : [3, 2
 
 const pair = (fp: Footprint, start: number) => pins(fp, [start, start + 1]);
 
+type Pair = [string[], string[]];
+
+export type Lane = { tx: boolean; pairs: Pair[] };
+
 // Polarity inversion is allowed. Each conductor must reach a different pad of
 // the destination pair, directly or through a series capacitor.
-function link(parts: Footprint[], from: string[], to: string[]) {
+function link(parts: Footprint[], from: string[], to: string[]): Pair | undefined {
 	if (!distinct(from) || !distinct(to)) return;
 
-	const paths = from.map((n) => {
+	function path(n: string) {
 		if (to.includes(n)) return [n];
 
 		const cap = parts.find(
@@ -67,12 +73,12 @@ function link(parts: Footprint[], from: string[], to: string[]) {
 		);
 
 		return cap ? [n, otherNet(cap, n)] : [];
-	});
+	}
 
-	if (distinct(paths.map((path) => path.at(-1) ?? ''))) return paths;
+	const paths: Pair = [path(from[0]!), path(from[1]!)];
+
+	if (distinct(paths.map((leg) => leg.at(-1) ?? ''))) return paths;
 }
-
-export type Lane = { tx: boolean; paths: string[][] };
 
 function socketPairs(reversible: boolean, tx: boolean) {
 	if (!reversible) return [tx ? ['8', '9'] : ['5', '6']];
@@ -99,15 +105,16 @@ function muxRoute(parts: Footprint[], source: string[], mux: Footprint, integrat
 	}
 }
 
-export function lanes(parts: Footprint[], hub: Footprint, port: number[], jack: Footprint) {
+export function lanes(parts: Footprint[], hub: Footprint, port: Port, jack: Footprint) {
+	const [, txPin, rxPin, orientation] = port;
 	const reversible = typeC(jack);
-	const external = reversible && !port[3];
+	const external = reversible && !orientation;
 
 	const mux = external
 		? parts.find(
 				(p) =>
 					part(p, /^HD3SS32(12|20)/i) &&
-					[3, 6, 7, 9].some((n) => link(parts, pair(hub, port[2]!), pair(p, n)))
+					[3, 6, 7, 9].some((n) => link(parts, pair(hub, rxPin), pair(p, n)))
 			)
 		: undefined;
 
@@ -115,7 +122,7 @@ export function lanes(parts: Footprint[], hub: Footprint, port: number[], jack: 
 	const results: Lane[] = [];
 
 	for (const tx of [true, false]) {
-		const start = port[tx ? 1 : 2]!;
+		const start = tx ? txPin : rxPin;
 		const route = mux ? muxRoute(parts, pair(hub, start), mux, Boolean(integrated)) : undefined;
 
 		if (external && !route) continue;
@@ -129,11 +136,13 @@ export function lanes(parts: Footprint[], hub: Footprint, port: number[], jack: 
 
 				if (!paths) continue;
 				branches.delete(branch);
-				results.push({ tx, paths: route ? [...paths, ...route.trunk] : paths });
+				results.push({ tx, pairs: route ? [paths, route.trunk] : [paths] });
 				break;
 			}
 		}
 	}
 
-	return { results, selector: mux ? net(mux, 9) : net(hub, port[3]!), integrated };
+	const selector = mux ? net(mux, 9) : orientation ? net(hub, orientation) : '';
+
+	return { results, selector, integrated };
 }

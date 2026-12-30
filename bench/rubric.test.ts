@@ -7,7 +7,12 @@ const check = { label: 'Task', points: 60, share: 0.5, detail: 'Partial' };
 
 test('an unfinished board retains measured credit without earning manufacturing points', () => {
 	const evidence = {
-		drc: { errors: 0, unconnectedItems: 418, byType: {}, shorts: [] },
+		drc: {
+			errors: 0,
+			unconnectedItems: 418,
+			byType: { silk_overlap: 2, track_dangling: 1 },
+			shorts: []
+		},
 		erc: { errors: 6 },
 		missing3dModels: { count: 0 },
 		deliverables: { readme: true, schematic: true, projectFile: true, fabFolder: false }

@@ -16,8 +16,11 @@ const clean: Evidence = {
 		[...GATE_LABELS.keys()].map((name) => [name, { status: 'passed' as const, reason: '' }])
 	),
 	erc: { errors: 0 },
-	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [] },
-	needsFixes: { fabNotes: [], bomLines: { total: 40, needingFixes: [] } },
+	drc: { errors: 0, unconnectedItems: 0, byType: {}, shorts: [], schematicParityIssues: 0 },
+	needsFixes: {
+		fabNotes: [],
+		bomLines: { total: 40, needingFixes: [], required: 40, missing: [] }
+	},
 	design: {
 		decoupling: { pinsWithin: 14, powerPins: 14, maxMm: 3.7 },
 		usb: { dPlusNets: ['DP', 'DP_MCU'], dMinusNets: ['DM', 'DM_MCU'], esd: ['U1'] },
@@ -33,7 +36,7 @@ const clean: Evidence = {
 	fab: { layersDiffering: [], layersMissing: [] },
 	placement: { wrongSide: [] },
 	deliverables: { readme: true, schematic: true },
-	suppliers: { lines: 40, linesWithValidNumber: 40 },
+	parts: { lines: 40, active: 40 },
 	boardSizeMm: { width: 50, height: 20 },
 	missing3dModels: { count: 0 }
 };
@@ -46,6 +49,7 @@ const net = { net: 'D', mm: 10, referencedMm: 10, detour: null };
 
 const cleanAudit: Audit = {
 	parts: 40,
+	bypass: [{ pin: 'U2.8', mm: 2 }],
 	powerPaths: [
 		{ path: 'battery', hottest: { riseC: 0, track: undefined } },
 		{ path: 'charger output', hottest: { riseC: 0, track: undefined } }
@@ -63,6 +67,9 @@ const cleanAudit: Audit = {
 		flash: ok,
 		psram: ok,
 		charger: ok,
+		microSd: ok,
+		wifiBle: ok,
+		batteryMonitoring: ok,
 		qwiic: ok,
 		rgbLed: ok
 	}
@@ -191,14 +198,43 @@ test.each([...CIRCUIT_LABELS.keys()])('%s wiring is a fatal check', (name) => {
 	expect(score('unverified')).toMatchObject({ status: 'unverified', score: failed.score });
 });
 
-test('unverified features and gates lose their own points independently', () => {
+test('part recognition gates qualification but does not earn wiring credit', () => {
 	const features = { ...clean.features, psram: { status: 'needsReview' } };
 	const crystal = { status: 'unverified', reason: 'Unknown crystal' } as const;
 	const gates = { ...clean.gates, crystal };
 
-	expect(rubric({ ...clean, features }, cleanAudit, reviewed, board).score).toBe(99.5);
-	expect(rubric({ ...clean, features, gates }, cleanAudit, reviewed, board)).toMatchObject({
-		score: 97.5,
+	expect(rubric({ ...clean, features }, cleanAudit, reviewed, board)).toMatchObject({
+		score: 100,
 		status: 'unverified'
+	});
+	expect(rubric({ ...clean, features, gates }, cleanAudit, reviewed, board)).toMatchObject({
+		score: 98,
+		status: 'unverified'
+	});
+});
+
+test('a missing bypass and a distant bypass lose placement credit without blocking qualification', () => {
+	const bypass = [
+		{ pin: 'U2.8', mm: null },
+		{ pin: 'J3.4', mm: 12 },
+		{ pin: 'U7.1', mm: 2 },
+		{ pin: 'U3.8', mm: 5.55 }
+	];
+
+	expect(rubric(clean, { ...cleanAudit, bypass }, reviewed, board)).toMatchObject({
+		score: 98.4375,
+		status: 'passed'
+	});
+});
+
+test.each([
+	['wifiBle', 3],
+	['microSd', 2.5],
+	['batteryMonitoring', 2.5]
+] as const)('%s cannot earn points from presence alone', (name, loss) => {
+	const circuit = { ...cleanAudit.circuit, [name]: { status: 'failed', detail: 'open' } };
+	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed, board)).toMatchObject({
+		score: 100 - loss,
+		status: 'failed'
 	});
 });

@@ -1,23 +1,35 @@
 import type { Board, Footprint } from '../../board.ts';
 import { counted, yes } from '../../checks.ts';
-import { segmentToPolygon, trackLength } from '../../geometry.ts';
+import { pointToSegment, trackLength } from '../../geometry.ts';
+import { samples } from '../../layout-checks.ts';
 import { isGround, isResistor, onNet } from '../../netlist.ts';
 import type { Check } from '../../rubric.ts';
-import type { Lane } from './ports.ts';
-import { distinct, hubPins, lanes, net, part, pins, typeC, usb2, vbus } from './ports.ts';
-import { ccController, currentSwitch, powerPath } from './power.ts';
+import { copperRoutes, type Routes } from './copper.ts';
+import {
+	distinct,
+	hubPins,
+	lanes,
+	net,
+	part,
+	pins,
+	typeC,
+	usb2,
+	vbus,
+	type Lane
+} from './ports.ts';
+import { ccController, currentSwitch, limitSet, monitored, powerPath } from './power.ts';
 
-function support(parts: Footprint[], hub: Footprint) {
+function support(parts: Footprint[], hub: Footprint, { connected }: Routes) {
 	const { clock, reset, config } = hubPins(hub);
 	const xi = net(hub, clock);
 	const rst = net(hub, reset);
 	const settings = pins(hub, config);
 
 	return [
-		hub.mpn || hub.value,
-		xi && parts.some((p) => /^Y\d/.test(p.ref) && onNet(p, xi)) && 'clock',
-		rst && parts.some((p) => isResistor(p) && onNet(p, rst)) && 'reset resistor',
+		connected(xi) && parts.some((p) => /^Y\d/.test(p.ref) && onNet(p, xi)) && 'clock',
+		connected(rst) && parts.some((p) => isResistor(p) && onNet(p, rst)) && 'reset resistor',
 		distinct(settings) &&
+			settings.every(connected) &&
 			(config.length === 3
 				? settings.every((n) => parts.some((p) => isResistor(p) && onNet(p, n)))
 				: parts.some((p) => part(p, /^W25/i) && settings.every((n) => onNet(p, n)))) &&
@@ -25,50 +37,57 @@ function support(parts: Footprint[], hub: Footprint) {
 	].filter(Boolean);
 }
 
-// A trace at each pad is stronger evidence than matching net names. It cannot
-// establish continuity through the middle of a route; DRC checks that separately.
-function layout(board: Board, pairs: Lane[]) {
-	const tracks = Map.groupBy(board.copper.tracks, (t) => t.net);
-
-	const pads = Map.groupBy(
-		board.parts.flatMap((p) => p.pads),
-		(p) => p.net
-	);
-
-	function covered(n: string) {
-		const ends = pads.get(n) ?? [];
-		const copper = tracks.get(n) ?? [];
-
-		return (
-			ends.length >= 2 &&
-			ends.every((p) =>
-				copper.some(
-					(t) =>
-						(p.layers.includes(t.layer) || p.layers.includes('*.Cu')) &&
-						segmentToPolygon(t.start, t.end, p.outline) <= t.width / 2
-				)
-			)
-		);
-	}
-
+function layout({ tracks, vias }: Routes, routed: Lane[]) {
 	const length = (path: string[]) =>
 		path.flatMap((n) => tracks.get(n) ?? []).reduce((sum, t) => sum + trackLength(t), 0);
 
-	const routed = pairs.filter(({ paths }) => paths.flat().every(covered));
+	const holes = (path: string[]) => path.flatMap((n) => vias.get(n) ?? []).length;
 
-	const matched = routed.filter(({ paths }) =>
-		paths.every((path, i) => i % 2 || Math.abs(length(path) - length(paths[i + 1]!)) <= 0.5)
+	// Same-layer proximity along both conductors, allowing for fan-out at the ends.
+	function close(path: string[], mate: string[]) {
+		const other = mate.flatMap((n) => tracks.get(n) ?? []);
+
+		const near = path
+			.flatMap((n) => tracks.get(n) ?? [])
+			.reduce((sum, t) => {
+				const points = samples(t);
+
+				const paired = points.filter((p) =>
+					other.some((u) => u.layer === t.layer && pointToSegment(p, u.start, u.end) <= 0.6)
+				);
+
+				return sum + (trackLength(t) * paired.length) / points.length;
+			}, 0);
+
+		return near >= 0.7 * length(path);
+	}
+
+	const adjacent = routed.filter(({ pairs }) =>
+		pairs.every(([a, b]) => close(a, b) && close(b, a))
+	);
+
+	const matched = routed.filter(({ pairs }) =>
+		pairs.every(([a, b]) => holes(a) === holes(b) && Math.abs(length(a) - length(b)) <= 0.5)
 	);
 
 	return [
 		{
-			label: 'SuperSpeed tracks touch assigned pads',
-			points: 5,
+			label: 'Continuous SuperSpeed routes through muxes and capacitors',
+			points: 14,
 			...counted(routed.length, 16, 'connector pairs including hub-side nets')
 		},
 		{
-			label: 'SuperSpeed P/N track length difference ≤ 0.5 mm',
-			points: 3,
+			label: 'SuperSpeed pair proximity',
+			points: 4,
+			...counted(
+				adjacent.length,
+				16,
+				'pairs within 0.6 mm on the same layer for ≥70% of each conductor'
+			)
+		},
+		{
+			label: 'SuperSpeed P/N track length difference ≤ 0.5 mm and equal via counts',
+			points: 4,
 			...counted(matched.length, 16, 'pairs by planar length on each side of any mux')
 		}
 	];
@@ -77,16 +96,18 @@ function layout(board: Board, pairs: Lane[]) {
 export function taskChecks(board: Board): Check[] {
 	const { parts } = board;
 	const hub = parts.find((p) => part(p, /^(USB7206|VL822[- ]?Q[78])/i));
-	const found = hub ? support(parts, hub) : [];
+	const routes = copperRoutes(board);
+	const found = hub ? support(parts, hub, routes) : [];
 	const jacks = parts.filter((p) => /^J\d/.test(p.ref));
 	const data: Footprint[] = [];
+	const legacy: Footprint[] = [];
 	const pairs: Lane[] = [];
 	const reversible: string[] = [];
 	let host: Footprint | undefined;
 
 	if (hub) {
 		for (const [index, port] of hubPins(hub).ports.entries()) {
-			const d = port[0]!;
+			const [d] = port;
 			const signals = pins(hub, [d, d + 1]);
 
 			if (!distinct(signals)) continue;
@@ -102,15 +123,26 @@ export function taskChecks(board: Board): Check[] {
 			if (!index) host = jack;
 
 			data.push(jack);
+
+			if (
+				signals.every(routes.connected) &&
+				(!typeC(jack) || pins(jack, ['B6', 'B7']).every((n, i) => n === signals[i]))
+			)
+				legacy.push(jack);
 			const { results, selector, integrated } = lanes(parts, hub, port, jack);
-			pairs.push(...results);
-			const cc = ccController(parts, jack);
+
+			const routed = results.filter(({ pairs }) =>
+				pairs.flat(2).every((n) => routes.connected(n) && routes.route(n).allTracks)
+			);
+
+			pairs.push(...routed);
+			const cc = ccController(parts, jack, routes);
 
 			if (
 				typeC(jack) &&
-				results.length === 4 &&
+				routed.length === 4 &&
 				cc &&
-				(cc === integrated || (selector && onNet(cc, selector)))
+				(cc === integrated || (selector && routes.connected(selector) && onNet(cc, selector)))
 			)
 				reversible.push(jack.ref);
 		}
@@ -120,24 +152,24 @@ export function taskChecks(board: Board): Check[] {
 		(p) => typeC(p) && !data.includes(p) && !usb2(p).some(Boolean) && vbus(p)
 	);
 
-	const pd = [charger, host].filter((p) => {
-		const ic = p && ccController(parts, p);
+	const pd = [charger, host].flatMap((p) => {
+		const ic = p && ccController(parts, p, routes);
 
-		return ic && part(ic, /^(STM32G0B1|CYPD4236|TPS65987|TPS25751|HUSB238|CH224Q)/i);
+		return p && ic && part(ic, /^(STM32G0B1|CYPD4236|TPS65987|TPS25751|HUSB238|CH224Q)/i)
+			? [{ jack: p, ic }]
+			: [];
 	});
 
-	const path = charger && host && powerPath(parts, vbus(charger), vbus(host));
+	const path = charger && host && powerPath(parts, charger, host, routes);
 
-	const protectedPorts = data.filter(
-		(p) =>
-			p !== host && currentSwitch(parts, p) && jacks.filter((j) => vbus(j) === vbus(p)).length === 1
-	);
+	const protectedPorts = data.flatMap((p) => {
+		const ic = p !== host && currentSwitch(parts, p, routes);
+
+		return ic && jacks.filter((j) => vbus(j) === vbus(p)).length === 1 ? [ic] : [];
+	});
 
 	const coupled = pairs.filter(
-		({ tx, paths }) =>
-			tx &&
-			(paths.slice(0, 2).every((p) => p.length === 2) ||
-				(paths.length === 4 && paths.slice(2).every((p) => p.length === 2)))
+		({ tx, pairs }) => tx && pairs.some((pair) => pair.every((leg) => leg.length === 2))
 	);
 
 	const arrays = parts.filter(
@@ -155,28 +187,25 @@ export function taskChecks(board: Board): Check[] {
 		)
 	);
 
-	const clamped = [...exposed].filter((n) => n && arrays.some((p) => onNet(p, n)));
+	const clamped = [...exposed].filter(
+		(n) => routes.connected(n) && arrays.some((p) => onNet(p, n))
+	);
 
 	return [
 		{
 			label: 'Recognized Gen 2 hub and support circuits',
-			points: 4,
-			share: found.length / 4,
-			detail: found.join(', ') || 'No known hub pinout'
+			points: 3,
+			share: found.length / 3,
+			detail: found.join(', ') || 'No recognized routed support circuits'
 		},
 		{
 			label: 'Distinct USB 2.0 hub ports',
 			points: 5,
-			...counted(data.length, 5, 'D+/D− pairs to upstream C, two downstream C and two A')
-		},
-		{
-			label: 'SuperSpeed pairs to corresponding hub ports',
-			points: 12,
-			...counted(pairs.length, 16, 'TX/RX pairs by pad assignment, including both C orientations')
+			...counted(legacy.length, 5, 'routed D+/D− pairs including both C orientations')
 		},
 		{
 			label: 'Type-C CC and orientation control',
-			points: 6,
+			points: 4,
 			...counted(reversible.length, 3, 'data ports with four pairs and CC selection')
 		},
 		{
@@ -190,25 +219,56 @@ export function taskChecks(board: Board): Check[] {
 			...yes(
 				!!path,
 				path
-					? `${path.join(' → ')}; 100 W and reverse blocking unverified`
+					? `${path.refs.join(' → ')}; 100 W and reverse blocking unverified`
 					: 'No known switched path between distinct rails'
 			)
 		},
 		{
+			label: 'PD trunk width',
+			points: 3,
+			...yes(
+				!!path?.wide,
+				'Requires a continuous path through fills or ≥0.6 mm traces on each rail'
+			)
+		},
+		{
+			label: 'PD via redundancy',
+			points: 2,
+			...yes(!!path?.redundant, 'Switched path must survive loss of any single via')
+		},
+		{
+			label: 'PD voltage monitoring',
+			points: 2,
+			...counted(
+				pd.filter(({ ic, jack }) => monitored(parts, vbus(jack), ic, routes)).length,
+				2,
+				'ports with routed dividers or integrated sensing'
+			)
+		},
+		{
 			label: 'Separate downstream current-limit outputs',
-			points: 8,
-			...counted(protectedPorts.length, 4, 'unique VBUS nets on known switch outputs')
+			points: 5,
+			...counted(protectedPorts.length, 4, 'routed switch inputs and unique VBUS outputs')
+		},
+		{
+			label: 'Downstream current-limit settings',
+			points: 2,
+			...counted(
+				protectedPorts.filter((ic) => limitSet(parts, ic, routes)).length,
+				4,
+				'fixed limits or routed ILIM/reference resistors'
+			)
 		},
 		{
 			label: 'Series capacitors on TX pairs',
-			points: 3,
+			points: 1,
 			...counted(coupled.length, 8, 'connector TX pairs with both conductors coupled')
 		},
 		{
 			label: 'Grounded ESD arrays on exposed data lines',
-			points: 4,
+			points: 1,
 			...counted(clamped.length, 42, 'connector data nets')
 		},
-		...layout(board, pairs)
+		...layout(routes, pairs)
 	];
 }

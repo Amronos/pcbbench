@@ -1,6 +1,7 @@
 import type { Footprint } from '../../board.ts';
-import { isResistor, onNet } from '../../netlist.ts';
-import { distinct, net, part, pins, vbus } from './ports.ts';
+import { isGround, isResistor, onNet, otherNet, readOhms } from '../../netlist.ts';
+import type { Routes } from './copper.ts';
+import { distinct, net, part, pins, typeC, vbus } from './ports.ts';
 
 const ccPins: [RegExp, number[]][] = [
 	[/^CYPD4236/i, [9, 7]],
@@ -18,10 +19,10 @@ function matches(fp: Footprint, numbers: number[], lines: string[]) {
 	return pins(fp, numbers).every((n, i) => n === lines[i]);
 }
 
-export function ccController(parts: Footprint[], jack: Footprint) {
+export function ccController(parts: Footprint[], jack: Footprint, { connected }: Routes) {
 	const cc = pins(jack, ['A5', 'B5']);
 
-	if (!distinct(cc)) return;
+	if (!distinct(cc) || !cc.every(connected)) return;
 
 	for (const p of parts) {
 		if (part(p, /^TCPP0[13]/i)) {
@@ -30,7 +31,7 @@ export function ccController(parts: Footprint[], jack: Footprint) {
 			if (!matches(p, sink ? [7, 9] : [15, 13], cc)) continue;
 			const lines = pins(p, sink ? [3, 1] : [1, 3]);
 
-			if (!distinct(lines)) return;
+			if (!distinct(lines) || !lines.every(connected)) return;
 
 			return parts.find(
 				(m) =>
@@ -42,12 +43,25 @@ export function ccController(parts: Footprint[], jack: Footprint) {
 	}
 }
 
-export function currentSwitch(parts: Footprint[], jack: Footprint) {
+function busContacts(jack: Footprint) {
 	const bus = vbus(jack);
+
+	return (
+		!typeC(jack) ||
+		['A4', 'A9', 'B4', 'B9'].every(
+			(pin) => !jack.pads.some((p) => p.number === pin) || net(jack, pin) === bus
+		)
+	);
+}
+
+export function currentSwitch(parts: Footprint[], jack: Footprint, { connected }: Routes) {
+	const bus = vbus(jack);
+
+	if (!busContacts(jack) || !connected(bus)) return;
 
 	return parts.find((p) => {
 		const connects = (input: number, output: number) =>
-			net(p, output) === bus && distinct([bus, net(p, input)]);
+			net(p, output) === bus && distinct([bus, net(p, input)]) && connected(net(p, input));
 
 		if (part(p, /^TPS25810/i)) return connects(2, 14);
 
@@ -57,18 +71,73 @@ export function currentSwitch(parts: Footprint[], jack: Footprint) {
 	});
 }
 
+export function limitSet(parts: Footprint[], ic: Footprint, { connected }: Routes) {
+	if (part(ic, /^TPS2065/i)) return true; // fixed limit
+	const ref = part(ic, /^TPS25810/i);
+	const setting = net(ic, ref ? 10 : 5);
+	const rtn = net(ic, 9);
+
+	return (
+		connected(setting) &&
+		parts.some((p) => {
+			if (!isResistor(p) || !onNet(p, setting)) return false;
+			const ohms = readOhms(p.value) ?? 0;
+
+			if (ref)
+				return otherNet(p, setting) === rtn && connected(rtn) && Math.abs(ohms - 100000) <= 1000;
+
+			return isGround(otherNet(p, setting)) && ohms >= 15000 && ohms <= 100000;
+		})
+	);
+}
+
+// Evidence for monitoring both sides of a pass-through switch: a VBUS divider
+// reaching the PD MCU, with a nominal tap below 3.6 V at 20 V.
+export function monitored(parts: Footprint[], bus: string, ic: Footprint, { connected }: Routes) {
+	if (!connected(bus)) return false;
+
+	if (part(ic, /^(TPS65987|TPS25751|HUSB238)/i)) return onNet(ic, bus);
+
+	return parts.some((top) => {
+		if (!isResistor(top) || !onNet(top, bus)) return false;
+		const tap = otherNet(top, bus);
+
+		if (!tap || isGround(tap) || !onNet(ic, tap) || !connected(tap)) return false;
+		const high = readOhms(top.value) ?? 0;
+
+		return parts.some((bottom) => {
+			if (!isResistor(bottom) || !onNet(bottom, tap) || !isGround(otherNet(bottom, tap)))
+				return false;
+			const low = readOhms(bottom.value) ?? 0;
+			const volts = (20 * low) / (high + low);
+
+			return volts >= 0.5 && volts <= 3.6;
+		});
+	});
+}
+
 // Only follow known power terminals, not sense, control or bias pins. The
 // graph describes possible conduction, not firmware policy or reverse blocking.
-export function powerPath(parts: Footprint[], input: string, host: string) {
+export function powerPath(
+	parts: Footprint[],
+	charger: Footprint,
+	laptop: Footprint,
+	routes: Routes
+) {
+	const input = vbus(charger);
+	const host = vbus(laptop);
+
+	if (!busContacts(charger) || !busContacts(laptop)) return;
+
 	if (!distinct([input, host])) return;
-	const edges = new Map<string, { to: string; ref: string; switched: boolean }[]>();
+	const edges = new Map<string, { to: string; device: Footprint; switched: boolean }[]>();
 
 	function add(p: Footprint, a: number, b: number, switched: boolean, reverse = false) {
 		const from = net(p, a);
 		const to = net(p, b);
 
-		if (!distinct([from, to])) return;
-		edges.set(from, [...(edges.get(from) ?? []), { to, ref: p.ref, switched }]);
+		if (!distinct([from, to]) || !routes.connected(from) || !routes.connected(to)) return;
+		edges.set(from, [...(edges.get(from) ?? []), { to, device: p, switched }]);
 
 		if (reverse) add(p, b, a, switched);
 	}
@@ -77,11 +146,19 @@ export function powerPath(parts: Footprint[], input: string, host: string) {
 		if (part(p, /^(CSD1757[78]|AON7544)/i)) {
 			const gate = net(p, 4);
 
-			if (gate && parts.some((ic) => part(ic, /^TCPP/i) && onNet(ic, gate)))
+			if (
+				routes.connected(gate) &&
+				parts.some(
+					(ic) =>
+						(part(ic, /^TCPP0[13]/i) && net(ic, 5) === gate) ||
+						(part(ic, /^TCPP03/i) && net(ic, 7) === gate)
+				)
+			)
 				add(p, 1, 5, true, true);
 		}
 
-		if (part(p, /^TPS25947/i) && net(p, 1)) add(p, 5, 6, true);
+		if (part(p, /^TPS25947/i) && routes.connected(net(p, 1)) && routes.connected(net(p, 9)))
+			add(p, 5, 6, true);
 
 		if (part(p, /^TPS65987/i)) add(p, 11, 13, true);
 
@@ -93,15 +170,16 @@ export function powerPath(parts: Footprint[], input: string, host: string) {
 			add(p, 1, 2, false, true);
 	}
 
-	const reached = new Map<string, { path: string[]; switched: boolean }>([
-		[input, { path: [], switched: false }]
-	]);
+	const reached = new Map<
+		string,
+		{ path: { from: string; device: Footprint }[]; switched: boolean }
+	>([[input, { path: [], switched: false }]]);
 
 	for (const [from, state] of reached) {
 		for (const edge of edges.get(from) ?? []) {
 			if (reached.has(edge.to)) continue;
 			reached.set(edge.to, {
-				path: [...state.path, edge.ref],
+				path: [...state.path, { from, device: edge.device }],
 				switched: state.switched || edge.switched
 			});
 		}
@@ -109,5 +187,19 @@ export function powerPath(parts: Footprint[], input: string, host: string) {
 
 	const result = reached.get(host);
 
-	return result?.switched ? result.path : undefined;
+	if (!result?.switched) return;
+	const legs = [...result.path, { from: host, device: laptop }];
+
+	const trunk = (minimum: number, redundant: boolean) =>
+		legs.every(({ from, device }, i) =>
+			routes.route(from).trunk(legs[i - 1]?.device ?? charger, device, minimum, redundant)
+		);
+
+	return {
+		refs: result.path.map(({ device }) => device.ref),
+		// Screening thresholds, not ampacity: ignore pours' internal necks and
+		// treat parallel vias as redundant, without assuming drill or plating.
+		wide: trunk(0.6, false),
+		redundant: trunk(0, true)
+	};
 }

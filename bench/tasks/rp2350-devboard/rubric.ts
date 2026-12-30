@@ -104,8 +104,7 @@ export const busReturns = (returnPaths: Audit['returnPaths']) =>
 		};
 	});
 
-// Boot and power faults disable the whole board. Peripherals with separate wiring checks
-// earn less for presence alone than Wi-Fi and microSD, which have no such checks.
+// Part recognition gates qualification. Credit comes from its circuit, not a BOM match.
 const CIRCUIT_POINTS = new Map(
 	Object.entries({
 		usbPower: 2,
@@ -116,23 +115,13 @@ const CIRCUIT_POINTS = new Map(
 		flash: 3,
 		psram: 2,
 		charger: 2,
+		wifiBle: 3,
+		microSd: 2.5,
+		batteryMonitoring: 2,
 		qwiic: 1,
 		rgbLed: 1
 	} satisfies Record<keyof Audit['circuit'], number>)
 );
-
-const FEATURE_POINTS = {
-	rp2350: 1,
-	qspiFlash: 0.5,
-	psram: 0.5,
-	usbC: 0.5,
-	wifiBle: 3,
-	microSd: 2,
-	qwiic: 0.5,
-	rgbLed: 0.5,
-	chargerWithPowerPath: 0.5,
-	batteryMonitoring: 1
-};
 
 const GATE_POINTS = new Map([
 	[GATE_LABELS.get('crystal'), 2],
@@ -185,15 +174,6 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		...Object.entries(FEATURE_POINTS).map(([name, points]) => {
-			const status = evidence.features[name]?.status ?? 'missing';
-
-			return {
-				label: `${FEATURE_LABELS.get(name)} present`,
-				points,
-				...yes(status === 'found', status)
-			};
-		}),
 		...gateChecks.map((check) => scored(check, GATE_POINTS.get(check.label)!)),
 		...wiring.map(({ check, points }) => scored(check, points)),
 		scored(diodes, 2),
@@ -202,6 +182,21 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
 			points: 3,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
+		},
+		{
+			label: 'Local bypass capacitors for flash, PSRAM, microSD and radio',
+			points: 2.5,
+			// Use the same close-placement target as the MCU, fading to zero at twice that distance.
+			share: audit.bypass.length
+				? audit.bypass.reduce(
+						(sum, { mm }) =>
+							sum + (mm === null ? 0 : falloff(mm, decoupling.maxMm, 2 * decoupling.maxMm)),
+						0
+					) / audit.bypass.length
+				: 0,
+			detail: audit.bypass
+				.map(({ pin, mm }) => `${pin} ${mm === null ? 'no bypass' : `${round(mm, 1)} mm`}`)
+				.join(', ')
 		},
 		{
 			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
@@ -215,12 +210,12 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		{
 			label: 'Battery monitor drain',
 			points: 0.5,
-			...(evidence.features.batteryMonitoring?.status === 'found'
+			...(audit.circuit.batteryMonitoring.status === 'passed' && design.battery.dividers.length
 				? {
 						share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
 						detail: `${round(drainMicroamps, 1)} µA unswitched`
 					}
-				: yes(false, 'no known battery monitor'))
+				: yes(false, 'no verified battery divider'))
 		},
 		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 3 },
 		{

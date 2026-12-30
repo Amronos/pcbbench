@@ -53,8 +53,10 @@ import { GITHUB, tasks } from '../data/runs';
 			</p>
 			<p>
 				The USB checks trace pad assignments on the JMS583 bridge and the USB7206 and VL822 hub
-				families. An unknown pinout can lose credit even if it works. A net assignment can earn
-				wiring points before the copper is routed. Routing and unconnected items are scored separately.
+				families. Critical paths need copper connecting the pads. We also check the NVMe regulator's
+				feedback network and the hub's power paths and current limits. An unknown pinout can lose
+				credit even if it works. The RP2350 checks include radio and microSD wiring, battery monitoring
+				and local bypass capacitors.
 				These checks do not establish firmware behavior, 10 Gb/s operation or 100 W power delivery.
 			</p>
 			{
@@ -204,7 +206,9 @@ import { GITHUB, tasks } from '../data/runs';
 				<li>
 					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,
 					without shipping. PCBWay makes at least 5 PCBs, so 1 board means 5 PCBs with 1 assembled.
-					Parts are priced at distributor list prices.
+					We refresh component prices and lifecycle status from LCSC when pricing the board, regardless
+					of when the agent ran. We flag manual price estimates. Only confirmed active original parts
+					earn lifecycle credit. We don't check inventory.
 				</li>
 			</ul>
 			<p>
