@@ -41,7 +41,8 @@ const moved = (footprint: Footprint, dx: number, dy: number): Footprint => {
 		x: footprint.x + dx,
 		y: footprint.y + dy,
 		pads: footprint.pads.map((pad) => ({ ...shift(pad), outline: pad.outline.map(shift) })),
-		courtyard: footprint.courtyard.map(shift)
+		courtyard: footprint.courtyard.map(shift),
+		body: footprint.body.map(shift)
 	};
 };
 
@@ -80,7 +81,7 @@ const footprint = ({ board }: Variant, ref: string) => {
 
 const powerPins = (rp2350: Footprint) =>
 	rp2350.pads.filter((pad) =>
-		/^(IOVDD|DVDD|QSPI_IOVDD|USB_OTP_VDD|ADC_AVDD|VREG_VIN|VREG_AVDD)$/.test(rp2350Pin(pad))
+		/^(IOVDD|DVDD|QSPI_IOVDD|USB_OTP_VDD|ADC_AVDD|VREG_VIN|VREG_AVDD)$/.test(rp2350Pin(rp2350, pad))
 	);
 
 const decouplingCaps = (board: Board, net: string) =>
@@ -113,6 +114,7 @@ const tvs = (ref: string, cathode: string, anode: string, at: Point): Footprint 
 
 	return {
 		ref,
+		libId: '',
 		value: SYNTHETIC_TVS_MPN,
 		mpn: SYNTHETIC_TVS_MPN,
 		side: 'top',
@@ -124,6 +126,7 @@ const tvs = (ref: string, cathode: string, anode: string, at: Point): Footprint 
 		hasModel: false,
 		pads: [pad('1', cathode, -1), pad('2', anode, 1)],
 		courtyard: [],
+		body: [],
 		zones: [],
 		silkscreen: []
 	};
@@ -466,12 +469,12 @@ const shortToGround = (pcb: string, board: Board) => {
 
 export const TEXT_DEFECTS: ReadonlyArray<TextDefect> = [
 	{
-		id: 'track-0.08mm',
-		description: "One QSPI clock segment narrowed to 0.08 mm, below PCBWay's 0.1 mm",
+		id: 'track-0.06mm',
+		description: "One QSPI clock segment narrowed to 0.06 mm, below PCBWay's 3 mil",
 		check: 'DRC errors',
 		expect: 'lower',
 		edit: (pcb) =>
-			editSegment(pcb, QSPI_NET, (segment) => segment.replace(/\(width [\d.]+\)/, '(width 0.08)'))
+			editSegment(pcb, QSPI_NET, (segment) => segment.replace(/\(width [\d.]+\)/, '(width 0.06)'))
 	},
 	{
 		id: 'track-shorted-to-gnd',

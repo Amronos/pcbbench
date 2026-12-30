@@ -1,0 +1,161 @@
+{
+  "board": "/home/amronos/project/Horizon.kicad_pcb",
+  "nets": [
+    "D?_TX*",
+    "D?_RX*",
+    "H_TX*",
+    "H_RX*",
+    "*_D_?"
+  ],
+  "patterns_matching_no_net": [],
+  "distance_mm": 2.0,
+  "gnd_net": "GND",
+  "signal_vias": 72,
+  "power_vias": 0,
+  "power_nets": {},
+  "uncovered": 1,
+  "by_net": {
+    "D1_D_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D1_D_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D1_RX_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D1_RX_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D2_D_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D2_D_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D2_RX_N": {
+      "signal_vias": 1,
+      "uncovered": 0
+    },
+    "D2_RX_P": {
+      "signal_vias": 1,
+      "uncovered": 0
+    },
+    "D3_D_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_D_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_RX_N": {
+      "signal_vias": 4,
+      "uncovered": 0
+    },
+    "D3_TX1_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_TX1_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_TX2_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_TX2_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_TX_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D3_TX_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_D_N": {
+      "signal_vias": 4,
+      "uncovered": 0
+    },
+    "D4_D_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_RX_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_RX_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_TX1_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_TX_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "D4_TX_RAW_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_D_N": {
+      "signal_vias": 3,
+      "uncovered": 0
+    },
+    "H_D_P": {
+      "signal_vias": 3,
+      "uncovered": 1
+    },
+    "H_RX_P": {
+      "signal_vias": 4,
+      "uncovered": 0
+    },
+    "H_TX1_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_TX1_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_TX2_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_TX2_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_TX_RAW_N": {
+      "signal_vias": 2,
+      "uncovered": 0
+    },
+    "H_TX_RAW_P": {
+      "signal_vias": 2,
+      "uncovered": 0
+    }
+  },
+  "uncovered_vias": [
+    {
+      "net": "H_D_P",
+      "x": 55.35,
+      "y": 9.05,
+      "return_net": "GND",
+      "nearest_mm": 2.09
+    }
+  ],
+  "caveat": "a raw count over-reads vias inside a BGA field, and a layer change between two layers that share one reference plane (no return via is needed there; the stackup is not consulted)"
+}

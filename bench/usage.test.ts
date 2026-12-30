@@ -4,7 +4,7 @@ import { Effect } from 'effect';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { LIST_PRICES } from './runs.ts';
-import { codexUsage } from './usage.ts';
+import { claudeCodeResultUsage, claudeCodeRetryMs, codexUsage } from './usage.ts';
 
 const counts = ([input, cached, output]: number[]) => ({
 	input_tokens: input,
@@ -17,6 +17,28 @@ const tokenCount = (total: number[]) =>
 	JSON.stringify({
 		payload: { type: 'token_count', info: { total_token_usage: counts(total) } }
 	});
+
+test('overlapping Claude Code retry waits count once', async () => {
+	const dir = mkdtempSync(`${tmpdir()}/claude-retries-`);
+
+	const retry = (timestamp: string, retryInMs: number) =>
+		JSON.stringify({ type: 'system', subtype: 'api_error', timestamp, retryInMs });
+
+	writeFileSync(
+		`${dir}/session.jsonl`,
+		[
+			retry('2026-01-01T00:00:00.000Z', 65_000),
+			retry('2026-01-01T00:00:30.000Z', 35_000),
+			retry('2026-01-01T00:02:00.000Z', 10_000)
+		].join('\n')
+	);
+
+	const waited = await Effect.runPromise(
+		claudeCodeRetryMs(dir).pipe(Effect.provide(BunServices.layer))
+	);
+
+	expect(waited).toBe(75_000);
+});
 
 test('codex requests are priced once each, at long-context rates above 272K input', async () => {
 	const dir = mkdtempSync(`${tmpdir()}/codex-usage-`);
@@ -43,4 +65,31 @@ test('codex requests are priced once each, at long-context rates above 272K inpu
 	});
 	// $0.84 for the first request, then 210K × $16 + 90K × $0.80 + 1K × $60 per million.
 	expect(usage.costUsd).toBe(4.33);
+});
+
+test("Claude Code's final totals set the usage", async () => {
+	const dir = mkdtempSync(`${tmpdir()}/claude-result-`);
+
+	const result = {
+		type: 'result',
+		modelUsage: {
+			'claude-opus-5-6': {
+				inputTokens: 100_000,
+				cacheReadInputTokens: 1_000_000,
+				cacheCreationInputTokens: 200_000,
+				cacheCreationEphemeral1hInputTokens: 50_000,
+				outputTokens: 10_000,
+				thinkingTokens: 4000
+			}
+		}
+	};
+
+	writeFileSync(`${dir}/stdout.log`, `{"type":"system"}\n${JSON.stringify(result)}\n`);
+
+	const usage = await Effect.runPromise(
+		claudeCodeResultUsage(dir, LIST_PRICES['opus-5.6']).pipe(Effect.provide(BunServices.layer))
+	);
+
+	// 100K × $4 + 1M × $0.20 + 150K × $5 + 50K × $8 + 10K × $20 per million.
+	expect(usage.costUsd).toBe(1.95);
 });

@@ -1,0 +1,50 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 581.64,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 581.64,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T08:38:41+00:00",
+		"pcbBuildTime": "10-11 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "68 x 48",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 30,
+			"smdParts": 77,
+			"bgaQfpParts": 0,
+			"thtParts": 0
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The fab notes ask for every 0.20 mm hole filled and capped (Type VII), 90 ohm USB impedance and 0.110 mm clearance, finer than 5/5 mil (0.127 mm), so it is quoted as 4/4 mil. At 5/5 mil the same board is $310.25, and with tented vias at 4/4 mil it is $228.42. A custom stackup didn't change the price. The notes ask for 18 um inner copper; the quote uses the form's 1 oz. J1 is counted as SMD with through-hole shell tabs. J5, J6 and J7 are left unfitted. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 30. The X-ray inspection the fab notes ask for is not priced by the instant quote."
+}

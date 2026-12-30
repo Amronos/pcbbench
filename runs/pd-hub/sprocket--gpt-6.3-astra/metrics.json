@@ -1,0 +1,219 @@
+{
+	"startedAt": "2026-12-29T17:23:30.036Z",
+	"finishedAt": "2026-12-29T17:47:50.792Z",
+	"minutes": 24.35,
+	"endedBy": "done",
+	"tokens": {
+		"input": 1225622,
+		"cacheRead": 17350227,
+		"cacheWrite": 0,
+		"output": 65182,
+		"reasoning": 4066
+	},
+	"costUsd": 19.35,
+	"costSource": "Sprocket thread usage in the web UI",
+	"boardCost": {
+		"afterFixes": true,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 743.23,
+			"assemblyUsd": 88,
+			"componentsUsd": 69.19,
+			"totalUsd": 900.42
+		},
+		"fiveBoards": {
+			"pcbUsd": 743.23,
+			"assemblyUsd": 140.23,
+			"componentsUsd": 283.61,
+			"totalUsd": 1167.07,
+			"perBoardUsd": 233.41
+		},
+		"pricedAt": "2026-12-29T20:32:29.942Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 0,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"B.Silkscreen": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0,
+			"In2.Cu": 0,
+			"In3.Cu": 0,
+			"In4.Cu": 0,
+			"In5.Cu": 0,
+			"In6.Cu": 0,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 7,
+		"refs": [
+			"J100",
+			"J110",
+			"J120",
+			"U200",
+			"U210",
+			"U230",
+			"U301"
+		]
+	},
+	"boardSizeMm": {
+		"width": 110,
+		"height": 74
+	},
+	"fixes": [
+		{
+			"area": "bom",
+			"problem": "Invalid MPN: LCSC and DigiKey list no GRM21BR71H225KA12L, and Murata makes no 2.2uF 50V X7R 0805",
+			"fix": "Priced Samsung CL21B225KBYNNNE, a 2.2uF 50V X7R 0805",
+			"refs": "C310,C311",
+			"mpn": "GRM21BR71H225KA12L"
+		},
+		{
+			"area": "bom",
+			"problem": "Invalid MPN: LCSC and DigiKey list no RC2512FR-071KL; Yageo ships 2512 only on embossed tape (K)",
+			"fix": "Priced RC2512FK-071KL, the same 1k 1% 2512 resistor",
+			"refs": "R313",
+			"mpn": "RC2512FR-071KL"
+		}
+	],
+	"bom": {
+		"lines": 42,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 2
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 42,
+		"inStockPercent": 92.9,
+		"notStocked": [
+			{
+				"refs": "U1",
+				"mpn": "VL822-Q7",
+				"lcsc": "C42419379",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "U300",
+				"mpn": "CYPD4236-40LQXIT",
+				"lcsc": "C20190813",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "U301",
+				"mpn": "TPS259470LRPWR",
+				"lcsc": "C3662793",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			}
+		],
+		"discontinued": [
+			{
+				"refs": "C28,C29",
+				"mpn": "GRM188R60J475KE19D",
+				"lcsc": "C71631",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "C33",
+				"mpn": "GRM188R71A105KA61D",
+				"lcsc": "C97888",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "C34,C36",
+				"mpn": "GRM21BR61A106KE19L",
+				"lcsc": "C77073",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "U2",
+				"mpn": "W25X20CLSNIG",
+				"lcsc": "C409019",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			}
+		],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 42,
+		"validPercent": {
+			"LCSC": 0,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 0,
+		"invalid": []
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [],
+		"assembly": [
+			"C310,C311: Invalid MPN: LCSC and DigiKey list no GRM21BR71H225KA12L, and Murata makes no 2.2uF 50V X7R 0805",
+			"R313: Invalid MPN: LCSC and DigiKey list no RC2512FR-071KL; Yageo ships 2512 only on embossed tape (K)",
+			"not stocked for 5 boards: U1; U300; U301"
+		],
+		"bomLines": {
+			"total": 42,
+			"needingFixes": [
+				"C310,C311",
+				"R313",
+				"U1",
+				"U300",
+				"U301"
+			]
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

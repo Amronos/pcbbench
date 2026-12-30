@@ -29,7 +29,7 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 
 | Defect                                                | RP2350A Minimal | RP2350B Minimal | Olimex BB48   |
 | ----------------------------------------------------- | --------------- | --------------- | ------------- |
-| QSPI clock segment narrowed to 0.08 mm (DRC)          | 1 → 0.9         | 1 → 0.9         | 1 → 0.9       |
+| QSPI clock segment narrowed to 0.06 mm (DRC)          | 1 → 0.9         | 1 → 0.9         | 1 → 0.9       |
 | GND track from QSPI clock to a ground pad (No shorts) | pass → fail     | pass → fail     | pass → fail   |
 | Only decoupling cap of a power pin moved 4 mm         | 1 → 0.929       | 1 → 0.938       | 0.938 → 0.875 |
 | Half the RP2350 exposed-pad vias removed              | 1 → 0.444       | 1 → 0.444       | 0.556 → 0.222 |

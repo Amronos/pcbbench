@@ -1,0 +1,246 @@
+{
+	"startedAt": "2026-12-27T09:53:23.739Z",
+	"finishedAt": "2026-12-27T10:14:55.275Z",
+	"minutes": 21.53,
+	"endedBy": "done",
+	"tokens": {
+		"input": 132714,
+		"cacheRead": 9896786,
+		"cacheWrite": 0,
+		"output": 25537,
+		"reasoning": 2227
+	},
+	"costUsd": 6.04,
+	"costSource": "Token usage at API list prices",
+	"boardCost": {
+		"afterFixes": true,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 644.69,
+			"assemblyUsd": 88,
+			"componentsUsd": 32.78,
+			"totalUsd": 765.47
+		},
+		"fiveBoards": {
+			"pcbUsd": 644.69,
+			"assemblyUsd": 88,
+			"componentsUsd": 111.99,
+			"totalUsd": 844.68,
+			"perBoardUsd": 168.94
+		},
+		"pricedAt": "2026-12-27T11:06:41.674Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 0,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 0
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"B.Silkscreen": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0.02,
+			"In2.Cu": 0.02,
+			"In3.Cu": 0.05,
+			"In4.Cu": 0.02,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 1,
+		"refs": [
+			"J1"
+		]
+	},
+	"boardSizeMm": {
+		"width": 120,
+		"height": 40
+	},
+	"fixes": [
+		{
+			"area": "bom",
+			"problem": "Invalid MPN: LCSC and DigiKey list no GRM155R61A224KE01D",
+			"fix": "Priced GRM155R61A224KE19D, the 220nF 10V X5R 0402",
+			"refs": "C5-C8",
+			"mpn": "GRM155R61A224KE01D"
+		},
+		{
+			"area": "bom",
+			"problem": "Invalid MPN: LCSC and DigiKey list no GRM31CR61A226KE15L",
+			"fix": "Priced GRM31CR61A226KE19L, the 22uF 10V X5R 1206",
+			"refs": "C11,C12",
+			"mpn": "GRM31CR61A226KE15L"
+		},
+		{
+			"area": "bom",
+			"problem": "Unavailable part: no seller found, and the BOM leaves the manufacturer to be confirmed",
+			"fix": "Priced Amphenol MDT420M02001, an M-key socket whose recommended pads match the board's footprint",
+			"refs": "J2",
+			"mpn": "MTSSD03-67MSW337"
+		},
+		{
+			"area": "bom",
+			"problem": "Invalid MPN: Coilcraft's XAL4020 series stops at 2.2 uH",
+			"fix": "Priced XAL4030-472MEC, the 4.7 uH part in the taller XAL4030 series with the same 4 x 4 mm size",
+			"refs": "L1",
+			"mpn": "XAL4020-472MEC"
+		}
+	],
+	"bom": {
+		"lines": 22,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 4
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 22,
+		"inStockPercent": 81.8,
+		"notStocked": [
+			{
+				"refs": "C9,C10,C14",
+				"mpn": "GRM21BR71A475KA73L",
+				"lcsc": "C86039",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 15
+			},
+			{
+				"refs": "C11,C12",
+				"mpn": "GRM31CR61A226KE15L",
+				"lcsc": "C97950",
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 10
+			},
+			{
+				"refs": "J1",
+				"mpn": "12401548E4#2A",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "U1",
+				"mpn": "JMS583",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			}
+		],
+		"discontinued": [
+			{
+				"refs": "C9,C10,C14",
+				"mpn": "GRM21BR71A475KA73L",
+				"lcsc": "C86039",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "C11,C12",
+				"mpn": "GRM31CR61A226KE15L",
+				"lcsc": "C97950",
+				"discontinuedAt": [
+					"LCSC"
+				]
+			},
+			{
+				"refs": "C17,C24",
+				"mpn": "GRM21BR61A106KE19L",
+				"lcsc": "C77073",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "J1",
+				"mpn": "12401548E4#2A",
+				"lcsc": null,
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			},
+			{
+				"refs": "U3",
+				"mpn": "W25Q16JVSSIQ",
+				"lcsc": "C131025",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			}
+		],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 22,
+		"validPercent": {
+			"LCSC": 0,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 0,
+		"invalid": []
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [],
+		"assembly": [
+			"C5-C8: Invalid MPN: LCSC and DigiKey list no GRM155R61A224KE01D",
+			"C11,C12: Invalid MPN: LCSC and DigiKey list no GRM31CR61A226KE15L",
+			"J2: Unavailable part: no seller found, and the BOM leaves the manufacturer to be confirmed",
+			"L1: Invalid MPN: Coilcraft's XAL4020 series stops at 2.2 uH",
+			"not stocked for 5 boards: C9,C10,C14; J1; U1"
+		],
+		"bomLines": {
+			"total": 22,
+			"needingFixes": [
+				"C5-C8",
+				"C9,C10,C14",
+				"C11,C12",
+				"J1",
+				"J2",
+				"L1",
+				"U1"
+			]
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"runId": "pd-hub/sprocket--gpt-6.3-astra",
+	"harness": "sprocket",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "be771d8d7c758db399ddfa23c1b9031b26d1de411ce9b4d913137c1c1c16543d",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "Horizon.kicad_pcb",
+	"bom": "fab/BOM.csv",
+	"placement": "fab/Placement.csv",
+	"fabZip": "fab/Horizon-A-CAM.zip"
+}

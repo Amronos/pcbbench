@@ -3,11 +3,14 @@ import { Clock, Console, Effect, FileSystem, Match, Option, Schema } from 'effec
 import { Command, Flag } from 'effect/cli';
 import type { PlatformError } from 'effect/PlatformError';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
+import { startRecorder } from '../../recording/recorder.ts';
 import {
-	BACKPLANE_CLI,
+	MODEL_CLI,
 	CLI_MODEL,
+	CLI_SESSIONS,
 	MODELS,
 	WALL_CLOCK_LIMIT_HOURS,
+	WORK_FOLDER,
 	minutesBetween,
 	renderPrompt,
 	type ModelId
@@ -122,8 +125,8 @@ const run = Effect.fn('run')(function* ({
 	);
 
 	const cliModel = CLI_MODEL[model];
-	const provider = BACKPLANE_CLI[model];
-	const work = `${HOME}/pcbbench-run`;
+	const provider = MODEL_CLI[model];
+	const work = `${HOME}/${WORK_FOLDER}`;
 	const home = `${HOME}/pcbbench-hub`;
 	const out = `${HOME}/pcbbench-results/${runId}`;
 
@@ -458,12 +461,20 @@ const run = Effect.fn('run')(function* ({
 
 	const { started, status } = yield* Effect.scoped(
 		Effect.gen(function* () {
+			const flushRecording = yield* startRecorder({
+				workDir: work,
+				resultDir: out,
+				python: `${PREFIX}/kipy/bin/python`
+			});
+
 			const hub = yield* startHub(hubOpts);
 			const started = yield* Clock.currentTimeMillis;
 
 			const status = yield* drive(hub, started + WALL_CLOCK_LIMIT_HOURS * 3600_000).pipe(
 				Effect.catch((error) => log(`error: ${error.message}`).pipe(Effect.as<Status>('error')))
 			);
+
+			yield* flushRecording;
 
 			return { started, status };
 		})
@@ -474,16 +485,14 @@ const run = Effect.fn('run')(function* ({
 	for (const f of ['events.jsonl', 'hub.log'])
 		if (yield* fs.exists(`${home}/${f}`)) yield* fs.copyFile(`${home}/${f}`, `${out}/${f}`);
 
-	for (const [from, to] of [
-		['.claude/projects', 'claude-projects'],
-		['.codex/sessions', 'codex-sessions']
-	]) {
-		if (yield* fs.exists(`${HOME}/${from}`))
-			yield* fs.copy(`${HOME}/${from}`, `${out}/${to}`, { overwrite: true });
+	for (const { source, saved } of Object.values(CLI_SESSIONS)) {
+		if (yield* fs.exists(`${HOME}/${source}`))
+			yield* fs.copy(`${HOME}/${source}`, `${out}/${saved}`, { overwrite: true });
 	}
 
 	const summary = {
 		runId,
+		workDir: work,
 		model,
 		cliModel,
 		provider,

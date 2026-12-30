@@ -1,0 +1,50 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 62.04,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 62.04,
+		"assemblyUsd": 99.91,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T09:22:10+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "34 x 85.5",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": false,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 44,
+			"smdParts": 96,
+			"bgaQfpParts": 0,
+			"thtParts": 2
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "J4 and J5 are the two through-hole parts, and J1 is counted as SMD with through-hole shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 44. The X-ray inspection the fab notes ask for is not priced by the instant quote."
+}

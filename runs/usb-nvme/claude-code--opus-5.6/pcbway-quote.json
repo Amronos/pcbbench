@@ -1,0 +1,51 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 229.59,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 229.59,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T11:12:17+00:00",
+		"pcbBuildTime": "5-6 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "123 x 30",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 31,
+			"smdParts": 69,
+			"bgaQfpParts": 0,
+			"thtParts": 0
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "4/4 mil covers the order notes' 0.115 mm spacing. The only vias in pads are in the ground pads of U1 and U2, and the notes ask for no filling. J1 is counted as SMD with through-hole shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 31. X-ray inspection, flash programming, the electrical test and hand-fitting the SSD standoff, screws and washer are not priced by the instant quote, and U1 must come from a broker. The BOM gives no part number for the M2 screws and washer, so an M2 x 5 mm screw and an M2 washer from Digi-Key set their price."
+}

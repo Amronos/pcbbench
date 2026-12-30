@@ -3,7 +3,7 @@ import type { Board } from '../../board.ts';
 import { isGround } from '../../netlist.ts';
 import { returnPaths } from '../../return-path.ts';
 import { checkCircuit } from './circuit.ts';
-import { CHARGER_PINS } from './pins.ts';
+import { findCharger } from './pins.ts';
 
 // Power-path chargers such as the BQ24074 let up to 1.5 A in from USB.
 export const POWER_PATH_AMPS = 1.5;
@@ -50,7 +50,7 @@ export function audit(board: Board, metrics: AuditMetrics) {
 	const context = auditContext(metrics);
 	const byRef = new Map(board.footprints.map((footprint) => [footprint.ref, footprint]));
 	const charger = byRef.get(context.chargerRef ?? '');
-	const pins = CHARGER_PINS.find(([pattern]) => pattern.test(charger?.mpn ?? ''))?.[1];
+	const pins = findCharger(charger?.mpn ?? '')?.pins;
 
 	const chargerPath = (path: string, pin: string | undefined, ref: string | undefined) => ({
 		path,

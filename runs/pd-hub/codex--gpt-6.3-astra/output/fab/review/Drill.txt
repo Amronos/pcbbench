@@ -1,0 +1,38 @@
+Drill report for Rill.kicad_pcb
+Created on 2026-12-28T18:23:52
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  In1.Cu                    in1
+    L3 :  In2.Cu                    in2
+    L4 :  In3.Cu                    in3
+    L5 :  In4.Cu                    in4
+    L6 :  In5.Cu                    in5
+    L7 :  In6.Cu                    in6
+    L8 :  In7.Cu                    in7
+    L9 :  In8.Cu                    in8
+    L10:  In9.Cu                    in9
+    L11:  In10.Cu                   in10
+    L12:  B.Cu                      back
+
+
+Drill file 'Rill-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.150mm  0.0059"  (548 holes))
+    T2  0.400mm  0.0157"  (36 holes))
+    T3  0.500mm  0.0197"  (12 holes)  (with 12 slots)
+    T4  0.600mm  0.0236"  (4 holes)  (with 4 slots)
+    T5  0.700mm  0.0276"  (18 holes))
+    T6  2.300mm  0.0906"  (4 holes))
+
+    Total plated holes count 622
+
+
+Drill file 'Rill-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  0.650mm  0.0256"  (6 holes)  (with 3 slots)
+
+    Total unplated holes count 6

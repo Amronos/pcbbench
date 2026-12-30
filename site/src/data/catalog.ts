@@ -1,18 +1,23 @@
-import { BACKPLANE_CLI, type Harness, type ModelId } from '@pcbbench/bench/runs';
+import { MODEL_CLI, type Harness, type ModelId } from '@pcbbench/bench/runs';
 
 type HarnessInfo = { name: string; url: string; about: (model: ModelId) => string };
 
 export const HARNESSES: Record<Harness, HarnessInfo> = {
-	'codex-desktop': {
-		name: 'Codex desktop',
+	'claude-code': {
+		name: 'Claude Code',
+		url: 'https://claude.com/product/claude-code',
+		about: () => 'Claude Code CLI with stock KiCad'
+	},
+	codex: {
+		name: 'Codex',
 		url: 'https://openai.com/codex/',
-		about: () => 'Codex in the ChatGPT desktop app, with computer use'
+		about: () => 'Codex CLI with stock KiCad'
 	},
 	backplane: {
 		name: 'Backplane',
 		url: 'https://backplaneworks.com/',
 		about: (model) =>
-			`Backplane hub driving ${BACKPLANE_CLI[model] === 'claude' ? 'Claude Code' : 'Codex CLI'}`
+			`Backplane hub driving ${MODEL_CLI[model] === 'claude' ? 'Claude Code' : 'Codex CLI'}`
 	},
 	sprocket: {
 		name: 'Sprocket',
@@ -27,4 +32,4 @@ export const MODELS: Record<ModelId, { name: string; maker: string }> = {
 	'gpt-6.3-astra': { name: 'GPT-6.3 Astra', maker: 'OpenAI' }
 };
 
-export const MACHINES = { mac: 'EC2 Mac (mac2-m2)', linux: 'EC2 Ubuntu (c7i.2xlarge)' } as const;
+export const MACHINES = { linux: 'Google Cloud Ubuntu (e2-standard-8)' } as const;

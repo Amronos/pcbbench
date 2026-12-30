@@ -1,0 +1,50 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 141.19,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 141.19,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-27T18:46:00+00:00",
+		"pcbBuildTime": "4-5 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "118 x 33",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Black",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 35,
+			"smdParts": 81,
+			"bgaQfpParts": 0,
+			"thtParts": 1
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/"
+	},
+	"notes": "4/4 mil covers the order notes' 0.1 mm spacing at the USB-C fan-out. The black mask and the custom stackup didn't change the price. J1 is counted as the one through-hole part for its shell tabs. The X-ray inspection and the outgoing check in the order notes are not priced by the instant quote, and U1 must come from a broker. The loose M2 screws, spacer and nut (KIT-1 to KIT-4) are marked DO NOT FIT and not priced."
+}

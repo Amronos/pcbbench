@@ -1,0 +1,7930 @@
+{
+ "paper": "A1",
+ "title": "USB-C 10 Gb/s hub with 100 W charging pass-through",
+ "rev": "A",
+ "comments": [
+  "1 upstream USB-C, 1 charger USB-C, 2 downstream USB-C, 2 downstream USB-A"
+ ],
+ "blocks": [
+  {
+   "title": "CHARGER USB-C INPUT (SINK, UP TO 20 V 5 A)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "J2",
+     "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+     "value": "CHARGER",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+     "mpn": "USB4105-GF-A",
+     "fields": {
+      "Manufacturer": "GCT",
+      "LCSC": "C3020560"
+     }
+    },
+    {
+     "ref": "D1",
+     "lib": "Device:D_Zener_Small",
+     "value": "ESDA25P35-1U1M",
+     "at": [
+      44,
+      -10
+     ],
+     "fp": "hub:ST_QFN-2L_1.6x1.0mm",
+     "mpn": "ESDA25P35-1U1M",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "LCSC": "C1974707"
+     },
+     "rot": 270,
+     "text": "left"
+    },
+    {
+     "ref": "C1",
+     "lib": "Device:C_Small",
+     "value": "2.2uF 50V",
+     "at": [
+      50,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "CC0805KKX7R9BB225",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C125847"
+     }
+    },
+    {
+     "ref": "C2",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      62,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R1",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      70,
+      -8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R2",
+     "lib": "Device:R_Small_US",
+     "value": "604R",
+     "at": [
+      70,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07604RL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "U10",
+     "lib": "hub:TCPP01-M12",
+     "value": "TCPP01-M12",
+     "at": [
+      90,
+      8
+     ],
+     "fp": "Package_DFN_QFN:QFN-12-1EP_3x3mm_P0.5mm_EP1.65x1.65mm",
+     "mpn": "TCPP01-M12",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "LCSC": "C1121848"
+     }
+    },
+    {
+     "ref": "C3",
+     "lib": "Device:C_Small",
+     "value": "330pF",
+     "at": [
+      50,
+      14
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H331JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76965"
+     }
+    },
+    {
+     "ref": "C4",
+     "lib": "Device:C_Small",
+     "value": "330pF",
+     "at": [
+      50,
+      26
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H331JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76965"
+     }
+    },
+    {
+     "ref": "Q1",
+     "lib": "Transistor_FET:CSD17577Q3A",
+     "value": "CSD17578Q3A",
+     "at": [
+      108,
+      -10
+     ],
+     "fp": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+     "mpn": "CSD17578Q3A",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C205986"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C5",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      126,
+      14
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "J2.SH",
+     [
+      -6,
+      20
+     ],
+     [
+      0,
+      20
+     ],
+     "J2.A1"
+    ],
+    [
+     "J2.A4",
+     "D1.1"
+    ],
+    [
+     "D1.1",
+     "C1.1"
+    ],
+    [
+     "C1.1",
+     "C2.1"
+    ],
+    [
+     "C2.1",
+     [
+      70,
+      -12
+     ],
+     "R1.1"
+    ],
+    [
+     "R1.2",
+     "R2.1"
+    ],
+    [
+     [
+      70,
+      -12
+     ],
+     [
+      80,
+      -12
+     ],
+     "U10.8"
+    ],
+    [
+     [
+      70,
+      -4
+     ],
+     [
+      76,
+      -4
+     ],
+     [
+      76,
+      4
+     ],
+     "U10.6"
+    ],
+    [
+     [
+      80,
+      -12
+     ],
+     "Q1.5"
+    ],
+    [
+     "U10.5",
+     [
+      108,
+      0
+     ],
+     "Q1.4"
+    ],
+    [
+     "U10.4",
+     [
+      116,
+      2
+     ],
+     [
+      116,
+      -12
+     ],
+     "Q1.1"
+    ],
+    [
+     [
+      116,
+      -12
+     ],
+     [
+      130,
+      -12
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "at": [
+      0,
+      20
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "D1.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C1.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C2.2"
+    },
+    {
+     "net": "VBUS_CHG",
+     "at": [
+      20,
+      -12
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R2.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C3.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C4.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "U10.12"
+    },
+    {
+     "net": "GND",
+     "pin": "U10.2"
+    },
+    {
+     "net": "VSYS",
+     "at": [
+      122,
+      -12
+     ]
+    },
+    {
+     "net": "+3V3",
+     "pin": "C5.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C5.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "CHG_CC1C",
+     "pin": "J2.A5"
+    },
+    {
+     "net": "CHG_CC2C",
+     "pin": "J2.B5"
+    },
+    {
+     "net": "CHG_CC1C",
+     "pin": "U10.7"
+    },
+    {
+     "net": "CHG_CC2C",
+     "pin": "U10.9"
+    },
+    {
+     "net": "CHG_CC1C",
+     "at": [
+      50,
+      12
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "CHG_CC2C",
+     "at": [
+      50,
+      24
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "TCPP01_DB",
+     "pin": "U10.10"
+    },
+    {
+     "net": "TCPP01_FLT",
+     "pin": "U10.11"
+    },
+    {
+     "net": "CHG_CC1",
+     "pin": "U10.3"
+    },
+    {
+     "net": "CHG_CC2",
+     "pin": "U10.1"
+    }
+   ],
+   "nc": [
+    "J2.A7",
+    "J2.B7",
+    "J2.A6",
+    "J2.B6",
+    "J2.A8",
+    "J2.B8"
+   ],
+   "flags": [
+    [
+     34,
+     -12
+    ],
+    [
+     130,
+     -12
+    ]
+   ]
+  },
+  {
+   "title": "UPSTREAM POWER PATH: SOURCES VBUS_UP TO THE LAPTOP (OCP 6 A, OVP 22 V)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U11",
+     "lib": "Interface_USB:TCPP03-M20",
+     "value": "TCPP03-M20",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:TQFN-20-1EP_4x4mm_P0.5mm_EP2.1x2.1mm",
+     "mpn": "TCPP03-M20",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "LCSC": "C3662955"
+     }
+    },
+    {
+     "ref": "R3",
+     "lib": "Device:R_Small_US",
+     "value": "7mR 1W",
+     "at": [
+      -20,
+      -30
+     ],
+     "fp": "Resistor_SMD:R_1206_3216Metric",
+     "mpn": "PMR18EZPFU7L00",
+     "fields": {
+      "Manufacturer": "ROHM",
+      "LCSC": "C5374826"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R4",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -34,
+      -12
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R5",
+     "lib": "Device:R_Small_US",
+     "value": "560R",
+     "at": [
+      -34,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07560RL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C6",
+     "lib": "Device:C_Small",
+     "value": "2.2uF 50V",
+     "at": [
+      -46,
+      -28
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "CC0805KKX7R9BB225",
+     "fields": {
+      "Manufacturer": "Yageo",
+      "LCSC": "C125847"
+     }
+    },
+    {
+     "ref": "D2",
+     "lib": "Device:D_Zener_Small",
+     "value": "ESDA25P35-1U1M",
+     "at": [
+      -58,
+      -28
+     ],
+     "fp": "hub:ST_QFN-2L_1.6x1.0mm",
+     "mpn": "ESDA25P35-1U1M",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "LCSC": "C1974707"
+     },
+     "rot": 270,
+     "text": "left"
+    },
+    {
+     "ref": "C7",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -14,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C8",
+     "lib": "Device:C_Small",
+     "value": "330pF",
+     "at": [
+      -40,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H331JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76965"
+     }
+    },
+    {
+     "ref": "C9",
+     "lib": "Device:C_Small",
+     "value": "330pF",
+     "at": [
+      -40,
+      22
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H331JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C76965"
+     }
+    },
+    {
+     "ref": "Q2",
+     "lib": "Transistor_FET:CSD17577Q3A",
+     "value": "CSD17578Q3A",
+     "at": [
+      20,
+      -28
+     ],
+     "fp": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+     "mpn": "CSD17578Q3A",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C205986"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "Q3",
+     "lib": "Transistor_FET:CSD17577Q3A",
+     "value": "CSD17578Q3A",
+     "at": [
+      38,
+      -36
+     ],
+     "fp": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+     "mpn": "CSD17578Q3A",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C205986"
+     },
+     "mirror": "y",
+     "text": "left"
+    },
+    {
+     "ref": "C10",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      34,
+      8
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "R3.2",
+     [
+      -14,
+      -30
+     ],
+     [
+      -14,
+      -16
+     ],
+     "U11.10"
+    ],
+    [
+     "R3.1",
+     [
+      -26,
+      -30
+     ],
+     [
+      -26,
+      -12
+     ],
+     "U11.9"
+    ],
+    [
+     [
+      -26,
+      -30
+     ],
+     [
+      -34,
+      -30
+     ],
+     "R4.1"
+    ],
+    [
+     "R4.2",
+     "R5.1"
+    ],
+    [
+     [
+      -34,
+      -8
+     ],
+     "U11.11"
+    ],
+    [
+     [
+      -34,
+      -30
+     ],
+     "C6.1"
+    ],
+    [
+     "C6.1",
+     "D2.1"
+    ],
+    [
+     "D2.1",
+     [
+      -74,
+      -30
+     ]
+    ],
+    [
+     "U11.14",
+     [
+      -14,
+      6
+     ],
+     "C7.1"
+    ],
+    [
+     [
+      -14,
+      -30
+     ],
+     "Q2.5"
+    ],
+    [
+     "Q2.1",
+     [
+      36,
+      -30
+     ],
+     "Q3.1"
+    ],
+    [
+     "U11.5",
+     [
+      20,
+      -18
+     ],
+     "Q2.4"
+    ],
+    [
+     [
+      20,
+      -18
+     ],
+     [
+      44,
+      -18
+     ],
+     [
+      44,
+      -36
+     ],
+     "Q3.4"
+    ],
+    [
+     "U11.6",
+     [
+      28,
+      -16
+     ],
+     [
+      28,
+      -30
+     ]
+    ],
+    [
+     "U11.16",
+     [
+      14,
+      12
+     ],
+     [
+      14,
+      22
+     ],
+     [
+      0,
+      22
+     ],
+     "U11.12"
+    ],
+    [
+     "U11.20",
+     [
+      18,
+      16
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "R5.2"
+    },
+    {
+     "net": "VBUS_UP",
+     "at": [
+      -66,
+      -30
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "C6.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D2.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C7.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C8.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C9.2"
+    },
+    {
+     "net": "VSYS",
+     "pin": "Q3.5"
+    },
+    {
+     "net": "+5V",
+     "pin": "U11.2"
+    },
+    {
+     "net": "GND",
+     "at": [
+      0,
+      22
+     ]
+    },
+    {
+     "net": "+5V",
+     "pin": "C10.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C10.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "UP_CC1C",
+     "pin": "U11.15"
+    },
+    {
+     "net": "UP_CC2C",
+     "pin": "U11.13"
+    },
+    {
+     "net": "UP_CC1C",
+     "at": [
+      -40,
+      8
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "UP_CC2C",
+     "at": [
+      -40,
+      20
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "TCPP03_FLG",
+     "pin": "U11.19"
+    },
+    {
+     "net": "UP_IANA",
+     "pin": "U11.4"
+    },
+    {
+     "net": "UP_CC1",
+     "pin": "U11.1"
+    },
+    {
+     "net": "UP_CC2",
+     "pin": "U11.3"
+    },
+    {
+     "net": "I2C_SCL",
+     "pin": "U11.18"
+    },
+    {
+     "net": "I2C_SDA",
+     "pin": "U11.17"
+    },
+    {
+     "net": "TCPP03_EN",
+     "at": [
+      18,
+      16
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U11.7",
+    "U11.8"
+   ],
+   "flags": [
+    [
+     -74,
+     -30
+    ]
+   ]
+  },
+  {
+   "title": "EFUSE 1: CHARGER POWER TO THE HUB (3 A, OVLO 23 V)",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U12",
+     "lib": "hub:TPS259470A",
+     "value": "TPS259470A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "hub:Texas_RPW0010A_VQFN-HR-10_2x2mm",
+     "mpn": "TPS259470ARPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C3662799"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "R6",
+     "lib": "Device:R_Small_US",
+     "value": "470k",
+     "at": [
+      -18,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07470KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D3",
+     "lib": "Device:D_Zener_Small",
+     "value": "5.1V",
+     "at": [
+      -26,
+      0
+     ],
+     "fp": "Diode_SMD:D_SOD-323",
+     "mpn": "BZT52C5V1S-7-F",
+     "fields": {
+      "Manufacturer": "Diodes Incorporated",
+      "LCSC": "C151348"
+     },
+     "rot": 270,
+     "text": "left"
+    },
+    {
+     "ref": "C14",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -38,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C15",
+     "lib": "Device:C_Small",
+     "value": "10uF 50V",
+     "at": [
+      -46,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1210_3225Metric",
+     "mpn": "CL32B106KBJNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C138687"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R7",
+     "lib": "Device:R_Small_US",
+     "value": "1M",
+     "at": [
+      -32,
+      14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071ML",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R8",
+     "lib": "Device:R_Small_US",
+     "value": "54.9k",
+     "at": [
+      -32,
+      18
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0754K9L",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C11",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H332KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C85963"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C12",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     }
+    },
+    {
+     "ref": "R9",
+     "lib": "Device:R_Small_US",
+     "value": "1.1k",
+     "at": [
+      16,
+      6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071K1L",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R10",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      26,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C13",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      34,
+      6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     },
+     "text": "left"
+    }
+   ],
+   "wires": [
+    [
+     "U12.1",
+     "R6.2"
+    ],
+    [
+     "R6.2",
+     "D3.1"
+    ],
+    [
+     "U12.5",
+     "R6.1"
+    ],
+    [
+     [
+      -18,
+      -6
+     ],
+     "C14.1"
+    ],
+    [
+     "C14.1",
+     "C15.1"
+    ],
+    [
+     "R7.2",
+     [
+      -14,
+      16
+     ],
+     [
+      -14,
+      2
+     ],
+     "U12.2"
+    ],
+    [
+     "U12.7",
+     "C11.1"
+    ],
+    [
+     "U12.10",
+     "C12.1"
+    ],
+    [
+     "U12.6",
+     [
+      22,
+      -6
+     ]
+    ],
+    [
+     "U12.9",
+     [
+      16,
+      4
+     ]
+    ],
+    [
+     [
+      16,
+      4
+     ],
+     "R10.1"
+    ],
+    [
+     "R10.2",
+     [
+      34,
+      4
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "D3.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C14.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C15.2"
+    },
+    {
+     "net": "VSYS",
+     "pin": "C15.1"
+    },
+    {
+     "net": "VSYS",
+     "pin": "R7.1"
+    },
+    {
+     "net": "GND",
+     "pin": "R8.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C11.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C12.2"
+    },
+    {
+     "net": "GND",
+     "pin": "U12.8"
+    },
+    {
+     "net": "VIN_BUCK",
+     "at": [
+      22,
+      -6
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R9.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C13.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "EFUSE_FLT",
+     "pin": "U12.4"
+    },
+    {
+     "net": "ISYS_MON",
+     "at": [
+      34,
+      4
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U12.3"
+   ],
+   "flags": []
+  },
+  {
+   "title": "EFUSE 2: LAPTOP POWER TO THE HUB (3 A, OVLO 6 V, BLOCKS REVERSE)",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U13",
+     "lib": "hub:TPS259470A",
+     "value": "TPS259470A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "hub:Texas_RPW0010A_VQFN-HR-10_2x2mm",
+     "mpn": "TPS259470ARPWR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C3662799"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "R11",
+     "lib": "Device:R_Small_US",
+     "value": "470k",
+     "at": [
+      -18,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07470KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D4",
+     "lib": "Device:D_Zener_Small",
+     "value": "5.1V",
+     "at": [
+      -26,
+      0
+     ],
+     "fp": "Diode_SMD:D_SOD-323",
+     "mpn": "BZT52C5V1S-7-F",
+     "fields": {
+      "Manufacturer": "Diodes Incorporated",
+      "LCSC": "C151348"
+     },
+     "rot": 270,
+     "text": "left"
+    },
+    {
+     "ref": "C19",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -38,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R12",
+     "lib": "Device:R_Small_US",
+     "value": "402k",
+     "at": [
+      -32,
+      14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07402KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R13",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -32,
+      18
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C16",
+     "lib": "Device:C_Small",
+     "value": "3.3nF",
+     "at": [
+      -4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H332KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C85963"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C17",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      4,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     }
+    },
+    {
+     "ref": "R14",
+     "lib": "Device:R_Small_US",
+     "value": "1.1k",
+     "at": [
+      16,
+      6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071K1L",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R15",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      26,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "C18",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      34,
+      6
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     },
+     "text": "left"
+    }
+   ],
+   "wires": [
+    [
+     "U13.1",
+     "R11.2"
+    ],
+    [
+     "R11.2",
+     "D4.1"
+    ],
+    [
+     "U13.5",
+     "R11.1"
+    ],
+    [
+     [
+      -18,
+      -6
+     ],
+     "C19.1"
+    ],
+    [
+     "R12.2",
+     [
+      -14,
+      16
+     ],
+     [
+      -14,
+      2
+     ],
+     "U13.2"
+    ],
+    [
+     "U13.7",
+     "C16.1"
+    ],
+    [
+     "U13.10",
+     "C17.1"
+    ],
+    [
+     "U13.6",
+     [
+      22,
+      -6
+     ]
+    ],
+    [
+     "U13.9",
+     [
+      16,
+      4
+     ]
+    ],
+    [
+     [
+      16,
+      4
+     ],
+     "R15.1"
+    ],
+    [
+     "R15.2",
+     [
+      34,
+      4
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "D4.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C19.2"
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "C19.1"
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "R12.1"
+    },
+    {
+     "net": "GND",
+     "pin": "R13.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C16.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C17.2"
+    },
+    {
+     "net": "GND",
+     "pin": "U13.8"
+    },
+    {
+     "net": "+5V",
+     "at": [
+      22,
+      -6
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R14.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C18.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "EFUSE_FLT",
+     "pin": "U13.4"
+    },
+    {
+     "net": "IUP_MON",
+     "at": [
+      34,
+      4
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U13.3"
+   ],
+   "flags": []
+  },
+  {
+   "title": "5 V 6 A BUCK",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U14",
+     "lib": "hub:TPS56637",
+     "value": "TPS56637",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "hub:Texas_RPA0010A_VQFN-HR-10_3x3mm",
+     "mpn": "TPS56637RPAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C841386"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C20",
+     "lib": "Device:C_Small",
+     "value": "10uF 50V",
+     "at": [
+      -38,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1210_3225Metric",
+     "mpn": "CL32B106KBJNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C138687"
+     }
+    },
+    {
+     "ref": "C21",
+     "lib": "Device:C_Small",
+     "value": "10uF 50V",
+     "at": [
+      -28,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_1210_3225Metric",
+     "mpn": "CL32B106KBJNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C138687"
+     }
+    },
+    {
+     "ref": "C22",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -18,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C23",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "L1",
+     "lib": "Device:L_Small",
+     "value": "3.3uH",
+     "at": [
+      26,
+      -2
+     ],
+     "fp": "Inductor_SMD:L_Vishay_IHLP-2525",
+     "mpn": "IHLP2525CZER3R3M01",
+     "fields": {
+      "Manufacturer": "Vishay",
+      "LCSC": "C506574"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R16",
+     "lib": "Device:R_Small_US",
+     "value": "75k",
+     "at": [
+      38,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0775KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R17",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      38,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "C24",
+     "lib": "Device:C_Small",
+     "value": "100pF",
+     "at": [
+      50,
+      -8
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H101JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77177"
+     }
+    },
+    {
+     "ref": "R18",
+     "lib": "Device:R_Small_US",
+     "value": "20k",
+     "at": [
+      50,
+      -2
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0720KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "C25",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      62,
+      -8
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C12891"
+     }
+    },
+    {
+     "ref": "C26",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      70,
+      -8
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C12891"
+     }
+    },
+    {
+     "ref": "C27",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      78,
+      -8
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C12891"
+     }
+    },
+    {
+     "ref": "C28",
+     "lib": "Device:C_Small",
+     "value": "22uF",
+     "at": [
+      86,
+      -8
+     ],
+     "fp": "Capacitor_SMD:C_1206_3216Metric",
+     "mpn": "CL31A226KAHNNNE",
+     "fields": {
+      "Manufacturer": "Samsung Electro-Mechanics",
+      "LCSC": "C12891"
+     }
+    },
+    {
+     "ref": "C29",
+     "lib": "Device:C_Polarized_Small",
+     "value": "150uF",
+     "at": [
+      96,
+      -8
+     ],
+     "fp": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+     "mpn": "6TPE150MAZB",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C79110"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C20.1",
+     "C21.1"
+    ],
+    [
+     "C20.2",
+     "C21.2"
+    ],
+    [
+     "C21.1",
+     "C22.1"
+    ],
+    [
+     "C21.2",
+     "C22.2"
+    ],
+    [
+     "C22.1",
+     "U14.8"
+    ],
+    [
+     "U14.3",
+     [
+      -2,
+      12
+     ],
+     [
+      2,
+      12
+     ],
+     "U14.9"
+    ],
+    [
+     "U14.7",
+     "C23.1"
+    ],
+    [
+     "U14.6",
+     "C23.2"
+    ],
+    [
+     "C23.2",
+     "L1.1"
+    ],
+    [
+     "L1.2",
+     [
+      32,
+      -2
+     ],
+     [
+      32,
+      -10
+     ],
+     [
+      38,
+      -10
+     ]
+    ],
+    [
+     [
+      38,
+      -10
+     ],
+     "R16.1"
+    ],
+    [
+     "R16.2",
+     "R17.1"
+    ],
+    [
+     "U14.2",
+     [
+      38,
+      2
+     ]
+    ],
+    [
+     [
+      38,
+      -10
+     ],
+     "C24.1"
+    ],
+    [
+     "C24.2",
+     "R18.1"
+    ],
+    [
+     "R18.2",
+     [
+      50,
+      2
+     ],
+     [
+      38,
+      2
+     ]
+    ],
+    [
+     "C24.1",
+     "C25.1"
+    ],
+    [
+     "C25.1",
+     "C26.1"
+    ],
+    [
+     "C25.2",
+     "C26.2"
+    ],
+    [
+     "C26.1",
+     "C27.1"
+    ],
+    [
+     "C26.2",
+     "C27.2"
+    ],
+    [
+     "C27.1",
+     "C28.1"
+    ],
+    [
+     "C27.2",
+     "C28.2"
+    ],
+    [
+     "C28.1",
+     "C29.1"
+    ],
+    [
+     "C28.2",
+     "C29.2"
+    ],
+    [
+     "C29.2",
+     [
+      106,
+      -6
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "VIN_BUCK",
+     "pin": "C20.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C20.2"
+    },
+    {
+     "net": "GND",
+     "pin": "U14.10"
+    },
+    {
+     "net": "GND",
+     "at": [
+      2,
+      12
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R17.2"
+    },
+    {
+     "net": "+5V",
+     "pin": "C25.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C25.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "PG_5V",
+     "pin": "U14.4"
+    }
+   ],
+   "nc": [
+    "U14.1",
+    "U14.5"
+   ],
+   "flags": [
+    [
+     106,
+     -6
+    ]
+   ]
+  },
+  {
+   "title": "3.3 V 2 A",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U15",
+     "lib": "Regulator_Switching:TPS62822DLC",
+     "value": "TPS62822",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm",
+     "mpn": "TPS62822DLCR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C473385"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C30",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -32,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "L2",
+     "lib": "Device:L_Small",
+     "value": "470nH",
+     "at": [
+      16,
+      -6
+     ],
+     "fp": "Inductor_SMD:L_Murata_DFE201610P",
+     "mpn": "DFE201610E-R47M=P2",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C269773"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R19",
+     "lib": "Device:R_Small_US",
+     "value": "453k",
+     "at": [
+      26,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07453KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R20",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      26,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "C31",
+     "lib": "Device:C_Small",
+     "value": "100pF",
+     "at": [
+      36,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H101JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77177"
+     }
+    },
+    {
+     "ref": "C32",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      46,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     }
+    },
+    {
+     "ref": "C33",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      54,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     }
+    },
+    {
+     "ref": "R21",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -22,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C30.1",
+     "U15.7"
+    ],
+    [
+     "U15.1",
+     [
+      -12,
+      -4
+     ],
+     [
+      -12,
+      -6
+     ]
+    ],
+    [
+     "U15.5",
+     [
+      -2,
+      10
+     ],
+     [
+      2,
+      10
+     ],
+     "U15.3"
+    ],
+    [
+     "U15.6",
+     "L2.1"
+    ],
+    [
+     "L2.2",
+     "R19.1"
+    ],
+    [
+     "U15.2",
+     "R19.2"
+    ],
+    [
+     "R19.1",
+     "C31.1"
+    ],
+    [
+     "R19.2",
+     "C31.2"
+    ],
+    [
+     "C31.1",
+     "C32.1"
+    ],
+    [
+     "C32.1",
+     "C33.1"
+    ],
+    [
+     "C32.2",
+     "C33.2"
+    ],
+    [
+     "C33.1",
+     [
+      64,
+      -6
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "+5V",
+     "pin": "C30.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C30.2"
+    },
+    {
+     "net": "GND",
+     "at": [
+      0,
+      10
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R20.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "C32.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C32.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "R21.1"
+    }
+   ],
+   "labels": [
+    {
+     "net": "PG_3V3",
+     "pin": "U15.8"
+    },
+    {
+     "net": "PG_3V3",
+     "at": [
+      -22,
+      10
+     ],
+     "dir": "left"
+    }
+   ],
+   "nc": [],
+   "flags": [
+    [
+     64,
+     -6
+    ]
+   ]
+  },
+  {
+   "title": "1.15 V 2 A HUB CORE, AFTER 3.3 V",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "U16",
+     "lib": "Regulator_Switching:TPS62822DLC",
+     "value": "TPS62822",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm",
+     "mpn": "TPS62822DLCR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C473385"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C34",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      -32,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "L3",
+     "lib": "Device:L_Small",
+     "value": "470nH",
+     "at": [
+      16,
+      -6
+     ],
+     "fp": "Inductor_SMD:L_Murata_DFE201610P",
+     "mpn": "DFE201610E-R47M=P2",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C269773"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R22",
+     "lib": "Device:R_Small_US",
+     "value": "91k",
+     "at": [
+      26,
+      -4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0791KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "R23",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      26,
+      0
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     }
+    },
+    {
+     "ref": "C35",
+     "lib": "Device:C_Small",
+     "value": "100pF",
+     "at": [
+      36,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H101JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77177"
+     }
+    },
+    {
+     "ref": "C36",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      46,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     }
+    },
+    {
+     "ref": "C37",
+     "lib": "Device:C_Small",
+     "value": "10uF",
+     "at": [
+      54,
+      -4
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61A106KE69D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77044"
+     }
+    },
+    {
+     "ref": "R24",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -22,
+      12
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "C38",
+     "lib": "Device:C_Small",
+     "value": "1uF",
+     "at": [
+      -14,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R61E105KA12D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77009"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C34.1",
+     "U16.7"
+    ],
+    [
+     "U16.5",
+     [
+      -2,
+      10
+     ],
+     [
+      2,
+      10
+     ],
+     "U16.3"
+    ],
+    [
+     "U16.6",
+     "L3.1"
+    ],
+    [
+     "L3.2",
+     "R22.1"
+    ],
+    [
+     "U16.2",
+     "R22.2"
+    ],
+    [
+     "R22.1",
+     "C35.1"
+    ],
+    [
+     "R22.2",
+     "C35.2"
+    ],
+    [
+     "C35.1",
+     "C36.1"
+    ],
+    [
+     "C36.1",
+     "C37.1"
+    ],
+    [
+     "C36.2",
+     "C37.2"
+    ],
+    [
+     "C37.1",
+     [
+      64,
+      -6
+     ]
+    ],
+    [
+     "R24.2",
+     [
+      -14,
+      14
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "+5V",
+     "pin": "C34.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C34.2"
+    },
+    {
+     "net": "GND",
+     "at": [
+      0,
+      10
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "R23.2"
+    },
+    {
+     "net": "+1V15",
+     "pin": "C36.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C36.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "R24.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C38.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "PG_3V3",
+     "pin": "U16.1"
+    },
+    {
+     "net": "HUB_RESET_N",
+     "pin": "U16.8"
+    },
+    {
+     "net": "HUB_RESET_N",
+     "at": [
+      -22,
+      14
+     ],
+     "dir": "left"
+    }
+   ],
+   "nc": [],
+   "flags": [
+    [
+     64,
+     -6
+    ]
+   ]
+  },
+  {
+   "title": "USB PD CONTROLLER (2 x UCPD) AND POWER MONITOR",
+   "color": "blue",
+   "parts": [
+    {
+     "ref": "U9",
+     "lib": "MCU_ST_STM32G0:STM32G0B1CBTx",
+     "value": "STM32G0B1CBT6",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+     "mpn": "STM32G0B1CBT6",
+     "fields": {
+      "Manufacturer": "STMicroelectronics",
+      "LCSC": "C2847904"
+     }
+    },
+    {
+     "ref": "C39",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -58,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C40",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -50,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C41",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -42,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C42",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      -34,
+      10
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E475KE11D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C90057"
+     }
+    },
+    {
+     "ref": "C43",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -44,
+      -22
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R25",
+     "lib": "Device:R_Small_US",
+     "value": "4.7k",
+     "at": [
+      -56,
+      24
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-074K7L",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R26",
+     "lib": "Device:R_Small_US",
+     "value": "4.7k",
+     "at": [
+      -56,
+      30
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-074K7L",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R27",
+     "lib": "Device:R_Small_US",
+     "value": "47k",
+     "at": [
+      -56,
+      36
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R28",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -56,
+      42
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R29",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      58,
+      -28
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R30",
+     "lib": "Device:R_Small_US",
+     "value": "27k",
+     "at": [
+      58,
+      -22
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0727KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C44",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      64,
+      -22
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     }
+    },
+    {
+     "ref": "R31",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      88,
+      -28
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R32",
+     "lib": "Device:R_Small_US",
+     "value": "27k",
+     "at": [
+      88,
+      -22
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0727KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C45",
+     "lib": "Device:C_Small",
+     "value": "10nF",
+     "at": [
+      94,
+      -22
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H103KA88D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77019"
+     }
+    },
+    {
+     "ref": "R33",
+     "lib": "Device:R_Small_US",
+     "value": "1k",
+     "at": [
+      64,
+      -2
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "D5",
+     "lib": "Device:LED_Small",
+     "value": "POWER GREEN",
+     "at": [
+      76,
+      -2
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KGKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "LCSC": "C125098"
+     },
+     "rot": 180
+    },
+    {
+     "ref": "R34",
+     "lib": "Device:R_Small_US",
+     "value": "1k",
+     "at": [
+      64,
+      6
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "D6",
+     "lib": "Device:LED_Small",
+     "value": "CHARGE GREEN",
+     "at": [
+      76,
+      6
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C191KGKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "LCSC": "C125098"
+     },
+     "rot": 180
+    },
+    {
+     "ref": "R35",
+     "lib": "Device:R_Small_US",
+     "value": "1k",
+     "at": [
+      64,
+      14
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-071KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "D7",
+     "lib": "Device:LED_Small",
+     "value": "FAULT RED",
+     "at": [
+      76,
+      14
+     ],
+     "fp": "LED_SMD:LED_0603_1608Metric",
+     "mpn": "LTST-C190KRKT",
+     "fields": {
+      "Manufacturer": "Lite-On",
+      "LCSC": "C94869"
+     },
+     "rot": 180
+    },
+    {
+     "ref": "SW1",
+     "lib": "Switch:SW_Push",
+     "value": "DFU",
+     "at": [
+      68,
+      26
+     ],
+     "fp": "Button_Switch_SMD:SW_SPST_TL3342",
+     "mpn": "TL3342F160QG",
+     "fields": {
+      "Manufacturer": "E-Switch"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "J7",
+     "lib": "Connector:Conn_ARM_SWD_TagConnect_TC2030-NL",
+     "value": "SWD",
+     "at": [
+      108,
+      8
+     ],
+     "fp": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    }
+   ],
+   "wires": [
+    [
+     "U9.4",
+     [
+      0,
+      -40
+     ],
+     [
+      2,
+      -40
+     ],
+     "U9.6"
+    ],
+    [
+     "C39.1",
+     "C40.1"
+    ],
+    [
+     "C39.2",
+     "C40.2"
+    ],
+    [
+     "C40.1",
+     "C41.1"
+    ],
+    [
+     "C40.2",
+     "C41.2"
+    ],
+    [
+     "C41.1",
+     "C42.1"
+    ],
+    [
+     "C41.2",
+     "C42.2"
+    ],
+    [
+     [
+      -58,
+      24
+     ],
+     [
+      -58,
+      30
+     ]
+    ],
+    [
+     [
+      -58,
+      30
+     ],
+     [
+      -58,
+      36
+     ]
+    ],
+    [
+     [
+      -58,
+      36
+     ],
+     [
+      -58,
+      42
+     ]
+    ],
+    [
+     [
+      -58,
+      24
+     ],
+     [
+      -64,
+      24
+     ]
+    ],
+    [
+     "R29.2",
+     "R30.1"
+    ],
+    [
+     [
+      58,
+      -24
+     ],
+     [
+      64,
+      -24
+     ]
+    ],
+    [
+     "R31.2",
+     "R32.1"
+    ],
+    [
+     [
+      88,
+      -24
+     ],
+     [
+      94,
+      -24
+     ]
+    ],
+    [
+     "R33.2",
+     "D5.2"
+    ],
+    [
+     [
+      62,
+      -2
+     ],
+     [
+      56,
+      -2
+     ]
+    ],
+    [
+     [
+      78,
+      -2
+     ],
+     [
+      84,
+      -2
+     ]
+    ],
+    [
+     "R34.2",
+     "D6.2"
+    ],
+    [
+     [
+      78,
+      6
+     ],
+     [
+      84,
+      6
+     ]
+    ],
+    [
+     [
+      84,
+      -2
+     ],
+     [
+      84,
+      6
+     ]
+    ],
+    [
+     "R35.2",
+     "D7.2"
+    ],
+    [
+     [
+      78,
+      14
+     ],
+     [
+      84,
+      14
+     ]
+    ],
+    [
+     [
+      84,
+      6
+     ],
+     [
+      84,
+      14
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "+3V3",
+     "pin": "U9.5"
+    },
+    {
+     "net": "+3V3",
+     "at": [
+      2,
+      -40
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "U9.7"
+    },
+    {
+     "net": "+3V3",
+     "pin": "C39.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C39.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C43.2"
+    },
+    {
+     "net": "+3V3",
+     "at": [
+      -64,
+      24
+     ]
+    },
+    {
+     "net": "VBUS_CHG",
+     "pin": "R29.1"
+    },
+    {
+     "net": "GND",
+     "pin": "R30.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C44.2"
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "R31.1"
+    },
+    {
+     "net": "GND",
+     "pin": "R32.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C45.2"
+    },
+    {
+     "net": "+3V3",
+     "at": [
+      56,
+      -2
+     ]
+    },
+    {
+     "net": "GND",
+     "at": [
+      84,
+      14
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "SW1.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "J7.1"
+    },
+    {
+     "net": "GND",
+     "pin": "J7.5"
+    }
+   ],
+   "labels": [
+    {
+     "net": "MCU_NRST",
+     "pin": "U9.10"
+    },
+    {
+     "net": "CHG_CC1",
+     "pin": "U9.38"
+    },
+    {
+     "net": "CHG_CC2",
+     "pin": "U9.40"
+    },
+    {
+     "net": "VCHG_SENSE",
+     "pin": "U9.11"
+    },
+    {
+     "net": "VUP_SENSE",
+     "pin": "U9.12"
+    },
+    {
+     "net": "UP_IANA",
+     "pin": "U9.13"
+    },
+    {
+     "net": "ISYS_MON",
+     "pin": "U9.14"
+    },
+    {
+     "net": "IUP_MON",
+     "pin": "U9.15"
+    },
+    {
+     "net": "C_CHG_HI",
+     "pin": "U9.16"
+    },
+    {
+     "net": "UP_MUX_SEL",
+     "pin": "U9.17"
+    },
+    {
+     "net": "HUB_RESET_N",
+     "pin": "U9.18"
+    },
+    {
+     "net": "UP_CC1",
+     "pin": "U9.28"
+    },
+    {
+     "net": "DN6_D-",
+     "pin": "U9.33"
+    },
+    {
+     "net": "DN6_D+",
+     "pin": "U9.34"
+    },
+    {
+     "net": "SWDIO",
+     "pin": "U9.35"
+    },
+    {
+     "net": "SWCLK",
+     "pin": "U9.36"
+    },
+    {
+     "net": "LED_CHARGE",
+     "pin": "U9.19"
+    },
+    {
+     "net": "LED_FAULT",
+     "pin": "U9.20"
+    },
+    {
+     "net": "PG_5V",
+     "pin": "U9.21"
+    },
+    {
+     "net": "BOOT_BTN",
+     "pin": "U9.43"
+    },
+    {
+     "net": "EFUSE_FLT",
+     "pin": "U9.44"
+    },
+    {
+     "net": "I2C_SCL",
+     "pin": "U9.45"
+    },
+    {
+     "net": "I2C_SDA",
+     "pin": "U9.46"
+    },
+    {
+     "net": "TCPP01_DB",
+     "pin": "U9.22"
+    },
+    {
+     "net": "TCPP01_FLT",
+     "pin": "U9.23"
+    },
+    {
+     "net": "TCPP03_EN",
+     "pin": "U9.24"
+    },
+    {
+     "net": "TCPP03_FLG",
+     "pin": "U9.25"
+    },
+    {
+     "net": "UP_CC2",
+     "pin": "U9.27"
+    },
+    {
+     "net": "MCU_NRST",
+     "at": [
+      -44,
+      -24
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "I2C_SCL",
+     "at": [
+      -54,
+      24
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "I2C_SDA",
+     "at": [
+      -54,
+      30
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "TCPP03_FLG",
+     "at": [
+      -54,
+      36
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "UP_MUX_SEL",
+     "at": [
+      -54,
+      42
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "VCHG_SENSE",
+     "at": [
+      64,
+      -24
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "VUP_SENSE",
+     "at": [
+      94,
+      -24
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "LED_CHARGE",
+     "at": [
+      62,
+      6
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "LED_FAULT",
+     "at": [
+      62,
+      14
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "BOOT_BTN",
+     "pin": "SW1.1"
+    },
+    {
+     "net": "MCU_NRST",
+     "pin": "J7.3"
+    },
+    {
+     "net": "SWCLK",
+     "pin": "J7.4"
+    },
+    {
+     "net": "SWDIO",
+     "pin": "J7.2"
+    }
+   ],
+   "nc": [
+    "U9.8",
+    "U9.9",
+    "U9.39",
+    "U9.41",
+    "U9.30",
+    "U9.31",
+    "U9.1",
+    "U9.2",
+    "U9.3",
+    "U9.29",
+    "U9.32",
+    "U9.37",
+    "U9.42",
+    "U9.47",
+    "U9.48",
+    "U9.26",
+    "J7.6"
+   ],
+   "flags": []
+  },
+  {
+   "title": "USB 3.2 GEN 2 HUB CONTROLLER",
+   "color": "green",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "hub:USB7206C",
+     "value": "USB7206C",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:VQFN-100-1EP_12x12mm_P0.4mm_EP8x8mm_ThermalVias",
+     "mpn": "USB7206C/KDX",
+     "fields": {
+      "Manufacturer": "Microchip",
+      "LCSC": "C3210686"
+     }
+    },
+    {
+     "ref": "RN1",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      -36,
+      8
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "EXB-28V104JX",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C2654087"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "RN2",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      -36,
+      20
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "EXB-28V104JX",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C2654087"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "RN3",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      -36,
+      32
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "EXB-28V104JX",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C2654087"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "RN4",
+     "lib": "Device:R_Pack04",
+     "value": "100k",
+     "at": [
+      -36,
+      44
+     ],
+     "fp": "Resistor_SMD:R_Array_Convex_4x0402",
+     "mpn": "EXB-28V104JX",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C2654087"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "Y1",
+     "lib": "Device:Crystal_GND24_Small",
+     "value": "25MHz",
+     "at": [
+      -84,
+      -46
+     ],
+     "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+     "mpn": "ABM8-25.000MHZ-B2-T",
+     "fields": {
+      "Manufacturer": "Abracon",
+      "LCSC": "C596899"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C46",
+     "lib": "Device:C_Small",
+     "value": "27pF",
+     "at": [
+      -92,
+      -42
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H270JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C3892269"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C47",
+     "lib": "Device:C_Small",
+     "value": "27pF",
+     "at": [
+      -76,
+      -42
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM1555C1H270JA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C3892269"
+     }
+    },
+    {
+     "ref": "R37",
+     "lib": "Device:R_Small_US",
+     "value": "47k",
+     "at": [
+      -92,
+      -26
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0747KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R38",
+     "lib": "Device:R_Small_US",
+     "value": "75k",
+     "at": [
+      -92,
+      -20
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0775KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "D8",
+     "lib": "Diode:BAT54S",
+     "value": "BAT54S",
+     "at": [
+      -76,
+      -28
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23",
+     "mpn": "BAT54S,215",
+     "fields": {
+      "Manufacturer": "Nexperia",
+      "LCSC": "C47546"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "R39",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -92,
+      -8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R40",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -92,
+      -2
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R41",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -92,
+      4
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R42",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -92,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R43",
+     "lib": "Device:R_Small_US",
+     "value": "200k",
+     "at": [
+      -92,
+      16
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07200KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R44",
+     "lib": "Device:R_Small_US",
+     "value": "12k",
+     "at": [
+      -92,
+      22
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0712KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R36",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -92,
+      28
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R45",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -92,
+      38
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R46",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -92,
+      44
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R47",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -92,
+      50
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    },
+    {
+     "ref": "R48",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -92,
+      56
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90
+    }
+   ],
+   "wires": [
+    [
+     "U1.24",
+     [
+      -42,
+      -6
+     ]
+    ],
+    [
+     "U1.81",
+     [
+      24,
+      8
+     ],
+     [
+      24,
+      10
+     ],
+     "U1.82"
+    ],
+    [
+     [
+      24,
+      10
+     ],
+     [
+      36,
+      10
+     ]
+    ],
+    [
+     "U1.44",
+     "RN1.4"
+    ],
+    [
+     "U1.45",
+     "RN1.3"
+    ],
+    [
+     "U1.46",
+     "RN1.2"
+    ],
+    [
+     "U1.47",
+     "RN1.1"
+    ],
+    [
+     "RN1.5",
+     [
+      -42,
+      6
+     ],
+     [
+      -42,
+      12
+     ],
+     "RN1.8"
+    ],
+    [
+     "RN1.6",
+     [
+      -42,
+      8
+     ]
+    ],
+    [
+     "RN1.7",
+     [
+      -42,
+      10
+     ]
+    ],
+    [
+     "U1.48",
+     "RN2.4"
+    ],
+    [
+     "U1.61",
+     "RN2.3"
+    ],
+    [
+     "U1.66",
+     "RN2.2"
+    ],
+    [
+     "U1.68",
+     "RN2.1"
+    ],
+    [
+     "RN2.5",
+     [
+      -42,
+      18
+     ],
+     [
+      -42,
+      24
+     ],
+     "RN2.8"
+    ],
+    [
+     "RN2.6",
+     [
+      -42,
+      20
+     ]
+    ],
+    [
+     "RN2.7",
+     [
+      -42,
+      22
+     ]
+    ],
+    [
+     [
+      -42,
+      12
+     ],
+     [
+      -42,
+      18
+     ]
+    ],
+    [
+     "U1.71",
+     "RN3.4"
+    ],
+    [
+     "U1.72",
+     "RN3.3"
+    ],
+    [
+     "U1.73",
+     "RN3.2"
+    ],
+    [
+     "U1.74",
+     "RN3.1"
+    ],
+    [
+     "RN3.5",
+     [
+      -42,
+      30
+     ],
+     [
+      -42,
+      36
+     ],
+     "RN3.8"
+    ],
+    [
+     "RN3.6",
+     [
+      -42,
+      32
+     ]
+    ],
+    [
+     "RN3.7",
+     [
+      -42,
+      34
+     ]
+    ],
+    [
+     [
+      -42,
+      24
+     ],
+     [
+      -42,
+      30
+     ]
+    ],
+    [
+     "U1.75",
+     "RN4.4"
+    ],
+    [
+     "U1.76",
+     "RN4.3"
+    ],
+    [
+     "U1.3",
+     "RN4.2"
+    ],
+    [
+     "RN4.5",
+     [
+      -42,
+      42
+     ],
+     [
+      -42,
+      48
+     ],
+     "RN4.8"
+    ],
+    [
+     "RN4.6",
+     [
+      -42,
+      44
+     ]
+    ],
+    [
+     "RN4.7",
+     [
+      -42,
+      46
+     ]
+    ],
+    [
+     [
+      -42,
+      36
+     ],
+     [
+      -42,
+      42
+     ]
+    ],
+    [
+     "Y1.1",
+     [
+      -92,
+      -46
+     ],
+     "C46.1"
+    ],
+    [
+     "Y1.3",
+     [
+      -76,
+      -46
+     ],
+     "C47.1"
+    ],
+    [
+     "C46.2",
+     [
+      -84,
+      -40
+     ]
+    ],
+    [
+     [
+      -84,
+      -40
+     ],
+     "C47.2"
+    ],
+    [
+     "Y1.2",
+     [
+      -84,
+      -40
+     ]
+    ],
+    [
+     "R37.2",
+     "R38.1"
+    ],
+    [
+     [
+      -92,
+      -22
+     ],
+     [
+      -76,
+      -22
+     ],
+     "D8.3"
+    ],
+    [
+     [
+      -76,
+      -22
+     ],
+     [
+      -70,
+      -22
+     ]
+    ],
+    [
+     [
+      -94,
+      -8
+     ],
+     [
+      -94,
+      -2
+     ]
+    ],
+    [
+     [
+      -94,
+      -2
+     ],
+     [
+      -94,
+      4
+     ]
+    ],
+    [
+     [
+      -94,
+      4
+     ],
+     [
+      -94,
+      10
+     ]
+    ],
+    [
+     [
+      -94,
+      10
+     ],
+     [
+      -94,
+      16
+     ]
+    ],
+    [
+     [
+      -94,
+      16
+     ],
+     [
+      -94,
+      22
+     ]
+    ],
+    [
+     [
+      -94,
+      22
+     ],
+     [
+      -94,
+      28
+     ]
+    ],
+    [
+     [
+      -94,
+      28
+     ],
+     [
+      -98,
+      28
+     ]
+    ],
+    [
+     [
+      -94,
+      38
+     ],
+     [
+      -94,
+      44
+     ]
+    ],
+    [
+     [
+      -94,
+      44
+     ],
+     [
+      -94,
+      50
+     ]
+    ],
+    [
+     [
+      -94,
+      50
+     ],
+     [
+      -94,
+      56
+     ]
+    ],
+    [
+     [
+      -94,
+      38
+     ],
+     [
+      -100,
+      38
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "at": [
+      -42,
+      -6
+     ]
+    },
+    {
+     "net": "+3V3",
+     "at": [
+      36,
+      10
+     ]
+    },
+    {
+     "net": "+3V3",
+     "pin": "U1.26"
+    },
+    {
+     "net": "+1V15",
+     "pin": "U1.9"
+    },
+    {
+     "net": "GND",
+     "pin": "U1.101"
+    },
+    {
+     "net": "GND",
+     "at": [
+      -42,
+      48
+     ]
+    },
+    {
+     "net": "GND",
+     "at": [
+      -84,
+      -40
+     ]
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "R37.1"
+    },
+    {
+     "net": "GND",
+     "pin": "R38.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D8.1"
+    },
+    {
+     "net": "+3V3",
+     "pin": "D8.2"
+    },
+    {
+     "net": "GND",
+     "at": [
+      -98,
+      28
+     ]
+    },
+    {
+     "net": "+3V3",
+     "at": [
+      -100,
+      38
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "net": "UP_D+",
+     "pin": "U1.89"
+    },
+    {
+     "net": "UP_D-",
+     "pin": "U1.90"
+    },
+    {
+     "net": "HUP_TX+",
+     "pin": "U1.91"
+    },
+    {
+     "net": "HUP_TX-",
+     "pin": "U1.92"
+    },
+    {
+     "net": "HUP_RX-",
+     "pin": "U1.94"
+    },
+    {
+     "net": "HUP_RX+",
+     "pin": "U1.95"
+    },
+    {
+     "net": "HUB_VBUS_DET",
+     "pin": "U1.2"
+    },
+    {
+     "net": "HUB_RESET_N",
+     "pin": "U1.1"
+    },
+    {
+     "net": "XTAL_IN",
+     "pin": "U1.98"
+    },
+    {
+     "net": "XTAL_OUT",
+     "pin": "U1.97"
+    },
+    {
+     "net": "RBIAS",
+     "pin": "U1.100"
+    },
+    {
+     "net": "CFG_NON_REM",
+     "pin": "U1.69"
+    },
+    {
+     "net": "CFG_BC_EN",
+     "pin": "U1.70"
+    },
+    {
+     "net": "CFG_STRAP1",
+     "pin": "U1.21"
+    },
+    {
+     "net": "CFG_STRAP2",
+     "pin": "U1.22"
+    },
+    {
+     "net": "CFG_STRAP3",
+     "pin": "U1.23"
+    },
+    {
+     "net": "TEST1",
+     "pin": "U1.63"
+    },
+    {
+     "net": "TEST2",
+     "pin": "U1.64"
+    },
+    {
+     "net": "TEST3",
+     "pin": "U1.65"
+    },
+    {
+     "net": "DN1_D+",
+     "pin": "U1.5"
+    },
+    {
+     "net": "DN1_D-",
+     "pin": "U1.6"
+    },
+    {
+     "net": "DN1_TX+",
+     "pin": "U1.7"
+    },
+    {
+     "net": "DN1_TX-",
+     "pin": "U1.8"
+    },
+    {
+     "net": "DN1_RX-",
+     "pin": "U1.10"
+    },
+    {
+     "net": "DN1_RX+",
+     "pin": "U1.11"
+    },
+    {
+     "net": "DN2_D+",
+     "pin": "U1.14"
+    },
+    {
+     "net": "DN2_D-",
+     "pin": "U1.15"
+    },
+    {
+     "net": "DN2_TX+",
+     "pin": "U1.16"
+    },
+    {
+     "net": "DN2_TX-",
+     "pin": "U1.17"
+    },
+    {
+     "net": "DN2_RX-",
+     "pin": "U1.19"
+    },
+    {
+     "net": "DN2_RX+",
+     "pin": "U1.20"
+    },
+    {
+     "net": "DN3_D+",
+     "pin": "U1.27"
+    },
+    {
+     "net": "DN3_D-",
+     "pin": "U1.28"
+    },
+    {
+     "net": "DN3_TX+",
+     "pin": "U1.29"
+    },
+    {
+     "net": "DN3_TX-",
+     "pin": "U1.30"
+    },
+    {
+     "net": "DN3_RX+",
+     "pin": "U1.32"
+    },
+    {
+     "net": "DN3_RX-",
+     "pin": "U1.33"
+    },
+    {
+     "net": "DN4_D+",
+     "pin": "U1.34"
+    },
+    {
+     "net": "DN4_D-",
+     "pin": "U1.35"
+    },
+    {
+     "net": "DN4_TX+",
+     "pin": "U1.36"
+    },
+    {
+     "net": "DN4_TX-",
+     "pin": "U1.37"
+    },
+    {
+     "net": "DN4_RX+",
+     "pin": "U1.39"
+    },
+    {
+     "net": "DN4_RX-",
+     "pin": "U1.40"
+    },
+    {
+     "net": "DN6_D+",
+     "pin": "U1.42"
+    },
+    {
+     "net": "DN6_D-",
+     "pin": "U1.41"
+    },
+    {
+     "net": "RX5_PD",
+     "pin": "U1.86"
+    },
+    {
+     "net": "RX5_PD",
+     "pin": "U1.87"
+    },
+    {
+     "net": "DN1_PRT_CTL",
+     "pin": "U1.60"
+    },
+    {
+     "net": "DN2_PRT_CTL",
+     "pin": "U1.59"
+    },
+    {
+     "net": "DN3_PRT_CTL",
+     "pin": "U1.58"
+    },
+    {
+     "net": "DN4_PRT_CTL",
+     "pin": "U1.57"
+    },
+    {
+     "net": "PRT_CTL6",
+     "pin": "U1.77"
+    },
+    {
+     "net": "XTAL_IN",
+     "at": [
+      -92,
+      -46
+     ],
+     "dir": "left"
+    },
+    {
+     "net": "XTAL_OUT",
+     "at": [
+      -76,
+      -46
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "HUB_VBUS_DET",
+     "at": [
+      -70,
+      -22
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "CFG_NON_REM",
+     "at": [
+      -90,
+      -8
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "CFG_BC_EN",
+     "at": [
+      -90,
+      -2
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "CFG_STRAP1",
+     "at": [
+      -90,
+      4
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "CFG_STRAP2",
+     "at": [
+      -90,
+      10
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "CFG_STRAP3",
+     "at": [
+      -90,
+      16
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "RBIAS",
+     "at": [
+      -90,
+      22
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "RX5_PD",
+     "at": [
+      -90,
+      28
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "TEST1",
+     "at": [
+      -90,
+      38
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "TEST2",
+     "at": [
+      -90,
+      44
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "TEST3",
+     "at": [
+      -90,
+      50
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "PRT_CTL6",
+     "at": [
+      -90,
+      56
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U1.96",
+    "U1.4",
+    "U1.12",
+    "U1.13",
+    "U1.80",
+    "U1.83",
+    "U1.84",
+    "U1.56",
+    "U1.49",
+    "U1.50",
+    "U1.51",
+    "U1.52",
+    "U1.54",
+    "RN4.1"
+   ],
+   "flags": []
+  },
+  {
+   "title": "HUB DECOUPLING (ONE 100 nF PER SUPPLY PIN)",
+   "color": "green",
+   "parts": [
+    {
+     "ref": "C48",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C49",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      8,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C50",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C51",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      24,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C52",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      32,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C53",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C54",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      48,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C55",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      56,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C56",
+     "lib": "Device:C_Small",
+     "value": "1nF",
+     "at": [
+      64,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H102KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77018"
+     }
+    },
+    {
+     "ref": "C57",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      72,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E475KE11D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C90057"
+     }
+    },
+    {
+     "ref": "C58",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      0,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C59",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      8,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C60",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      16,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C61",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      24,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C62",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      32,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C63",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C64",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      48,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C65",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      56,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C66",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      64,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C67",
+     "lib": "Device:C_Small",
+     "value": "1nF",
+     "at": [
+      72,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H102KA01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77018"
+     }
+    },
+    {
+     "ref": "C68",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      80,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E475KE11D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C90057"
+     }
+    },
+    {
+     "ref": "C69",
+     "lib": "Device:C_Small",
+     "value": "4.7uF",
+     "at": [
+      88,
+      18
+     ],
+     "fp": "Capacitor_SMD:C_0603_1608Metric",
+     "mpn": "GRM188R61E475KE11D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C90057"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C48.1",
+     "C49.1"
+    ],
+    [
+     "C48.2",
+     "C49.2"
+    ],
+    [
+     "C49.1",
+     "C50.1"
+    ],
+    [
+     "C49.2",
+     "C50.2"
+    ],
+    [
+     "C50.1",
+     "C51.1"
+    ],
+    [
+     "C50.2",
+     "C51.2"
+    ],
+    [
+     "C51.1",
+     "C52.1"
+    ],
+    [
+     "C51.2",
+     "C52.2"
+    ],
+    [
+     "C52.1",
+     "C53.1"
+    ],
+    [
+     "C52.2",
+     "C53.2"
+    ],
+    [
+     "C53.1",
+     "C54.1"
+    ],
+    [
+     "C53.2",
+     "C54.2"
+    ],
+    [
+     "C54.1",
+     "C55.1"
+    ],
+    [
+     "C54.2",
+     "C55.2"
+    ],
+    [
+     "C55.1",
+     "C56.1"
+    ],
+    [
+     "C55.2",
+     "C56.2"
+    ],
+    [
+     "C56.1",
+     "C57.1"
+    ],
+    [
+     "C56.2",
+     "C57.2"
+    ],
+    [
+     "C58.1",
+     "C59.1"
+    ],
+    [
+     "C58.2",
+     "C59.2"
+    ],
+    [
+     "C59.1",
+     "C60.1"
+    ],
+    [
+     "C59.2",
+     "C60.2"
+    ],
+    [
+     "C60.1",
+     "C61.1"
+    ],
+    [
+     "C60.2",
+     "C61.2"
+    ],
+    [
+     "C61.1",
+     "C62.1"
+    ],
+    [
+     "C61.2",
+     "C62.2"
+    ],
+    [
+     "C62.1",
+     "C63.1"
+    ],
+    [
+     "C62.2",
+     "C63.2"
+    ],
+    [
+     "C63.1",
+     "C64.1"
+    ],
+    [
+     "C63.2",
+     "C64.2"
+    ],
+    [
+     "C64.1",
+     "C65.1"
+    ],
+    [
+     "C64.2",
+     "C65.2"
+    ],
+    [
+     "C65.1",
+     "C66.1"
+    ],
+    [
+     "C65.2",
+     "C66.2"
+    ],
+    [
+     "C66.1",
+     "C67.1"
+    ],
+    [
+     "C66.2",
+     "C67.2"
+    ],
+    [
+     "C67.1",
+     "C68.1"
+    ],
+    [
+     "C67.2",
+     "C68.2"
+    ],
+    [
+     "C68.1",
+     "C69.1"
+    ],
+    [
+     "C68.2",
+     "C69.2"
+    ]
+   ],
+   "power": [
+    {
+     "net": "+3V3",
+     "pin": "C48.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C48.2"
+    },
+    {
+     "net": "+1V15",
+     "pin": "C58.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C58.2"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "UPSTREAM USB-C PORT TO THE LAPTOP",
+   "color": "teal",
+   "parts": [
+    {
+     "ref": "U2",
+     "lib": "hub:HD3SS3212",
+     "value": "HD3SS3212",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:DHVQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm",
+     "mpn": "HD3SS3212IRKSR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C544517"
+     }
+    },
+    {
+     "ref": "C70",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -34,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C71",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -26,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "below"
+    },
+    {
+     "ref": "C72",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "D9",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      -18
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D10",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      12
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "J1",
+     "lib": "Connector:USB_C_Receptacle",
+     "value": "12401610E4#2A",
+     "at": [
+      96,
+      -4
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_Amphenol_12401610E4-2A",
+     "mpn": "12401610E4#2A",
+     "fields": {
+      "Manufacturer": "Amphenol",
+      "LCSC": "C5119948"
+     },
+     "mirror": "y",
+     "text": "above"
+    },
+    {
+     "ref": "D11",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      50,
+      48
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C73",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      84,
+      46
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C70.2",
+     [
+      -20,
+      -2
+     ]
+    ],
+    [
+     [
+      -18,
+      -2
+     ],
+     "U2.7"
+    ],
+    [
+     "C71.2",
+     [
+      -20,
+      0
+     ]
+    ],
+    [
+     [
+      -18,
+      0
+     ],
+     "U2.8"
+    ],
+    [
+     "D9.1",
+     "D9.10"
+    ],
+    [
+     "D9.2",
+     "D9.9"
+    ],
+    [
+     "D9.4",
+     "D9.7"
+    ],
+    [
+     "D9.5",
+     "D9.6"
+    ],
+    [
+     "D10.1",
+     "D10.10"
+    ],
+    [
+     "D10.2",
+     "D10.9"
+    ],
+    [
+     "D10.4",
+     "D10.7"
+    ],
+    [
+     "D10.5",
+     "D10.6"
+    ],
+    [
+     "J1.SH",
+     [
+      102,
+      30
+     ],
+     [
+      96,
+      30
+     ],
+     "J1.A1"
+    ],
+    [
+     "J1.A7",
+     "J1.B7"
+    ],
+    [
+     "J1.A6",
+     "J1.B6"
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "U2.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "U2.6"
+    },
+    {
+     "net": "GND",
+     "pin": "U2.5"
+    },
+    {
+     "net": "+3V3",
+     "pin": "C72.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C72.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D9.3"
+    },
+    {
+     "net": "GND",
+     "pin": "D10.3"
+    },
+    {
+     "net": "GND",
+     "at": [
+      96,
+      30
+     ]
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "J1.A4"
+    },
+    {
+     "net": "GND",
+     "pin": "D11.3"
+    },
+    {
+     "net": "VBUS_UP",
+     "pin": "C73.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C73.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "UP_TX1+",
+     "pin": "U2.12"
+    },
+    {
+     "net": "UP_TX1-",
+     "pin": "U2.13"
+    },
+    {
+     "net": "UP_RX1-",
+     "pin": "U2.14"
+    },
+    {
+     "net": "UP_RX1+",
+     "pin": "U2.15"
+    },
+    {
+     "net": "UP_TX2+",
+     "pin": "U2.16"
+    },
+    {
+     "net": "UP_TX2-",
+     "pin": "U2.17"
+    },
+    {
+     "net": "UP_RX2-",
+     "pin": "U2.18"
+    },
+    {
+     "net": "UP_RX2+",
+     "pin": "U2.19"
+    },
+    {
+     "net": "HUP_RX+",
+     "stub": 2,
+     "pin": "U2.3"
+    },
+    {
+     "net": "HUP_RX-",
+     "stub": 2,
+     "pin": "U2.4"
+    },
+    {
+     "net": "UPM_TX-",
+     "at": [
+      -20,
+      -2
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "UPM_TX+",
+     "at": [
+      -20,
+      0
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "HUP_TX-",
+     "stub": 4,
+     "pin": "C70.1"
+    },
+    {
+     "net": "HUP_TX+",
+     "stub": 12,
+     "pin": "C71.1"
+    },
+    {
+     "net": "UP_MUX_SEL",
+     "pin": "U2.9"
+    },
+    {
+     "net": "UP_RX1+",
+     "pin": "D9.1"
+    },
+    {
+     "net": "UP_RX1-",
+     "pin": "D9.2"
+    },
+    {
+     "net": "UP_TX1-",
+     "pin": "D9.4"
+    },
+    {
+     "net": "UP_TX1+",
+     "pin": "D9.5"
+    },
+    {
+     "net": "UP_RX2+",
+     "pin": "D10.1"
+    },
+    {
+     "net": "UP_RX2-",
+     "pin": "D10.2"
+    },
+    {
+     "net": "UP_TX2-",
+     "pin": "D10.4"
+    },
+    {
+     "net": "UP_TX2+",
+     "pin": "D10.5"
+    },
+    {
+     "net": "UP_RX1+",
+     "pin": "J1.B10"
+    },
+    {
+     "net": "UP_RX1-",
+     "pin": "J1.B11"
+    },
+    {
+     "net": "UP_TX1-",
+     "pin": "J1.A3"
+    },
+    {
+     "net": "UP_TX1+",
+     "pin": "J1.A2"
+    },
+    {
+     "net": "UP_RX2-",
+     "pin": "J1.A10"
+    },
+    {
+     "net": "UP_RX2+",
+     "pin": "J1.A11"
+    },
+    {
+     "net": "UP_TX2+",
+     "pin": "J1.B3"
+    },
+    {
+     "net": "UP_TX2-",
+     "pin": "J1.B2"
+    },
+    {
+     "net": "UP_D-",
+     "pin": "J1.A7"
+    },
+    {
+     "net": "UP_D+",
+     "pin": "J1.A6"
+    },
+    {
+     "net": "UP_CC1C",
+     "pin": "J1.A5"
+    },
+    {
+     "net": "UP_CC2C",
+     "pin": "J1.B5"
+    },
+    {
+     "net": "UP_D+",
+     "pin": "D11.1"
+    },
+    {
+     "net": "UP_D-",
+     "pin": "D11.2"
+    }
+   ],
+   "nc": [
+    "U2.1",
+    "U2.10",
+    "J1.A8",
+    "J1.B8",
+    "D11.10",
+    "D11.9",
+    "D11.7",
+    "D11.6",
+    "D11.4",
+    "D11.5"
+   ],
+   "flags": []
+  },
+  {
+   "title": "DOWNSTREAM USB-C PORT 1: 10 Gb/s, CURRENT LIMITED",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U3",
+     "lib": "hub:HD3SS3212",
+     "value": "HD3SS3212",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:DHVQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm",
+     "mpn": "HD3SS3212IRKSR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C544517"
+     }
+    },
+    {
+     "ref": "C74",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -34,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C75",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -26,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "below"
+    },
+    {
+     "ref": "C76",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "D12",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      -18
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D13",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      12
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "J3",
+     "lib": "Connector:USB_C_Receptacle",
+     "value": "12401610E4#2A",
+     "at": [
+      96,
+      -4
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_Amphenol_12401610E4-2A",
+     "mpn": "12401610E4#2A",
+     "fields": {
+      "Manufacturer": "Amphenol",
+      "LCSC": "C5119948"
+     },
+     "mirror": "y",
+     "text": "above"
+    },
+    {
+     "ref": "D14",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      50,
+      48
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "U5",
+     "lib": "Interface_USB:TPS25810RVC",
+     "value": "TPS25810",
+     "at": [
+      -8,
+      46
+     ],
+     "fp": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm",
+     "mpn": "TPS25810RVCR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C473913"
+     }
+    },
+    {
+     "ref": "C77",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      -34,
+      38
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "R49",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -22,
+      56
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R50",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -42,
+      48
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C78",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      50
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R51",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      22,
+      56
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C79",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      84,
+      46
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "C80",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      94,
+      46
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C74.2",
+     [
+      -20,
+      -2
+     ]
+    ],
+    [
+     [
+      -18,
+      -2
+     ],
+     "U3.7"
+    ],
+    [
+     "C75.2",
+     [
+      -20,
+      0
+     ]
+    ],
+    [
+     [
+      -18,
+      0
+     ],
+     "U3.8"
+    ],
+    [
+     "D12.1",
+     "D12.10"
+    ],
+    [
+     "D12.2",
+     "D12.9"
+    ],
+    [
+     "D12.4",
+     "D12.7"
+    ],
+    [
+     "D12.5",
+     "D12.6"
+    ],
+    [
+     "D13.1",
+     "D13.10"
+    ],
+    [
+     "D13.2",
+     "D13.9"
+    ],
+    [
+     "D13.4",
+     "D13.7"
+    ],
+    [
+     "D13.5",
+     "D13.6"
+    ],
+    [
+     "J3.SH",
+     [
+      102,
+      30
+     ],
+     [
+      96,
+      30
+     ],
+     "J3.A1"
+    ],
+    [
+     "J3.A7",
+     "J3.B7"
+    ],
+    [
+     "J3.A6",
+     "J3.B6"
+    ],
+    [
+     "U5.2",
+     [
+      -22,
+      36
+     ],
+     [
+      -22,
+      38
+     ],
+     "U5.4"
+    ],
+    [
+     [
+      -22,
+      36
+     ],
+     [
+      -34,
+      36
+     ]
+    ],
+    [
+     "U5.10",
+     [
+      -22,
+      52
+     ],
+     [
+      -22,
+      54
+     ]
+    ],
+    [
+     "U5.9",
+     [
+      -18,
+      58
+     ],
+     "R49.2"
+    ],
+    [
+     "R50.2",
+     [
+      -34,
+      48
+     ]
+    ],
+    [
+     [
+      -34,
+      48
+     ],
+     [
+      -31,
+      48
+     ],
+     [
+      -31,
+      42
+     ],
+     "U5.6"
+    ],
+    [
+     "C79.1",
+     "C80.1"
+    ],
+    [
+     "C79.2",
+     "C80.2"
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "U3.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "U3.6"
+    },
+    {
+     "net": "GND",
+     "pin": "U3.5"
+    },
+    {
+     "net": "+3V3",
+     "pin": "C76.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C76.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D12.3"
+    },
+    {
+     "net": "GND",
+     "pin": "D13.3"
+    },
+    {
+     "net": "GND",
+     "at": [
+      96,
+      30
+     ]
+    },
+    {
+     "net": "VBUS_C1",
+     "pin": "J3.A4"
+    },
+    {
+     "net": "GND",
+     "pin": "D14.3"
+    },
+    {
+     "net": "+5V",
+     "at": [
+      -34,
+      36
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "C77.2"
+    },
+    {
+     "net": "+5V",
+     "pin": "U5.5"
+    },
+    {
+     "net": "GND",
+     "pin": "U5.12"
+    },
+    {
+     "net": "GND",
+     "pin": "U5.8"
+    },
+    {
+     "net": "GND",
+     "pin": "C78.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "R51.1"
+    },
+    {
+     "net": "VBUS_C1",
+     "pin": "U5.14"
+    },
+    {
+     "net": "VBUS_C1",
+     "pin": "C79.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C79.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "C1_TX1+",
+     "pin": "U3.12"
+    },
+    {
+     "net": "C1_TX1-",
+     "pin": "U3.13"
+    },
+    {
+     "net": "C1_RX1-",
+     "pin": "U3.14"
+    },
+    {
+     "net": "C1_RX1+",
+     "pin": "U3.15"
+    },
+    {
+     "net": "C1_TX2+",
+     "pin": "U3.16"
+    },
+    {
+     "net": "C1_TX2-",
+     "pin": "U3.17"
+    },
+    {
+     "net": "C1_RX2-",
+     "pin": "U3.18"
+    },
+    {
+     "net": "C1_RX2+",
+     "pin": "U3.19"
+    },
+    {
+     "net": "DN1_RX+",
+     "stub": 2,
+     "pin": "U3.3"
+    },
+    {
+     "net": "DN1_RX-",
+     "stub": 2,
+     "pin": "U3.4"
+    },
+    {
+     "net": "C1M_TX-",
+     "at": [
+      -20,
+      -2
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "C1M_TX+",
+     "at": [
+      -20,
+      0
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "DN1_TX-",
+     "stub": 4,
+     "pin": "C74.1"
+    },
+    {
+     "net": "DN1_TX+",
+     "stub": 12,
+     "pin": "C75.1"
+    },
+    {
+     "net": "C1_POL",
+     "pin": "U3.9"
+    },
+    {
+     "net": "C1_TX1+",
+     "pin": "D12.1"
+    },
+    {
+     "net": "C1_TX1-",
+     "pin": "D12.2"
+    },
+    {
+     "net": "C1_RX1-",
+     "pin": "D12.4"
+    },
+    {
+     "net": "C1_RX1+",
+     "pin": "D12.5"
+    },
+    {
+     "net": "C1_TX2+",
+     "pin": "D13.1"
+    },
+    {
+     "net": "C1_TX2-",
+     "pin": "D13.2"
+    },
+    {
+     "net": "C1_RX2-",
+     "pin": "D13.4"
+    },
+    {
+     "net": "C1_RX2+",
+     "pin": "D13.5"
+    },
+    {
+     "net": "C1_RX1+",
+     "pin": "J3.B10"
+    },
+    {
+     "net": "C1_RX1-",
+     "pin": "J3.B11"
+    },
+    {
+     "net": "C1_TX1-",
+     "pin": "J3.A3"
+    },
+    {
+     "net": "C1_TX1+",
+     "pin": "J3.A2"
+    },
+    {
+     "net": "C1_RX2-",
+     "pin": "J3.A10"
+    },
+    {
+     "net": "C1_RX2+",
+     "pin": "J3.A11"
+    },
+    {
+     "net": "C1_TX2+",
+     "pin": "J3.B3"
+    },
+    {
+     "net": "C1_TX2-",
+     "pin": "J3.B2"
+    },
+    {
+     "net": "DN1_D-",
+     "pin": "J3.A7"
+    },
+    {
+     "net": "DN1_D+",
+     "pin": "J3.A6"
+    },
+    {
+     "net": "C1_CC1",
+     "pin": "J3.A5"
+    },
+    {
+     "net": "C1_CC2",
+     "pin": "J3.B5"
+    },
+    {
+     "net": "DN1_D+",
+     "pin": "D14.1"
+    },
+    {
+     "net": "DN1_D-",
+     "pin": "D14.2"
+    },
+    {
+     "net": "C1_CC1",
+     "pin": "D14.4"
+    },
+    {
+     "net": "C1_CC2",
+     "pin": "D14.5"
+    },
+    {
+     "net": "C_CHG_HI",
+     "pin": "U5.7"
+    },
+    {
+     "net": "DN1_PRT_CTL",
+     "pin": "R50.1"
+    },
+    {
+     "net": "DN1_PRT_CTL",
+     "pin": "U5.1"
+    },
+    {
+     "net": "C1_CC1",
+     "pin": "U5.11"
+    },
+    {
+     "net": "C1_CC2",
+     "pin": "U5.13"
+    },
+    {
+     "net": "C1_POL",
+     "pin": "U5.18"
+    },
+    {
+     "net": "C1_POL",
+     "at": [
+      22,
+      58
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U3.1",
+    "U3.10",
+    "J3.A8",
+    "J3.B8",
+    "D14.10",
+    "D14.9",
+    "D14.7",
+    "D14.6",
+    "U5.20",
+    "U5.19",
+    "U5.17",
+    "U5.16"
+   ],
+   "flags": []
+  },
+  {
+   "title": "DOWNSTREAM USB-C PORT 2: 10 Gb/s, CURRENT LIMITED",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U4",
+     "lib": "hub:HD3SS3212",
+     "value": "HD3SS3212",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_DFN_QFN:DHVQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm",
+     "mpn": "HD3SS3212IRKSR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C544517"
+     }
+    },
+    {
+     "ref": "C81",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -34,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C82",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -26,
+      0
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "below"
+    },
+    {
+     "ref": "C83",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      16
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "D15",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      -18
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D16",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      50,
+      12
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "J4",
+     "lib": "Connector:USB_C_Receptacle",
+     "value": "12401610E4#2A",
+     "at": [
+      96,
+      -4
+     ],
+     "fp": "Connector_USB:USB_C_Receptacle_Amphenol_12401610E4-2A",
+     "mpn": "12401610E4#2A",
+     "fields": {
+      "Manufacturer": "Amphenol",
+      "LCSC": "C5119948"
+     },
+     "mirror": "y",
+     "text": "above"
+    },
+    {
+     "ref": "D17",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      50,
+      48
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "U6",
+     "lib": "Interface_USB:TPS25810RVC",
+     "value": "TPS25810",
+     "at": [
+      -8,
+      46
+     ],
+     "fp": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm",
+     "mpn": "TPS25810RVCR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C473913"
+     }
+    },
+    {
+     "ref": "C84",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      -34,
+      38
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "R52",
+     "lib": "Device:R_Small_US",
+     "value": "100k",
+     "at": [
+      -22,
+      56
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-07100KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "R53",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -42,
+      48
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C85",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -34,
+      50
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R54",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      22,
+      56
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "C86",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      84,
+      46
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "C87",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      94,
+      46
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "C81.2",
+     [
+      -20,
+      -2
+     ]
+    ],
+    [
+     [
+      -18,
+      -2
+     ],
+     "U4.7"
+    ],
+    [
+     "C82.2",
+     [
+      -20,
+      0
+     ]
+    ],
+    [
+     [
+      -18,
+      0
+     ],
+     "U4.8"
+    ],
+    [
+     "D15.1",
+     "D15.10"
+    ],
+    [
+     "D15.2",
+     "D15.9"
+    ],
+    [
+     "D15.4",
+     "D15.7"
+    ],
+    [
+     "D15.5",
+     "D15.6"
+    ],
+    [
+     "D16.1",
+     "D16.10"
+    ],
+    [
+     "D16.2",
+     "D16.9"
+    ],
+    [
+     "D16.4",
+     "D16.7"
+    ],
+    [
+     "D16.5",
+     "D16.6"
+    ],
+    [
+     "J4.SH",
+     [
+      102,
+      30
+     ],
+     [
+      96,
+      30
+     ],
+     "J4.A1"
+    ],
+    [
+     "J4.A7",
+     "J4.B7"
+    ],
+    [
+     "J4.A6",
+     "J4.B6"
+    ],
+    [
+     "U6.2",
+     [
+      -22,
+      36
+     ],
+     [
+      -22,
+      38
+     ],
+     "U6.4"
+    ],
+    [
+     [
+      -22,
+      36
+     ],
+     [
+      -34,
+      36
+     ]
+    ],
+    [
+     "U6.10",
+     [
+      -22,
+      52
+     ],
+     [
+      -22,
+      54
+     ]
+    ],
+    [
+     "U6.9",
+     [
+      -18,
+      58
+     ],
+     "R52.2"
+    ],
+    [
+     "R53.2",
+     [
+      -34,
+      48
+     ]
+    ],
+    [
+     [
+      -34,
+      48
+     ],
+     [
+      -31,
+      48
+     ],
+     [
+      -31,
+      42
+     ],
+     "U6.6"
+    ],
+    [
+     "C86.1",
+     "C87.1"
+    ],
+    [
+     "C86.2",
+     "C87.2"
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "U4.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "U4.6"
+    },
+    {
+     "net": "GND",
+     "pin": "U4.5"
+    },
+    {
+     "net": "+3V3",
+     "pin": "C83.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C83.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D15.3"
+    },
+    {
+     "net": "GND",
+     "pin": "D16.3"
+    },
+    {
+     "net": "GND",
+     "at": [
+      96,
+      30
+     ]
+    },
+    {
+     "net": "VBUS_C2",
+     "pin": "J4.A4"
+    },
+    {
+     "net": "GND",
+     "pin": "D17.3"
+    },
+    {
+     "net": "+5V",
+     "at": [
+      -34,
+      36
+     ]
+    },
+    {
+     "net": "GND",
+     "pin": "C84.2"
+    },
+    {
+     "net": "+5V",
+     "pin": "U6.5"
+    },
+    {
+     "net": "GND",
+     "pin": "U6.12"
+    },
+    {
+     "net": "GND",
+     "pin": "U6.8"
+    },
+    {
+     "net": "GND",
+     "pin": "C85.2"
+    },
+    {
+     "net": "+3V3",
+     "pin": "R54.1"
+    },
+    {
+     "net": "VBUS_C2",
+     "pin": "U6.14"
+    },
+    {
+     "net": "VBUS_C2",
+     "pin": "C86.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C86.2"
+    }
+   ],
+   "labels": [
+    {
+     "net": "C2_TX1+",
+     "pin": "U4.12"
+    },
+    {
+     "net": "C2_TX1-",
+     "pin": "U4.13"
+    },
+    {
+     "net": "C2_RX1-",
+     "pin": "U4.14"
+    },
+    {
+     "net": "C2_RX1+",
+     "pin": "U4.15"
+    },
+    {
+     "net": "C2_TX2+",
+     "pin": "U4.16"
+    },
+    {
+     "net": "C2_TX2-",
+     "pin": "U4.17"
+    },
+    {
+     "net": "C2_RX2-",
+     "pin": "U4.18"
+    },
+    {
+     "net": "C2_RX2+",
+     "pin": "U4.19"
+    },
+    {
+     "net": "DN2_RX+",
+     "stub": 2,
+     "pin": "U4.3"
+    },
+    {
+     "net": "DN2_RX-",
+     "stub": 2,
+     "pin": "U4.4"
+    },
+    {
+     "net": "C2M_TX-",
+     "at": [
+      -20,
+      -2
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "C2M_TX+",
+     "at": [
+      -20,
+      0
+     ],
+     "dir": "right"
+    },
+    {
+     "net": "DN2_TX-",
+     "stub": 4,
+     "pin": "C81.1"
+    },
+    {
+     "net": "DN2_TX+",
+     "stub": 12,
+     "pin": "C82.1"
+    },
+    {
+     "net": "C2_POL",
+     "pin": "U4.9"
+    },
+    {
+     "net": "C2_TX1+",
+     "pin": "D15.1"
+    },
+    {
+     "net": "C2_TX1-",
+     "pin": "D15.2"
+    },
+    {
+     "net": "C2_RX1-",
+     "pin": "D15.4"
+    },
+    {
+     "net": "C2_RX1+",
+     "pin": "D15.5"
+    },
+    {
+     "net": "C2_TX2+",
+     "pin": "D16.1"
+    },
+    {
+     "net": "C2_TX2-",
+     "pin": "D16.2"
+    },
+    {
+     "net": "C2_RX2-",
+     "pin": "D16.4"
+    },
+    {
+     "net": "C2_RX2+",
+     "pin": "D16.5"
+    },
+    {
+     "net": "C2_RX1+",
+     "pin": "J4.B10"
+    },
+    {
+     "net": "C2_RX1-",
+     "pin": "J4.B11"
+    },
+    {
+     "net": "C2_TX1-",
+     "pin": "J4.A3"
+    },
+    {
+     "net": "C2_TX1+",
+     "pin": "J4.A2"
+    },
+    {
+     "net": "C2_RX2-",
+     "pin": "J4.A10"
+    },
+    {
+     "net": "C2_RX2+",
+     "pin": "J4.A11"
+    },
+    {
+     "net": "C2_TX2+",
+     "pin": "J4.B3"
+    },
+    {
+     "net": "C2_TX2-",
+     "pin": "J4.B2"
+    },
+    {
+     "net": "DN2_D-",
+     "pin": "J4.A7"
+    },
+    {
+     "net": "DN2_D+",
+     "pin": "J4.A6"
+    },
+    {
+     "net": "C2_CC1",
+     "pin": "J4.A5"
+    },
+    {
+     "net": "C2_CC2",
+     "pin": "J4.B5"
+    },
+    {
+     "net": "DN2_D+",
+     "pin": "D17.1"
+    },
+    {
+     "net": "DN2_D-",
+     "pin": "D17.2"
+    },
+    {
+     "net": "C2_CC1",
+     "pin": "D17.4"
+    },
+    {
+     "net": "C2_CC2",
+     "pin": "D17.5"
+    },
+    {
+     "net": "C_CHG_HI",
+     "pin": "U6.7"
+    },
+    {
+     "net": "DN2_PRT_CTL",
+     "pin": "R53.1"
+    },
+    {
+     "net": "DN2_PRT_CTL",
+     "pin": "U6.1"
+    },
+    {
+     "net": "C2_CC1",
+     "pin": "U6.11"
+    },
+    {
+     "net": "C2_CC2",
+     "pin": "U6.13"
+    },
+    {
+     "net": "C2_POL",
+     "pin": "U6.18"
+    },
+    {
+     "net": "C2_POL",
+     "at": [
+      22,
+      58
+     ],
+     "dir": "right"
+    }
+   ],
+   "nc": [
+    "U4.1",
+    "U4.10",
+    "J4.A8",
+    "J4.B8",
+    "D17.10",
+    "D17.9",
+    "D17.7",
+    "D17.6",
+    "U6.20",
+    "U6.19",
+    "U6.17",
+    "U6.16"
+   ],
+   "flags": []
+  },
+  {
+   "title": "DOWNSTREAM USB-A PORT 1: 10 Gb/s, 1.2 A LIMIT",
+   "color": "magenta",
+   "parts": [
+    {
+     "ref": "U7",
+     "lib": "hub:TPS2553DBV",
+     "value": "TPS2553",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-6",
+     "mpn": "TPS2553DBVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C55266"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C90",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      -26,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "R55",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -32,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C91",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -24,
+      12
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R56",
+     "lib": "Device:R_Small_US",
+     "value": "20k",
+     "at": [
+      -12,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0720KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "C92",
+     "lib": "Device:C_Polarized_Small",
+     "value": "150uF",
+     "at": [
+      30,
+      -2
+     ],
+     "fp": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+     "mpn": "6TPE150MAZB",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C79110"
+     }
+    },
+    {
+     "ref": "C93",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C88",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -14,
+      24
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C89",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -6,
+      30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "below"
+    },
+    {
+     "ref": "D18",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      30,
+      32
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D19",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      -8,
+      46
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "J5",
+     "lib": "Connector:USB3_A",
+     "value": "GSB4111312HR",
+     "at": [
+      70,
+      18
+     ],
+     "fp": "hub:USB3_A_Amphenol_GSB4111312HR",
+     "mpn": "GSB4111312HR",
+     "fields": {
+      "Manufacturer": "Amphenol",
+      "LCSC": "C5429382"
+     },
+     "mirror": "y",
+     "text": "above"
+    }
+   ],
+   "wires": [
+    [
+     "U7.1",
+     "C90.1"
+    ],
+    [
+     "R55.2",
+     [
+      -24,
+      10
+     ]
+    ],
+    [
+     [
+      -24,
+      10
+     ],
+     [
+      -16,
+      10
+     ],
+     [
+      -16,
+      0
+     ],
+     "U7.3"
+    ],
+    [
+     "U7.5",
+     [
+      -12,
+      4
+     ],
+     "R56.1"
+    ],
+    [
+     "U7.6",
+     [
+      30,
+      -4
+     ]
+    ],
+    [
+     "C92.1",
+     "C93.1"
+    ],
+    [
+     "C92.2",
+     "C93.2"
+    ],
+    [
+     "D18.1",
+     "D18.10"
+    ],
+    [
+     "D18.2",
+     "D18.9"
+    ],
+    [
+     "D18.4",
+     "D18.7"
+    ],
+    [
+     "D18.5",
+     "D18.6"
+    ],
+    [
+     "J5.SH",
+     [
+      74,
+      34
+     ],
+     [
+      72,
+      34
+     ],
+     "J5.7"
+    ],
+    [
+     [
+      72,
+      34
+     ],
+     [
+      70,
+      34
+     ],
+     "J5.4"
+    ]
+   ],
+   "power": [
+    {
+     "net": "+5V",
+     "pin": "C90.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C90.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C91.2"
+    },
+    {
+     "net": "GND",
+     "pin": "R56.2"
+    },
+    {
+     "net": "GND",
+     "pin": "U7.2"
+    },
+    {
+     "net": "VBUS_A1",
+     "pin": "C92.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C92.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D18.3"
+    },
+    {
+     "net": "GND",
+     "pin": "D19.3"
+    },
+    {
+     "net": "VBUS_A1",
+     "pin": "J5.1"
+    },
+    {
+     "net": "GND",
+     "at": [
+      72,
+      34
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "net": "DN3_PRT_CTL",
+     "pin": "R55.1"
+    },
+    {
+     "net": "DN3_PRT_CTL",
+     "pin": "U7.4"
+    },
+    {
+     "net": "DN3_TX+",
+     "pin": "C88.1"
+    },
+    {
+     "net": "DN3_TX-",
+     "pin": "C89.1"
+    },
+    {
+     "net": "A1_TX+",
+     "pin": "C88.2"
+    },
+    {
+     "net": "A1_TX-",
+     "pin": "C89.2"
+    },
+    {
+     "net": "A1_TX+",
+     "pin": "D18.1"
+    },
+    {
+     "net": "A1_TX-",
+     "pin": "D18.2"
+    },
+    {
+     "net": "DN3_RX+",
+     "pin": "D18.4"
+    },
+    {
+     "net": "DN3_RX-",
+     "pin": "D18.5"
+    },
+    {
+     "net": "DN3_D+",
+     "pin": "D19.1"
+    },
+    {
+     "net": "DN3_D-",
+     "pin": "D19.2"
+    },
+    {
+     "net": "DN3_D-",
+     "pin": "J5.2"
+    },
+    {
+     "net": "DN3_D+",
+     "pin": "J5.3"
+    },
+    {
+     "net": "DN3_RX-",
+     "pin": "J5.5"
+    },
+    {
+     "net": "DN3_RX+",
+     "pin": "J5.6"
+    },
+    {
+     "net": "A1_TX-",
+     "pin": "J5.8"
+    },
+    {
+     "net": "A1_TX+",
+     "pin": "J5.9"
+    }
+   ],
+   "nc": [
+    "D19.10",
+    "D19.9",
+    "D19.7",
+    "D19.6",
+    "D19.4",
+    "D19.5"
+   ],
+   "flags": []
+  },
+  {
+   "title": "DOWNSTREAM USB-A PORT 2: 10 Gb/s, 1.2 A LIMIT",
+   "color": "magenta",
+   "parts": [
+    {
+     "ref": "U8",
+     "lib": "hub:TPS2553DBV",
+     "value": "TPS2553",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-6",
+     "mpn": "TPS2553DBVR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C55266"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "C96",
+     "lib": "Device:C_Small",
+     "value": "10uF 25V",
+     "at": [
+      -26,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "GRM21BR61E106KA73L",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C84416"
+     }
+    },
+    {
+     "ref": "R57",
+     "lib": "Device:R_Small_US",
+     "value": "10k",
+     "at": [
+      -32,
+      10
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0710KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C97",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      -24,
+      12
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "R58",
+     "lib": "Device:R_Small_US",
+     "value": "20k",
+     "at": [
+      -12,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0402_1005Metric",
+     "mpn": "RC0402FR-0720KL",
+     "fields": {
+      "Manufacturer": "Yageo"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "C98",
+     "lib": "Device:C_Polarized_Small",
+     "value": "150uF",
+     "at": [
+      30,
+      -2
+     ],
+     "fp": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+     "mpn": "6TPE150MAZB",
+     "fields": {
+      "Manufacturer": "Panasonic",
+      "LCSC": "C79110"
+     }
+    },
+    {
+     "ref": "C99",
+     "lib": "Device:C_Small",
+     "value": "100nF",
+     "at": [
+      40,
+      -2
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71H104KE14D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C77020"
+     }
+    },
+    {
+     "ref": "C94",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -14,
+      24
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "above"
+    },
+    {
+     "ref": "C95",
+     "lib": "Device:C_Small",
+     "value": "220nF",
+     "at": [
+      -6,
+      30
+     ],
+     "fp": "Capacitor_SMD:C_0402_1005Metric",
+     "mpn": "GRM155R71A224KE01D",
+     "fields": {
+      "Manufacturer": "Murata",
+      "LCSC": "C180472"
+     },
+     "rot": 90,
+     "text": "below"
+    },
+    {
+     "ref": "D20",
+     "lib": "Power_Protection:TPD4E02B04DQA",
+     "value": "TPD4E02B04",
+     "at": [
+      30,
+      32
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E02B04DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C106794"
+     },
+     "text": "right"
+    },
+    {
+     "ref": "D21",
+     "lib": "Power_Protection:TPD4E05U06DQA",
+     "value": "TPD4E05U06",
+     "at": [
+      -8,
+      46
+     ],
+     "fp": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+     "mpn": "TPD4E05U06DQAR",
+     "fields": {
+      "Manufacturer": "Texas Instruments",
+      "LCSC": "C138714"
+     },
+     "text": "above"
+    },
+    {
+     "ref": "J6",
+     "lib": "Connector:USB3_A",
+     "value": "GSB4111312HR",
+     "at": [
+      70,
+      18
+     ],
+     "fp": "hub:USB3_A_Amphenol_GSB4111312HR",
+     "mpn": "GSB4111312HR",
+     "fields": {
+      "Manufacturer": "Amphenol",
+      "LCSC": "C5429382"
+     },
+     "mirror": "y",
+     "text": "above"
+    }
+   ],
+   "wires": [
+    [
+     "U8.1",
+     "C96.1"
+    ],
+    [
+     "R57.2",
+     [
+      -24,
+      10
+     ]
+    ],
+    [
+     [
+      -24,
+      10
+     ],
+     [
+      -16,
+      10
+     ],
+     [
+      -16,
+      0
+     ],
+     "U8.3"
+    ],
+    [
+     "U8.5",
+     [
+      -12,
+      4
+     ],
+     "R58.1"
+    ],
+    [
+     "U8.6",
+     [
+      30,
+      -4
+     ]
+    ],
+    [
+     "C98.1",
+     "C99.1"
+    ],
+    [
+     "C98.2",
+     "C99.2"
+    ],
+    [
+     "D20.1",
+     "D20.10"
+    ],
+    [
+     "D20.2",
+     "D20.9"
+    ],
+    [
+     "D20.4",
+     "D20.7"
+    ],
+    [
+     "D20.5",
+     "D20.6"
+    ],
+    [
+     "J6.SH",
+     [
+      74,
+      34
+     ],
+     [
+      72,
+      34
+     ],
+     "J6.7"
+    ],
+    [
+     [
+      72,
+      34
+     ],
+     [
+      70,
+      34
+     ],
+     "J6.4"
+    ]
+   ],
+   "power": [
+    {
+     "net": "+5V",
+     "pin": "C96.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C96.2"
+    },
+    {
+     "net": "GND",
+     "pin": "C97.2"
+    },
+    {
+     "net": "GND",
+     "pin": "R58.2"
+    },
+    {
+     "net": "GND",
+     "pin": "U8.2"
+    },
+    {
+     "net": "VBUS_A2",
+     "pin": "C98.1"
+    },
+    {
+     "net": "GND",
+     "pin": "C98.2"
+    },
+    {
+     "net": "GND",
+     "pin": "D20.3"
+    },
+    {
+     "net": "GND",
+     "pin": "D21.3"
+    },
+    {
+     "net": "VBUS_A2",
+     "pin": "J6.1"
+    },
+    {
+     "net": "GND",
+     "at": [
+      72,
+      34
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "net": "DN4_PRT_CTL",
+     "pin": "R57.1"
+    },
+    {
+     "net": "DN4_PRT_CTL",
+     "pin": "U8.4"
+    },
+    {
+     "net": "DN4_TX+",
+     "pin": "C94.1"
+    },
+    {
+     "net": "DN4_TX-",
+     "pin": "C95.1"
+    },
+    {
+     "net": "A2_TX+",
+     "pin": "C94.2"
+    },
+    {
+     "net": "A2_TX-",
+     "pin": "C95.2"
+    },
+    {
+     "net": "A2_TX+",
+     "pin": "D20.1"
+    },
+    {
+     "net": "A2_TX-",
+     "pin": "D20.2"
+    },
+    {
+     "net": "DN4_RX+",
+     "pin": "D20.4"
+    },
+    {
+     "net": "DN4_RX-",
+     "pin": "D20.5"
+    },
+    {
+     "net": "DN4_D+",
+     "pin": "D21.1"
+    },
+    {
+     "net": "DN4_D-",
+     "pin": "D21.2"
+    },
+    {
+     "net": "DN4_D-",
+     "pin": "J6.2"
+    },
+    {
+     "net": "DN4_D+",
+     "pin": "J6.3"
+    },
+    {
+     "net": "DN4_RX-",
+     "pin": "J6.5"
+    },
+    {
+     "net": "DN4_RX+",
+     "pin": "J6.6"
+    },
+    {
+     "net": "A2_TX-",
+     "pin": "J6.8"
+    },
+    {
+     "net": "A2_TX+",
+     "pin": "J6.9"
+    }
+   ],
+   "nc": [
+    "D21.10",
+    "D21.9",
+    "D21.7",
+    "D21.6",
+    "D21.4",
+    "D21.5"
+   ],
+   "flags": []
+  },
+  {
+   "title": "MECHANICAL",
+   "color": "grey",
+   "parts": [
+    {
+     "ref": "H1",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "H2",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      10,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "H3",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      20,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "H4",
+     "lib": "Mechanical:MountingHole_Pad",
+     "value": "M3",
+     "at": [
+      30,
+      0
+     ],
+     "fp": "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "FID1",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      0,
+      14
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "FID2",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      10,
+      14
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    },
+    {
+     "ref": "FID3",
+     "lib": "Mechanical:Fiducial",
+     "value": "FID",
+     "at": [
+      20,
+      14
+     ],
+     "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+     "mpn": "N/A",
+     "fields": {},
+     "text": "above"
+    }
+   ],
+   "wires": [
+    [
+     "H1.1",
+     "H2.1"
+    ],
+    [
+     "H2.1",
+     "H3.1"
+    ],
+    [
+     "H3.1",
+     "H4.1"
+    ]
+   ],
+   "power": [
+    {
+     "net": "GND",
+     "pin": "H1.1"
+    }
+   ],
+   "labels": [],
+   "nc": [],
+   "flags": []
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "Power high",
+   "color": "red",
+   "nets": [
+    "VBUS_CHG",
+    "VSYS",
+    "VBUS_UP",
+    "VIN_BUCK"
+   ]
+  },
+  {
+   "name": "Power 5V",
+   "color": "orange",
+   "nets": [
+    "+5V",
+    "VBUS_C1",
+    "VBUS_C2",
+    "VBUS_A1",
+    "VBUS_A2"
+   ]
+  },
+  {
+   "name": "Power core",
+   "color": "brown",
+   "nets": [
+    "+3V3",
+    "+1V15"
+   ]
+  },
+  {
+   "name": "USB3",
+   "color": "blue",
+   "nets": [
+    "*_TX*",
+    "*_RX*"
+   ]
+  },
+  {
+   "name": "USB2",
+   "color": "green",
+   "nets": [
+    "*_D+",
+    "*_D-"
+   ]
+  },
+  {
+   "name": "CC",
+   "color": "purple",
+   "nets": [
+    "*_CC*"
+   ]
+  }
+ ],
+ "notes": [
+  "1. VSYS follows the charger contract (5 to 20 V). U11 passes it to the laptop; U12 and U14 make the hub 5 V.",
+  "2. Without a charger the laptop feeds +5V through U13. This path needs no firmware.",
+  "3. On purpose, P and N cross on the RX pairs at U1 and on the B-row pairs (RX1, TX2) at J1, J3 and J4: straight routes, no skew. USB 3.2 receivers must correct polarity.",
+  "4. U1 runs from its internal ROM. Port 5 is disabled by D+/D- pull-ups; port 6 is the USB 2.0 link to U9.",
+  "5. DNx_PRT_CTL is shared: U1 enables the port switch and senses its open-drain FAULT on the same line.",
+  "6. A blank U9 starts its USB DFU loader and can be programmed through J1. SW1 held at power-up does the same later.",
+  "7. TX series capacitors are 220 nF. The far end supplies the RX capacitors."
+ ]
+}

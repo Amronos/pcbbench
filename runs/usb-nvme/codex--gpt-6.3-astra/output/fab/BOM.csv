@@ -1,0 +1,26 @@
+Designator,Quantity,Value,Manufacturer,Manufacturer Part Number,Package,Assembly,Note
+"C1, C2, C3, C4, C19, C20, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34, C35",18,100n,Murata,GRM155R71C104KA88D,C_0402_1005Metric,Top / fit,
+"C5, C6, C7, C8",4,220n,Murata,GRM155R71A224KE01D,C_0402_1005Metric,Top / fit,
+C9,1,1u,Samsung Electro-Mechanics,CL05A105KP5NNNC,C_0402_1005Metric,Top / fit,
+C10,1,470p,Murata,GRM1555C1H471JA01D,C_0402_1005Metric,Top / fit,
+"C11, C12, C13, C14, C15, C17, C36, C37",8,10u,Murata,GRM21BR61A106KE19L,C_0805_2012Metric,Top / fit,
+C16,1,120p,Murata,GRM1555C1H121JA01D,C_0402_1005Metric,Top / fit,
+"C18, C23",2,4u7,Murata,GRM188R61A475KE15D,C_0603_1608Metric,Top / fit,
+"C21, C22",2,14p,Murata,GRM1555C1H140JA01D,C_0402_1005Metric,Top / fit,
+D1,1,Green,Lite-On,LTST-C190KGKT,LED_0603_1608Metric,Top / fit,K = pad 1
+J1,1,USB-C Gen 2,Molex,105450-0101,USB_C_Receptacle_Molex_105450-0101,Top / fit,Reflow contacts plus solder all four shield tabs
+J2,1,M-key 4.2H,TE Connectivity,1-2199230-5,TE_M.2_M_2x38-1MP_P0.5mm,Top / fit,
+L1,1,4.7uH,TDK,VLS6045EX-4R7M,L_TDK_VLS6045EX_VLS6045AF,Top / fit,
+L2,1,470nH,Coilcraft,XFL4015-471MEB,XFL4015,Top / fit,Dash at pad 1
+R1,1,100k,Yageo,RC0402FR-07100KL,R_0402_1005Metric,Top / fit,
+R2,1,453k,Yageo,RC0402FR-07453KL,R_0402_1005Metric,Top / fit,
+"R3, R4, R10, R11",4,10k,Yageo,RC0402FR-0710KL,R_0402_1005Metric,Top / fit,
+"R5, R9",2,12k,Yageo,RC0402FR-0712KL,R_0402_1005Metric,Top / fit,
+R6,1,1k,Yageo,RC0402FR-071KL,R_0402_1005Metric,Top / fit,
+"R7, R8",2,5k1,Yageo,RC0402FR-075K1L,R_0402_1005Metric,Top / fit,
+U1,1,JMS583,JMicron,JMS583,QFN64_8x8_P0.4_EP4.46,Top / fit,Confirm production silicon and ROM code with JMicron before release
+U2,1,TPS22975,Texas Instruments,TPS22975DSGR,Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm,Top / fit,
+U3,1,TPS62827,Texas Instruments,TPS62827DMQR,DMQ0006A,Top / fit,
+U4,1,W25X40CL,Winbond,W25X40CLSNIG,SOIC-8_3.9x4.9mm_P1.27mm,Top / fit,See programming requirements before fit
+U5,1,MAX809T,onsemi,MAX809TTRG,SOT-23,Top / fit,
+Y1,1,25MHz,Epson,TSX-3225 25.0000MF10Z-K,Crystal_SMD_3225-4Pin_3.2x2.5mm,Top / fit,10pF CL 10ppm tolerance 10ppm stability

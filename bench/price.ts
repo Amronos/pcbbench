@@ -4,7 +4,7 @@ import { Command } from 'effect/cli';
 import { readRunInfo, runDirectory, updateMetrics } from './board.ts';
 import { readBom } from './bom.ts';
 import { Lcsc, type LcscProduct } from './lcsc.ts';
-import { BATCH_BOARDS, runIdArgument } from './runs.ts';
+import { BATCH_BOARDS, RunFiles, runIdArgument } from './runs.ts';
 
 const Tier = Schema.Struct({ ladder: Schema.Number, usd: Schema.Number });
 
@@ -163,8 +163,12 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		const fs = yield* FileSystem.FileSystem;
 		const runDir = runDirectory(runId);
 
-		const priceOverrides = yield* Schema.decodeEffect(PriceOverrides)(
+		const overrides = yield* Schema.decodeEffect(PriceOverrides)(
 			yield* fs.readFileString(`${import.meta.dir}/part-prices.json`)
+		);
+
+		const priceOverrides = new Map(
+			Object.entries(overrides).map(([mpn, override]) => [normalize(mpn), override])
 		);
 
 		const quote = yield* Schema.decodeEffect(PcbwayQuote)(
@@ -174,7 +178,7 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		const [width, height] = quote.options.size_mm.split('x').map(Number);
 		const boardSizeMm = { width, height };
 
-		const { bom: bomPath } = yield* readRunInfo(runId);
+		const { bom: bomPath } = yield* readRunInfo(runId, RunFiles);
 
 		const bom = yield* readBom(`${runDir}/output/${bomPath}`);
 		const lcscColumn = bom.column(/lcsc/i);
@@ -186,7 +190,7 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		);
 
 		const priced = yield* Effect.forEach(lines, (line) =>
-			priceLine(line, priceOverrides[line.mpn])
+			priceLine(line, priceOverrides.get(normalize(line.mpn)))
 		);
 
 		const fiveBoards = scenarioCost(priced, quote.five, 'fiveBoards');

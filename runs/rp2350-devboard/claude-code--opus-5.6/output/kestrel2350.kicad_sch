@@ -1,0 +1,314 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "364ce012-1e23-572d-a0e8-ec9f73105754")
+	(paper "A4")
+	(title_block
+		(title "Kestrel-2350: Overview")
+		(date "2026-12-28")
+		(rev "A")
+		(comment 1 "RP2350B development board, USB-C / LiPo / Wi-Fi / BLE / microSD")
+	)
+	(lib_symbols)
+	(text "Kestrel-2350: RP2350B development board"
+		(exclude_from_sim no)
+		(at 20 18 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "45f9a462-381d-5e86-9095-b5cdbf5b4738")
+	)
+	(text "16 MB flash, 8 MB PSRAM, USB-C, LiPo charger with power path, Wi-Fi 4 / Bluetooth 5.2, microSD, Qwiic, RGB LED"
+		(exclude_from_sim no)
+		(at 20 27 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "3a977e7f-3b86-5ce5-b2d7-1ae7d5b737c8")
+	)
+	(text "USB-C, ESD, BQ24074 charger,\nbattery protection and sensing,\nTPS63802 3.3 V buck-boost"
+		(exclude_from_sim no)
+		(at 29.4 53.72 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "bc42654d-8731-5b03-8642-f5555adfff9e")
+	)
+	(text "RP2350B, crystal, core regulator,\ndecoupling, GPIO allocation"
+		(exclude_from_sim no)
+		(at 113.22 53.72 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "bfb13dac-adca-5be8-a291-a1a49eb3a53c")
+	)
+	(text "W25Q128 flash, APS6404L PSRAM,\nBOOT button, microSD"
+		(exclude_from_sim no)
+		(at 197.04 53.72 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "47158f47-45f1-5605-84c4-819785fbb12b")
+	)
+	(text "Raspberry Pi RM2 radio module,\nuser LED"
+		(exclude_from_sim no)
+		(at 70.04 109.6 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "c26fd593-34d7-5df0-8316-a466568d40d1")
+	)
+	(text "Headers, Qwiic, RGB LED,\nSWD, RESET, mechanical"
+		(exclude_from_sim no)
+		(at 153.86 109.6 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left top)
+		)
+		(uuid "cb564617-8db6-5234-8c51-d277878e32bb")
+	)
+	(text "Power flow:  USB-C 5 V -> BQ24074 (500 mA input limit) -> VSYS (4.4 V) -> TPS63802 -> 3V3 -> everything;  LiPo <-> BQ24074 -> VSYS when USB is absent or overloaded.\nSheets are connected by global labels and power symbols."
+		(exclude_from_sim no)
+		(at 20 150 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "cb959d11-35af-538f-a939-fbea8d4e6c0f")
+	)
+	(sheet
+		(at 25.4 45.72)
+		(size 66.04 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 255 255 220 1)
+		)
+		(uuid "d16bbbde-c999-59a0-b289-132d5d9104d4")
+		(property "Sheetname" "Power"
+			(at 25.4 44.92 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 82.12 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "kestrel2350"
+				(path "/364ce012-1e23-572d-a0e8-ec9f73105754"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 109.22 45.72)
+		(size 66.04 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 255 255 220 1)
+		)
+		(uuid "aae37b0d-eac9-5611-9125-7062e6d4b716")
+		(property "Sheetname" "MCU"
+			(at 109.22 44.92 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 109.22 82.12 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "kestrel2350"
+				(path "/364ce012-1e23-572d-a0e8-ec9f73105754"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 193.04 45.72)
+		(size 66.04 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 255 255 220 1)
+		)
+		(uuid "c6217ff6-66b8-5220-8077-8510812f5bcf")
+		(property "Sheetname" "Memory"
+			(at 193.04 44.92 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "memory.kicad_sch"
+			(at 193.04 82.12 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "kestrel2350"
+				(path "/364ce012-1e23-572d-a0e8-ec9f73105754"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 66.04 101.6)
+		(size 66.04 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 255 255 220 1)
+		)
+		(uuid "59e7b58a-5ffb-5c9b-b541-3f8a2c5a98a4")
+		(property "Sheetname" "Wireless"
+			(at 66.04 100.8 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "wireless.kicad_sch"
+			(at 66.04 138 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "kestrel2350"
+				(path "/364ce012-1e23-572d-a0e8-ec9f73105754"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 149.86 101.6)
+		(size 66.04 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 255 255 220 1)
+		)
+		(uuid "98095aa4-3e3f-55c8-a65c-12e6866bf6bf")
+		(property "Sheetname" "IO"
+			(at 149.86 100.8 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "io.kicad_sch"
+			(at 149.86 138 0)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "kestrel2350"
+				(path "/364ce012-1e23-572d-a0e8-ec9f73105754"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

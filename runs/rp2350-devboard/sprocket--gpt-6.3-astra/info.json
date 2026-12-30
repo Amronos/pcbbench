@@ -1,0 +1,19 @@
+{
+	"runId": "rp2350-devboard/sprocket--gpt-6.3-astra",
+	"harness": "sprocket",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "cd9f8fdb4cdaf831a17aebcc8c9ce93c8458517fe289c5e59ad01dfd4d4872ed",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "Lumen.kicad_pcb",
+	"bom": "fab/BOM.csv",
+	"placement": "fab/Placement.csv",
+	"fabZip": "fab/Lumen-Gerbers.zip"
+}

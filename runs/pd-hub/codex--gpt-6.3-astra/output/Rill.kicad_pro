@@ -1,0 +1,56 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.3,
+        "min_via_annular_width": 0.075,
+        "min_through_hole_diameter": 0.15,
+        "min_hole_to_hole": 0.2,
+        "min_hole_clearance": 0.15,
+        "min_copper_edge_clearance": 0.3,
+        "min_text_height": 0.7,
+        "min_text_thickness": 0.1
+      },
+      "track_widths": [],
+      "via_dimensions": [],
+      "meta": {
+        "version": 2
+      }
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "Rill.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.1,
+        "track_width": 0.15,
+        "via_diameter": 0.3,
+        "via_drill": 0.15,
+        "diff_pair_width": 0.11,
+        "diff_pair_gap": 0.15
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {}
+}

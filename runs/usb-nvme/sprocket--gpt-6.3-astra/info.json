@@ -1,0 +1,19 @@
+{
+	"runId": "usb-nvme/sprocket--gpt-6.3-astra",
+	"harness": "sprocket",
+	"model": "gpt-6.3-astra",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "9d258773c543ee05e0bbcd95672e64aba2adae2f288d6d9500b2ed227ce2db4a",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "Stride.kicad_pcb",
+	"bom": "fab/Stride-A1-BOM.csv",
+	"placement": "fab/Stride-A1-CPL.csv",
+	"fabZip": "fab/Stride-A1-Gerbers.zip"
+}

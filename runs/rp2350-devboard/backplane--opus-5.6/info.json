@@ -1,0 +1,20 @@
+{
+	"runId": "rp2350-devboard/backplane--opus-5.6",
+	"harness": "backplane",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "4349386b7570220e4ac7938738866c8e9fdf5dd6174eb11be8dca0e147c34ed5",
+	"machine": "linux",
+	"versions": {
+		"backplane": "backplane-hub 0.17.3",
+		"claudeCode": "2.1.358 (Claude Code)",
+		"codex": "codex-cli 0.179.0",
+		"kicad": "10.99.0-bp.17.3 (b4f63751164b43e4bf4ee8a5dc11870609b915cf)"
+	},
+	"skippedLargeFiles": [],
+	"board": "boards/rp2350-devboard/rp2350-devboard.kicad_pcb",
+	"bom": "fab/assembly/rp2350-devboard-BOM-PCBWay.csv",
+	"placement": "fab/assembly/rp2350-devboard-centroid.csv",
+	"fabZip": "fab/rp2350-devboard-gerbers.zip"
+}

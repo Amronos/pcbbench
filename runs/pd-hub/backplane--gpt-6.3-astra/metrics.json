@@ -1,0 +1,47 @@
+{
+	"startedAt": "2026-12-27T15:14:22.388Z",
+	"finishedAt": "2026-12-27T15:34:58.846Z",
+	"minutes": 20.61,
+	"endedBy": "done",
+	"tokens": {
+		"input": 125591,
+		"cacheRead": 9226291,
+		"cacheWrite": 0,
+		"output": 25557,
+		"reasoning": 1654
+	},
+	"costUsd": 5.72,
+	"costSource": "Token usage at API list prices",
+	"boardCost": null,
+	"drc": {
+		"errors": 0,
+		"warnings": 5,
+		"unconnectedItems": 418,
+		"byType": {
+			"silk_edge_clearance": 4,
+			"silk_over_copper": 1
+		},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 6,
+		"warnings": 17
+	},
+	"missing3dModels": {
+		"count": 11,
+		"refs": [
+			"J1",
+			"J2",
+			"J3",
+			"J4",
+			"J5",
+			"J6",
+			"U7",
+			"U10",
+			"U15",
+			"U16",
+			"U17"
+		]
+	}
+}

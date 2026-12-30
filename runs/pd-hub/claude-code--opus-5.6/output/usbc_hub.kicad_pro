@@ -1,0 +1,228 @@
+{
+ "board": {
+  "design_settings": {
+   "defaults": {
+    "copper_line_width": 0.2,
+    "silk_line_width": 0.12,
+    "silk_text_size_h": 0.8,
+    "silk_text_size_v": 0.8,
+    "silk_text_thickness": 0.12
+   },
+   "rules": {
+    "min_clearance": 0.1,
+    "min_copper_edge_clearance": 0.25,
+    "min_hole_clearance": 0.19,
+    "min_hole_to_hole": 0.25,
+    "min_through_hole_diameter": 0.2,
+    "min_track_width": 0.127,
+    "min_via_annular_width": 0.12,
+    "min_via_diameter": 0.45,
+    "solder_mask_to_copper_clearance": 0,
+    "min_text_height": 0.5,
+    "min_text_thickness": 0.07,
+    "min_silk_clearance": 0,
+    "min_resolved_spokes": 1,
+    "min_connection": 0,
+    "use_height_for_length_calcs": true
+   },
+   "track_widths": [
+    0,
+    0.15,
+    0.2,
+    0.3,
+    0.5
+   ],
+   "via_dimensions": [
+    {
+     "diameter": 0,
+     "drill": 0
+    },
+    {
+     "diameter": 0.45,
+     "drill": 0.2
+    },
+    {
+     "diameter": 0.6,
+     "drill": 0.3
+    }
+   ]
+  }
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "name": "Default",
+    "clearance": 0.125,
+    "track_width": 0.15,
+    "via_diameter": 0.45,
+    "via_drill": 0.2,
+    "diff_pair_width": 0.18,
+    "diff_pair_gap": 0.15,
+    "diff_pair_via_gap": 0.25,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "bus_width": 12,
+    "line_style": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "wire_width": 6,
+    "priority": 2147483647
+   },
+   {
+    "name": "SS_90R",
+    "clearance": 0.125,
+    "track_width": 0.15,
+    "via_diameter": 0.45,
+    "via_drill": 0.2,
+    "diff_pair_width": 0.15,
+    "diff_pair_gap": 0.15,
+    "diff_pair_via_gap": 0.25,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "bus_width": 12,
+    "line_style": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "wire_width": 6,
+    "priority": 0
+   },
+   {
+    "name": "USB2_90R",
+    "clearance": 0.125,
+    "track_width": 0.18,
+    "via_diameter": 0.45,
+    "via_drill": 0.2,
+    "diff_pair_width": 0.18,
+    "diff_pair_gap": 0.15,
+    "diff_pair_via_gap": 0.25,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "bus_width": 12,
+    "line_style": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "wire_width": 6,
+    "priority": 1
+   },
+   {
+    "name": "Power",
+    "clearance": 0.15,
+    "track_width": 0.3,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.2,
+    "diff_pair_via_gap": 0.25,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "bus_width": 12,
+    "line_style": 0,
+    "pcb_color": "rgba(0, 0, 0, 0.000)",
+    "schematic_color": "rgba(0, 0, 0, 0.000)",
+    "wire_width": 6,
+    "priority": 2
+   }
+  ],
+  "meta": {
+   "version": 4
+  },
+  "net_colors": null,
+  "netclass_assignments": null,
+  "netclass_patterns": [
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_TX_P"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_TX_N"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_RX_P"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_RX_N"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_TX1*"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_TX2*"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_RX1*"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_RX2*"
+   },
+   {
+    "netclass": "SS_90R",
+    "pattern": "*_TXC_*"
+   },
+   {
+    "netclass": "USB2_90R",
+    "pattern": "DN?_DP"
+   },
+   {
+    "netclass": "USB2_90R",
+    "pattern": "DN?_DM"
+   },
+   {
+    "netclass": "USB2_90R",
+    "pattern": "HUB_UP_DP"
+   },
+   {
+    "netclass": "USB2_90R",
+    "pattern": "HUB_UP_DM"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VSYS"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VBUS_IN"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "VBUS_UP"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "*VBUS_*_S"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "*SRC_SRC"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "*SNK_SRC"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "*VBUS_C?"
+   },
+   {
+    "netclass": "Power",
+    "pattern": "*VBUS_A?"
+   }
+  ]
+ },
+ "meta": {
+  "filename": "usbc_hub.kicad_pro",
+  "version": 3
+ },
+ "schematic": {
+  "legacy_lib_dir": "",
+  "legacy_lib_list": []
+ },
+ "sheets": [],
+ "text_variables": {}
+}

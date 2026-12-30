@@ -18,6 +18,6 @@ From the repo, in `tmux`:
 bun bench/harnesses/sprocket/run.ts <run-id> <model>
 ```
 
-The work happens in an empty `~/pcbbench-run`, and the results go to `~/pcbbench-results/<run-id>/`. Token usage comes from the thread in the web UI.
+The work happens in an empty `~/project`, and the results go to `~/pcbbench-results/<run-id>/`. Token usage comes from the thread in the web UI.
 
-To check a machine first, run `bun bench/harnesses/sprocket/run.ts <run-id>--smoke <model> bench/harnesses/sprocket/smoke.md`, then empty `~/pcbbench-run`.
+To check a machine first, run `bun bench/harnesses/sprocket/run.ts <run-id>--smoke <model> bench/harnesses/sprocket/smoke.md`, then empty `~/project`.

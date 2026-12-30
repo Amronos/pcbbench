@@ -1,0 +1,195 @@
+{
+	"startedAt": "2026-12-28T09:29:15.440Z",
+	"finishedAt": "2026-12-28T11:03:26.146Z",
+	"minutes": 41.8,
+	"endedBy": "done",
+	"tokens": {
+		"input": 305608,
+		"cacheRead": 9858780,
+		"cacheWrite": 462803,
+		"output": 205888,
+		"reasoning": 85160
+	},
+	"costUsd": 11,
+	"costSource": "Token usage at API list prices",
+	"boardCost": {
+		"afterFixes": false,
+		"oneBoard": {
+			"pcbQty": 5,
+			"pcbUsd": 229.59,
+			"assemblyUsd": 88,
+			"componentsUsd": 26.53,
+			"totalUsd": 344.12
+		},
+		"fiveBoards": {
+			"pcbUsd": 229.59,
+			"assemblyUsd": 88,
+			"componentsUsd": 73.09,
+			"totalUsd": 390.68,
+			"perBoardUsd": 78.14
+		},
+		"pricedAt": "2026-12-28T11:23:31.203Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+	},
+	"drc": {
+		"errors": 0,
+		"warnings": 0,
+		"unconnectedItems": 0,
+		"byType": {},
+		"shorts": [],
+		"schematicParityIssues": 0
+	},
+	"erc": {
+		"errors": 0,
+		"warnings": 2
+	},
+	"fab": {
+		"diffPercentByLayer": {
+			"B.Cu": 0,
+			"B.Mask": 0,
+			"B.Paste": 0,
+			"B.Silkscreen": 0,
+			"Edge.Cuts": 0,
+			"F.Cu": 0,
+			"F.Mask": 0,
+			"F.Paste": 0,
+			"F.Silkscreen": 0,
+			"In1.Cu": 0,
+			"In2.Cu": 0,
+			"In3.Cu": 0,
+			"In4.Cu": 0,
+			"NPTH": 0,
+			"PTH": 0
+		},
+		"layersDiffering": [],
+		"layersMissing": []
+	},
+	"missing3dModels": {
+		"count": 3,
+		"refs": [
+			"J2",
+			"L1",
+			"U2"
+		]
+	},
+	"boardSizeMm": {
+		"width": 123,
+		"height": 30
+	},
+	"fixes": [],
+	"bom": {
+		"lines": 35,
+		"partsNotInBom": [],
+		"refsNotOnBoard": [
+			"HW1",
+			"HW2",
+			"HW3",
+			"HW4"
+		],
+		"qtyMismatchLines": [],
+		"linesWithoutMpn": 0,
+		"linesFixed": 0
+	},
+	"placement": {
+		"smdPartsMissing": [],
+		"refsNotOnBoard": [],
+		"duplicateRefs": [],
+		"wrongSide": [],
+		"positionOffByMoreThanHalfMm": [],
+		"rotationDiffersFromBoard": []
+	},
+	"parts": {
+		"lines": 35,
+		"inStockPercent": 91.4,
+		"notStocked": [
+			{
+				"refs": "HW2",
+				"mpn": "M2x2.5 pan head machine screw, steel",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "HW3",
+				"mpn": "M2x2.5 pan head machine screw, steel",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			},
+			{
+				"refs": "U1",
+				"mpn": "JMS583-QHFA3A",
+				"lcsc": null,
+				"lcscStock": 0,
+				"jlcpcbStock": 0,
+				"digikeyStock": 0,
+				"needed": 5
+			}
+		],
+		"discontinued": [
+			{
+				"refs": "U3",
+				"mpn": "W25X10CLSNIG",
+				"lcsc": "C164120",
+				"discontinuedAt": [
+					"Digi-Key"
+				]
+			}
+		],
+		"padCountMismatches": []
+	},
+	"suppliers": {
+		"lines": 35,
+		"validPercent": {
+			"LCSC": 82.9,
+			"Digi-Key": 0,
+			"Mouser": 0
+		},
+		"linesWithValidNumber": 29,
+		"invalid": [
+			{
+				"refs": "HW1",
+				"mpn": "9774025243R",
+				"supplier": "LCSC",
+				"number": "C22431115"
+			},
+			{
+				"refs": "L2",
+				"mpn": "SWPA4030S4R7MT",
+				"supplier": "LCSC",
+				"number": "C57269"
+			},
+			{
+				"refs": "U1",
+				"mpn": "JMS583-QHFA3A",
+				"supplier": "LCSC",
+				"number": "C25701682"
+			}
+		]
+	},
+	"needsFixes": {
+		"fabNotes": [],
+		"board": [],
+		"assembly": [
+			"not stocked for 5 boards: HW2; HW3; U1"
+		],
+		"bomLines": {
+			"total": 35,
+			"needingFixes": [
+				"HW2",
+				"HW3",
+				"U1"
+			]
+		}
+	},
+	"deliverables": {
+		"readme": true,
+		"schematic": true,
+		"projectFile": true,
+		"fabFolder": true
+	}
+}

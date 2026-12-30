@@ -1,8 +1,8 @@
 // Cuts the drop shadow out of each run's KiCad renders and measures where the board sits in
 // the top and bottom views and layer images, so the site can draw boards at true scale.
 import { mkdir, readdir } from 'node:fs/promises';
-import { RUNS } from '@pcbbench/bench/runs';
 import sharp from 'sharp';
+import { gradedRuns } from '../src/data/graded-runs';
 
 const RUNS_DIR = new URL('../../runs/', import.meta.url);
 const OUT_DIR = new URL('../src/generated/renders/', import.meta.url);
@@ -223,7 +223,7 @@ async function plotLayers(runId: string, runOut: URL): Promise<ReadonlyArray<Lay
 
 const renders: Record<string, RunRenders> = Object.fromEntries(
 	await Promise.all(
-		RUNS.map(async ({ id: runId }) => {
+		gradedRuns.map(async ({ id: runId }) => {
 			const runOut = new URL(`${runId}/`, OUT_DIR);
 			await mkdir(runOut, { recursive: true });
 
@@ -251,4 +251,4 @@ const renders: Record<string, RunRenders> = Object.fromEntries(
 
 await Bun.write(new URL('../renders.json', OUT_DIR), `${JSON.stringify(renders, null, '\t')}\n`);
 
-console.log(`Cut out ${RUNS.length * VIEWS.length} renders and plotted layer images`);
+console.log(`Cut out ${gradedRuns.length * VIEWS.length} renders and plotted layer images`);

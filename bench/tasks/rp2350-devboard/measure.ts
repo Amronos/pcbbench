@@ -16,6 +16,7 @@ import {
 } from '../../geometry.ts';
 import { CheckError, type CheckedRun } from '../../measure.ts';
 import {
+	acrossEsd,
 	isGround,
 	isResistor,
 	isTwoTerminal,
@@ -34,7 +35,7 @@ const FEATURES = {
 	psram: /\b(APS6404|APS1604|LY68L|IPS6404|ESP-PSRAM)/i,
 	usbC: /\b(TYPE-C|USB4105|USB4085|USB4110|GCT-USB4)/i,
 	wifiBle: /\b(RMC20452|SC1169|CYW43439|ESP32-(C3|C5|C6|C61|S3)|ESP32-WROOM-32|NINA-W1)/i,
-	microSd: /\b(104031|DM3AT|MEM2051|MEM2067|TF-01A)/i,
+	microSd: /\b(104031|DM3[A-Z]|MEM2051|MEM2067|TF-01A)/i,
 	qwiic: /\b[SB]M04B-SRSS/i,
 	rgbLed: /\b(WS281[0-9]|SK6812|SK6805|APA102|SK9822|XL-\d+RGBC-WS|LC8812|IN-PI)/i
 };
@@ -72,12 +73,24 @@ export type Rp2350Run = CheckedRun & {
 function checkFeatures({ bom, footprints, adcNets }: Rp2350Run) {
 	const status = (refs: string[]) => ({ status: refs.length ? 'found' : 'needsReview', refs });
 
-	// A divider: a resistor from a battery net to an ADC input.
+	const switchedNets = new Set(
+		footprints.flatMap((footprint) => {
+			const channel = footprint.pads.filter((pad) => !/^G/i.test(pad.pinFunction));
+
+			return /^Q\d/.test(footprint.ref) && channel.some((pad) => BATTERY_NET.test(pad.net))
+				? channel.map((pad) => pad.net).filter((net) => !isGround(net))
+				: [];
+		})
+	);
+
+	// A divider: a resistor from a battery net, or a transistor switching one, to an ADC input.
 	const dividers = footprints.filter(
 		(footprint) =>
 			/^R\d/.test(footprint.ref) &&
 			footprint.pads.some((pad) => adcNets.has(pad.net)) &&
-			footprint.pads.some((pad) => !adcNets.has(pad.net) && BATTERY_NET.test(pad.net))
+			footprint.pads.some(
+				(pad) => !adcNets.has(pad.net) && (BATTERY_NET.test(pad.net) || switchedNets.has(pad.net))
+			)
 	);
 
 	return {
@@ -99,7 +112,7 @@ export function checkDecoupling({ footprints }: CheckedRun, rp2350: Footprint) {
 	);
 
 	const pins = rp2350.pads
-		.filter((pad) => POWER_PINS.includes(rp2350Pin(pad)))
+		.filter((pad) => POWER_PINS.includes(rp2350Pin(rp2350, pad)))
 		.map((pin) => {
 			const [nearest] = capacitors
 				.filter((capacitor) => onNet(capacitor, pin.net))
@@ -110,7 +123,7 @@ export function checkDecoupling({ footprints }: CheckedRun, rp2350: Footprint) {
 				.sort((a, b) => a.mm - b.mm);
 
 			return {
-				pin: rp2350Pin(pin),
+				pin: rp2350Pin(rp2350, pin),
 				pad: pin.number,
 				net: pin.net,
 				capacitor: nearest?.capacitor ?? null,
@@ -287,25 +300,28 @@ export const checkUsb = Effect.fnUntraced(function* (
 ) {
 	const onConnector = (net: string) => onNet(connector, net);
 
-	// The nets from the RP2350 pin to the connector, through a series resistor if there is one.
 	const line = Effect.fnUntraced(function* (pin: string) {
-		const net = rp2350.pads.find((pad) => rp2350Pin(pad) === pin)?.net ?? '';
+		const net = rp2350.pads.find((pad) => rp2350Pin(rp2350, pad) === pin)?.net ?? '';
 
 		if (!net) return yield* new CheckError({ message: `${rp2350.ref} has no ${pin} net` });
 
 		if (onConnector(net)) return [net];
 
-		const series = footprints.find(
-			(footprint) =>
-				isResistor(footprint) && onNet(footprint, net) && onConnector(otherNet(footprint, net))
-		);
+		for (const resistor of footprints) {
+			if (!isResistor(resistor) || !onNet(resistor, net)) continue;
 
-		if (!series)
-			return yield* new CheckError({
-				message: `No series resistor from ${net} to ${connector.ref}`
-			});
+			const far = otherNet(resistor, net);
 
-		return [otherNet(series, net), net];
+			if (onConnector(far)) return [far, net];
+
+			const connectorNet = acrossEsd(footprints, far).find(onConnector);
+
+			if (connectorNet) return [connectorNet, far, net];
+		}
+
+		return yield* new CheckError({
+			message: `No series resistor from ${net} to ${connector.ref}`
+		});
 	});
 
 	const [plus, minus] = yield* Effect.all([line('USB_DP'), line('USB_DM')]);
@@ -346,8 +362,20 @@ export const checkUsb = Effect.fnUntraced(function* (
 	const [pair] = [...coupled.values()].sort((a, b) => b.lengthMm - a.lengthMm);
 	const [plusMm, minusMm] = [length(plus), length(minus)];
 
-	const onBoth = (footprint: Footprint) =>
-		[plus, minus].every((nets) => footprint.pads.some((pad) => nets.includes(pad.net)));
+	const lines = [plus, minus];
+	const onLine = (part: Footprint, nets: string[]) => nets.some((net) => onNet(part, net));
+
+	const esd = footprints.filter(
+		(part) => part !== rp2350 && part !== connector && lines.every((nets) => onLine(part, nets))
+	);
+
+	const groundedDiodes = footprints.filter(
+		(part) => isTwoTerminal(part, 'D') && part.pads.some((pad) => isGround(pad.net))
+	);
+
+	const lineDiodes = lines.map((nets) => groundedDiodes.filter((part) => onLine(part, nets)));
+
+	if (lineDiodes.every((diodes) => diodes.length)) esd.push(...lineDiodes.flat());
 
 	return {
 		dPlusNets: plus,
@@ -360,9 +388,7 @@ export const checkUsb = Effect.fnUntraced(function* (
 		differentialOhms: pair
 			? differentialImpedance(copper.stackup, pair.layer, pair.widthMm, pair.gapMm)
 			: null,
-		esd: footprints
-			.filter((footprint) => footprint !== rp2350 && footprint !== connector && onBoth(footprint))
-			.map((footprint) => footprint.ref)
+		esd: esd.map((part) => part.ref)
 	};
 });
 
@@ -428,14 +454,6 @@ const checkDesign = Effect.fn('checkDesign')(function* (run: Rp2350Run, features
 			message: 'The design checks need the RP2350, USB-C connector and Wi-Fi module'
 		});
 
-	if (
-		!rp2350.pads.some((pad) => pad.pinFunction) &&
-		rp2350.pads.some((pad) => Number(pad.number) > 61)
-	)
-		return yield* new CheckError({
-			message: `${rp2350.ref} names no pin functions and isn't an RP2350A`
-		});
-
 	return {
 		decoupling: checkDecoupling(run, rp2350),
 		battery: yield* checkBatteryDivider(run, features),
@@ -454,7 +472,7 @@ export const measure = Effect.fn('measure')(function* (run: CheckedRun) {
 	const adcPinNets = new Set(
 		run.footprints.flatMap((footprint) =>
 			footprint.pads.flatMap((pad) =>
-				/ADC\d/i.test(rp2350s.includes(footprint) ? rp2350Pin(pad) : pad.pinFunction)
+				/ADC\d/i.test(rp2350s.includes(footprint) ? rp2350Pin(footprint, pad) : pad.pinFunction)
 					? [pad.net]
 					: []
 			)

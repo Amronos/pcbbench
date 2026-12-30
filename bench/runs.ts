@@ -6,7 +6,7 @@ export const ModelId = Schema.Literals(['opus-5.6', 'opus-5.5', 'gpt-6.3-astra']
 
 export type ModelId = typeof ModelId.Type;
 
-export const TaskId = Schema.Literals(['rp2350-devboard']);
+export const TaskId = Schema.Literals(['rp2350-devboard', 'usb-nvme', 'pd-hub']);
 
 export type TaskId = typeof TaskId.Type;
 
@@ -14,9 +14,9 @@ export const ReasoningEffort = Schema.Literals(['low', 'medium', 'high', 'xhigh'
 
 export const RunConfig = Schema.Struct({
 	task: TaskId,
-	harness: Schema.Literals(['codex-desktop', 'backplane', 'sprocket']),
+	harness: Schema.Literals(['claude-code', 'codex', 'backplane', 'sprocket']),
 	model: ModelId,
-	machine: Schema.Literals(['mac', 'linux']),
+	machine: Schema.Literal('linux'),
 	effort: ReasoningEffort,
 	attempt: Schema.Int.check(Schema.isGreaterThan(0))
 });
@@ -37,7 +37,12 @@ export const CLI_MODEL: Record<ModelId, string> = {
 	'gpt-6.3-astra': 'gpt-6.3-astra'
 };
 
-export const BACKPLANE_CLI: Record<ModelId, 'claude' | 'codex'> = {
+export const CLI_SESSIONS = {
+	claude: { source: '.claude/projects', saved: 'claude-projects' },
+	codex: { source: '.codex/sessions', saved: 'codex-sessions' }
+};
+
+export const MODEL_CLI: Record<ModelId, keyof typeof CLI_SESSIONS> = {
 	'opus-5.6': 'claude',
 	'opus-5.5': 'claude',
 	'gpt-6.3-astra': 'codex'
@@ -79,6 +84,7 @@ export const LIST_PRICES: Record<ModelId, ListPrices> = {
 
 export const MODELS = ModelId.literals;
 
+export const WORK_FOLDER = 'project';
 export const WALL_CLOCK_LIMIT_HOURS = 12;
 export const BATCH_BOARDS = 5;
 
@@ -159,7 +165,6 @@ export function run(
 	task: TaskId,
 	harness: Harness,
 	model: ModelId,
-	machine: Run['machine'],
 	{ effort = DEFAULT_EFFORT, attempt = 1 }: Partial<Pick<Run, 'effort' | 'attempt'>> = {}
 ): Run {
 	const suffix = isOriginal(effort, attempt) ? '' : `--${effort}--${attempt}`;
@@ -169,7 +174,7 @@ export function run(
 		task,
 		harness,
 		model,
-		machine,
+		machine: 'linux',
 		effort,
 		attempt
 	};
@@ -186,10 +191,16 @@ export function registerRuns(runs: readonly Run[]) {
 	return runs;
 }
 
-export const RUNS = registerRuns([
-	run('rp2350-devboard', 'backplane', 'opus-5.5', 'linux'),
-	run('rp2350-devboard', 'sprocket', 'opus-5.5', 'linux')
-]);
+export const RUNS = registerRuns(
+	TaskId.literals.flatMap((task) => [
+		run(task, 'backplane', 'opus-5.6'),
+		run(task, 'sprocket', 'opus-5.6'),
+		run(task, 'claude-code', 'opus-5.6'),
+		run(task, 'sprocket', 'gpt-6.3-astra'),
+		run(task, 'backplane', 'gpt-6.3-astra'),
+		run(task, 'codex', 'gpt-6.3-astra')
+	])
+);
 
 export const PromptSha256 = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/));
 
@@ -214,14 +225,20 @@ export function resultIdentity<Fields extends Schema.Struct.Fields>(run: Run, fi
 	});
 }
 
-export const RunFiles = Schema.Struct({
+// All a run needs for inspection. Unfinished boards have no fab files.
+export const RunBoard = Schema.Struct({
 	board: Schema.String,
-	bom: Schema.String,
-	placement: Schema.String,
-	fabZip: Schema.String,
+	fabZip: Schema.NullOr(Schema.String),
 	versions: Schema.StructWithRest(Schema.Struct({ kicad: Schema.String }), [
 		Schema.Record(Schema.String, Schema.String)
 	])
+});
+
+export const RunFiles = Schema.Struct({
+	...RunBoard.fields,
+	bom: Schema.String,
+	placement: Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]),
+	fabZip: Schema.String
 });
 
 export function decodeRunInfo(run: Run, input: string) {

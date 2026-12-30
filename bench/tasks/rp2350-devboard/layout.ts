@@ -34,7 +34,7 @@ export function checkLayout(run: Rp2350Run, features: Features, usbNets: string[
 		qspi: signalNets(
 			footprints,
 			rp2350s.flatMap((part) =>
-				part.pads.flatMap((pad) => (QSPI_PIN.test(rp2350Pin(pad)) ? [pad.net] : []))
+				part.pads.flatMap((pad) => (QSPI_PIN.test(rp2350Pin(part, pad)) ? [pad.net] : []))
 			)
 		),
 		microSd: signalNets(

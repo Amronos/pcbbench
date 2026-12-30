@@ -1,0 +1,19 @@
+{
+	"runId": "rp2350-devboard/sprocket--opus-5.6",
+	"harness": "sprocket",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "4349386b7570220e4ac7938738866c8e9fdf5dd6174eb11be8dca0e147c34ed5",
+	"machine": "linux",
+	"versions": {
+		"sprocket": "sprocket 0.6.5",
+		"kicadConnector": "v0.8.0",
+		"kicad": "11.0.0-rc1"
+	},
+	"skippedLargeFiles": [],
+	"board": "kestrel.kicad_pcb",
+	"bom": "fab/kestrel-bom.xlsx",
+	"placement": "fab/kestrel-centroid-top.csv",
+	"fabZip": "fab/kestrel-gerbers.zip"
+}

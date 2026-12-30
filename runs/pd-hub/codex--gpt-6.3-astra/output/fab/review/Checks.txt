@@ -1,0 +1,17 @@
+Found 0 violations
+Saved ERC Report to temporary directory/erc
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to temporary directory/drc
+49 order codes and 175 placements agree with schematic
+J1 CC1 TX normal RX normal
+J1 CC2 TX inverted RX inverted
+J2 CC1 TX normal RX normal
+J2 CC2 TX inverted RX inverted
+J3 CC1 TX normal RX normal
+J3 CC2 TX inverted RX inverted
+J4 TX normal RX normal
+J5 TX normal RX normal
+Connector pin, lane, power switch and PD signal checks passed
+Static checks only. No SPI image or electrical performance verified.

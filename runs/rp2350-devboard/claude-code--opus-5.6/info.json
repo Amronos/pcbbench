@@ -1,0 +1,18 @@
+{
+	"runId": "rp2350-devboard/claude-code--opus-5.6",
+	"harness": "claude-code",
+	"model": "opus-5.6",
+	"reasoning": "medium",
+	"attempt": 1,
+	"promptSha256": "4349386b7570220e4ac7938738866c8e9fdf5dd6174eb11be8dca0e147c34ed5",
+	"machine": "linux",
+	"versions": {
+		"claudeCode": "2.1.358 (Claude Code)",
+		"kicad": "11.0.0-rc1-11.0.0~rc1~ubuntu24.04.1"
+	},
+	"skippedLargeFiles": [],
+	"board": "kestrel2350.kicad_pcb",
+	"bom": "fab/kestrel2350_bom.xlsx",
+	"placement": "fab/kestrel2350_centroid.csv",
+	"fabZip": "fab/kestrel2350_gerbers.zip"
+}

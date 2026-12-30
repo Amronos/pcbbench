@@ -1,0 +1,34 @@
+USB-C HUB REV 1.0: PROGRAMMING U501 (STM32G0B1CBT6)
+===================================================
+
+usb-c-hub.hex    For SWD programmers. Contains its own addresses.
+usb-c-hub.bin    Same firmware. Start address 0x08000000.
+
+No option bytes need changing. Leave read protection off.
+
+METHOD 1: SWD ON THE ASSEMBLED BOARD
+------------------------------------
+   TP006    DIO    SWDIO
+   TP007    CLK    SWCLK
+   TP008    RST    NRST
+   TP005    GND    Ground
+   TP003    3V3    Reference voltage for the programmer, output only
+
+Power the board with 5 V through J201 or J301. Do not feed 3.3 V into TP003.
+Write and verify the hex file.
+
+METHOD 2: USB, NO PROGRAMMER NEEDED
+-----------------------------------
+1. Connect J201 (LAPTOP) to a computer. A blank chip starts in USB DFU mode.
+   To update a programmed board, hold the DFU button while plugging in.
+2. Run one of these:
+
+   STM32_Programmer_CLI -c port=usb1 -w usb-c-hub.hex -v
+   dfu-util -a 0 -s 0x08000000 -D usb-c-hub.bin
+
+3. Unplug every cable, then plug in again.
+
+CHECK
+-----
+Connect a USB-C charger of 45 W or more to J301 and a laptop that charges over USB-C to J201.
+The orange PD LED lights steadily when the laptop charges.

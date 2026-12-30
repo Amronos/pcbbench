@@ -1,0 +1,26 @@
+** Drc report for Orbit.kicad_pcb **
+** Created on 2026-12-27T09:20:56 **
+** Report includes: Errors, Warnings **
+
+** Found 2 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 70.0000 mm): Rectangle on Edge.Cuts
+    @(104.8900 mm, 64.7900 mm): Segment of U4 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 70.0000 mm): Rectangle on Edge.Cuts
+    @(123.1100 mm, 64.7900 mm): Segment of U4 on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

@@ -1,0 +1,48 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 314.75,
+		"assemblyUsd": 88.0
+	},
+	"five": {
+		"pcbUsd": 314.75,
+		"assemblyUsd": 186.63
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-28T06:09:15+00:00",
+		"pcbBuildTime": "5-6 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "82 x 61.6",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": false,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 62,
+			"smdParts": 206,
+			"bgaQfpParts": 0,
+			"thtParts": 6
+		},
+		"method": "orderonline.aspx and quotesmt.aspx, anonymous, prices from POST https://www.pcbway.com/Quote/GetDeliveryDays/"
+	},
+	"notes": "The fab notes ask for resin filling and capping on the 0.20 and 0.30 mm vias only; the form offers it for all vias. A custom stackup didn't change the price. J1-J4 are counted as through-hole parts for their shell tabs, with J5 and J6. The X-ray inspection and the optional U9 programming and test in the fab notes are not priced by the instant quote."
+}

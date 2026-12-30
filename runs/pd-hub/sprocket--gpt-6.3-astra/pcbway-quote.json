@@ -1,0 +1,46 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 743.23,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 743.23,
+		"assemblyUsd": 140.23,
+		"assemblyPromoUsd": 140.23
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-29T20:12:22+00:00",
+		"pcbBuildTime": "11-12 days",
+		"boardType": "Single pieces",
+		"size_mm": "110 x 74",
+		"layers": 8,
+		"material": "FR-4",
+		"FR4TG": "S1000-2M TG170",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 42,
+			"smdParts": 144,
+			"bgaQfpParts": 0,
+			"thtParts": 7
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The fab notes ask for high Tg, 0.10 mm track and space, 0.20 mm via drills and every via resin filled and copper capped (Type VII), with 90 ohm controlled impedance and a custom stack. The smallest gap and track on the board are 0.10 mm, so it is quoted at 4/4 mil; at 5/5 mil the PCB would be $374.69. J100, J110 and J120 are through-hole, and the four USB-C receptacles are counted as through-hole for their shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 42. X-ray inspection and programming U2 and U300 are not priced by the instant quote."
+}

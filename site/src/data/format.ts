@@ -1,8 +1,11 @@
-export const usd = (value: number) =>
-	value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+export const usd = (value: number | null) =>
+	value === null ? '–' : value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
-export const tokens = (value: number) =>
-	value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : `${Math.round(value / 1e3)}k`;
+export const tokens = (value: number | null) => {
+	if (value === null) return '–';
+
+	return value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : `${Math.round(value / 1e3)}k`;
+};
 
 export const hours = (minutes: number) => {
 	const total = Math.round(minutes);

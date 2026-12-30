@@ -25,19 +25,20 @@ export const Project = Schema.fromJsonString(
 		board: withRest({
 			design_settings: withRest({
 				rules: Schema.Record(Schema.String, Schema.Unknown),
-				rule_severities: Schema.Record(Schema.String, Schema.String)
+				rule_severities: Schema.optional(Schema.NullOr(Schema.Record(Schema.String, Schema.String)))
 			})
 		})
 	})
 );
 
-// PCBWay's standard capabilities: rule, its DRC check, and the fab's minimum in mm.
+// The finest PCBWay builds at any difficulty, from its quote form and advanced capabilities: rule, its DRC
+// check, and the minimum in mm. Finer-than-standard copper costs more, which the board's quote prices in.
 const PCBWAY_MINIMUMS = [
-	['min_track_width', 'track_width', 0.1],
-	['min_clearance', 'clearance', 0.1],
+	['min_track_width', 'track_width', 0.075],
+	['min_clearance', 'clearance', 0.075],
 	['min_through_hole_diameter', 'drill_out_of_range', 0.15],
-	['min_via_annular_width', 'annular_width', 0.15],
-	['min_copper_edge_clearance', 'copper_edge_clearance', 0.25],
+	['min_via_annular_width', 'annular_width', 0.075],
+	['min_copper_edge_clearance', 'copper_edge_clearance', 0.2],
 	['min_hole_to_hole', 'hole_to_hole', 0.28]
 ] as const;
 

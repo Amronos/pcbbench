@@ -4,8 +4,10 @@
 # It leaves no hub running; run.ts starts one per run.
 set -euo pipefail
 BACKPLANE_VERSION=v0.17.3
-CLAUDE_CODE_VERSION=2.1.355
+CLAUDE_CODE_VERSION=2.1.358
 CODEX_VERSION=0.179.0
+# Released kicad-python (0.9.3) has no KiCad.get_schematic, which the recorder calls.
+KICAD_PYTHON_COMMIT=e696ecce8f5751f95ab1b2a7687cf60046eea592
 PREFIX="$HOME/.local/share/backplane"
 HERE=$(cd "$(dirname "$0")" && pwd)
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
@@ -37,6 +39,10 @@ curl -fsSL "https://raw.githubusercontent.com/BackplaneWorks/Backplane/$BACKPLAN
 		> "$PREFIX/pcbbench-wire-dict.json"
 
 [ -n "$(ls -A "$PREFIX/kicad" 2>/dev/null)" ] || bun "$HERE/install-kicad.ts"
+
+# The run recorder snapshots the boards open in KiCad through its IPC API.
+python3 -m venv "$PREFIX/kipy"
+"$PREFIX/kipy/bin/pip" install -q "kicad-python @ git+https://gitlab.com/kicad/code/kicad-python.git@$KICAD_PYTHON_COMMIT"
 
 claude --version
 codex --version

@@ -117,6 +117,72 @@ export const claudeCodeUsage = Effect.fn('claudeCodeUsage')(function* (
 	return priceRequests(requests, prices);
 });
 
+const ClaudeCodeRetry = Schema.Struct({
+	subtype: Schema.Literal('api_error'),
+	timestamp: Schema.String,
+	retryInMs: Schema.Number
+});
+
+const ClaudeCodeResult = Schema.Struct({
+	type: Schema.Literal('result'),
+	modelUsage: Schema.Record(
+		Schema.String,
+		Schema.Struct({
+			inputTokens: Schema.Number,
+			cacheReadInputTokens: Schema.Number,
+			cacheCreationInputTokens: Schema.Number,
+			cacheCreationEphemeral1hInputTokens: Schema.Number,
+			outputTokens: Schema.Number,
+			thinkingTokens: Schema.Number
+		})
+	)
+});
+
+// `claude -p` ends with running totals that include web search's own model calls, which the session logs leave out.
+export const claudeCodeResultUsage = Effect.fn('claudeCodeResultUsage')(function* (
+	dir: string,
+	prices: ListPrices
+) {
+	const files = yield* logEntries(dir, (path) => path === 'stdout.log', ClaudeCodeResult);
+	const result = files.flat().at(-1);
+
+	if (!result) return yield* claudeCodeUsage(dir, prices);
+
+	const requests = Object.values(result.modelUsage).map((counts) => ({
+		input: counts.inputTokens,
+		cacheRead: counts.cacheReadInputTokens,
+		cacheWrite: counts.cacheCreationInputTokens,
+		cacheWrite1h: counts.cacheCreationEphemeral1hInputTokens,
+		output: counts.outputTokens,
+		reasoning: counts.thinkingTokens,
+		contextTokens: 0
+	}));
+
+	return priceRequests(requests, prices);
+});
+
+export const claudeCodeRetryMs = Effect.fn('claudeCodeRetryMs')(function* (dir: string) {
+	const files = yield* logEntries(dir, (path) => path.endsWith('.jsonl'), ClaudeCodeRetry);
+
+	const waits = files
+		.flat()
+		.map(({ timestamp, retryInMs }) => ({ start: Date.parse(timestamp), wait: retryInMs }))
+		.toSorted((a, b) => a.start - b.start);
+
+	// Claude Code logs a long wait again every 30 seconds with the time left, so waits overlap.
+	let total = 0;
+	let countedUntil = 0;
+
+	for (const { start, wait } of waits) {
+		const end = start + wait;
+
+		total += Math.max(0, end - Math.max(start, countedUntil));
+		countedUntil = Math.max(countedUntil, end);
+	}
+
+	return total;
+});
+
 const CodexEntry = Schema.Struct({
 	payload: Schema.Struct({
 		type: Schema.Literal('token_count'),
@@ -132,7 +198,7 @@ const CodexEntry = Schema.Struct({
 	})
 });
 
-const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
+export const isCodexRollout = (path: string) => /(^|\/)rollout-[^/]*\.jsonl$/.test(path);
 
 // Each Codex rollout (the main agent and every subagent) keeps running totals. Codex repeats a token_count
 // without a new request, so each request is where the total grows. Its input_tokens includes cached reads and writes,

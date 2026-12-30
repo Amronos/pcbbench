@@ -1,5 +1,20 @@
 import { expect, test } from 'bun:test';
-import { shortedNets } from './drc.ts';
+import { Schema } from 'effect';
+import { floorRules, Project, shortedNets } from './drc.ts';
+
+test.each([null, undefined])(
+	'manufacturing checks apply when rule_severities is %s',
+	(rule_severities) => {
+		const project = Schema.decodeSync(Project)(
+			JSON.stringify({ board: { design_settings: { rules: {}, rule_severities } } })
+		);
+
+		expect(floorRules(project).board.design_settings.rule_severities).toMatchObject({
+			clearance: 'error',
+			unconnected_items: 'error'
+		});
+	}
+);
 
 // Trimmed from KiCad 11 DRC output for tracks added across a real board.
 const item = (description: string, uuid = description) => ({ description, uuid });

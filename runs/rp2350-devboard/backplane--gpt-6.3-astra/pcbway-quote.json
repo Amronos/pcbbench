@@ -1,0 +1,55 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 464.06,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"five": {
+		"pcbUsd": 464.06,
+		"assemblyUsd": 88.0,
+		"assemblyPromoUsd": 29.0
+	},
+	"pcbItems": {
+		"base (ENIG 1u\", tented, no add-ons)": 62.04,
+		"All vias resin filled + capped surcharge": 402.02,
+		"total_standard_build": 464.06
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-27T09:56:32+00:00",
+		"pcbBuildTime": "8-9 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "74 x 55",
+		"layers": 4,
+		"material": "FR-4",
+		"FR4TG": "S1000H TG150",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "4/4mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Green",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Resin filled and capped",
+		"viaInPad": true,
+		"allViasResinFilledCapped": true,
+		"impedanceControl": false,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Top side",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 35,
+			"smdParts": 80,
+			"bgaQfpParts": 0,
+			"thtParts": 1
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The fab notes ask for Type VII filled and capped vias. The 0.10 mm gaps between filled vias and U1's pads need 4/4 mil; at 5/5 mil the same board is $156.77. The notes don't give a TG; TG 130, TG 150 and S1000H TG150 priced the same. J5 is the one through-hole part, and J1 is counted as SMD with through-hole shell tabs. Regular assembly prices come from requests with 101 unique parts, over the promo limit; the promo prices use the real 35."
+}

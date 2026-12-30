@@ -1,12 +1,12 @@
 import { Effect, FileSystem, Schema } from 'effect';
-import { byRef, readMetrics, readRun, type Footprint } from './board.ts';
+import { byRef, readMetrics, readRun, type Footprint, type Pad, type Point } from './board.ts';
 import { isSamePart, parseCsv, readBom, splitRefs } from './bom.ts';
 import { Digikey, type DigikeyError } from './digikey.ts';
 import { Jlcpcb } from './jlcpcb.ts';
 import { Lcsc, type LcscError } from './lcsc.ts';
 import { Fix } from './price.ts';
-import { round } from './geometry.ts';
-import { BATCH_BOARDS } from './runs.ts';
+import { boundingBox, round } from './geometry.ts';
+import { BATCH_BOARDS, RunFiles } from './runs.ts';
 
 const PLACEMENT_TOLERANCE_MM = 0.5;
 
@@ -37,6 +37,10 @@ const SUPPLIERS: {
 	{ name: 'Mouser', column: /mouser/i, isNumberFor: () => Effect.succeed(true) }
 ];
 
+// PCBWay's BOM template has no supplier columns, so some BOMs write "LCSC C90057" in the notes.
+const supplierInNotes = (row: string[], supplier: string) =>
+	(supplier === 'LCSC' && row.join(' ').match(/\bLCSC:? C\d+\b/)?.[0]) || '';
+
 const CheckedMetrics = Schema.Struct({
 	fixes: Schema.Array(Fix),
 	drc: Schema.Struct({ errors: Schema.Number, unconnectedItems: Schema.Number }),
@@ -52,6 +56,7 @@ const PricedLines = Schema.fromJsonString(
 			refs: Schema.String,
 			qty: Schema.Number,
 			mpn: Schema.String,
+			buyMpn: Schema.String,
 			source: Schema.String
 		})
 	)
@@ -65,7 +70,7 @@ const percent = (count: number, total: number) => Math.round((count / total) * 1
 const hasValue = (cell = '') => /\w/.test(cell) && !/^(n\/?a|none|-)$/i.test(cell);
 
 export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: string) {
-	const run = yield* readRun(runId);
+	const run = yield* readRun(runId, RunFiles);
 
 	const { fixes, drc, fab } = yield* readMetrics(runId, CheckedMetrics).pipe(
 		Effect.catchTag('SchemaError', () =>
@@ -116,7 +121,7 @@ const checkSuppliers = Effect.fn('checkSuppliers')(function* ({ bom, fittedLines
 		let hasValid = false;
 
 		for (const { name, column, isNumberFor } of SUPPLIERS) {
-			const number = line.row[bom.column(column)] ?? '';
+			const number = line.row[bom.column(column)] ?? supplierInNotes(line.row, name);
 
 			if (!hasValue(number)) continue;
 
@@ -144,9 +149,9 @@ const checkSuppliers = Effect.fn('checkSuppliers')(function* ({ bom, fittedLines
 
 type Placed = { ref: string; x: number; y: number; rotation: number; side: 'top' | 'bottom' };
 
-const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: CheckedRun) {
+const readPlacementFile = Effect.fn('readPlacementFile')(function* (path: string) {
 	const [header = [], ...rows] = parseCsv(
-		yield* (yield* FileSystem.FileSystem).readFileString(`${output}/${info.placement}`)
+		yield* (yield* FileSystem.FileSystem).readFileString(path)
 	);
 
 	const column = (pattern: RegExp) => header.findIndex((name) => pattern.test(name));
@@ -161,7 +166,7 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 
 	if (Object.values(columns).some((index) => index < 0))
 		return yield* new CheckError({
-			message: `Unrecognized placement columns in ${info.placement}: ${header.join(',')}`
+			message: `Unrecognized placement columns in ${path}: ${header.join(',')}`
 		});
 
 	const mmPer = /mil/i.test(header[columns.x]!)
@@ -181,20 +186,34 @@ const readPlacement = Effect.fn('readPlacement')(function* ({ output, info }: Ch
 	}));
 });
 
+const readPlacement = ({ output, info }: CheckedRun) =>
+	Effect.forEach([info.placement].flat(), (path) => readPlacementFile(`${output}/${path}`)).pipe(
+		Effect.map((files) => files.flat())
+	);
+
 const median = (values: number[]) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
-// Where the part's pads are centered; placement files may use this instead of the footprint origin.
-const padCenter = ({ pads, x, y }: Footprint) => {
-	if (!pads.length) return { x, y };
-	const xs = pads.map((pad) => pad.x);
-	const ys = pads.map((pad) => pad.y);
+// Placement files may use the center of the part's pads or body instead of the footprint origin.
+function placementPoints({ pads, body, x, y }: Footprint) {
+	const candidates = [{ x, y }];
 
-	return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-};
+	for (const points of [pads, body]) {
+		if (!points.length) continue;
+		const [min, , max] = boundingBox(points);
+		candidates.push({ x: (min!.x + max!.x) / 2, y: (min!.y + max!.y) / 2 });
+	}
+
+	return candidates;
+}
 
 // Placement files use their own origin and axis directions, so each side gets the axis signs and offset that fit best.
 function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
+	const candidates = pairs.map(({ placed, footprint }) => ({
+		placed,
+		points: placementPoints(footprint)
+	}));
+
 	let best = { deviations: new Map<string, number>(), score: Infinity };
 
 	for (const xSign of [1, -1]) {
@@ -203,11 +222,11 @@ function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
 			const dy = median(pairs.map(({ placed, footprint }) => placed.y - ySign * footprint.y));
 
 			const deviations = new Map(
-				pairs.map(({ placed, footprint }) => {
-					const distance = (point: { x: number; y: number }) =>
+				candidates.map(({ placed, points }) => {
+					const distance = (point: Point) =>
 						Math.hypot(placed.x - (xSign * point.x + dx), placed.y - (ySign * point.y + dy));
 
-					return [placed.ref, Math.min(distance(footprint), distance(padCenter(footprint)))];
+					return [placed.ref, Math.min(...points.map(distance))];
 				})
 			);
 
@@ -259,8 +278,15 @@ const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
 	};
 });
 
+// Some footprints leave mounting pads unnumbered, and some add unnumbered paste-only pads.
+const isCopperPad = ({ number, type, layers }: Pad) =>
+	number || (type !== 'np_thru_hole' && layers.some((layer) => layer.endsWith('.Cu')));
+
 // Libraries differ in whether repeated contacts share a number and whether thermal vias count as pads, so either count may match.
 const padCounts = (numbers: string[]) => ({ total: numbers.length, unique: new Set(numbers).size });
+
+// These follow the maker's land pattern, which merges pins into the thermal pad, so they have fewer pads than LCSC's.
+const MERGED_PAD_FOOTPRINTS = new Set(['Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET']);
 
 const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: CheckedRun) {
 	const [lcsc, jlcpcb, digikey] = [yield* Lcsc, yield* Jlcpcb, yield* Digikey];
@@ -280,8 +306,8 @@ const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: C
 
 		if (code && !product) return yield* new CheckError({ message: `LCSC has no ${code}` });
 		const lcscStock = product?.stockNumber ?? 0;
-		const jlcpcbStock = yield* jlcpcb.stock(line.mpn, code);
-		const digikeyPart = yield* digikey.part(line.mpn);
+		const jlcpcbStock = yield* jlcpcb.stock(line.buyMpn, code);
+		const digikeyPart = yield* digikey.part(line.buyMpn);
 
 		if (Math.max(lcscStock, jlcpcbStock, digikeyPart.stock) < needed)
 			notStocked.push({
@@ -310,11 +336,12 @@ const checkParts = Effect.fn('checkParts')(function* ({ runDir, byReference }: C
 
 		// Connector libraries disagree on whether shield tabs and doubled contacts are separate pads.
 		for (const ref of splitRefs(line.refs).filter((ref) => !ref.startsWith('J'))) {
+			const footprint = byReference.get(ref);
+
+			if (footprint && MERGED_PAD_FOOTPRINTS.has(footprint.libId)) continue;
+
 			const footprintPads = padCounts(
-				byReference
-					.get(ref)
-					?.pads.map((pad) => pad.number)
-					.filter(Boolean) ?? []
+				footprint?.pads.filter(isCopperPad).map((pad) => pad.number) ?? []
 			);
 
 			if (

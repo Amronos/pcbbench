@@ -11,7 +11,7 @@ export const METRICS = [
 	{
 		key: 'minutes',
 		label: 'Time',
-		title: 'Wall-clock time of the run',
+		title: 'How long the agent was working',
 		format: hours
 	}
 ] as const;

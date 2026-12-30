@@ -15,7 +15,7 @@ export async function pinMap(run: Run) {
 	if (!pins.length) return null;
 
 	const parts = parseFootprints(await readText(run.boardPath));
-	const mcus = parts.filter((part) => part.value === 'RP2350A');
+	const mcus = parts.filter((part) => /^RP2350[AB]/.test(part.value));
 
 	if (mcus.length !== 1) return null;
 
@@ -25,7 +25,7 @@ export async function pinMap(run: Run) {
 		const pads = mcu.pads.filter((pad) => pad.number === pin.pad);
 		const [pad] = pads;
 
-		if (pads.length !== 1 || pad.net !== pin.net || rp2350Pin(pad) !== pin.pin) return null;
+		if (pads.length !== 1 || pad.net !== pin.net || rp2350Pin(mcu, pad) !== pin.pin) return null;
 
 		const source = { ...pin, ...xy(pad), outside: pin.mm === null || pin.mm > maxMm };
 

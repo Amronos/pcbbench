@@ -26,6 +26,167 @@
 			{ "ladder": 25, "usd": 0.266 }
 		]
 	},
+	"150060VS75000": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/150060VS75000/4489906",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.15 },
+			{ "ladder": 50, "usd": 0.142 },
+			{ "ladder": 100, "usd": 0.1239 }
+		]
+	},
+	"SC1510-A4": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1510-A4/26241109",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 1.15 }]
+	},
+	"8972-A09C30RUA": {
+		"source": "https://imtron.com/products/8972-a09c30rua",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 1.07 }]
+	},
+	"XFL4015-471MEB": { "buyMpn": "XFL4015-471MEC", "lcsc": "C18221164" },
+	"XAL1010-682MEB": { "buyMpn": "XAL1010-682MED", "lcsc": "C3911637" },
+	"EEE-FK1A221XP": { "buyMpn": "EEEFK1A221XP", "lcsc": "C401650" },
+	"SWPA4030S4R7MT": {
+		"source": "https://jlcpcb.com/partdetail/C57269",
+		"minBuy": 5,
+		"tiers": [{ "ladder": 1, "usd": 0.052 }]
+	},
+	"SWPA4030S2R2MT": {
+		"source": "https://jlcpcb.com/partdetail/C36409",
+		"minBuy": 5,
+		"tiers": [{ "ladder": 1, "usd": 0.0582 }]
+	},
+	"SWPA4030S2R2NT": {
+		"source": "https://jlcpcb.com/partdetail/C279948",
+		"minBuy": 5,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.0554 },
+			{ "ladder": 100, "usd": 0.0455 }
+		]
+	},
+	"M2x2.5 pan head machine screw, steel": {
+		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.14 },
+			{ "ladder": 5, "usd": 0.116 },
+			{ "ladder": 10, "usd": 0.106 }
+		]
+	},
+	"17844": {
+		"source": "https://boltdepot.com/Product-Details?product=17844",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.09 },
+			{ "ladder": 100, "usd": 0.0413 }
+		]
+	},
+	"A1-HW1": {
+		"buyMpn": "9774025243R",
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774025243R/5320622",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.16 },
+			{ "ladder": 10, "usd": 1.098 }
+		]
+	},
+	"A1-HW2": {
+		"buyMpn": "50M020040P005",
+		"source": "https://www.digikey.com/en/products/detail/essentra-components/50M020040P005/11639294",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.14 },
+			{ "ladder": 5, "usd": 0.116 },
+			{ "ladder": 10, "usd": 0.106 }
+		]
+	},
+	"A1-HW3": {
+		"buyMpn": "B01ILW3TS8",
+		"source": "https://www.amazon.com/dp/B01ILW3TS8",
+		"minBuy": 50,
+		"tiers": [{ "ladder": 50, "usd": 0.1198 }]
+	},
+	"A1-HW4": {
+		"buyMpn": "HPW-2.2-5-1-N",
+		"source": "https://www.govolition.com/product/V94-HPW-2.2-5-1-N",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.94 },
+			{ "ladder": 2, "usd": 1.27 },
+			{ "ladder": 4, "usd": 0.95 },
+			{ "ladder": 6, "usd": 0.79 },
+			{ "ladder": 12, "usd": 0.69 }
+		]
+	},
+	"M2 flat washer DIN 125 / ISO 7089, 5 x 0.3 mm, steel": {
+		"buyMpn": "MFWZ 002",
+		"source": "https://www.digikey.com/en/products/detail/bfirst-industrial/MFWZ-002/274977",
+		"minBuy": 100,
+		"tiers": [{ "ladder": 100, "usd": 0.0373 }]
+	},
+	"SC1169": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1169/26763182",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 4.59 }]
+	},
+	"PTS810 SJM 250 SMTR LFS": {
+		"source": "https://www.digikey.com/en/products/detail/littelfuse-c-k/PTS810SJM250SMTR-LFS/4176610",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.58 },
+			{ "ladder": 10, "usd": 0.501 },
+			{ "ladder": 25, "usd": 0.4672 }
+		]
+	},
+	"SC1509-A4": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-A4/26241108",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.99 }]
+	},
+	"SC1509(13)": {
+		"source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-13/26241107",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.59 },
+			{ "ladder": 10, "usd": 1.343 },
+			{ "ladder": 50, "usd": 1.1764 }
+		]
+	},
+	"744325330": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/744325330/1638574",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 4.27 },
+			{ "ladder": 10, "usd": 4.19 },
+			{ "ladder": 50, "usd": 3.87 },
+			{ "ladder": 100, "usd": 3.71 },
+			{ "ladder": 250, "usd": 3.47 }
+		]
+	},
+	"61301611121": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301611121/4846854",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.91 },
+			{ "ladder": 10, "usd": 0.776 },
+			{ "ladder": 25, "usd": 0.6468 },
+			{ "ladder": 50, "usd": 0.5396 },
+			{ "ladder": 100, "usd": 0.493 }
+		]
+	},
+	"61300511121": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61300511121/4846831",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.25 },
+			{ "ladder": 10, "usd": 0.211 },
+			{ "ladder": 25, "usd": 0.1756 },
+			{ "ladder": 50, "usd": 0.1472 },
+			{ "ladder": 100, "usd": 0.1432 }
+		]
+	},
 	"61300411121": {
 		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61300411121/4846827",
 		"minBuy": 1,
@@ -120,5 +281,156 @@
 			}
 		],
 		"lcsc": "C861315"
+	},
+	"9774005243R": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774005243R/14113722",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.9 },
+			{ "ladder": 10, "usd": 0.832 },
+			{ "ladder": 100, "usd": 0.79 },
+			{ "ladder": 250, "usd": 0.747 }
+		]
+	},
+	"9774025243R": {
+		"source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/9774025243R/5320622",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.16 },
+			{ "ladder": 10, "usd": 1.098 },
+			{ "ladder": 50, "usd": 0.979 },
+			{ "ladder": 100, "usd": 0.895 }
+		]
+	},
+	"JMS583-QHFA3A": {
+		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 2.2088 }]
+	},
+	"JMS583": {
+		"source": "https://www.y-ic.com/pdf/JMICRON/jms583.html",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 2.2088 }]
+	},
+	"ASM2362": {
+		"source": "https://www.findchips.com/detail/ASM2362/Asmedia-Technology-Inc",
+		"minBuy": 5,
+		"tiers": [
+			{ "ladder": 5, "usd": 10.4199 },
+			{ "ladder": 12, "usd": 8.5497 },
+			{ "ladder": 19, "usd": 8.2825 },
+			{ "ladder": 25, "usd": 8.0153 },
+			{ "ladder": 33, "usd": 7.7481 },
+			{ "ladder": 44, "usd": 6.9466 }
+		]
+	},
+	"ISO 7045 / DIN 7985 M2x3": {
+		"buyMpn": "Olander .2C3PPMZR",
+		"source": "https://www.olander.com/items/.2C3PPMZR",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.127 }]
+	},
+	"MTSSD03-67MSW337": {
+		"buyMpn": "MDT420M02001",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Unavailable part: no seller found, and the BOM leaves the manufacturer to be confirmed",
+				"fix": "Priced Amphenol MDT420M02001, an M-key socket whose recommended pads match the board's footprint"
+			}
+		],
+		"lcsc": "C2927698"
+	},
+	"12401548E4#2A": {
+		"source": "https://rptronics.com/amphenol-12401548e4-2a-usb-c-female-connector-24-pin-pcb-through-hole-90-horizontal-mount,107315.html",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 5.3 },
+			{ "ladder": 10, "usd": 3.97 }
+		]
+	},
+	"XAL4020-472MEC": {
+		"buyMpn": "XAL4030-472MEC",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: Coilcraft's XAL4020 series stops at 2.2 uH",
+				"fix": "Priced XAL4030-472MEC, the 4.7 uH part in the taller XAL4030 series with the same 4 x 4 mm size"
+			}
+		],
+		"lcsc": "C19191688"
+	},
+	"GRM155R61A224KE01D": {
+		"buyMpn": "GRM155R61A224KE19D",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no GRM155R61A224KE01D",
+				"fix": "Priced GRM155R61A224KE19D, the 220nF 10V X5R 0402"
+			}
+		],
+		"lcsc": "C77001"
+	},
+	"GRM21BR71H225KA12L": {
+		"buyMpn": "CL21B225KBYNNNE",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no GRM21BR71H225KA12L, and Murata makes no 2.2uF 50V X7R 0805",
+				"fix": "Priced Samsung CL21B225KBYNNNE, a 2.2uF 50V X7R 0805"
+			}
+		],
+		"lcsc": "C2762602"
+	},
+	"0039300040": {
+		"source": "https://www.digikey.com/en/products/detail/molex/0039300040/930321",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 1.29 },
+			{ "ladder": 10, "usd": 1.1 }
+		]
+	},
+	"RC2512FR-071KL": {
+		"buyMpn": "RC2512FK-071KL",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no RC2512FR-071KL; Yageo ships 2512 only on embossed tape (K)",
+				"fix": "Priced RC2512FK-071KL, the same 1k 1% 2512 resistor"
+			}
+		],
+		"lcsc": "C189504"
+	},
+	"GRM31CR61A226KE15L": {
+		"buyMpn": "GRM31CR61A226KE19L",
+		"fixes": [
+			{
+				"area": "bom",
+				"problem": "Invalid MPN: LCSC and DigiKey list no GRM31CR61A226KE15L",
+				"fix": "Priced GRM31CR61A226KE19L, the 22uF 10V X5R 1206"
+			}
+		],
+		"lcsc": "C97950"
+	},
+	"ISO 7045 / DIN 7985 M2x5": {
+		"buyMpn": "Olander .2C5PPMZR",
+		"source": "https://www.olander.com/items/.2C5PPMZR",
+		"minBuy": 1,
+		"tiers": [{ "ladder": 1, "usd": 0.077 }]
+	},
+	"M2 clearance spacer x 2.0 mm": {
+		"buyMpn": "Ettinger 05-81-020 (pack of 20)",
+		"source": "https://rptronics.com/ettinger-05-81-020-spacer-bushing-2mm-length-2-2mm-internal-diameter-4mm-external-diameter-black,125626.html",
+		"minBuy": 20,
+		"tiers": [{ "ladder": 20, "usd": 0.224 }]
+	},
+	"GRM1555C1H140JA01D": {
+		"source": "https://www.xonelec.com/mpn/murata/grm1555c1h140ja01d",
+		"minBuy": 1,
+		"tiers": [
+			{ "ladder": 1, "usd": 0.0285 },
+			{ "ladder": 100, "usd": 0.0201 },
+			{ "ladder": 500, "usd": 0.0169 }
+		]
 	}
 }

@@ -1,0 +1,36 @@
+Item,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package / Footprint,Type,Side,LCSC Part #,Your Instructions / Notes
+1,C1,1,Murata,GRM21BR61E106KA73L,"Capacitor, 10 uF, 25 V, X5R, 0805",C_0805_2012Metric,SMT,Top,C84416,
+2,"C2,C10,C11,C14,C15,C16,C17,C18,C19,C20,C21,C22,C23,C24,C26,C27,C28,C29,C30,C34",20,Samsung Electro-Mechanics,CL05B104KO5NNNC,"Capacitor, 100 nF, 16 V, X7R, 0402",C_0402_1005Metric,SMT,Top/Bottom,C1525,
+3,C3,1,Samsung Electro-Mechanics,CL05A475KP5NRNC,"Capacitor, 4.7 uF, 10 V, X5R, 0402",C_0402_1005Metric,SMT,Top,C368809,
+4,"C4,C25",2,Samsung Electro-Mechanics,CL05A105KA5NQNC,"Capacitor, 1 uF, 25 V, X5R, 0402",C_0402_1005Metric,SMT,Top/Bottom,C52923,
+5,"C5,C6,C8,C9",4,Murata,GRM188R60J226MEA0D,"Capacitor, 22 uF, 6.3 V, X5R, 0603",C_0603_1608Metric,SMT,Top,C77042,
+6,C7,1,Samsung Electro-Mechanics,CL05B103KB5NNNC,"Capacitor, 10 nF, 50 V, X7R, 0402",C_0402_1005Metric,SMT,Top,C15195,
+7,"C12,C13",2,Murata,GRM188R61A106KE69D,"Capacitor, 10 uF, 10 V, X5R, 0603",C_0603_1608Metric,SMT,Top,C77044,
+8,C31,1,Samsung Electro-Mechanics,CL05A225KQ5NSNC,"Capacitor, 2.2 uF, 6.3 V, X5R, 0402",C_0402_1005Metric,SMT,Top,C307419,
+9,"C32,C33",2,Samsung Electro-Mechanics,CL05C180JB5NNNC,"Capacitor, 18 pF, 50 V, C0G, 0402",C_0402_1005Metric,SMT,Top,C307443,
+10,"C35,C36,C37,C38",4,Murata,GRM033R61A104KE15D,"Capacitor, 100 nF, 10 V, X5R, 0201",C_0201_0603Metric,SMT,Top,C76934,Any X5R/X7R 0201 100 nF >=6.3 V
+11,"C39,C40,C41,C42",4,Yageo,CC0201KRX5R5BB224,"Capacitor, 220 nF, 6.3 V, X5R, 0201",C_0201_0603Metric,SMT,Top,C505499,Any X5R/X7R 0201 220 nF >=6.3 V
+12,"D1,D2",2,Texas Instruments,TPD4E02B04DQAR,"4-channel ESD array, 0.25 pF, USB 3.2 Gen 2",USON-10_2.5x1.0mm_P0.5mm,SMT,Top,C106794,No substitute with higher capacitance
+13,D3,1,Texas Instruments,TPD4E05U06DQAR,"4-channel ESD array, 0.5 pF, 5.5 V",USON-10_2.5x1.0mm_P0.5mm,SMT,Top,C138714,
+14,D4,1,Littelfuse,SMF5.0A,"TVS diode, 5 V stand-off, 200 W, SOD-123FL",D_SMF,SMT,Top,C151296,
+15,"D5,D6",2,Lite-On,LTST-C190KGKT,"LED, green, 0603 (drive activity)",LED_0603_1608Metric,SMT,Top,C125094,"Any green 0603 LED, 20 mA class, is acceptable"
+16,D7,1,Diodes Incorporated,BAT54WS-7-F,"Schottky diode, 30 V, SOD-323",D_SOD-323,SMT,Bottom,C124205,
+17,HW1,1,Wurth Elektronik,9774025243R,"M.2 standoff, M2 x 2.5 mm, dia. 4.35 mm, 2.8 mm spigot. NOT soldered: clamp in hole H4",Hardware,Hardware,Hand,C22431115,"DO NOT SOLDER. Hand assembly after reflow, hole H4 only."
+18,HW2,1,Any,"M2x2.5 pan head machine screw, steel","Screw, bottom side: clamps HW1 in hole H4 (with washer HW4)",Hardware,Hardware,Hand,,"Hand assembly, bottom side"
+19,HW3,1,Any,"M2x2.5 pan head machine screw, steel","Screw, top side: SSD retention, screwed into HW1",Hardware,Hardware,Hand,,"Hand assembly, top side; leave finger-tight for customer"
+20,HW4,1,Any,"M2 flat washer DIN 125 / ISO 7089, 5 x 0.3 mm, steel",Flat washer under HW2 head,Hardware,Hardware,Hand,,"Hand assembly, bottom side"
+21,J1,1,Amphenol ICC,12401610E4#2A,"USB Type-C receptacle, 24-pin, top mount SMT, 10 Gb/s",USB_C_Receptacle_Amphenol_12401610E4-2A,SMT + THT tabs,Top,C5119948,"SMT signal pads, through-hole shell tabs. Overhangs board edge."
+22,J2,1,TE Connectivity,1-2199230-5,"M.2 (NGFF) socket, Key M, 4.2 mm height, 0.5 mm pitch",TE_M.2_M_2x38-1MP_P0.5mm,SMT,Top,C590854,SMT with locating pegs. Exact MPN: 4.2 mm height is required.
+23,L1,1,Coilcraft,XFL4020-222MEC,"Power inductor, 2.2 uH, 3.7 A sat, 21 mohm, 4x4 mm",L_Coilcraft_XxL4020,SMT,Top,C122469,Do not substitute without approval
+24,L2,1,Sunlord,SWPA4030S4R7MT,"Power inductor, 4.7 uH, 2 A, 4x4 mm",L_Sunlord_SWPA4030S,SMT,Top,C57269,
+25,"R1,R2",2,Yageo,RC0402FR-075K1L,"Resistor, 5.1 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C105872,
+26,R3,1,Yageo,RC0402FR-0712KL,"Resistor, 12 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C114760,
+27,"R4,R9,R10",3,Yageo,RC0402FR-0710KL,"Resistor, 10 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C60490,
+28,R5,1,Yageo,RC0402FR-0715KL,"Resistor, 15 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C114761,
+29,"R6,R8",2,Yageo,RC0402FR-07150KL,"Resistor, 150 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top/Bottom,C93947,
+30,R7,1,Yageo,RC0402FR-07470KL,"Resistor, 470 kohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C137976,
+31,"R11,R12",2,Yageo,RC0402FR-07470RL,"Resistor, 470 ohm, 1%, 0402",R_0402_1005Metric,SMT,Top,C114877,
+32,U1,1,JMicron,JMS583-QHFA3A,"USB 3.1 Gen 2 to PCIe Gen3 x2 NVMe bridge, QFN-64 8x8 mm",JMS583_QFN-64-1EP_8x8mm_P0.4mm_EP4.46x4.46mm,SMT,Top,C25701682,"Not a stock distributor part: PCBWay to quote via broker, or customer consigns. No substitutes."
+33,U2,1,Texas Instruments,TPS62130RGTR,"3 A step-down converter, 3-17 V input, QFN-16 3x3 mm",VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias,SMT,Top,C43590,Exact suffix (adjustable version)
+34,U3,1,Winbond,W25X10CLSNIG,"1 Mbit SPI NOR flash, SOIC-8 150 mil",SOIC-8_3.9x4.9mm_P1.27mm,SMT,Top,C164120,"Must be programmed with bridge firmware, see fab notes section 5. Ships blank."
+35,Y1,1,YXC,X322525MOB4SI,"Crystal, 25 MHz, 12 pF, +/-10 ppm, ESR 50 ohm, 3225",Crystal_SMD_3225-4Pin_3.2x2.5mm,SMT,Top,C9006,

@@ -1,0 +1,2847 @@
+{
+  "blocks": [
+    {
+      "title": "USB-C  /  device",
+      "color": "teal",
+      "parts": [
+        {
+          "ref": "J1",
+          "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+          "value": "USB-C",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+          "mpn": "USB4105-GF-A",
+          "fields": {
+            "Manufacturer": "GCT"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R1",
+          "lib": "Device:R_Small_US",
+          "value": "5K1",
+          "at": [
+            38,
+            1
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-075K1L",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R2",
+          "lib": "Device:R_Small_US",
+          "value": "5K1",
+          "at": [
+            30,
+            1
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-075K1L",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "J1.A4",
+          "net": "VBUS"
+        },
+        {
+          "pin": "R1.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R2.2",
+          "net": "GND"
+        },
+        {
+          "at": [
+            0,
+            20
+          ],
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "J1.A7",
+          "net": "USB-",
+          "stub": 6
+        },
+        {
+          "pin": "J1.A6",
+          "net": "USB+",
+          "stub": 6
+        }
+      ],
+      "nc": [
+        "J1.A8",
+        "J1.B8"
+      ],
+      "wires": [
+        [
+          "J1.SH",
+          [
+            -6,
+            20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        [
+          "J1.A5",
+          [
+            38,
+            -8
+          ],
+          "R1.1"
+        ],
+        [
+          "J1.B5",
+          [
+            30,
+            -6
+          ],
+          "R2.1"
+        ],
+        [
+          "J1.B7",
+          [
+            15,
+            0
+          ],
+          [
+            15,
+            -2
+          ]
+        ],
+        [
+          "J1.B6",
+          [
+            15,
+            4
+          ],
+          [
+            15,
+            2
+          ]
+        ],
+        [
+          "J1.A1",
+          [
+            0,
+            20
+          ]
+        ],
+        [
+          [
+            -6,
+            20
+          ],
+          [
+            -15,
+            20
+          ]
+        ]
+      ],
+      "flags": [
+        [
+          -15,
+          20
+        ]
+      ]
+    },
+    {
+      "title": "Power path  /  1S LiPo",
+      "color": "orange",
+      "parts": [
+        {
+          "ref": "U5",
+          "lib": "Battery_Management:BQ24074RGT",
+          "value": "BQ24074RGT",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+          "mpn": "BQ24074RGTR",
+          "fields": {
+            "Manufacturer": "Texas Instruments"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R3",
+          "lib": "Device:R_Small_US",
+          "value": "2K",
+          "at": [
+            -32,
+            13
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-072KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R4",
+          "lib": "Device:R_Small_US",
+          "value": "3K",
+          "at": [
+            -22,
+            13
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-073KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R5",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            20,
+            13
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C1",
+          "lib": "Device:C_Small",
+          "value": "1uF",
+          "at": [
+            -38,
+            -9
+          ],
+          "fp": "Capacitor_SMD:C_0603_1608Metric",
+          "mpn": "CL10A105KB8NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C2",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            32,
+            -9
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C3",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            32,
+            9
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "U5.2",
+          "net": "VBAT"
+        },
+        {
+          "pin": "U5.8",
+          "net": "GND"
+        },
+        {
+          "pin": "U5.10",
+          "net": "VSYS",
+          "stub": 12
+        },
+        {
+          "pin": "U5.13",
+          "net": "VBUS"
+        },
+        {
+          "at": [
+            -16,
+            2
+          ],
+          "net": "GND"
+        },
+        {
+          "at": [
+            -26,
+            -8
+          ],
+          "net": "VSYS"
+        },
+        {
+          "pin": "R3.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R4.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R5.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C1.1",
+          "net": "VBUS"
+        },
+        {
+          "pin": "C1.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C2.1",
+          "net": "VSYS"
+        },
+        {
+          "pin": "C2.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C3.1",
+          "net": "VBAT"
+        },
+        {
+          "pin": "C3.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [],
+      "nc": [
+        "U5.7",
+        "U5.9",
+        "U5.15",
+        "U5.14"
+      ],
+      "wires": [
+        [
+          "U5.4",
+          [
+            -16,
+            -4
+          ],
+          [
+            -16,
+            -2
+          ]
+        ],
+        [
+          [
+            -16,
+            -2
+          ],
+          [
+            -16,
+            2
+          ],
+          "U5.5"
+        ],
+        [
+          "U5.6",
+          [
+            -26,
+            0
+          ],
+          [
+            -26,
+            -8
+          ]
+        ],
+        [
+          "U5.12",
+          [
+            -32,
+            6
+          ],
+          "R3.1"
+        ],
+        [
+          "U5.16",
+          [
+            -22,
+            8
+          ],
+          "R4.1"
+        ],
+        [
+          "U5.1",
+          [
+            20,
+            2
+          ],
+          "R5.1"
+        ],
+        [
+          "U5.13",
+          [
+            -9,
+            -12
+          ]
+        ]
+      ],
+      "flags": [
+        [
+          -9,
+          -12
+        ]
+      ]
+    },
+    {
+      "title": "Buck-boost  /  3.3 V",
+      "color": "red",
+      "parts": [
+        {
+          "ref": "U6",
+          "lib": "Regulator_Switching:TPS63060",
+          "value": "TPS63060",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Package_SON:Texas_S-PWSON-N10",
+          "mpn": "TPS63060DSCR",
+          "fields": {
+            "Manufacturer": "Texas Instruments"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "L2",
+          "lib": "Device:L_Small",
+          "value": "1uH",
+          "at": [
+            -17,
+            4
+          ],
+          "fp": "Inductor_SMD:L_Coilcraft_XAL4020-XXX",
+          "mpn": "XAL4020-102MEC",
+          "fields": {
+            "Manufacturer": "Coilcraft"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R6",
+          "lib": "Device:R_Small_US",
+          "value": "560K",
+          "at": [
+            20,
+            -5
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-07560KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R7",
+          "lib": "Device:R_Small_US",
+          "value": "100K",
+          "at": [
+            20,
+            2
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-07100KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C4",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            13,
+            10
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C5",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            -46,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C6",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            -37,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C7",
+          "lib": "Device:C_Small",
+          "value": "22uF",
+          "at": [
+            32,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_1206_3216Metric",
+          "mpn": "CL31A226KPHNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C8",
+          "lib": "Device:C_Small",
+          "value": "22uF",
+          "at": [
+            41,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_1206_3216Metric",
+          "mpn": "CL31A226KPHNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C9",
+          "lib": "Device:C_Small",
+          "value": "22uF",
+          "at": [
+            50,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_1206_3216Metric",
+          "mpn": "CL31A226KPHNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "U6.2",
+          "net": "VSYS",
+          "stub": 4
+        },
+        {
+          "at": [
+            -24,
+            10
+          ],
+          "net": "GND"
+        },
+        {
+          "at": [
+            -2,
+            14
+          ],
+          "net": "GND"
+        },
+        {
+          "pin": "R7.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C4.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C5.1",
+          "net": "VSYS"
+        },
+        {
+          "pin": "C5.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C7.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C7.2",
+          "net": "GND"
+        },
+        {
+          "at": [
+            20,
+            -8
+          ],
+          "net": "+3V3"
+        }
+      ],
+      "labels": [],
+      "nc": [
+        "U6.5"
+      ],
+      "wires": [
+        [
+          "U6.3",
+          [
+            -10,
+            -4
+          ],
+          [
+            -10,
+            -8
+          ]
+        ],
+        [
+          "U6.4",
+          [
+            -24,
+            -2
+          ],
+          [
+            -24,
+            10
+          ]
+        ],
+        [
+          "U6.1",
+          [
+            -17,
+            0
+          ],
+          "L2.1"
+        ],
+        [
+          "U6.10",
+          [
+            -17,
+            8
+          ],
+          "L2.2"
+        ],
+        [
+          "U6.7",
+          [
+            -2,
+            14
+          ]
+        ],
+        [
+          "U6.11",
+          [
+            0,
+            14
+          ]
+        ],
+        [
+          [
+            -2,
+            14
+          ],
+          [
+            0,
+            14
+          ]
+        ],
+        [
+          "U6.8",
+          [
+            20,
+            -2
+          ]
+        ],
+        [
+          "R6.2",
+          "R7.1"
+        ],
+        [
+          "R6.1",
+          [
+            20,
+            -8
+          ],
+          [
+            10,
+            -8
+          ]
+        ],
+        [
+          "U6.6",
+          [
+            13,
+            4
+          ],
+          "C4.1"
+        ],
+        [
+          "C5.1",
+          "C6.1"
+        ],
+        [
+          "C5.2",
+          "C6.2"
+        ],
+        [
+          "C7.1",
+          "C8.1"
+        ],
+        [
+          "C7.2",
+          "C8.2"
+        ],
+        [
+          "C8.1",
+          "C9.1"
+        ],
+        [
+          "C8.2",
+          "C9.2"
+        ],
+        [
+          "U6.9",
+          [
+            10,
+            -8
+          ]
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "RP2350A  /  processor and clock",
+      "color": "blue",
+      "parts": [
+        {
+          "ref": "U1",
+          "lib": "MCU_RaspberryPi:RP2350A",
+          "value": "RP2350A",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm",
+          "mpn": "RP2350A",
+          "fields": {
+            "Manufacturer": "Raspberry Pi"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "L1",
+          "lib": "Device:L_Small",
+          "value": "3.3uH",
+          "at": [
+            10,
+            -46
+          ],
+          "fp": "Inductor_SMD:L_Murata_DFE201610P",
+          "mpn": "AOTA-B201610S3R3-101-T",
+          "fields": {
+            "Manufacturer": "Abracon"
+          },
+          "rot": 90
+        },
+        {
+          "ref": "R8",
+          "lib": "Device:R_Small_US",
+          "value": "27R",
+          "at": [
+            -40,
+            -12
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0727RL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 90,
+          "text": "above"
+        },
+        {
+          "ref": "R9",
+          "lib": "Device:R_Small_US",
+          "value": "27R",
+          "at": [
+            -30,
+            -10
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0727RL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 90,
+          "text": "below"
+        },
+        {
+          "ref": "Y1",
+          "lib": "Device:Crystal_GND24",
+          "value": "12MHz",
+          "at": [
+            -45,
+            16
+          ],
+          "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+          "mpn": "ABM8-272-T3",
+          "fields": {
+            "Manufacturer": "Abracon"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C10",
+          "lib": "Device:C_Small",
+          "value": "15pF",
+          "at": [
+            -54,
+            22
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05C150JB5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R10",
+          "lib": "Device:R_Small_US",
+          "value": "1K",
+          "at": [
+            -29,
+            20
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-071KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 90
+        },
+        {
+          "ref": "C11",
+          "lib": "Device:C_Small",
+          "value": "15pF",
+          "at": [
+            -37,
+            24
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05C150JB5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "at": [
+            -14,
+            -40
+          ],
+          "net": "AVREG"
+        },
+        {
+          "at": [
+            -4,
+            -39
+          ],
+          "net": "+3V3"
+        },
+        {
+          "at": [
+            -2,
+            38
+          ],
+          "net": "GND"
+        },
+        {
+          "at": [
+            16,
+            -46
+          ],
+          "net": "VCORE"
+        },
+        {
+          "pin": "Y1.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C10.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C11.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "U1.2",
+          "net": "TX"
+        },
+        {
+          "pin": "U1.3",
+          "net": "RX"
+        },
+        {
+          "pin": "U1.4",
+          "net": "RF_EN"
+        },
+        {
+          "pin": "U1.5",
+          "net": "EBOOT"
+        },
+        {
+          "pin": "U1.7",
+          "net": "SDA"
+        },
+        {
+          "pin": "U1.8",
+          "net": "SCL"
+        },
+        {
+          "pin": "U1.9",
+          "net": "RGB"
+        },
+        {
+          "pin": "U1.12",
+          "net": "MISO"
+        },
+        {
+          "pin": "U1.13",
+          "net": "SDCS"
+        },
+        {
+          "pin": "U1.14",
+          "net": "CLK"
+        },
+        {
+          "pin": "U1.15",
+          "net": "MOSI"
+        },
+        {
+          "pin": "U1.16",
+          "net": "GP12"
+        },
+        {
+          "pin": "U1.17",
+          "net": "GP13"
+        },
+        {
+          "pin": "U1.18",
+          "net": "GP14"
+        },
+        {
+          "pin": "U1.19",
+          "net": "GP15"
+        },
+        {
+          "pin": "U1.24",
+          "net": "SWCLK"
+        },
+        {
+          "pin": "U1.25",
+          "net": "SWDIO"
+        },
+        {
+          "pin": "U1.26",
+          "net": "RUN"
+        },
+        {
+          "pin": "U1.31",
+          "net": "RAM"
+        },
+        {
+          "pin": "U1.43",
+          "net": "CELL"
+        },
+        {
+          "pin": "U1.55",
+          "net": "IO3"
+        },
+        {
+          "pin": "U1.56",
+          "net": "SCK"
+        },
+        {
+          "pin": "U1.57",
+          "net": "IO0"
+        },
+        {
+          "pin": "U1.58",
+          "net": "IO2"
+        },
+        {
+          "pin": "U1.59",
+          "net": "IO1"
+        },
+        {
+          "pin": "U1.60",
+          "net": "FLASH"
+        },
+        {
+          "pin": "R8.1",
+          "net": "USB-"
+        },
+        {
+          "pin": "R9.1",
+          "net": "USB+"
+        }
+      ],
+      "nc": [
+        "U1.10",
+        "U1.27",
+        "U1.28",
+        "U1.29",
+        "U1.32",
+        "U1.33",
+        "U1.34",
+        "U1.35",
+        "U1.36",
+        "U1.37",
+        "U1.40",
+        "U1.41",
+        "U1.42"
+      ],
+      "wires": [
+        [
+          "U1.46",
+          [
+            -14,
+            -40
+          ]
+        ],
+        [
+          "U1.53",
+          [
+            -10,
+            -39
+          ]
+        ],
+        [
+          "U1.44",
+          [
+            -8,
+            -39
+          ]
+        ],
+        [
+          "U1.54",
+          [
+            -4,
+            -39
+          ]
+        ],
+        [
+          "U1.1",
+          [
+            -2,
+            -39
+          ]
+        ],
+        [
+          "U1.49",
+          [
+            2,
+            -39
+          ]
+        ],
+        [
+          [
+            -10,
+            -39
+          ],
+          [
+            2,
+            -39
+          ]
+        ],
+        [
+          "U1.47",
+          [
+            -2,
+            38
+          ]
+        ],
+        [
+          "U1.61",
+          [
+            0,
+            38
+          ]
+        ],
+        [
+          [
+            -2,
+            38
+          ],
+          [
+            0,
+            38
+          ]
+        ],
+        [
+          "U1.48",
+          [
+            4,
+            -46
+          ],
+          "L1.1"
+        ],
+        [
+          "L1.2",
+          [
+            16,
+            -46
+          ],
+          [
+            16,
+            -40
+          ],
+          [
+            6,
+            -40
+          ],
+          "U1.50"
+        ],
+        [
+          "U1.6",
+          [
+            10,
+            -40
+          ]
+        ],
+        [
+          "U1.51",
+          "R8.2"
+        ],
+        [
+          "U1.52",
+          "R9.2"
+        ],
+        [
+          "U1.21",
+          [
+            -24,
+            12
+          ],
+          [
+            -24,
+            9
+          ],
+          [
+            -54,
+            9
+          ],
+          [
+            -54,
+            16
+          ],
+          "Y1.1"
+        ],
+        [
+          [
+            -54,
+            16
+          ],
+          "C10.1"
+        ],
+        [
+          "U1.22",
+          "R10.2"
+        ],
+        [
+          "R10.1",
+          [
+            -37,
+            20
+          ],
+          [
+            -37,
+            16
+          ],
+          "Y1.3"
+        ],
+        [
+          [
+            -37,
+            20
+          ],
+          "C11.1"
+        ],
+        [
+          [
+            -14,
+            -40
+          ],
+          [
+            -23,
+            -40
+          ]
+        ],
+        [
+          [
+            16,
+            -40
+          ],
+          [
+            26,
+            -40
+          ]
+        ]
+      ],
+      "flags": [
+        [
+          -23,
+          -40
+        ],
+        [
+          26,
+          -40
+        ]
+      ]
+    },
+    {
+      "title": "Core and I/O bypass",
+      "color": "blue",
+      "parts": [
+        {
+          "ref": "C12",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C13",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            9,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C14",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            18,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C15",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            27,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C16",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            36,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C17",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            45,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C18",
+          "lib": "Device:C_Small",
+          "value": "4.7uF",
+          "at": [
+            54,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A475KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C19",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            0,
+            17
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C20",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            9,
+            17
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C21",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            18,
+            17
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C22",
+          "lib": "Device:C_Small",
+          "value": "4.7uF",
+          "at": [
+            27,
+            17
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A475KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C23",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            0,
+            34
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C24",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            9,
+            34
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C25",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            18,
+            34
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C26",
+          "lib": "Device:C_Small",
+          "value": "4.7uF",
+          "at": [
+            27,
+            34
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A475KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R11",
+          "lib": "Device:R_Small_US",
+          "value": "33R",
+          "at": [
+            49,
+            21
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0733RL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C27",
+          "lib": "Device:C_Small",
+          "value": "4.7uF",
+          "at": [
+            49,
+            31
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A475KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "C12.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C12.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C19.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C19.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C23.1",
+          "net": "VCORE"
+        },
+        {
+          "pin": "C23.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R11.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C27.2",
+          "net": "GND"
+        },
+        {
+          "at": [
+            61,
+            26
+          ],
+          "net": "AVREG"
+        }
+      ],
+      "labels": [],
+      "nc": [],
+      "wires": [
+        [
+          "C12.1",
+          "C13.1"
+        ],
+        [
+          "C12.2",
+          "C13.2"
+        ],
+        [
+          "C13.1",
+          "C14.1"
+        ],
+        [
+          "C13.2",
+          "C14.2"
+        ],
+        [
+          "C14.1",
+          "C15.1"
+        ],
+        [
+          "C14.2",
+          "C15.2"
+        ],
+        [
+          "C15.1",
+          "C16.1"
+        ],
+        [
+          "C15.2",
+          "C16.2"
+        ],
+        [
+          "C16.1",
+          "C17.1"
+        ],
+        [
+          "C16.2",
+          "C17.2"
+        ],
+        [
+          "C17.1",
+          "C18.1"
+        ],
+        [
+          "C17.2",
+          "C18.2"
+        ],
+        [
+          "C19.1",
+          "C20.1"
+        ],
+        [
+          "C19.2",
+          "C20.2"
+        ],
+        [
+          "C20.1",
+          "C21.1"
+        ],
+        [
+          "C20.2",
+          "C21.2"
+        ],
+        [
+          "C21.1",
+          "C22.1"
+        ],
+        [
+          "C21.2",
+          "C22.2"
+        ],
+        [
+          "C23.1",
+          "C24.1"
+        ],
+        [
+          "C23.2",
+          "C24.2"
+        ],
+        [
+          "C24.1",
+          "C25.1"
+        ],
+        [
+          "C24.2",
+          "C25.2"
+        ],
+        [
+          "C25.1",
+          "C26.1"
+        ],
+        [
+          "C25.2",
+          "C26.2"
+        ],
+        [
+          "R11.2",
+          "C27.1"
+        ],
+        [
+          [
+            49,
+            26
+          ],
+          [
+            61,
+            26
+          ]
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "QSPI  /  XIP and PSRAM",
+      "color": "purple",
+      "parts": [
+        {
+          "ref": "U2",
+          "lib": "Memory_Flash:W25Q128JVS",
+          "value": "W25Q128JV",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
+          "mpn": "W25Q128JVSIQ",
+          "fields": {
+            "Manufacturer": "Winbond"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C28",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            10,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R12",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            -15,
+            -14
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "U3",
+          "lib": "Memory_RAM:APS6404L-3SQRx-SN",
+          "value": "APS6404L",
+          "at": [
+            36,
+            0
+          ],
+          "fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+          "mpn": "APS6404L-3SQR-SN",
+          "fields": {
+            "Manufacturer": "AP Memory"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C29",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            46,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R13",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            21,
+            -14
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "U2.4",
+          "net": "GND"
+        },
+        {
+          "pin": "U2.8",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C28.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C28.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R12.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "U3.4",
+          "net": "GND"
+        },
+        {
+          "pin": "U3.8",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C29.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C29.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R13.1",
+          "net": "+3V3"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "U2.1",
+          "net": "FLASH",
+          "stub": 9
+        },
+        {
+          "pin": "U2.2",
+          "net": "IO1"
+        },
+        {
+          "pin": "U2.3",
+          "net": "IO2"
+        },
+        {
+          "pin": "U2.5",
+          "net": "IO0"
+        },
+        {
+          "pin": "U2.6",
+          "net": "SCK"
+        },
+        {
+          "pin": "U2.7",
+          "net": "IO3"
+        },
+        {
+          "pin": "U3.1",
+          "net": "RAM",
+          "stub": 9
+        },
+        {
+          "pin": "U3.2",
+          "net": "IO1"
+        },
+        {
+          "pin": "U3.3",
+          "net": "IO2"
+        },
+        {
+          "pin": "U3.5",
+          "net": "IO0"
+        },
+        {
+          "pin": "U3.6",
+          "net": "SCK"
+        },
+        {
+          "pin": "U3.7",
+          "net": "IO3"
+        }
+      ],
+      "nc": [],
+      "wires": [
+        [
+          "R12.2",
+          [
+            -15,
+            -6
+          ]
+        ],
+        [
+          "R13.2",
+          [
+            21,
+            -6
+          ]
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "Wi-Fi + BLE  /  UART",
+      "color": "green",
+      "parts": [
+        {
+          "ref": "U4",
+          "lib": "RF_Module:ESP32-C3-WROOM-02",
+          "value": "ESP32-C3-WROOM-02",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "RF_Module:ESP32-C3-WROOM-02",
+          "mpn": "ESP32-C3-WROOM-02-N4",
+          "fields": {
+            "Manufacturer": "Espressif"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R14",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            -34,
+            -20
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R15",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            -26,
+            -18
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R16",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            -20,
+            0
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R17",
+          "lib": "Device:R_Small_US",
+          "value": "10K",
+          "at": [
+            -43,
+            0
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0710KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C30",
+          "lib": "Device:C_Small",
+          "value": "1uF",
+          "at": [
+            -34,
+            -8
+          ],
+          "fp": "Capacitor_SMD:C_0603_1608Metric",
+          "mpn": "CL10A105KB8NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C31",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            18,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C32",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            27,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "U4.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "U4.9",
+          "net": "GND"
+        },
+        {
+          "pin": "R14.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R15.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R16.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R17.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C30.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C31.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C31.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "U4.2",
+          "net": "RF_EN",
+          "stub": 25
+        },
+        {
+          "pin": "U4.8",
+          "net": "EBOOT",
+          "stub": 34
+        },
+        {
+          "pin": "U4.11",
+          "net": "TX"
+        },
+        {
+          "pin": "U4.12",
+          "net": "RX"
+        }
+      ],
+      "nc": [
+        "U4.3",
+        "U4.4",
+        "U4.5",
+        "U4.6",
+        "U4.10",
+        "U4.13",
+        "U4.14",
+        "U4.15",
+        "U4.17",
+        "U4.18"
+      ],
+      "wires": [
+        [
+          [
+            -34,
+            -14
+          ],
+          "R14.2"
+        ],
+        [
+          "U4.16",
+          [
+            -26,
+            -6
+          ],
+          "R15.2"
+        ],
+        [
+          "U4.7",
+          [
+            -20,
+            6
+          ],
+          "R16.2"
+        ],
+        [
+          [
+            -43,
+            8
+          ],
+          "R17.2"
+        ],
+        [
+          [
+            -34,
+            -14
+          ],
+          "C30.1"
+        ],
+        [
+          "C31.1",
+          "C32.1"
+        ],
+        [
+          "C31.2",
+          "C32.2"
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "microSD  /  SPI1",
+      "color": "purple",
+      "parts": [
+        {
+          "ref": "J2",
+          "lib": "Connector:Micro_SD_Card_Det_Hirose_DM3AT",
+          "value": "microSD",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
+          "mpn": "DM3AT-SF-PEJM5",
+          "fields": {
+            "Manufacturer": "Hirose"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R18",
+          "lib": "Device:R_Small_US",
+          "value": "47K",
+          "at": [
+            -24,
+            -16
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0747KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R19",
+          "lib": "Device:R_Small_US",
+          "value": "47K",
+          "at": [
+            -33,
+            -16
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0747KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R20",
+          "lib": "Device:R_Small_US",
+          "value": "47K",
+          "at": [
+            -42,
+            -16
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0747KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R21",
+          "lib": "Device:R_Small_US",
+          "value": "47K",
+          "at": [
+            -51,
+            -16
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0747KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R22",
+          "lib": "Device:R_Small_US",
+          "value": "47K",
+          "at": [
+            -60,
+            -16
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-0747KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C33",
+          "lib": "Device:C_Small",
+          "value": "10uF",
+          "at": [
+            -56,
+            18
+          ],
+          "fp": "Capacitor_SMD:C_0805_2012Metric",
+          "mpn": "CL21A106KPFNNNE",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C34",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            -47,
+            18
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "J2.4",
+          "net": "+3V3",
+          "stub": 54,
+          "drop": 7
+        },
+        {
+          "pin": "J2.6",
+          "net": "GND",
+          "stub": 54,
+          "drop": 7
+        },
+        {
+          "pin": "J2.SH",
+          "net": "GND"
+        },
+        {
+          "pin": "R18.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R19.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R20.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R21.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R22.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C33.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "C33.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "J2.5",
+          "net": "CLK"
+        },
+        {
+          "pin": "J2.2",
+          "net": "SDCS",
+          "stub": 48
+        },
+        {
+          "pin": "J2.3",
+          "net": "MOSI",
+          "stub": 48
+        },
+        {
+          "pin": "J2.7",
+          "net": "MISO",
+          "stub": 48
+        }
+      ],
+      "nc": [
+        "J2.9",
+        "J2.10"
+      ],
+      "wires": [
+        [
+          "J2.1",
+          [
+            -24,
+            -8
+          ],
+          "R18.2"
+        ],
+        [
+          [
+            -33,
+            -6
+          ],
+          "R19.2"
+        ],
+        [
+          [
+            -42,
+            -4
+          ],
+          "R20.2"
+        ],
+        [
+          [
+            -51,
+            4
+          ],
+          "R21.2"
+        ],
+        [
+          "J2.8",
+          [
+            -60,
+            6
+          ],
+          "R22.2"
+        ],
+        [
+          "C33.1",
+          "C34.1"
+        ],
+        [
+          "C33.2",
+          "C34.2"
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "Battery  /  ADC3",
+      "color": "orange",
+      "parts": [
+        {
+          "ref": "J3",
+          "lib": "Connector_Generic:Conn_01x02",
+          "value": "LiPo",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+          "mpn": "S2B-PH-SM4-TB(LF)(SN)",
+          "fields": {
+            "Manufacturer": "JST"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R23",
+          "lib": "Device:R_Small_US",
+          "value": "100K",
+          "at": [
+            14,
+            -5
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-07100KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R24",
+          "lib": "Device:R_Small_US",
+          "value": "100K",
+          "at": [
+            14,
+            5
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-07100KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "C35",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            24,
+            5
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "J3.1",
+          "net": "VBAT"
+        },
+        {
+          "pin": "J3.2",
+          "net": "GND"
+        },
+        {
+          "pin": "R23.1",
+          "net": "VBAT"
+        },
+        {
+          "pin": "R24.2",
+          "net": "GND"
+        },
+        {
+          "pin": "C35.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "at": [
+            24,
+            0
+          ],
+          "dir": "right",
+          "net": "CELL"
+        }
+      ],
+      "nc": [],
+      "wires": [
+        [
+          "R23.2",
+          "R24.1"
+        ],
+        [
+          [
+            14,
+            0
+          ],
+          [
+            24,
+            0
+          ],
+          "C35.1"
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "Qwiic  /  I2C0",
+      "color": "teal",
+      "parts": [
+        {
+          "ref": "J4",
+          "lib": "Connector_Generic:Conn_01x04",
+          "value": "Qwiic",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+          "mpn": "SM04B-SRSS-TB(LF)(SN)",
+          "fields": {
+            "Manufacturer": "JST"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R25",
+          "lib": "Device:R_Small_US",
+          "value": "4K7",
+          "at": [
+            -20,
+            -6
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-074K7L",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R26",
+          "lib": "Device:R_Small_US",
+          "value": "4K7",
+          "at": [
+            -29,
+            -6
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-074K7L",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "J4.1",
+          "net": "GND",
+          "stub": 10,
+          "drop": 14
+        },
+        {
+          "pin": "J4.2",
+          "net": "+3V3",
+          "drop": 8
+        },
+        {
+          "pin": "R25.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "R26.1",
+          "net": "+3V3"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "J4.3",
+          "net": "SDA",
+          "stub": 28
+        },
+        {
+          "pin": "J4.4",
+          "net": "SCL",
+          "stub": 28
+        }
+      ],
+      "nc": [],
+      "wires": [
+        [
+          [
+            -20,
+            2
+          ],
+          "R25.2"
+        ],
+        [
+          [
+            -29,
+            4
+          ],
+          "R26.2"
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "Boot and reset",
+      "color": "grey",
+      "parts": [
+        {
+          "ref": "SW1",
+          "lib": "Switch:SW_Push",
+          "value": "BOOT",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Button_Switch_SMD:SW_SPST_PTS810",
+          "mpn": "PTS810 SJM 250 SMTR LFS",
+          "fields": {
+            "Manufacturer": "C&K"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R27",
+          "lib": "Device:R_Small_US",
+          "value": "1K",
+          "at": [
+            -12,
+            0
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-071KL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 90
+        },
+        {
+          "ref": "SW2",
+          "lib": "Switch:SW_Push",
+          "value": "RESET",
+          "at": [
+            0,
+            14
+          ],
+          "fp": "Button_Switch_SMD:SW_SPST_PTS810",
+          "mpn": "PTS810 SJM 250 SMTR LFS",
+          "fields": {
+            "Manufacturer": "C&K"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "SW1.2",
+          "net": "GND"
+        },
+        {
+          "pin": "SW2.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "R27.1",
+          "net": "FLASH"
+        },
+        {
+          "pin": "SW2.1",
+          "net": "RUN"
+        }
+      ],
+      "nc": [],
+      "wires": [
+        [
+          "SW1.1",
+          "R27.2"
+        ]
+      ],
+      "flags": []
+    },
+    {
+      "title": "Expansion and debug",
+      "color": "blue",
+      "parts": [
+        {
+          "ref": "J5",
+          "lib": "Connector_Generic:Conn_01x08",
+          "value": "GPIO",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+          "mpn": "61300811121",
+          "fields": {
+            "Manufacturer": "Wurth Elektronik"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "J5.1",
+          "net": "+3V3"
+        },
+        {
+          "pin": "J5.8",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "J5.2",
+          "net": "GP12"
+        },
+        {
+          "pin": "J5.3",
+          "net": "GP13"
+        },
+        {
+          "pin": "J5.4",
+          "net": "GP14"
+        },
+        {
+          "pin": "J5.5",
+          "net": "GP15"
+        },
+        {
+          "pin": "J5.6",
+          "net": "SWCLK"
+        },
+        {
+          "pin": "J5.7",
+          "net": "SWDIO"
+        }
+      ],
+      "nc": [],
+      "wires": [],
+      "flags": []
+    },
+    {
+      "title": "NeoPixel  /  GP6",
+      "color": "magenta",
+      "parts": [
+        {
+          "ref": "D1",
+          "lib": "LED:WS2812B-2020",
+          "value": "WS2812B-2020",
+          "at": [
+            0,
+            0
+          ],
+          "fp": "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm",
+          "mpn": "WS2812B-2020",
+          "fields": {
+            "Manufacturer": "Worldsemi"
+          },
+          "rot": 0
+        },
+        {
+          "ref": "R28",
+          "lib": "Device:R_Small_US",
+          "value": "330R",
+          "at": [
+            -14,
+            0
+          ],
+          "fp": "Resistor_SMD:R_0603_1608Metric",
+          "mpn": "RC0603FR-07330RL",
+          "fields": {
+            "Manufacturer": "Yageo"
+          },
+          "rot": 90
+        },
+        {
+          "ref": "C36",
+          "lib": "Device:C_Small",
+          "value": "100nF",
+          "at": [
+            20,
+            0
+          ],
+          "fp": "Capacitor_SMD:C_0402_1005Metric",
+          "mpn": "CL05B104KO5NNNC",
+          "fields": {
+            "Manufacturer": "Samsung Electro-Mechanics"
+          },
+          "rot": 0
+        }
+      ],
+      "power": [
+        {
+          "pin": "D1.2",
+          "net": "GND"
+        },
+        {
+          "pin": "D1.4",
+          "net": "VSYS"
+        },
+        {
+          "pin": "C36.1",
+          "net": "VSYS"
+        },
+        {
+          "pin": "C36.2",
+          "net": "GND"
+        }
+      ],
+      "labels": [
+        {
+          "pin": "R28.1",
+          "net": "RGB"
+        }
+      ],
+      "nc": [
+        "D1.1"
+      ],
+      "wires": [
+        [
+          "D1.3",
+          "R28.2"
+        ]
+      ],
+      "flags": []
+    }
+  ],
+  "paper": "A2",
+  "title": "ORBIT   /   RP2350A connected development system",
+  "rev": "A",
+  "notes": [
+    "1. J3 pin 1 is cell positive. Protected 4.2 V packs only.",
+    "2. ADC3 reads one half of cell voltage.",
+    "3. Hold BOOT during RESET for ROM USB mode.",
+    "4. GP19 selects PSRAM. GP2 and GP3 control radio EN and IO9."
+  ],
+  "netclasses": [
+    {
+      "name": "Memory",
+      "nets": [
+        "IO*",
+        "SCK",
+        "RAM",
+        "FLASH"
+      ],
+      "color": "purple"
+    },
+    {
+      "name": "Supply",
+      "nets": [
+        "+3V3",
+        "VBUS",
+        "VSYS",
+        "VBAT"
+      ],
+      "color": "red"
+    }
+  ]
+}

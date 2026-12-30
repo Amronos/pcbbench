@@ -1,0 +1,5 @@
+Item,Quantity per board,Specification,Assembly
+MH1,1,M2 x 0.4 x 8 mm ISO 7045 stainless pan head screw,Insert from top at 2280
+MH2,1,Flat washer stainless ISO 7089 M2 nominal ID 2.2 OD 5 thickness 0.3 mm,Under screw head
+MH3,1,Turned brass spacer OD 5.0 +/-0.1 ID 2.20 +0.10/-0.00 height 2.45 +/-0.03 mm deburred flat ends,Between washer and host PCB when shipped
+MH4,1,M2 x 0.4 stainless plain hex nut ISO 4032,Underside finger snug removable

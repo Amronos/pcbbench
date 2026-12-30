@@ -1,0 +1,63 @@
+USB-C HUB REV 1.0: FABRICATION NOTES
+====================================
+
+Files: usb-c-hub-gerbers.zip (the gerbers/ folder has the same files unzipped)
+
+ORDER FORM SETTINGS
+-------------------
+Size                 100 x 58 mm
+Layers               6
+Material             FR-4, TG 150-160 or higher
+Thickness            1.6 mm +/-10%
+Min track/spacing    5/5 mil. The smallest gap is 0.125 mm and the smallest track is 0.13 mm.
+                     Choose 4/4 mil if your check needs a full 0.127 mm for 5/5.
+Min hole size        0.2 mm
+Solder mask          Green, both sides
+Silkscreen           White
+Surface finish       Immersion gold (ENIG)
+Finished copper      1 oz outer, 1 oz inner
+Impedance control    Yes, see below
+Via process          Vias filled with resin, capped and plated flat (POFV), see below
+Electrical test      100%, netlist usb-c-hub-netlist.d356 is in the zip
+Panel                As PCBWay prefers for assembly, see below
+
+STACKUP
+-------
+Layer   Gerber   Use                        Thickness
+L1      .gtl     Signals and power          0.035 mm copper
+                 Prepreg 2116, Er 4.45      0.1195 mm
+L2      .g1      Ground plane               0.035 mm copper
+                 Core, Er 4.6               0.43 mm
+L3      .g2      3.3 V, power and signals   0.035 mm copper
+                 Prepreg 7628, Er 4.74      0.175 mm
+L4      .g3      Power and ground           0.035 mm copper
+                 Core, Er 4.6               0.43 mm
+L5      .g4      Ground plane               0.035 mm copper
+                 Prepreg 2116, Er 4.45      0.1195 mm
+L6      .gbl     Signals and ground         0.035 mm copper
+
+IMPEDANCE
+---------
+90 ohm differential, +/-10%, on L1 (reference L2) and L6 (reference L5).
+Track 0.17 mm, gap inside the pair 0.14 mm.
+You may change this track width and gap slightly to suit your own prepreg.
+Please keep the prepreg between L1-L2 and L5-L6 close to 0.12 mm.
+
+VIAS
+----
+Some 0.2 mm and 0.3 mm vias sit in SMD pads, including pads of J201, J601, J701 and U101.
+Fill every 0.2 mm and 0.3 mm via with resin, cap it and plate it flat.
+Unfilled vias would draw the solder out of the joints.
+The 0.6 mm slots and the 0.7, 2.3 and 3.2 mm plated holes must stay open.
+
+PANEL
+-----
+Connectors reach past both 100 mm edges: J201, J601 and J701 by about 0.2 mm, J801 and J901 by about 1.5 mm.
+Use tab routing, not V-scoring, on those two edges.
+Fiducials are on the board, three on each side.
+
+GENERAL
+-------
+IPC class 2.
+Please send any proposed change to the copper for approval first.
+You may print your order number on the bottom side.

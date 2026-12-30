@@ -1,6 +1,6 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
 import { arc, arcThrough, boundingBox, frame } from './geometry.ts';
-import { RunFiles } from './runs.ts';
+import type { RunBoard } from './runs.ts';
 
 // The child lists of an s-expression, found by matching parentheses outside quoted strings.
 function children(expr: string, head: string) {
@@ -122,6 +122,12 @@ export type Zone = ReturnType<typeof parseZone>;
 // From this board file version on, zones inside footprints are stored in the footprint's frame rather than the board's.
 const FIRST_FOOTPRINT_FRAME_ZONES = 20260616;
 
+// Datasheet pinouts for boards whose pads carry no pin functions.
+const DATASHEET_PINS: [RegExp, Record<string, string>][] = [
+	[/^USBLC6-2SC6/i, { 1: 'I/O1', 2: 'GND', 3: 'I/O2', 4: 'I/O2', 5: 'VBUS', 6: 'I/O1' }],
+	[/^AO3401/i, { 1: 'G', 2: 'S', 3: 'D' }]
+];
+
 function parseFootprint(block: string, fileVersion: number) {
 	const header = block.slice(0, block.search(/\(property |\(descr |\(pad /));
 
@@ -138,6 +144,13 @@ function parseFootprint(block: string, fileVersion: number) {
 	// Child positions are stored unrotated, relative to the footprint.
 	const toBoard = frame({ x, y }, rotation);
 
+	const value = block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '';
+	const mpn = block.match(/\(property "MPN" "([^"]*)"/)?.[1] ?? '';
+
+	const datasheetPins = DATASHEET_PINS.find(
+		([pattern]) => pattern.test(mpn) || pattern.test(value)
+	)?.[1];
+
 	const pads = [...block.matchAll(/\(pad "([^"]*)" (\w+) (\w+)[\s\S]*?(?=\(pad "|$)/g)].map(
 		([pad, number = '', type = '', kind = '']) => {
 			const at = toBoard(point(pad, 'at'));
@@ -146,7 +159,7 @@ function parseFootprint(block: string, fileVersion: number) {
 				number,
 				type,
 				net: netOf(pad),
-				pinFunction: pad.match(/\(pinfunction "([^"]*)"/)?.[1] ?? '',
+				pinFunction: pad.match(/\(pinfunction "([^"]*)"/)?.[1] ?? datasheetPins?.[number] ?? '',
 				layers: layersOf(pad),
 				// Pad angles are stored relative to the board, not the footprint.
 				outline: padOutline(kind, point(pad, 'size')).map(frame(at, angleOf(pad))),
@@ -155,10 +168,24 @@ function parseFootprint(block: string, fileVersion: number) {
 		}
 	);
 
+	const courtyard: Point[] = [];
+	const body: Point[] = [];
+
+	for (const kind of ['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']) {
+		for (const graphic of children(block, kind)) {
+			const [layer] = layersOf(graphic);
+
+			if (layer?.endsWith('.CrtYd')) courtyard.push(...points(graphic).map(toBoard));
+
+			if (layer?.endsWith('.Fab')) body.push(...points(graphic).map(toBoard));
+		}
+	}
+
 	return {
 		ref: block.match(/\(property "Reference" "([^"]*)"/)?.[1] ?? '',
-		value: block.match(/\(property "Value" "([^"]*)"/)?.[1] ?? '',
-		mpn: block.match(/\(property "MPN" "([^"]*)"/)?.[1] ?? '',
+		libId,
+		value,
+		mpn,
 		side: header.includes('(layer "B.Cu")') ? ('bottom' as const) : ('top' as const),
 		x,
 		y,
@@ -170,11 +197,8 @@ function parseFootprint(block: string, fileVersion: number) {
 			!['board_only', 'exclude_from_bom', 'dnp'].some((attr) => attrs.includes(attr)),
 		hasModel: block.includes('(model '),
 		pads,
-		courtyard: ['fp_line', 'fp_rect', 'fp_poly', 'fp_arc', 'fp_circle']
-			.flatMap((kind) => children(block, kind))
-			.filter((graphic) => /\(layer "[FB]\.CrtYd"\)/.test(graphic))
-			.flatMap(points)
-			.map(toBoard),
+		courtyard,
+		body,
 		zones: children(block, 'zone').map((zone) =>
 			parseZone(zone, fileVersion >= FIRST_FOOTPRINT_FRAME_ZONES ? toBoard : undefined)
 		),
@@ -245,14 +269,15 @@ export const RENDERS = {
 
 export const RENDER_SIZE = ['--quality', 'high', '--width', '1600', '--height', '1200'];
 
-const RunInfo = Schema.fromJsonString(RunFiles);
-
-export const readRunInfo = Effect.fn('readRunInfo')(function* (runId: string) {
+// Each script decodes only the info.json files it needs.
+export const readRunInfo = Effect.fn('readRunInfo')(function* <
+	S extends Schema.ConstraintDecoder<Pick<typeof RunBoard.Type, 'board'>>
+>(runId: string, files: S) {
 	const text = yield* (yield* FileSystem.FileSystem).readFileString(
 		`${runDirectory(runId)}/info.json`
 	);
 
-	return yield* Schema.decodeEffect(RunInfo)(text);
+	return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(files))(text);
 });
 
 export function parseFootprints(pcb: string) {
@@ -286,9 +311,11 @@ export function parseBoard(pcb: string) {
 
 export type Board = ReturnType<typeof parseBoard>;
 
-export const readRun = Effect.fn('readRun')(function* (runId: string) {
+export const readRun = Effect.fn('readRun')(function* <
+	S extends Schema.ConstraintDecoder<Pick<typeof RunBoard.Type, 'board'>>
+>(runId: string, files: S) {
 	const runDir = runDirectory(runId);
-	const info = yield* readRunInfo(runId);
+	const info = yield* readRunInfo(runId, files);
 	const board = `${runDir}/output/${info.board}`;
 	const pcb = yield* (yield* FileSystem.FileSystem).readFileString(board);
 

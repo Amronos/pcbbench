@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Socket") (type "KiCad") (uri "/home/amronos/.local/share/backplane/kicad/10.99.0-bp.17.3/share/kicad/demos/cm5_minima/CM5IO.pretty") (options "") (descr ""))
+)

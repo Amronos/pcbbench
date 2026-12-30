@@ -1,0 +1,14 @@
+BOM, placement and board agree on all 59 placements and 25 procurement lines.
+Verified USB data, CC, PCIe data, reference clock, PERST, CLKREQ, activity LED and socket supply pin assignments.
+Plated vias 193
+Channel          P mm      N mm     delta mm  vias per leg
+TX1+UT1          8.0556    8.0142    0.0414     0
+TX2+UT2         10.0805   10.0391    0.0414     2
+UR1             11.2062   11.1648    0.0414     2
+UR2              8.8499    8.8085    0.0414     0
+PR1             10.3457   10.3871    0.0414     0
+PR0             10.3871   10.3457    0.0414     0
+PT1+SSD1         9.4686    9.6757    0.2071     0
+PT0+SSD0         9.5514    9.7171    0.1657     0
+REF             10.6357   10.5942    0.0414     0
+Planar segment centreline sums only. Pads, capacitor bodies and via barrels excluded.

@@ -1,0 +1,62 @@
+USB-C HUB REV 1.0: ASSEMBLY NOTES
+=================================
+
+Files
+  bom.csv                  67 lines, 240 parts
+  centroid-top.csv         207 parts, millimetres
+  centroid-bottom.csv      33 parts, millimetres
+  assembly-drawings.pdf    Page 1 top, page 2 bottom seen from below
+
+PCBWay supplies and fits every part in the BOM (turnkey, both sides).
+FID, TP, H and NT items are copper or holes. They have no part and are not in the BOM.
+
+ORDER
+-----
+1. Bottom side SMT: 33 small parts.
+2. Top side SMT.
+3. J801 and J901, through hole, soldered from the bottom.
+   Use selective soldering or hand soldering, not wave soldering.
+   D802, D902, C804 and C904 sit within about 2 mm of the pins.
+
+COORDINATES
+-----------
+The centroid files use the same origin as the Gerbers, so Y is negative.
+X is not mirrored on the bottom side.
+Rotation is counterclockwise in KiCad's convention. 0 degrees is the KiCad library footprint.
+If a rotation disagrees with the drawing, follow the drawing.
+
+POLARITY
+--------
+A cut corner on the drawing marks pin 1.
+D501, D502           Cut corner = cathode
+C414, C803, C903     Cut corner = positive. The coloured band on the part is positive.
+D-parts other than D501 and D502 are protection chips with a pin 1.
+
+SOLDERING
+---------
+Lead-free solder.
+Stencil: 0.1 mm thick. The board has 0201 parts and 0.4 mm pitch chips.
+Bake moisture-sensitive parts if their bag has been open too long. U101 is MSL 3.
+Use no-clean flux and do not immerse the board. SW501 is not sealed.
+X-ray U101, U201, U202, U301, U302, U303, U401, U601 and U701. Their joints are hidden.
+J201, J601 and J701 have no paste on their shell tabs. Solder the tabs from the bottom, in the same step as J801 and J901.
+The shell tabs of J301 have paste and solder in the top side reflow.
+
+PROGRAMMING
+-----------
+Program U501 with programming/usb-c-hub.hex. See programming/programming.txt.
+
+TEST AFTER ASSEMBLY
+-------------------
+1. With no power, check that TP001, TP002, TP003 and TP004 are not shorted to TP005 (GND).
+2. Feed 5 V from a USB-C power source into J201 (LAPTOP).
+3. The green PWR LED lights.
+4. Measure against TP005 (GND):
+
+   Point    Label    Expected
+   TP001    VIN      4.5 to 5.2 V
+   TP002    5V       4.95 to 5.25 V
+   TP003    3V3      3.2 to 3.45 V
+   TP004    1V15     1.11 to 1.19 V
+
+5. Connect J201 to a computer. A USB hub with Microchip's vendor ID 0424 appears.

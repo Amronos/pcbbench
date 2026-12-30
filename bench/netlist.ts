@@ -8,7 +8,7 @@ export const onNet = (footprint: Footprint, net: string) =>
 // Copper pads; some footprints add unnumbered paste-only pads.
 export const terminals = (footprint: Footprint) => footprint.pads.filter((pad) => pad.number);
 
-export const isTwoTerminal = (footprint: Footprint, prefix: 'R' | 'C') =>
+export const isTwoTerminal = (footprint: Footprint, prefix: 'R' | 'C' | 'D') =>
 	new RegExp(`^${prefix}\\d`).test(footprint.ref) && terminals(footprint).length === 2;
 
 export const isResistor = (footprint: Footprint) => isTwoTerminal(footprint, 'R');
@@ -22,6 +22,26 @@ export function readOhms(value: string) {
 	return whole
 		? Number(fraction ? `${whole}.${fraction}` : whole) * ({ k: 1e3, K: 1e3, M: 1e6 }[unit] ?? 1)
 		: undefined;
+}
+
+// The USBLC6 internally connects pads like I/O1_1 and I/O1_6 even when KiCad assigns separate nets.
+export function acrossEsd(footprints: readonly Footprint[], net: string) {
+	const channel = (pinFunction: string) => pinFunction.match(/^I\/O\d+/)?.[0];
+	const nets: string[] = [];
+
+	for (const { pads } of footprints) {
+		const channels = pads.filter((pad) => pad.net === net).map((pad) => channel(pad.pinFunction));
+
+		if (!channels.length) continue;
+
+		for (const pad of pads) {
+			const id = channel(pad.pinFunction);
+
+			if (pad.net !== net && id && channels.includes(id)) nets.push(pad.net);
+		}
+	}
+
+	return nets;
 }
 
 // Ground, or a net decoupled to ground.

@@ -1,0 +1,49 @@
+{
+	"one": {
+		"pcbQty": 5,
+		"pcbUsd": 320.59,
+		"assemblyUsd": 88.0
+	},
+	"five": {
+		"pcbUsd": 320.59,
+		"assemblyUsd": 195.0
+	},
+	"options": {
+		"quoteTimeUtc": "2026-12-30T08:19:41+00:00",
+		"pcbBuildTime": "5-6 days",
+		"assemblyBuildTime": "5-6 days",
+		"boardType": "Single pieces",
+		"size_mm": "108 x 62",
+		"layers": 6,
+		"material": "FR-4",
+		"FR4TG": "S1000-2M TG170",
+		"thickness_mm": 1.6,
+		"minTrackSpace": "5/5mil",
+		"minHole_mm": 0.2,
+		"solderMask": "Black",
+		"silkscreen": "White",
+		"surfaceFinish": "Immersion gold (ENIG), 1u\"",
+		"outerCopper": "1 oz Cu",
+		"innerCopper": "1 oz",
+		"viaProcess": "Tenting vias",
+		"viaInPad": true,
+		"allViasResinFilledCapped": false,
+		"impedanceControl": true,
+		"customStackup": true,
+		"assembly": {
+			"type": "Turnkey",
+			"boardType": "Single pieces",
+			"side": "Both sides",
+			"qty": {
+				"one": 1,
+				"five": 5
+			},
+			"uniqueParts": 57,
+			"smdParts": 217,
+			"bgaQfpParts": 1,
+			"thtParts": 6
+		},
+		"method": "Anonymous POST https://www.pcbway.com/Quote/GetDeliveryDays/ with the request the orderonline.aspx form sends, and pagetype=3, partVias=1, hidAssemblySide=3 for assembly."
+	},
+	"notes": "The fab notes ask for TG 170, black mask, 90 ohm impedance control with a custom stack-up, and resin filled, capped vias in pads. Filling every via prices the same. The smallest track is 0.127 mm and the smallest gap 0.125 mm, which PCBWay's metric rounding of 5 mil covers; at 4/4 mil the PCB is $595.56. J5 and J6 are through-hole, and J1 to J4 are counted as through-hole parts for their shell tabs. U9, the LQFP-48, is the one QFP. With 57 unique parts the board is over the assembly promo limit. X-ray inspection, the electrical test and programming U9 are not priced by the instant quote."
+}
