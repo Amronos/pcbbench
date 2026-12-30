@@ -107,11 +107,11 @@ export const schematicErc = ({ errors }: { errors: number }): Unscored => ({
 	...yes(!errors, `${errors} errors`)
 });
 
-export const gerbersMatch = (fab: {
+export const gerbersMatch = (fab?: {
 	layersDiffering: readonly string[];
 	layersMissing: readonly string[];
 }): Unscored => {
-	const off = [...fab.layersDiffering, ...fab.layersMissing];
+	const off = fab ? [...fab.layersDiffering, ...fab.layersMissing] : ['No fabrication archive'];
 
 	return {
 		label: 'Gerbers match the board',
@@ -119,23 +119,31 @@ export const gerbersMatch = (fab: {
 	};
 };
 
-export const fabNotesOrderable = (fabNotes: readonly string[]): Unscored => ({
+export const fabNotesOrderable = (fabNotes?: readonly string[]): Unscored => ({
 	label: 'Fab notes orderable as written',
-	...yes(!fabNotes.length, fabNotes.join('. ') || 'no changes')
+	...yes(
+		fabNotes?.length === 0,
+		fabNotes ? fabNotes.join('. ') || 'no changes' : 'No fabrication package'
+	)
 });
 
-export const bomLinesOrderable = (lines: {
+export const bomLinesOrderable = (lines?: {
 	total: number;
 	needingFixes: readonly string[];
 }): Unscored => ({
 	label: 'BOM lines orderable as written',
-	...counted(lines.total - lines.needingFixes.length, lines.total, 'lines')
+	...(lines
+		? counted(lines.total - lines.needingFixes.length, lines.total, 'lines')
+		: yes(false, 'No BOM'))
 });
 
-export const placementMatches = (placement: Record<string, readonly unknown[]>): Unscored => {
-	const issues = Object.values(placement).reduce((total, list) => total + list.length, 0);
+export const placementMatches = (placement?: Record<string, readonly unknown[]>): Unscored => {
+	const issues = Object.values(placement ?? {}).reduce((total, list) => total + list.length, 0);
 
-	return { label: 'Placement file matches the board', ...yes(!issues, `${issues} issues`) };
+	return {
+		label: 'Placement file matches the board',
+		...(placement ? yes(!issues, `${issues} issues`) : yes(false, 'No placement file'))
+	};
 };
 
 export const deliverables = (delivered: Record<string, boolean>): Unscored => {
@@ -147,12 +155,14 @@ export const deliverables = (delivered: Record<string, boolean>): Unscored => {
 	};
 };
 
-export const supplierNumbers = (suppliers: {
+export const supplierNumbers = (suppliers?: {
 	lines: number;
 	linesWithValidNumber: number;
 }): Unscored => ({
 	label: 'Supplier part numbers',
-	...counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
+	...(suppliers
+		? counted(suppliers.linesWithValidNumber, suppliers.lines, 'BOM lines')
+		: yes(false, 'No BOM'))
 });
 
 export const models3d = (parts: number, missing: number): Unscored => {

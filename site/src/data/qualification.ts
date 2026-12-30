@@ -1,5 +1,5 @@
 import { qualify } from '@pcbbench/bench/rp2350';
-import { runs, type Run } from './runs';
+import { runs, type RpRun } from './runs';
 
 export const submissions = runs
 	.filter((run) => run.task === 'rp2350-devboard')
@@ -9,7 +9,7 @@ export const submissions = runs
 		...qualify(run.metrics, run.grade)
 	}));
 
-function highlightedIssue({ board, fabNotes, assembly, bomLines }: Run['metrics']['needsFixes']) {
+function highlightedIssue({ board, fabNotes, assembly, bomLines }: RpRun['metrics']['needsFixes']) {
 	const text = [...board, ...fabNotes, ...assembly].join('. ');
 
 	if (text) return { source: 'Ordering fix', text };

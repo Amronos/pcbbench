@@ -21,13 +21,7 @@ import {
 	ZERO_SIZE_FACTOR
 } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
-import { fatalNote, points, scoreText } from '../data/format';
-import { submissions } from '../data/qualification';
-import { GITHUB } from '../data/runs';
-
-const example = submissions[0]?.run;
-
-if (!example) throw new Error('No RP2350 runs to list the checks from');
+import { GITHUB, tasks } from '../data/runs';
 ---
 
 <Base
@@ -38,19 +32,69 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 		<header class="intro">
 			<h1>Method</h1>
 			<p class="lede">
-				Each <a href="/tasks">task</a> defines the prompt and evidence needed for review.
-				Only the RP2350 task has published submissions. Its 100-point score compares boards within
-				that task.
+				Every board gets a score out of 100. Each <a href="/tasks">task</a> assigns 60 points to
+				the circuitry and layout its brief requires. The remaining 40 points come from
+				<a href={`${GITHUB}/blob/main/bench/common.ts`}>common checks</a> for electrical integrity,
+				manufacture and handoff.
 			</p>
 		</header>
 
-		<section class="section">
-			<h2>Can the board be ordered as delivered?</h2>
+		<section class="section" id="score">
+			<h2>How scoring works</h2>
 			<p>
-				The <a href="/tasks/rp2350-devboard#qualification">RP2350 pre-order checks</a> are separate
-				from the score. A board must pass every fatal check, have no schematic (ERC) or board (DRC)
-				errors or unconnected items, and need no ordering fixes. One DRC error can prevent a pass
-				even when the score is high.
+				For each check, we multiply its points by the share earned, from 0 to 1, then add the
+				results. For example, a board that earns 75% of an 8-point check gets 6 points. A failed
+				or unverified check never wipes out other points or leaves a board unscored.
+			</p>
+			<p>
+				Each attempt gets its own row on the task leaderboard. Boards with the same displayed
+				score share a rank. For <a href="/">model and harness averages</a>, we average each pair's
+				scores within each task, including zeros, then give each task the pair attempted equal weight.
+			</p>
+			<p>
+				The USB checks trace pad assignments on the JMS583 bridge and the USB7206 and VL822 hub
+				families. An unknown pinout can lose credit even if it works. A net assignment can earn
+				wiring points before the copper is routed. Routing and unconnected items are scored separately.
+				These checks do not establish firmware behavior, 10 Gb/s operation or 100 W power delivery.
+			</p>
+			{
+				tasks.map((task) => {
+					const checks = task.runs[0]?.grade.checks;
+					return (
+						<section class="section" id={task.id}>
+							<h3><a href={`/tasks/${task.id}`}>{task.name}</a></h3>
+							{checks ? (
+								<div class="scroll">
+									<table class="items">
+										<thead>
+											<tr>
+												<th scope="col">Check</th>
+												<th scope="col" class="n">Max points</th>
+											</tr>
+										</thead>
+										<tbody>
+											{checks.map((check) => (
+												<tr>
+													<td>{check.label}</td>
+													<td class="n">{check.points}</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							) : <p>No published submissions yet.</p>}
+						</section>
+					);
+				})
+			}
+		</section>
+
+		<section class="section">
+			<h2>Can the RP2350 board be ordered as delivered?</h2>
+			<p>
+				Only the RP2350 task has <a href="/tasks/rp2350-devboard#qualification">pre-order qualification</a>.
+				It is independent of the score. For example, one design rule check (DRC) error can prevent
+				a board from qualifying even when its score is high.
 			</p>
 			<p>We check design files only. Have an engineer review the design before ordering.</p>
 		</section>
@@ -72,52 +116,12 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 			</ol>
 		</section>
 
-		<section class="section" id="score">
-			<h2>How the RP2350 score works</h2>
-			<p>
-				We add up the points earned from the archived metrics, board file and connector review.
-				Some checks award partial credit. For example, decoupling earns points in proportion to the
-				power pins with a nearby capacitor.
-			</p>
-			<p>
-				Fatal checks include ten wiring checks for required features. They earn no points.
-				Any confirmed failure, such as a short between two nets, sets the final score to 0.
-			</p>
-			<p>
-				A fatal check can stay unverified, for example if the crystal's load capacitance is unknown.
-				If no fatal check fails but one remains unverified, we leave the board out of the rankings
-				and averages until we can score it.
-			</p>
+		<section class="section">
+			<h2>How we check RP2350 layouts</h2>
 			<p>
 				"Every connector can be mated" is checked by hand in each board's renders. A connector passes
 				when its plug or card has a clear path in from the board edge or from above.
-				A blocked USB-C, microSD, Qwiic or battery connector also fails a fatal check.
 			</p>
-			<h3>Fatal checks</h3>
-			<ul class="facts">
-				{example.grade.fatal.map((check) => <li>{check.label}</li>)}
-			</ul>
-			<h3>Scored checks</h3>
-			<div class="scroll">
-				<table class="items">
-					<thead>
-						<tr>
-							<th scope="col">Check</th>
-							<th scope="col" class="n">Points</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							example.grade.checks.map((check) => (
-								<tr>
-									<td>{check.label}</td>
-									<td class="n">{check.points}</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
 			<p>
 				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A with Brooks and Adam's
 				fit to the IPC-2152 data, the same one KiCad's calculator uses.
@@ -147,8 +151,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				clearance and hole spacing raised to the finest PCBWay builds where the agent set them
 				lower. Finer-than-standard work is not an error, since the board's PCBWay quote prices it. DRC points
 				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any violation
-				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points. If touching copper
-				joins distinct nets, the confirmed short makes the board score 0. Battery drain earns full points up to{' '}
+				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points.
+				Battery drain earns full points up to{' '}
 				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
 			</p>
 			<p>
@@ -158,56 +162,16 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				package needs, and the pads are averaged.
 			</p>
 			<p>
-				The decoupling distance, DRC floor and fatal checks were run on Raspberry Pi's RP2350A and
+				We tested the decoupling distance, DRC floor and wiring checks on Raspberry Pi's RP2350A and
 				RP2350B Minimal boards and Olimex's RP2350-PICO2-BB48, with one defect injected at a time.
 				The <a href={`${GITHUB}/tree/main/bench/calibration`}>calibration</a> detected all 33 defects,
 				including three shorts. All three correctly wired controls passed. These boards don't cover
 				the full ten-check wiring test.
 			</p>
-			<p>
-				The <a href="/?task=rp2350-devboard">task leaderboard</a> ranks each board within its task.
-				Repeated attempts get separate rows. Boards with the same displayed score share a rank. For
-				<a href="/">model and harness averages</a>, we average the pair's board scores within each
-				task, then give each scored task equal weight. A zero counts in the average. An unverified
-				board does not.
-			</p>
-
-			<h3>RP2350 scores</h3>
-			<div class="scroll">
-				<table class="items">
-					<thead>
-						<tr>
-							<th scope="col">Board</th>
-							<th scope="col" class="n">Earned</th>
-							<th scope="col">Fatal checks</th>
-							<th scope="col" class="n">Score</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							submissions.map(({ run, name }) => (
-								<tr>
-									<th scope="row">
-										<a href={`/runs/${run.id}#score`}>{name}</a>
-									</th>
-									<td class="n">{points(run.grade.earned)}</td>
-									<td class="detail">
-										{fatalNote(run.grade) ?? 'All passed'}
-									</td>
-									<td class="n">
-										<strong>{scoreText(run.grade.score)}</strong>
-									</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
 		</section>
 
 		<section class="section">
-			<h2>Circuit gates</h2>
-			<p>Each gate is a fatal check.</p>
+			<h2>RP2350 circuit checks</h2>
 			<ul class="facts">
 				<li>
 					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
@@ -244,8 +208,8 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 				</li>
 			</ul>
 			<p>
-				The <a href={`${GITHUB}/tree/main/bench/tasks/rp2350-devboard/rubric.ts`}>RP2350 checks</a> have
-				every rule, and the <a href={`${GITHUB}/tree/main/bench`}>bench code</a> runs them.
+				See the <a href={`${GITHUB}/tree/main/bench/tasks`}>task rubrics</a> and
+				<a href={`${GITHUB}/blob/main/bench/common.ts`}>common checks</a> for the scoring rules.
 			</p>
 		</section>
 	</article>
@@ -296,10 +260,5 @@ if (!example) throw new Error('No RP2350 runs to list the checks from');
 
 	.items .n {
 		text-align: right;
-	}
-
-	.detail {
-		color: var(--dim);
-		font-size: var(--step--1);
 	}
 </style>

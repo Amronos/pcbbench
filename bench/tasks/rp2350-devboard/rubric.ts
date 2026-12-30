@@ -1,30 +1,22 @@
+import type { Board } from '../../board.ts';
 import {
-	bomLinesOrderable,
 	boardSize,
 	connectorsAtEdge,
 	connectorsMate,
 	counted,
-	deliverables,
 	diodesFaceRightWay,
 	directRoutes,
-	fabNotesOrderable,
 	gates,
-	gerbersMatch,
-	models3d,
-	drcErrors,
 	falloff,
 	noShorts,
 	noUnconnected,
-	placementMatches,
 	powerTraces,
 	requiredConnectorsMate,
 	requiredFeatures,
-	schematicErc,
-	silkscreenText,
-	supplierNumbers,
 	yes,
 	type ConnectorReview
 } from '../../checks.ts';
+import { commonChecks, type CommonEvidence } from '../../common.ts';
 import { round } from '../../geometry.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
 import { grade, type Check, type Fatal, type Status } from '../../rubric.ts';
@@ -59,20 +51,9 @@ type Copper = {
 
 type ThermalPad = { ref: string; vias: number; minVias: number; share: number };
 
-export type Evidence = {
+export type Evidence = CommonEvidence & {
 	features: Record<string, { status: string }>;
 	gates: Record<string, { status: Status; reason: string }>;
-	erc: { errors: number };
-	drc: {
-		errors: number;
-		unconnectedItems: number;
-		byType: Record<string, number>;
-		shorts: ReadonlyArray<ReadonlyArray<string>>;
-	};
-	needsFixes: {
-		fabNotes: readonly string[];
-		bomLines: { total: number; needingFixes: readonly string[] };
-	};
 	design: {
 		decoupling: { pinsWithin: number; powerPins: number; maxMm: number };
 		usb: { dPlusNets: readonly string[]; dMinusNets: readonly string[]; esd: readonly string[] };
@@ -85,12 +66,7 @@ export type Evidence = {
 		thermal: { pads: ReadonlyArray<ThermalPad> };
 		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
-	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
-	placement: Record<string, readonly unknown[]>;
-	deliverables: Record<string, boolean>;
-	suppliers: { lines: number; linesWithValidNumber: number };
 	boardSizeMm: { width: number; height: number };
-	missing3dModels: { count: number };
 };
 
 const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
@@ -128,7 +104,49 @@ export const busReturns = (returnPaths: Audit['returnPaths']) =>
 		};
 	});
 
-export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview) {
+// Boot and power faults disable the whole board. Peripherals with separate wiring checks
+// earn less for presence alone than Wi-Fi and microSD, which have no such checks.
+const CIRCUIT_POINTS = new Map(
+	Object.entries({
+		usbPower: 2,
+		usbCc: 2,
+		usbData: 2,
+		supplies: 3,
+		coreRegulator: 3,
+		flash: 3,
+		psram: 2,
+		charger: 2,
+		qwiic: 1,
+		rgbLed: 1
+	} satisfies Record<keyof Audit['circuit'], number>)
+);
+
+const FEATURE_POINTS = {
+	rp2350: 1,
+	qspiFlash: 0.5,
+	psram: 0.5,
+	usbC: 0.5,
+	wifiBle: 3,
+	microSd: 2,
+	qwiic: 0.5,
+	rgbLed: 0.5,
+	chargerWithPowerPath: 0.5,
+	batteryMonitoring: 1
+};
+
+const GATE_POINTS = new Map([
+	[GATE_LABELS.get('crystal'), 2],
+	[GATE_LABELS.get('buttons'), 1],
+	[GATE_LABELS.get('powerPath'), 3]
+]);
+
+const scored = ({ label, status, detail }: Fatal, points: number): Check => ({
+	label,
+	points,
+	...yes(status === 'passed', detail)
+});
+
+export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview, board: Board) {
 	const { design, layout, drc } = evidence;
 	const { usb, decoupling } = design;
 	const { keepouts } = design.antennaKeepout;
@@ -147,48 +165,67 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	const { pads } = layout.thermal;
 	const shortPads = pads.filter((pad) => pad.share < 1);
 
-	// Each wiring check covers something the prompt asks the board to do, so getting one wrong fails it.
-	const wiring = Object.entries(audit.circuit).map(([name, { status, detail }]): Fatal => ({
-		label: CIRCUIT_LABELS.get(name) ?? name,
-		status,
-		detail: detail || 'Wired as required'
+	const wiring = Object.entries(audit.circuit).map(([name, { status, detail }]) => ({
+		check: { label: CIRCUIT_LABELS.get(name) ?? name, status, detail: detail || status },
+		points: CIRCUIT_POINTS.get(name)!
 	}));
+
+	const gateChecks = gates(evidence.gates, GATE_LABELS);
+	const diodes = diodesFaceRightWay(audit.reversedDiodes);
+	const mating = requiredConnectorsMate(review, audit.connectors);
 
 	const fatal = [
 		requiredFeatures(evidence.features, FEATURE_LABELS),
-		...gates(evidence.gates, GATE_LABELS),
-		...wiring,
-		diodesFaceRightWay(audit.reversedDiodes),
+		...gateChecks,
+		...wiring.map(({ check }) => check),
+		diodes,
 		noShorts(drc),
 		noUnconnected(drc),
-		requiredConnectorsMate(review, audit.connectors)
+		mating
 	];
 
 	const checks: Check[] = [
+		...Object.entries(FEATURE_POINTS).map(([name, points]) => {
+			const status = evidence.features[name]?.status ?? 'missing';
+
+			return {
+				label: `${FEATURE_LABELS.get(name)} present`,
+				points,
+				...yes(status === 'found', status)
+			};
+		}),
+		...gateChecks.map((check) => scored(check, GATE_POINTS.get(check.label)!)),
+		...wiring.map(({ check, points }) => scored(check, points)),
+		scored(diodes, 2),
+		scored(mating, 3),
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 9,
+			points: 3,
 			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
 		},
 		{
 			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
-			points: 7
+			points: 2
 		},
 		{
 			label: 'USB ESD protection',
-			points: 5,
+			points: 1,
 			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
 		},
 		{
 			label: 'Battery monitor drain',
-			points: 2,
-			share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
-			detail: `${round(drainMicroamps, 1)} µA unswitched`
+			points: 0.5,
+			...(evidence.features.batteryMonitoring?.status === 'found'
+				? {
+						share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
+						detail: `${round(drainMicroamps, 1)} µA unswitched`
+					}
+				: yes(false, 'no known battery monitor'))
 		},
-		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 9 },
+		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 3 },
 		{
 			label: 'USB, QSPI and microSD return paths',
-			points: 8,
+			points: 3,
 			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
 			detail: [
 				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
@@ -201,36 +238,27 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 		},
 		{
 			label: 'Antenna keepout free of copper',
-			points: 5,
+			points: 1,
 			...(keepouts.length
 				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
 				: yes(false, 'no keepout'))
 		},
-		{ label: 'USB series resistors', points: 1, ...counted(seriesResistors, 2, 'lines') },
-		{ ...gerbersMatch(evidence.fab), points: 6 },
-		{ ...bomLinesOrderable(evidence.needsFixes.bomLines), points: 6 },
-		{ ...fabNotesOrderable(evidence.needsFixes.fabNotes), points: 4 },
-		{ ...placementMatches(evidence.placement), points: 4 },
-		{ ...supplierNumbers(evidence.suppliers), points: 3 },
-		{ ...drcErrors(drc), points: 13 },
-		{ ...schematicErc(evidence.erc), points: 2 },
+		{ label: 'USB series resistors', points: 0.5, ...counted(seriesResistors, 2, 'lines') },
 		{
 			label: 'Exposed pads with enough vias to a plane',
-			points: 8,
+			points: 2,
 			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
 			detail: shortPads.length
 				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
 				: `${pads.length} of ${pads.length} pads`
 		},
-		{ ...connectorsMate(review), points: 2 },
-		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 2 },
+		{ ...connectorsMate(review), points: 0.5 },
+		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 0.5 },
 		{
 			...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
 			points: 1
 		},
-		{ ...deliverables(evidence.deliverables), points: 1 },
-		{ ...models3d(audit.parts, evidence.missing3dModels.count), points: 1 },
-		{ ...silkscreenText(layout.silkscreen), points: 1 }
+		...commonChecks(evidence, board)
 	];
 
 	return grade(checks, fatal);

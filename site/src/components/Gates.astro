@@ -1,9 +1,9 @@
 ---
 import { FEATURE_LABELS, GATE_LABELS } from '@pcbbench/bench/rp2350';
 import { STATUS } from '../data/format';
-import type { Run } from '../data/runs';
+import type { RpRun } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { run: RpRun };
 
 const { run } = Astro.props;
 const { gates, features } = run.metrics;

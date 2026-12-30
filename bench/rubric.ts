@@ -18,9 +18,17 @@ export const worst = (statuses: ReadonlyArray<Status>): Status =>
 
 export type Fatal = { label: string; status: Status; detail: string };
 
-// A proven fatal failure scores 0. A board with an unverified fatal check gets no score, so it
-// can't be ranked until someone settles the check.
-export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal>) {
+// Fatal findings block pre-order qualification, not credit for unrelated work.
+export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal> = []) {
+	for (const { label, points, share } of checks) {
+		if (!(points > 0 && share >= 0 && share <= 1))
+			throw new Error(`Invalid weight or share: ${label}`);
+	}
+
+	const available = checks.reduce((sum, check) => sum + check.points, 0);
+
+	if (available !== 100) throw new Error(`Expected 100 rubric points, got ${available}`);
+
 	const scored = checks.map((check) => ({ ...check, earned: check.points * check.share }));
 	const earned = scored.reduce((total, check) => total + check.earned, 0);
 	const status = worst(fatal.map((check) => check.status));
@@ -30,9 +38,8 @@ export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal>)
 		fatal,
 		failed: fatal.filter((check) => check.status === 'failed'),
 		unverified: fatal.filter((check) => check.status === 'unverified'),
-		earned,
 		status,
-		score: { passed: earned, failed: 0, unverified: null }[status]
+		score: earned
 	};
 }
 

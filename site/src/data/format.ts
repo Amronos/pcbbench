@@ -19,7 +19,7 @@ export const mm = (value: number) => `${Number(value.toFixed(2))} mm`;
 
 export const points = (value: number) => Number(value.toFixed(1)).toString();
 
-export const scoreText = (score: number | null) => (score === null ? 'Unverified' : points(score));
+export { points as scoreText };
 
 export const STATUS = {
 	passed: { class: 'pass', label: 'Pass' },
@@ -29,14 +29,13 @@ export const STATUS = {
 
 type Labeled = ReadonlyArray<{ label: string }>;
 
-// Why a board scored 0 or has no score.
+// Pre-order blockers are reported separately from the points earned.
 export const fatalNote = ({ failed, unverified }: { failed: Labeled; unverified: Labeled }) => {
 	const [prefix, checks] = failed.length ? ['Failed', failed] : ['Unverified', unverified];
 
 	return checks.length ? `${prefix}: ${checks.map((check) => check.label).join(', ')}` : null;
 };
 
-export const percent = (value: number) => `${Number(value.toFixed(1))}%`;
+export const percent = (value: number) => `${points(value)}%`;
 
-export const ohms = (value: number) =>
-	value >= 1000 ? `${Number((value / 1000).toFixed(1))}k` : `${value}`;
+export const ohms = (value: number) => (value >= 1000 ? `${points(value / 1000)}k` : `${value}`);

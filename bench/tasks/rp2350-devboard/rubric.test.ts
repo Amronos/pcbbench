@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
+import { parseBoard } from '../../board.ts';
 import { DRC_ZERO_ERRORS } from '../../checks.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '../../return-path.ts';
 import type { Audit } from './audit.ts';
@@ -69,8 +70,13 @@ const cleanAudit: Audit = {
 
 const reviewed = { blocked: [] };
 
+const board = parseBoard(`(kicad_pcb
+	(footprint "MCU" (layer "F.Cu") (at 0 0) (property "Reference" "U1"))
+	(gr_text "USB" (layer "F.SilkS") (effects (font (size 1 1))))
+)`);
+
 test('a board passing every check scores 100', () => {
-	expect(rubric(clean, cleanAudit, reviewed).score).toBe(100);
+	expect(rubric(clean, cleanAudit, reviewed, board).score).toBe(100);
 });
 
 test('each bus net earns its ground coverage, cut by its longest return detour', () => {
@@ -86,8 +92,8 @@ test('each bus net earns its ground coverage, cut by its longest return detour',
 		microSd: []
 	};
 
-	expect(rubric(clean, { ...cleanAudit, returnPaths }, reviewed).score).toBeCloseTo(
-		100 - 8 * ((0.25 + 0.25 + 1) / 3)
+	expect(rubric(clean, { ...cleanAudit, returnPaths }, reviewed, board).score).toBeCloseTo(
+		100 - 3 * ((0.25 + 0.25 + 1) / 3)
 	);
 });
 
@@ -98,10 +104,10 @@ test('power points reach zero at the threshold', () => {
 			hottest: { riseC, track: undefined }
 		}));
 
-		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed);
+		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed, board);
 	};
 
-	expect(atRise(RISE_ZERO_C).score).toBe(93);
+	expect(atRise(RISE_ZERO_C).score).toBe(98);
 });
 
 test('exposed pads earn points for each via they have', () => {
@@ -113,19 +119,19 @@ test('exposed pads earn points for each via they have', () => {
 	};
 
 	expect(
-		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed).score
-	).toBe(98);
+		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed, board).score
+	).toBe(99.5);
 });
 
 test('DRC points fall with the error count, and a copper defect loses them all', () => {
 	const withDrc = (byType: Record<string, number>) => {
 		const errors = Object.values(byType).reduce((total, count) => total + count, 0);
 
-		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed);
+		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed, board);
 	};
 
-	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(93.5);
-	expect(withDrc({ shorting_items: 1 }).score).toBe(87);
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(97.5);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(95);
 });
 
 test('route points fall with the total length beyond the allowance', () => {
@@ -134,16 +140,19 @@ test('route points fall with the total length beyond the allowance', () => {
 		{ ...route, routedMm: route.allowedMm + DETOUR_ZERO_MM / 4 }
 	];
 
-	expect(rubric(clean, { ...cleanAudit, routes }, reviewed).score).toBe(95.5);
+	expect(rubric(clean, { ...cleanAudit, routes }, reviewed, board).score).toBe(98.5);
 });
 
 test('a blocked connector loses the mating points', () => {
 	const blocked = { blocked: [{ ref: 'J3', reason: 'faces inward' }] };
 
-	expect(rubric(clean, cleanAudit, blocked).score).toBe(98);
+	expect(rubric(clean, cleanAudit, blocked, board)).toMatchObject({
+		score: 99.5,
+		status: 'passed'
+	});
 });
 
-test('a failed fatal check zeroes the score', () => {
+test('reversed diodes, blocked required connectors and shorts disqualify without a veto', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
 
@@ -154,30 +163,42 @@ test('a failed fatal check zeroes the score', () => {
 		shorts: [['GND', 'VBUS']]
 	};
 
-	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed).score).toBe(0);
-	expect(rubric(clean, cleanAudit, usbBlocked).score).toBe(0);
-	expect(rubric({ ...clean, drc }, cleanAudit, reviewed).score).toBe(0);
+	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed, board)).toMatchObject({
+		score: 98,
+		status: 'failed'
+	});
+	expect(rubric(clean, cleanAudit, usbBlocked, board)).toMatchObject({
+		score: 96.5,
+		status: 'failed'
+	});
+	expect(rubric({ ...clean, drc }, cleanAudit, reviewed, board)).toMatchObject({
+		score: 87,
+		status: 'failed'
+	});
 });
 
 test.each([...CIRCUIT_LABELS.keys()])('%s wiring is a fatal check', (name) => {
 	const score = (status: Finding['status']) => {
 		const circuit = { ...cleanAudit.circuit, [name]: { status, detail: name } };
 
-		return rubric(clean, { ...cleanAudit, circuit }, reviewed).score;
+		return rubric(clean, { ...cleanAudit, circuit }, reviewed, board);
 	};
 
-	expect(score('failed')).toBe(0);
-	expect(score('unverified')).toBeNull();
+	const failed = score('failed');
+	expect(failed.status).toBe('failed');
+	expect(failed.score).toBeGreaterThan(0);
+	expect(failed.score).toBeLessThan(100);
+	expect(score('unverified')).toMatchObject({ status: 'unverified', score: failed.score });
 });
 
-test('an unverified fatal check leaves the board unscored unless another fails', () => {
+test('unverified features and gates lose their own points independently', () => {
 	const features = { ...clean.features, psram: { status: 'needsReview' } };
 	const crystal = { status: 'unverified', reason: 'Unknown crystal' } as const;
-	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
+	const gates = { ...clean.gates, crystal };
 
-	expect(rubric({ ...clean, features }, cleanAudit, reviewed).score).toBeNull();
-	expect(
-		rubric({ ...clean, gates: { ...clean.gates, crystal } }, cleanAudit, reviewed).score
-	).toBeNull();
-	expect(rubric({ ...clean, features }, cleanAudit, usbBlocked).score).toBe(0);
+	expect(rubric({ ...clean, features }, cleanAudit, reviewed, board).score).toBe(99.5);
+	expect(rubric({ ...clean, features, gates }, cleanAudit, reviewed, board)).toMatchObject({
+		score: 97.5,
+		status: 'unverified'
+	});
 });

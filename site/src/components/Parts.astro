@@ -1,12 +1,11 @@
 ---
 import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import { percent } from '../data/format';
-import type { Run } from '../data/runs';
+import type { OrderMetrics } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { metrics: OrderMetrics };
 
-const { run } = Astro.props;
-const { parts, suppliers, missing3dModels, drc, erc, bom } = run.metrics;
+const { parts, suppliers, missing3dModels, drc, erc, bom } = Astro.props.metrics;
 const drcTypes = Object.entries(drc.byType);
 ---
 

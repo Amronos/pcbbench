@@ -128,7 +128,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		missing3dModels: { count: 0 }
 	};
 
-	const grade = rubric(evidence, audited, { blocked: [] });
+	const grade = rubric(evidence, audited, { blocked: [] }, board);
 
 	return {
 		checks: Object.fromEntries(

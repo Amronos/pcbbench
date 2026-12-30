@@ -11,8 +11,7 @@ type Props = { task: Task };
 
 const { task } = Astro.props;
 const isRp2350 = task.id === 'rp2350-devboard';
-const best = task.runs.find((run) => run.grade.score !== null);
-
+const [best] = task.runs;
 ---
 
 <Base title={`${task.name} · PCBBench`} description={task.summary}>
@@ -27,11 +26,11 @@ const best = task.runs.find((run) => run.grade.score !== null);
 			</p>
 		)}
 		<nav aria-label="Task sections">
-			{task.runs.length > 0 && <a href="#scores">Scores ({task.runs.length})</a>}
+			{best && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
 			<a href="#brief">Prompt</a>
 		</nav>
-		{!task.runs.length && <p class="crumb">No published submissions</p>}
+		{!best && <p class="crumb">No published submissions</p>}
 	</section>
 
 	{

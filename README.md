@@ -6,11 +6,19 @@ PCBBench compares PCB designs made by AI agents. Inspect the KiCad files, see wh
 
 ## Choose a task
 
-| Task                                                      | Scoring                                                              |
-| --------------------------------------------------------- | -------------------------------------------------------------------- |
-| [RP2350 dev board](bench/tasks/rp2350-devboard/prompt.md) | [Rubric](bench/tasks/rp2350-devboard/rubric.ts)                      |
-| [USB-C to NVMe](bench/tasks/usb-nvme/prompt.md)           | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16)) |
-| [USB-C PD hub](bench/tasks/pd-hub/prompt.md)              | No rubric yet ([#16](https://github.com/Amronos/pcbbench/issues/16)) |
+| Task                                                      | Scoring                                               |
+| --------------------------------------------------------- | ----------------------------------------------------- |
+| [RP2350 dev board](bench/tasks/rp2350-devboard/prompt.md) | [Rubric](https://pcbbench.dev/method#rp2350-devboard) |
+| [USB-C to NVMe](bench/tasks/usb-nvme/prompt.md)           | [Rubric](https://pcbbench.dev/method#usb-nvme)        |
+| [USB-C PD hub](bench/tasks/pd-hub/prompt.md)              | [Rubric](https://pcbbench.dev/method#pd-hub)          |
+
+## How scoring works
+
+Every board gets a score out of 100. Each task assigns 60 points to its required circuitry and layout. The other 40 points come from [common checks](bench/common.ts) for electrical integrity, manufacture and handoff.
+
+The score is the sum of `points × share` across all checks. A check worth 8 points with a share of 0.75 earns 6 points. No failed or unverified check can erase points earned elsewhere or leave the board unscored.
+
+Only the RP2350 task has [pre-order qualification](https://pcbbench.dev/tasks/rp2350-devboard#qualification). It assesses whether the board can be ordered as delivered, independently of the score.
 
 ## Work offline
 
@@ -25,6 +33,6 @@ nix develop -c bun bench/suite/cli.ts prepare usb-nvme /tmp/nvme-work --model NA
 
 `prepare` writes the brief to a new directory outside the repository. Replace `NAME` with the model under test. Every brief uses the same subagent rule, with `--effort` defaulting to `medium`.
 
-Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs. The RP2350 score is separate from the pre-order checks and does not apply across tasks.
+Keep `runs/*/*/output/` unchanged. Work on copies and keep reviewer evidence separate from agent inputs.
 
 Run `nix develop -c bun run test` and `nix develop -c prek run -a` before committing. The [harnesses](bench/harnesses/) start agent runs. You don't need them for offline evaluation.

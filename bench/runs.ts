@@ -243,7 +243,9 @@ export const RunFiles = Schema.Struct({
 
 export function decodeRunInfo(run: Run, input: string) {
 	const info = withProvenance(run, {
-		...RunFiles.fields,
+		...RunBoard.fields,
+		bom: Schema.NullOr(RunFiles.fields.bom),
+		placement: Schema.NullOr(RunFiles.fields.placement),
 		...harnessFields(run),
 		machine: Schema.Literal(run.machine)
 	});

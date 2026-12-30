@@ -221,33 +221,24 @@ async function plotLayers(runId: string, runOut: URL): Promise<ReadonlyArray<Lay
 	);
 }
 
-const renders: Record<string, RunRenders> = Object.fromEntries(
-	await Promise.all(
-		gradedRuns.map(async ({ id: runId }) => {
-			const runOut = new URL(`${runId}/`, OUT_DIR);
-			await mkdir(runOut, { recursive: true });
+const renders: Record<string, RunRenders> = {};
 
-			return [
-				runId,
-				{
-					...Object.fromEntries(
-						await Promise.all(
-							VIEWS.map(async (view) => [
-								view,
-								await cutOut(
-									new URL(`${runId}/renders/${view}.png`, RUNS_DIR),
-									new URL(`${view}.png`, runOut),
-									view !== 'iso'
-								)
-							])
-						)
-					),
-					layers: await plotLayers(runId, runOut)
-				}
-			];
-		})
-	)
-);
+// Keep only one board's uncompressed layer images in memory at a time.
+for (const { id } of gradedRuns) {
+	const runOut = new URL(`${id}/`, OUT_DIR);
+	await mkdir(runOut, { recursive: true });
+
+	const view = (name: View) =>
+		cutOut(
+			new URL(`${id}/renders/${name}.png`, RUNS_DIR),
+			new URL(`${name}.png`, runOut),
+			name !== 'iso'
+		);
+
+	const [top, bottom, iso] = await Promise.all(VIEWS.map(view));
+
+	renders[id] = { top, bottom, iso, layers: await plotLayers(id, runOut) };
+}
 
 await Bun.write(new URL('../renders.json', OUT_DIR), `${JSON.stringify(renders, null, '\t')}\n`);
 

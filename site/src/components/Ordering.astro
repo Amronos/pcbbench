@@ -1,12 +1,11 @@
 ---
 import { BATCH_BOARDS } from '@pcbbench/bench/runs';
 import { usd } from '../data/format';
-import type { Run } from '../data/runs';
+import type { OrderMetrics } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { metrics: OrderMetrics };
 
-const { run } = Astro.props;
-const { boardCost, fixes, needsFixes } = run.metrics;
+const { boardCost, fixes, needsFixes } = Astro.props.metrics;
 const { oneBoard, fiveBoards } = boardCost;
 const { bomLines } = needsFixes;
 

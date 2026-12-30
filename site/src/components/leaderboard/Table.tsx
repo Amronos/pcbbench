@@ -1,12 +1,9 @@
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import { byScore, pairAverages } from './score';
+import { byScore, pairAverages, shown } from './score';
 import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
-
-// Unscored boards show a dash; the row's note says which fatal checks are unverified.
-const shown = (score: number | null) => (score === null ? '–' : score.toFixed(1));
 
 type Props = {
 	data: LeaderboardData;
@@ -25,8 +22,6 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 		if (sort === 'model') return model(a.model).localeCompare(model(b.model));
 
 		if (sort === 'harness') return harness(a.harness).localeCompare(harness(b.harness));
-
-		if (sort === 'score') return byScore(b, a);
 
 		const left = a[sort];
 		const right = b[sort];
@@ -86,7 +81,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 
 						return (
 							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>
-								<td class={styles.rank}>{rank ?? '–'}</td>
+								<td class={styles.rank}>{rank}</td>
 								<th scope="row" class={styles.who}>
 									<a class={styles.modelName} href={reportUrl(row.runId)}>
 										<img src={row.thumbnail} alt="" width="72" height="48" />
@@ -174,14 +169,14 @@ export function Averages({
 								</span>
 							</span>
 							<span class={styles.track} aria-hidden="true">
-								{pair.score !== null && <span style={{ width: `${pair.score}%` }} />}
+								<span style={{ width: `${pair.score}%` }} />
 							</span>
 							<strong class={styles.average}>{score}</strong>
 						</>
 					);
 
 					return (
-						<li key={pair.key} data-leader={pair.score !== null && score === shown(pairs[0].score)}>
+						<li key={pair.key} data-leader={score === shown(pairs[0].score)}>
 							{single ? (
 								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}
@@ -205,9 +200,7 @@ export function Averages({
 	);
 }
 
-function Score({ score }: { score: number | null }) {
-	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
-
+function Score({ score }: { score: number }) {
 	return (
 		<span class={styles.score}>
 			<span class={styles.scoreNum}>{shown(score)}</span>
