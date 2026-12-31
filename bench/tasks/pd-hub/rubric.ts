@@ -12,13 +12,15 @@ import {
 	net,
 	part,
 	pins,
+	socketFaults,
 	typeC,
 	usb2,
 	vbus,
 	type Lane
 } from './ports.ts';
-import { bypassed, ccController, currentSwitch, limitSet, monitored, powerPath } from './power.ts';
+import { busFault, ccController, currentSwitch, limitSet, monitored, powerPath } from './power.ts';
 import { reviewChecks } from './review.ts';
+import { thermal } from './thermal.ts';
 
 function support(parts: Footprint[], hub: Footprint, { connected }: Routes) {
 	const { clock, reset, config } = hubPins(hub);
@@ -38,7 +40,7 @@ function support(parts: Footprint[], hub: Footprint, { connected }: Routes) {
 	].filter(Boolean);
 }
 
-function layout({ tracks, vias }: Routes, routed: Lane[], opens: string[]): Check[] {
+function layout({ tracks, vias }: Routes, routed: Lane[], faults: string[]): Check[] {
 	const length = (path: string[]) =>
 		path.flatMap((n) => tracks.get(n) ?? []).reduce((sum, t) => sum + trackLength(t), 0);
 
@@ -76,13 +78,11 @@ function layout({ tracks, vias }: Routes, routed: Lane[], opens: string[]): Chec
 			label: 'Continuous SuperSpeed routes through muxes and capacitors',
 			points: 14,
 			severity: 'fundamental',
-			status: opens.length ? 'failed' : routed.length === 16 ? 'passed' : 'unverified',
+			status: faults.length ? 'failed' : routed.length === 16 ? 'passed' : 'unverified',
 			...counted(
 				routed.length,
 				16,
-				opens.length
-					? `pairs; no copper on ${opens.join(', ')}`
-					: 'connector pairs including hub-side nets'
+				['connector pairs including hub-side nets', ...faults].join('; ')
 			)
 		},
 		{
@@ -110,7 +110,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const jacks = parts.filter((p) => /^J\d/.test(p.ref));
 	const data: Footprint[] = [];
 	const legacy: Footprint[] = [];
-	const pairs: Lane[] = [];
+	const routedLanes: Lane[] = [];
 	const opens = new Set<string>();
 	const reversible: string[] = [];
 	let host: Footprint | undefined;
@@ -141,21 +141,21 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 				legacy.push(jack);
 			const { results, selector, integrated } = lanes(parts, hub, port, jack);
 
-			// A marginal pad contact can fool the geometric model. Only cap a known
-			// conductor with no route at all, not an ambiguous intersection.
-			for (const lane of results) {
-				for (const n of lane.pairs.flat(2)) {
-					if (routes.tracks.has(n) || board.copper.zones.some((z) => z.net === n)) continue;
+			const routed = results.filter(({ pairs }) => {
+				let complete = true;
 
-					if (!routes.connected(n)) opens.add(n);
+				for (const net of pairs.flat(2)) {
+					const status = routes.route(net).signalStatus();
+
+					if (status === 'open') opens.add(net);
+
+					if (status !== 'routed') complete = false;
 				}
-			}
 
-			const routed = results.filter(({ pairs }) =>
-				pairs.flat(2).every((n) => routes.connected(n) && routes.route(n).allTracks)
-			);
+				return complete;
+			});
 
-			pairs.push(...routed);
+			routedLanes.push(...routed);
 			const cc = ccController(parts, jack, routes);
 
 			if (
@@ -168,9 +168,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		}
 	}
 
-	const charger = jacks.find(
-		(p) => typeC(p) && !data.includes(p) && !usb2(p).some(Boolean) && vbus(p)
-	);
+	const charger = jacks.find((p) => typeC(p) && !data.includes(p) && !usb2(p).some(Boolean));
 
 	const pd = [charger, host].flatMap((p) => {
 		const ic = p && ccController(parts, p, routes);
@@ -181,33 +179,67 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	});
 
 	const path = charger && host && powerPath(parts, charger, host, routes);
-	const tied = charger && host && vbus(charger) === vbus(host);
+	const tied = charger && host && !!vbus(host) && vbus(charger) === vbus(host);
+
+	function pathFault() {
+		if (tied) return 'The charger and laptop share VBUS without isolation.';
+
+		if (!charger || !host) {
+			if (jacks.filter(typeC).length < 2 || (hub && host && data.length === jacks.length))
+				return 'The board lacks separate charger and laptop ports.';
+
+			return;
+		}
+
+		const open = busFault(parts, charger, routes) ?? busFault(parts, host, routes);
+
+		if (open) return `${open}.`;
+
+		const schematic = powerPath(parts, charger, host, routes, true);
+
+		if (schematic)
+			return `The board does not route all power and control connections through ${schematic.refs.join(', ')}.`;
+	}
+
+	const fault = path ? undefined : pathFault();
+
+	const ccFault = [charger, host].find((jack) => {
+		if (!jack) return false;
+		const cc = pins(jack, ['A5', 'B5']);
+
+		return !distinct(cc) || cc.some((line) => routes.route(line).signalStatus() === 'open');
+	});
+
+	const missingPath = fault ?? 'Could not identify the charger, laptop or switching circuit.';
 	const faults: string[] = [];
+	const unknowns: string[] = [];
+
+	if (jacks.length < 5 || (host && charger && jacks.length < 6))
+		faults.push('Fewer than four downstream ports');
 
 	const protectedPorts = data.flatMap((p) => {
-		if (p === host || !vbus(p)) return [];
+		if (p === host) return [];
 
-		if (jacks.some((j) => j !== p && vbus(j) === vbus(p))) {
+		if (vbus(p) && jacks.some((j) => j !== p && vbus(j) === vbus(p))) {
 			faults.push(`${p.ref} shares ${vbus(p)}`);
 
 			return [];
 		}
 
-		const ic = currentSwitch(parts, p, routes);
+		const result = currentSwitch(parts, p, routes);
 
-		if (!ic) return [];
-		const jumper = bypassed(parts, ic);
+		if (result.ic) return [result.ic];
 
-		if (!jumper) return [ic];
+		if (result.fault) faults.push(result.fault);
 
-		faults.push(`${jumper.ref} bypasses ${ic.ref}`);
+		if (result.unknown) unknowns.push(result.unknown);
 
 		return [];
 	});
 
 	const configured = protectedPorts.filter((ic) => limitSet(parts, ic, routes));
 
-	const coupled = pairs.filter(
+	const coupled = routedLanes.filter(
 		({ tx, pairs }) => tx && pairs.some((pair) => pair.every((leg) => leg.length === 2))
 	);
 
@@ -255,29 +287,33 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		{
 			label: 'Switched charger-to-laptop VBUS topology',
 			points: 6,
-			severity: 'catastrophic',
-			status: tied ? 'failed' : path ? 'passed' : 'unverified',
-			...yes(
-				!!path,
-				path
-					? `${path.refs.join(' → ')}; 100 W and reverse blocking unverified`
-					: tied
-						? 'Charger and laptop VBUS tied directly, no isolation'
-						: 'No known switched path between distinct rails'
-			)
+			severity: tied ? 'catastrophic' : 'fundamental',
+			status: fault ? 'failed' : path ? 'passed' : 'unverified',
+			...yes(!!path, path ? `The switched path uses ${path.refs.join(', ')}.` : missingPath)
 		},
 		{
 			label: 'PD trunk width',
 			points: 3,
 			...yes(
 				!!path?.wide,
-				'Requires a continuous path through fills or ≥0.6 mm traces on each rail'
+				!path
+					? missingPath
+					: path.wide
+						? 'Each rail uses fills or traces at least 0.6 mm wide.'
+						: 'At least one rail relies on a trace narrower than 0.6 mm.'
 			)
 		},
 		{
 			label: 'PD via redundancy',
 			points: 2,
-			...yes(!!path?.redundant, 'Switched path must survive loss of any single via')
+			...yes(
+				!!path?.redundant,
+				!path
+					? missingPath
+					: path.redundant
+						? 'Removing any one via leaves the path connected.'
+						: 'Removing one via can break the path.'
+			)
 		},
 		{
 			label: 'PD voltage monitoring',
@@ -293,7 +329,11 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			points: 5,
 			severity: 'major',
 			status: faults.length ? 'failed' : protectedPorts.length === 4 ? 'passed' : 'unverified',
-			...counted(protectedPorts.length, 4, ['independent switched outputs', ...faults].join('; '))
+			...counted(
+				protectedPorts.length,
+				4,
+				['independent switched outputs', ...faults, ...unknowns].join('; ')
+			)
 		},
 		{
 			label: 'Downstream current-limit settings',
@@ -310,7 +350,19 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			points: 1,
 			...counted(clamped.length, 42, 'connector data nets')
 		},
-		...layout(routes, pairs, [...opens]),
-		...reviewChecks(parts, runId)
+		...layout(routes, routedLanes, [
+			...socketFaults(parts),
+			...(opens.size
+				? [
+						`open copper on ${opens.size} ${opens.size === 1 ? 'net' : 'nets'}: ${[...opens].slice(0, 3).join(', ')}`
+					]
+				: [])
+		]),
+		...reviewChecks(
+			parts,
+			runId,
+			ccFault ? `${ccFault.ref} lacks two separate, routed CC lines.` : fault
+		),
+		thermal(board, path, fault)
 	];
 }

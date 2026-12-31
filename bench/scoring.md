@@ -4,10 +4,10 @@ We held the check results fixed across 18 submissions and varied how a confirmed
 
 | Rule                                | 95 W hub, Sprocket + Opus | Unfinished hub | Distinct hub scores |
 | ----------------------------------- | ------------------------: | -------------: | ------------------: |
-| Add all earned points               |                      92.1 |            8.8 |                   6 |
+| Add all earned points               |                      94.1 |            8.8 |                   6 |
 | Zero on a blocker                   |                         0 |              0 |                   1 |
 | Clamp at the severity limit         |                        70 |            8.8 |                   3 |
-| Multiply by the severity percentage |                      64.5 |            3.1 |                   6 |
+| Multiply by the severity percentage |                      65.8 |            3.1 |                   6 |
 
 We use the multiplier because a confirmed blocker must matter, and fixing other defects should still improve a blocked design. Even a board below a hard ceiling can earn more points. The cost is that a four-point improvement on a fundamentally blocked board moves its final score by only 1.4 points. The reports show both scores and every blocker.
 

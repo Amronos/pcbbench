@@ -80,18 +80,52 @@ function link(parts: Footprint[], from: string[], to: string[]): Pair | undefine
 	if (distinct(paths.map((leg) => leg.at(-1) ?? ''))) return paths;
 }
 
-function socketPairs(reversible: boolean, tx: boolean) {
-	if (!reversible) return [tx ? ['8', '9'] : ['5', '6']];
+const usbAPairs = { tx: [['8', '9']], rx: [['5', '6']] };
 
-	return tx
-		? [
-				['A2', 'A3'],
-				['B2', 'B3']
-			]
-		: [
-				['B10', 'B11'],
-				['A10', 'A11']
-			];
+const usbCPairs = {
+	tx: [
+		['A2', 'A3'],
+		['B2', 'B3']
+	],
+	rx: [
+		['B10', 'B11'],
+		['A10', 'A11']
+	]
+};
+
+// Check the sockets independently of hub, USB 2 and mux recognition. Allow
+// unfamiliar connector pinouts to fill a vacancy rather than proving a fault.
+export function socketFaults(parts: Footprint[]) {
+	let usbC = 0;
+	let usbA = 0;
+	let unknown = 0;
+
+	for (const jack of parts) {
+		if (!/^J\d/.test(jack.ref) && !/USB.*(?:receptacle|type[-_ ]?[AC])/i.test(jack.libId)) continue;
+		const reversible = typeC(jack);
+		const { tx, rx } = reversible ? usbCPairs : usbAPairs;
+		const contacts = [...tx, ...rx].flat();
+
+		if (!reversible && !contacts.every((n) => jack.pads.some((p) => p.number === n))) {
+			if (jack.pads.length >= 9) unknown++;
+			continue;
+		}
+
+		if (!distinct(pins(jack, contacts))) continue;
+
+		if (reversible) usbC++;
+		else usbA++;
+	}
+
+	const faults: string[] = [];
+
+	if (usbC + unknown < 3) faults.push(`${usbC} of 3 SuperSpeed USB-C sockets`);
+
+	if (usbA + unknown < 2) faults.push(`${usbA} of 2 SuperSpeed USB-A sockets`);
+
+	if (!faults.length && usbC + usbA + unknown < 5) faults.push('fewer than 5 SuperSpeed sockets');
+
+	return faults;
 }
 
 function muxRoute(parts: Footprint[], source: string[], mux: Footprint, integrated: boolean) {
@@ -121,14 +155,17 @@ export function lanes(parts: Footprint[], hub: Footprint, port: Port, jack: Foot
 	const integrated = mux && part(mux, /^HD3SS3220/i) ? mux : undefined;
 	const results: Lane[] = [];
 
-	for (const tx of [true, false]) {
+	const sockets = reversible ? usbCPairs : usbAPairs;
+
+	for (const direction of ['tx', 'rx'] as const) {
+		const tx = direction === 'tx';
 		const start = tx ? txPin : rxPin;
 		const route = mux ? muxRoute(parts, pair(hub, start), mux, Boolean(integrated)) : undefined;
 
 		if (external && !route) continue;
-		const branches = new Set(route?.branches ?? [start, start + 2]);
+		const branches = new Set(route?.branches ?? (orientation ? [start, start + 2] : [start]));
 
-		for (const socket of socketPairs(reversible, tx)) {
+		for (const socket of sockets[direction]) {
 			const ends = pins(jack, socket);
 
 			for (const branch of branches) {

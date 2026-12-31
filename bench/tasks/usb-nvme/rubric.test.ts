@@ -12,13 +12,27 @@ const stride = 'sprocket--gpt-6.3-astra/output/Stride';
 const limit = (checks: Check[]) =>
 	grade([...checks, { label: 'Common and EMC', points: 30, share: 1, detail: '' }]).limit;
 
-for (const [path, esd, provisioning, budget] of [
-	[stride, 0, 2, 2],
-	['sprocket--opus-5.6/output/nvme_adapter', 1, 0, 0],
-	['codex--gpt-6.3-astra/output/Reeds', 0, 2, 2],
-	['claude-code--opus-5.6/output/NVMe_Adapter', 1, 1, 0],
-	['backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme', 1, 0, 0],
-	['backplane--gpt-6.3-astra/output/boards/adapter/adapter', 0, 2, 2]
+for (const [path, esd, plan, approval, peak, budget] of [
+	[stride, 0, 'passed', 'passed', 'passed', 'passed'],
+	['sprocket--opus-5.6/output/nvme_adapter', 1, 'failed', 'failed', 'failed', 'unverified'],
+	['codex--gpt-6.3-astra/output/Reeds', 0, 'passed', 'passed', 'passed', 'passed'],
+	['claude-code--opus-5.6/output/NVMe_Adapter', 1, 'passed', 'failed', 'failed', 'failed'],
+	[
+		'backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme',
+		1,
+		'failed',
+		'failed',
+		'failed',
+		'passed'
+	],
+	[
+		'backplane--gpt-6.3-astra/output/boards/adapter/adapter',
+		0,
+		'passed',
+		'passed',
+		'passed',
+		'passed'
+	]
 ] as const) {
 	test(path, () => {
 		const checks = taskChecks(archived(path), `usb-nvme/${path.split('/')[0]}`);
@@ -28,12 +42,17 @@ for (const [path, esd, provisioning, budget] of [
 		expect(limit(checks)).toBe(100);
 		expect(share('JMS583 core')).toBe(1);
 		expect(share('Flash supply')).toBe(1);
-		expect(share('Bridge firmware')).toBe(provisioning / 3);
-		expect(share('Host current')).toBe(budget / 3);
 
-		for (const label of ['Bridge firmware', 'Host current']) {
+		for (const [label, status] of [
+			['Factory flash', plan],
+			['Assembly instructions', approval],
+			['SSD peak', peak],
+			['Host current', budget]
+		] as const) {
 			const check = checks.find((c) => c.label.startsWith(label))!;
-			expect(check.status).toBe('unverified');
+			expect(check.status).toBe(status);
+			expect(check.share).toBe(Number(status === 'passed'));
+			expect(check.severity).toBeUndefined();
 			expect(check.detail).toMatch(/README.md:|fab\//);
 		}
 
@@ -114,7 +133,13 @@ test('unknown run and unsupported regulator cannot trigger a failure cap', () =>
 	buck.mpn = buck.libId = buck.value = 'Unknown';
 	const checks = taskChecks(board, 'usb-nvme/unknown--model');
 
-	for (const label of ['Host current', 'Bridge firmware', 'M.2 regulator']) {
+	for (const label of [
+		'Host current',
+		'SSD peak',
+		'Factory flash',
+		'Assembly instructions',
+		'M.2 regulator'
+	]) {
 		expect(checks.find((c) => c.label.startsWith(label))).toMatchObject({
 			status: 'unverified',
 			share: 0

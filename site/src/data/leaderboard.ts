@@ -1,8 +1,8 @@
 import { getImage } from 'astro:assets';
+import { limitingCheck } from '../components/leaderboard/score';
 import { HARNESSES, MODELS } from './catalog';
 import { runs, tasks } from './runs';
 
-// Everything the leaderboard island needs, small enough to serialise into the page.
 export const leaderboard = {
 	entries: await Promise.all(
 		runs.map(async (run) => ({
@@ -15,10 +15,10 @@ export const leaderboard = {
 			effort: run.effort,
 			attempt: run.attempt,
 			score: run.grade.score,
-			rawScore: run.grade.rawScore,
-			coverage: run.grade.coverage,
+			issue:
+				limitingCheck(run.grade)?.label ??
+				run.grade.unknowns.find((check) => check.severity)?.label,
 			functional: run.grade.functional,
-			limit: run.grade.limit,
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes
 		}))

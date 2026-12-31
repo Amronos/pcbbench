@@ -25,7 +25,7 @@ const checks = [
 	{ title: 'Fab notes', issues: needsFixes.fabNotes },
 	{ title: 'Board', issues: needsFixes.board },
 	{
-		title: 'BOM lines',
+		title: 'Parts and assembly',
 		issues: needsFixes.assembly,
 		summary: `${bomLines.needingFixes.length} of ${bomLines.total} BOM lines need a fix.`
 	}
@@ -69,8 +69,8 @@ const checks = [
 			</table>
 		</div>
 		<p class="dim">
-			PCBWay's instant quote for the options in the fab notes, without shipping. PCBWay makes at
-			least 5 PCBs, so 1 board is 5 PCBs with 1 assembled. Parts priced on {boardCost.pricedAt.slice(0, 10)}.{
+			PCBWay makes at least five boards. For a single assembly, you pay for five bare boards and
+			assembly of one. Prices exclude shipping. We priced the parts on {boardCost.pricedAt.slice(0, 10)}.{
 				boardCost.afterFixes && ' The prices include the fixes below.'
 			}
 		</p>

@@ -119,7 +119,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 						isGround(net(supervisor, 1)) &&
 						powered(net(supervisor, 3))))
 		],
-		'bridge supply, SPI, 25 MHz XO or loaded crystal and biased RC or supervised reset. Timing not measured.'
+		'checks pass for the bridge supply, SPI flash, 25 MHz clock and reset circuit.'
 	);
 
 	const cc = [port('A5'), port('B5')];
@@ -227,7 +227,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			railPins.every((pin) => same(drive(pin), rail)),
 			[3, 9, 15, 27, 33, 39, 45, 51, 57, 71, 73].every((pin) => isGround(drive(pin)))
 		],
-		'VBUS, enabled buck, rail and return checks. Loaded voltage not measured.'
+		'checks pass for VBUS, the buck converter, the SSD supply and ground.'
 	);
 
 	const fb = supplyPins ? net(buck, supplyPins.fb) : '';
@@ -311,7 +311,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 				(!supplyPins.softStart || groundedCap(net(buck, supplyPins.softStart))),
 			!!switched && output
 		],
-		'soft-start buck and upstream load switch checks. Inrush not measured.'
+		'checks pass for converter soft start and the upstream load switch.'
 	);
 
 	const activity = [chip(8), drive(10)].filter(signal);
@@ -448,7 +448,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 				'SuperSpeed wiring in both orientations',
 				5,
 				legs.slice(0, 8),
-				`TX/RX legs linked to matching bridge pads. CC1: ${legs.slice(0, 4).filter(Boolean).length}/4, CC2: ${legs.slice(4, 8).filter(Boolean).length}/4. Gen 2 operation not measured.`
+				`TX/RX traces connect to the matching bridge pads. CC1: ${legs.slice(0, 4).filter(Boolean).length}/4, CC2: ${legs.slice(4, 8).filter(Boolean).length}/4.`
 			),
 			'fundamental',
 			usbFault

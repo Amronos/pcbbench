@@ -54,6 +54,18 @@ function busContacts(jack: Footprint) {
 	);
 }
 
+export function busFault(parts: Footprint[], jack: Footprint, routes: Routes) {
+	const bus = vbus(jack);
+
+	if (!bus || !busContacts(jack)) return `${jack.ref} lacks a common VBUS connection`;
+
+	if (!routes.connected(bus)) return `${jack.ref} has an open VBUS route on ${bus}`;
+
+	const source = parts.some((p) => p !== jack && onNet(p, bus) && !/^(C|TP)\d/.test(p.ref));
+
+	if (!source) return `${jack.ref} has no power connection beyond capacitors or test points`;
+}
+
 function switchPins(ic: Footprint) {
 	if (part(ic, /^TPS25810/i)) return { input: 2, output: 14, enable: 6, ground: 12 };
 
@@ -66,27 +78,38 @@ function grounded(ic: Footprint, pin: number) {
 	return ic.pads.some((pad) => pad.number === String(pin) && isGround(pad.net));
 }
 
-export function currentSwitch(parts: Footprint[], jack: Footprint, { connected }: Routes) {
+export function currentSwitch(parts: Footprint[], jack: Footprint, routes: Routes) {
 	const bus = vbus(jack);
+	const fault = busFault(parts, jack, routes);
 
-	if (!busContacts(jack) || !connected(bus)) return;
+	if (fault) return { fault };
 
-	return parts.find((ic) => {
+	for (const ic of parts) {
 		const pin = switchPins(ic);
 
-		if (!pin || net(ic, pin.output) !== bus) return false;
+		if (!pin || net(ic, pin.output) !== bus) continue;
 		const input = net(ic, pin.input);
 
-		return (
-			distinct([bus, input]) &&
-			connected(input) &&
-			grounded(ic, pin.ground) &&
-			(connected(net(ic, pin.enable)) || (part(ic, /^TPS2552/i) && grounded(ic, pin.enable)))
-		);
-	});
+		if (input === bus) return { fault: `${ic.ref} shorts its input to its output` };
+
+		if (!routes.connected(input)) return { fault: `${ic.ref} has no routed input` };
+
+		if (!grounded(ic, pin.ground)) return { fault: `${ic.ref} lacks ground` };
+
+		if (
+			!routes.connected(net(ic, pin.enable)) &&
+			!(part(ic, /^TPS2552/i) && grounded(ic, pin.enable))
+		)
+			return { fault: `${ic.ref} has no active enable connection` };
+		const jumper = bypassed(parts, ic);
+
+		return jumper ? { fault: `${jumper.ref} bypasses ${ic.ref}` } : { ic };
+	}
+
+	return { unknown: `Could not identify a switch for ${jack.ref} on ${bus}` };
 }
 
-export function bypassed(parts: Footprint[], ic: Footprint) {
+function bypassed(parts: Footprint[], ic: Footprint) {
 	const pin = switchPins(ic);
 
 	if (!pin) return;
@@ -146,7 +169,8 @@ export function powerPath(
 	parts: Footprint[],
 	charger: Footprint,
 	laptop: Footprint,
-	routes: Routes
+	routes: Routes,
+	traceNetlist = false
 ) {
 	const input = vbus(charger);
 	const host = vbus(laptop);
@@ -160,7 +184,9 @@ export function powerPath(
 		const from = net(p, a);
 		const to = net(p, b);
 
-		if (!distinct([from, to]) || !routes.connected(from) || !routes.connected(to)) return;
+		if (!distinct([from, to])) return;
+
+		if (!traceNetlist && (!routes.connected(from) || !routes.connected(to))) return;
 		edges.set(from, [...(edges.get(from) ?? []), { to, device: p, switched }]);
 
 		if (reverse) add(p, b, a, switched);
@@ -171,17 +197,21 @@ export function powerPath(
 			const gate = net(p, 4);
 
 			if (
-				routes.connected(gate) &&
-				parts.some(
-					(ic) =>
-						(part(ic, /^TCPP0[13]/i) && net(ic, 5) === gate) ||
-						(part(ic, /^TCPP03/i) && net(ic, 7) === gate)
-				)
+				(traceNetlist && !gate) ||
+				((traceNetlist || routes.connected(gate)) &&
+					parts.some(
+						(ic) =>
+							(part(ic, /^TCPP0[13]/i) && net(ic, 5) === gate) ||
+							(part(ic, /^TCPP03/i) && net(ic, 7) === gate)
+					))
 			)
 				add(p, 1, 5, true, true);
 		}
 
-		if (part(p, /^TPS25947/i) && routes.connected(net(p, 1)) && routes.connected(net(p, 9)))
+		if (
+			part(p, /^TPS25947/i) &&
+			(traceNetlist || (routes.connected(net(p, 1)) && routes.connected(net(p, 9))))
+		)
 			add(p, 5, 6, true);
 
 		if (part(p, /^TPS65987/i)) add(p, 11, 13, true);
@@ -220,6 +250,11 @@ export function powerPath(
 		);
 
 	return {
+		legs: legs.map(({ from, device }, i) => ({
+			rail: from,
+			start: legs[i - 1]?.device ?? charger,
+			end: device
+		})),
 		refs: result.path.map(({ device }) => device.ref),
 		// Screening thresholds, not ampacity: ignore pours' internal necks and
 		// treat parallel vias as redundant, without assuming drill or plating.

@@ -109,6 +109,8 @@ const layers = run.renders.layers.map((layer) => ({ ...layer, id: `layer-${layer
 <style>
 	.viewer {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
 		gap: 1rem;
 	}
 

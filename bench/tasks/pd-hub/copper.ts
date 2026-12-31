@@ -1,5 +1,12 @@
 import type { Board, Footprint, Pad, Point } from '../../board.ts';
-import { arcThrough, boundingBox, pointToSegment, segmentToPolygon } from '../../geometry.ts';
+import {
+	arcThrough,
+	boundingBox,
+	distance,
+	frame,
+	pointToSegment,
+	segmentToPolygon
+} from '../../geometry.ts';
 import { terminals } from '../../netlist.ts';
 
 type Stroke = { start: Point; end: Point; radius: number };
@@ -83,9 +90,38 @@ function touches(a: Conductor, b: Conductor): boolean {
 	return segmentToPolygon(start, end, [other.start, other.end]) <= radius + other.radius;
 }
 
+// The parser retains only the anchor of custom pads. These are the filled
+// polygons in the RNH0030A footprint, excluding the 0.033 mm edge stroke.
+function muxOutlines(parts: Footprint[]) {
+	const outlines = new Map<Pad, Point[]>();
+
+	const corner = [
+		{ x: -0.0835, y: -0.3585 },
+		{ x: -0.073835, y: -0.3585 },
+		{ x: 0.0835, y: -0.201165 },
+		{ x: 0.0835, y: 0.3585 },
+		{ x: -0.0835, y: 0.3585 }
+	];
+
+	for (const fp of parts) {
+		if (fp.side !== 'top' || !fp.libId.startsWith('Package_DFN_QFN:Texas_RNH0030A_')) continue;
+
+		for (const pad of fp.pads) {
+			if (pad.number !== '15' && pad.number !== '16') continue;
+
+			if (Math.abs(distance(pad.outline[0]!, pad.outline[1]!) - 0.081913) > 1e-6) continue;
+			const polygon = pad.number === '15' ? corner : corner.map(({ x, y }) => ({ x: y, y: x }));
+			outlines.set(pad, polygon.map(frame(pad, fp.rotation)));
+		}
+	}
+
+	return outlines;
+}
+
 // One graph per net. Each filled island is separate, and a layer change needs
 // a plated pad or via. The board parser doesn't distinguish blind vias.
 export function copperRoutes(board: Board) {
+	const outlines = muxOutlines(board.parts);
 	const pads = Map.groupBy(board.parts.flatMap(terminals), (p) => p.net);
 	const tracks = Map.groupBy(board.copper.tracks, (t) => t.net);
 	const vias = Map.groupBy(board.copper.vias, (v) => v.net);
@@ -96,7 +132,10 @@ export function copperRoutes(board: Board) {
 		const holes = vias.get(net) ?? [];
 
 		const conductors: Conductor[] = [
-			...ends.map((p) => ({ ...p, layers: p.layers.filter((l) => l.endsWith('.Cu')) })),
+			...ends.map((p) => ({
+				outline: outlines.get(p) ?? p.outline,
+				layers: p.layers.filter((l) => l.endsWith('.Cu'))
+			})),
 			...holes.map((v) => ({ layers: ['*.Cu'], stroke: { start: v, end: v, radius: v.size / 2 } })),
 			...(zones.get(net) ?? []).flatMap((z) =>
 				z.fills
@@ -161,12 +200,40 @@ export function copperRoutes(board: Board) {
 		}
 
 		const seen = reach(ends.slice(0, 1));
+		const complete = ends.length >= 2 && ends.every((_, i) => seen.has(i));
 
-		return {
-			trunk,
-			complete: ends.length >= 2 && ends.every((_, i) => seen.has(i)),
-			allTracks: widths.size > 0 && [...widths.keys()].every((i) => seen.has(i))
-		};
+		// A lone pad may be a marginal contact. A mid-route break leaves
+		// separate pieces of track, each attached to a terminal.
+		function signalStatus() {
+			if (complete) {
+				return widths.size > 0 && [...widths.keys()].every((i) => seen.has(i))
+					? 'routed'
+					: 'unverified';
+			}
+
+			if (ends.length < 2) return 'unverified';
+
+			if (conductors.length === ends.length) return 'open';
+
+			const visited = new Set<number>();
+			let routed = false;
+
+			for (const [i, pad] of ends.entries()) {
+				if (visited.has(i)) continue;
+				const component = i === 0 ? seen : reach([pad]);
+
+				for (const j of component) visited.add(j);
+
+				if (![...component].some((j) => widths.has(j))) continue;
+
+				if (routed) return 'open';
+				routed = true;
+			}
+
+			return 'unverified';
+		}
+
+		return { trunk, complete, signalStatus };
 	}
 
 	const graphs = new Map<string, ReturnType<typeof graph>>();

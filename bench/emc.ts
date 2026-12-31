@@ -8,17 +8,17 @@ import { copperRoutes } from './tasks/pd-hub/copper.ts';
 // Layout review thresholds, not emissions or immunity test limits.
 type Finding = { ok: boolean; detail: string };
 
-function screen(label: string, points: number, rule: string, findings: Finding[]): Check {
+function screen(
+	label: string,
+	points: number,
+	rule: string,
+	findings: Finding[],
+	missingEvidence: string
+): Check {
 	const total = findings.length;
 
-	if (!total)
-		return {
-			label,
-			points,
-			status: 'unverified',
-			share: 0,
-			detail: `No supported evidence: ${rule}`
-		};
+	if (!total) return { label, points, status: 'unverified', share: 0, detail: missingEvidence };
+
 	const failures = findings.filter((f) => !f.ok);
 	const passed = total - failures.length;
 	const examples = (failures.length ? failures : findings).slice(0, 3).map((f) => f.detail);
@@ -49,17 +49,28 @@ function dataLines(port: Footprint) {
 	return [...Map.groupBy(data, (p) => p.net)].map(([net, pads]) => ({ port, net, pads }));
 }
 
-function returns(board: Board, nets: string[]) {
+const noData = 'No USB data nets identified.';
+
+function returnCheck(board: Board, nets: Set<string>): Check {
+	const rule = `nets have ≥75% ground coverage, ≤10% or 2 mm uncovered and ≤${RETURN_DETOUR_FULL_MM} mm detour`;
+
+	const result = (detail: string, findings: Finding[] = []) =>
+		screen('USB return paths', 3, rule, findings, detail);
+
+	if (!nets.size) return result(noData);
+
+	if (!board.copper.tracks.some((t) => nets.has(t.net)))
+		return { ...result('The USB data pins have no traces.'), status: 'failed' };
+
 	if (
-		!nets.length ||
 		board.copperLayers.length < 2 ||
-		!board.copper.tracks.length ||
 		!board.copper.zones.some((z) => isGround(z.net) && z.fills.length)
 	)
-		return [];
-	const { usb } = returnPaths(board, { usb: nets });
+		return result('No ground plane fill to check USB return paths.');
 
-	return usb
+	const { usb } = returnPaths(board, { usb: [...nets] });
+
+	const findings = usb
 		.filter((r) => r.mm >= 1)
 		.map(({ net, mm, referencedMm, detour }) => {
 			const extra = detour?.mm ?? 0;
@@ -72,6 +83,8 @@ function returns(board: Board, nets: string[]) {
 				detail: `${net} ${referencedMm}/${mm} mm over ground, ${Number.isFinite(extra) ? `${extra} mm detour` : 'no nearby return'}`
 			};
 		});
+
+	return result('Need at least 1 mm of USB trace.', findings);
 }
 
 // Half-open scanline spans handle KiCad's cutouts without treating zone outlines as copper.
@@ -165,7 +178,22 @@ function localGround({ copper }: Board, pad: Pad) {
 	return false;
 }
 
-function protection(board: Board, lines: ReturnType<typeof dataLines>) {
+// These hubs, muxes, bridges and MCUs are not external clamps. Other ICs need review.
+const usbEndpoint = /^(?:VL822|USB7206C|HD3SS3212|HD3SS3220|JMS583|RP2350[AB])/i;
+
+function clampChecks(
+	board: Board,
+	lines: ReturnType<typeof dataLines>,
+	nets: Set<string>
+): Check[] {
+	const placementLabel = 'USB clamp placement';
+	const groundLabel = 'USB clamp grounding';
+
+	const both = (status: 'failed' | 'unverified', detail: string): Check[] =>
+		[placementLabel, groundLabel].map((label) => ({ label, points: 2, status, share: 0, detail }));
+
+	if (!lines.length) return both('unverified', noData);
+
 	const devices = board.parts.filter((p) => /TPD\dE|USBLC|ESD|TVS/i.test(`${p.mpn} ${p.value}`));
 	const used = new Set<Footprint>();
 	const placement: Finding[] = [];
@@ -195,6 +223,26 @@ function protection(board: Board, lines: ReturnType<typeof dataLines>) {
 		});
 	}
 
+	if (!used.size) {
+		const ports = new Set(lines.map((line) => line.port));
+
+		const unknown = board.parts.find(
+			(p) =>
+				!ports.has(p) &&
+				!(/^[RC]\d/.test(p.ref) && terminals(p).length === 2) &&
+				!usbEndpoint.test(p.mpn || p.value) &&
+				p.pads.some((pad) => nets.has(pad.net))
+		);
+
+		if (unknown)
+			return both(
+				'unverified',
+				`Check ${unknown.ref} ${unknown.mpn || unknown.value} for USB data protection.`
+			);
+
+		return both('failed', 'No external ESD clamp on any USB data net.');
+	}
+
 	for (const device of used) {
 		const paths = terminals(device)
 			.filter((p) => isGround(p.net))
@@ -204,7 +252,22 @@ function protection(board: Board, lines: ReturnType<typeof dataLines>) {
 		ground.push({ ok: paths.includes(true), detail: device.ref });
 	}
 
-	return { placement, ground };
+	return [
+		screen(
+			placementLabel,
+			2,
+			'lines connect to a clamp within 10 mm of the port pad',
+			placement,
+			noData
+		),
+		screen(
+			groundLabel,
+			2,
+			`clamps reach a ground plane via within ${gridSteps} steps of ${1 / stepsPerMm} mm`,
+			ground,
+			'No ground plane fill to check the clamp via.'
+		)
+	];
 }
 
 // Project the copper onto the board. The convex envelope penalizes long branches and
@@ -263,7 +326,10 @@ function switchNodes(board: Board) {
 		const tracks = copper.tracks.filter((t) => t.net === net);
 		const fills = copper.zones.filter((z) => z.net === net).flatMap((z) => z.fills);
 
-		if (!tracks.length && !fills.length) continue;
+		if (!tracks.length && !fills.length) {
+			findings.push({ ok: false, detail: `${net} has no traces or filled zones` });
+			continue;
+		}
 
 		const points = parts
 			.flatMap(terminals)
@@ -291,33 +357,17 @@ function switchNodes(board: Board) {
 
 export function emcChecks(board: Board): Check[] {
 	const lines = board.parts.flatMap(dataLines);
-	const { placement, ground } = protection(board, lines);
-	const nets = [...new Set(lines.map((l) => l.net))];
+	const nets = new Set(lines.map((line) => line.net));
 
 	return [
+		returnCheck(board, nets),
+		...clampChecks(board, lines, nets),
 		screen(
-			'USB entry return continuity',
+			'Switch-node copper area',
 			3,
-			`data nets ≥75% referenced, ≤10% or 2 mm uncovered and ≤${RETURN_DETOUR_FULL_MM} mm return detour`,
-			returns(board, nets)
-		),
-		screen(
-			'USB clamp placement',
-			2,
-			'clamped data lines connected within 10 mm pad spacing',
-			placement
-		),
-		screen(
-			'ESD discharge paths',
-			2,
-			`arrays with local ground copper to a plane via (${gridSteps} × ${1 / stepsPerMm} mm grid steps)`,
-			ground
-		),
-		screen(
-			'Switch-node extent',
-			3,
-			'switch nodes within a 25 mm² projected copper envelope',
-			switchNodes(board)
+			'switch nodes fit within a 25 mm² copper envelope',
+			switchNodes(board),
+			'Could not identify a switch net between a controller and an inductor.'
 		)
 	];
 }

@@ -5,30 +5,24 @@ import { DEFAULT_STATE, parseState, stateQuery, type State } from './state';
 import Table, { Averages } from './Table';
 
 export default function Leaderboard({ data }: { data: LeaderboardData }) {
-	const [state, setState] = useState(DEFAULT_STATE);
-	const [loaded, setLoaded] = useState(false);
+	const [urlState, setState] = useState<State | null>(null);
+	const state = urlState ?? DEFAULT_STATE;
 	const [copied, setCopied] = useState(false);
 	const [filtersOpen, setFiltersOpen] = useState(false);
-	const update = (change: Partial<State>) => setState((current) => ({ ...current, ...change }));
-	const task = data.tasks.find((option) => option.id === state.task);
+	const update = (change: Partial<State>) => setState({ ...state, ...change });
 
 	// The server renders the defaults, so the URL is read once the page is live.
 	useEffect(() => {
 		setState(parseState(window.location.search, data));
-		setLoaded(true);
 	}, [data]);
 
 	useEffect(() => {
-		if (!loaded) return;
+		if (!urlState) return;
 
-		const query = stateQuery(state);
-
-		window.history.replaceState(
-			window.history.state,
-			'',
-			`${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
-		);
-	}, [state, loaded]);
+		const url = new URL(window.location.href);
+		url.search = stateQuery(urlState);
+		window.history.replaceState(window.history.state, '', url);
+	}, [urlState]);
 
 	const inScope = data.entries.filter((entry) => !state.task || entry.task === state.task);
 	const harnessIds = new Set<string>(inScope.map((entry) => entry.harness));
@@ -51,21 +45,24 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 	const toggle = (list: ReadonlyArray<string>, id: string) =>
 		list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 
-	const copyLink = () =>
-		navigator.clipboard.writeText(window.location.href).then(
-			() => {
-				setCopied(true);
-				window.setTimeout(() => setCopied(false), 2000);
-			},
-			() => window.prompt('Copy this link', window.location.href)
-		);
+	async function copyLink() {
+		const link = window.location.href;
+
+		try {
+			await navigator.clipboard.writeText(link);
+			setCopied(true);
+			window.setTimeout(() => setCopied(false), 2000);
+		} catch {
+			window.prompt('Copy this link', link);
+		}
+	}
 
 	return (
 		<div class={styles.leaderboard}>
 			<div class={styles.controls}>
 				<div class={styles.views} role="group" aria-label="Leaderboard view">
-					<button type="button" aria-pressed={!task} onClick={() => selectTask(null)}>
-						Model + harness averages
+					<button type="button" aria-pressed={!state.task} onClick={() => selectTask(null)}>
+						Overall scores
 					</button>
 					{data.tasks.map((option) => (
 						<button
@@ -94,7 +91,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 					<button type="button" onClick={copyLink}>
 						{copied ? 'Link copied' : 'Copy link'}
 					</button>
-					{task?.id === 'rp2350-devboard' && <a href="/compare">Compare boards →</a>}
+					{state.task === 'rp2350-devboard' && <a href="/compare">Compare boards →</a>}
 				</div>
 			</div>
 
@@ -102,7 +99,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 				<div class={styles.filters}>
 					{harnesses.length > 1 && (
 						<Chips
-							label="Harness"
+							label="Tool"
 							options={harnesses}
 							selected={state.harnesses}
 							onToggle={(id) => update({ harnesses: toggle(state.harnesses, id) })}
@@ -121,7 +118,7 @@ export default function Leaderboard({ data }: { data: LeaderboardData }) {
 
 			{shown.length === 0 ? (
 				<p class={styles.empty}>No boards match these filters.</p>
-			) : !task ? (
+			) : !state.task ? (
 				<Averages data={data} entries={shown} />
 			) : (
 				<Table

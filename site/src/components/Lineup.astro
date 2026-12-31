@@ -27,7 +27,7 @@ const { runs } = Astro.props;
 							<span class="model">{run.model.name}</span>
 							<span class="harness">{run.harness.name}</span>
 							<span class="harness">{run.effort} reasoning, attempt {run.attempt}</span>
-							<small>{FUNCTIONAL[run.grade.functional]}{run.grade.limit < 100 && ` · × ${run.grade.limit}%`}</small>
+							<small>{FUNCTIONAL[run.grade.functional]}</small>
 						</span>
 					<span class="score">{scoreText(run.grade.score)}</span>
 					</span>

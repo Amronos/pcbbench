@@ -12,8 +12,7 @@ import Base from '../layouts/Base.astro';
 	<section class="page" id="scores">
 		<h1>PCB design leaderboard</h1>
 		<p>
-			We rank model and harness pairs by average final score. Each attempted <a href="/tasks">task</a>{' '}
-			counts equally. Functional checks assess each run's design files, not physical boards.{' '}
+			Each <a href="/tasks">task</a> counts equally. Select a row to see the board scores.{' '}
 			{leaderboard.tasks.length === 1 && `Only the ${leaderboard.tasks[0].name} has published scores so far. `}
 			<a href="/method#score">How scoring works</a>
 		</p>
@@ -21,7 +20,7 @@ import Base from '../layouts/Base.astro';
 		<aside>
 			<p>
 				{submissions.every(({ status }) => status === 'failed') && 'No RP2350 board passed the pre-order checks. '}
-				No hardware has been tested.
+				We checked the design files. We haven't built the boards.
 			</p>
 			<a href="/tasks/rp2350-devboard#qualification">Pre-order checks</a>
 			<span>Latest run <time datetime={lastUpdated}>{lastUpdated}</time></span>

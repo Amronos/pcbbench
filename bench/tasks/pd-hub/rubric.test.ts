@@ -3,7 +3,9 @@ import { parseBoard, runDirectory } from '../../board.ts';
 import { grade, type Check } from '../../rubric.ts';
 import { copperRoutes } from './copper.ts';
 import { powerPath } from './power.ts';
+import { budget } from './review.ts';
 import { taskChecks } from './rubric.ts';
+import { thermal } from './thermal.ts';
 
 const directory = runDirectory('pd-hub');
 
@@ -25,17 +27,19 @@ test('the six submitted boards exercise both mux topologies, PD paths and partia
 		const budget = checks.find((c) => c.label.startsWith('Sustained'))!;
 		const roles = checks.find((c) => c.label.startsWith('Delivered'))!;
 		const heat = checks.find((c) => c.label.startsWith('Full-load'))!;
-		expect(heat.status).toBe('unverified');
-		expect(heat.detail).toContain('.md');
+		expect(budget.status).toBe('failed');
+		expect(heat.status).toBe(
+			run === 'codex--gpt-6.3-astra' || run === 'backplane--gpt-6.3-astra' ? 'failed' : 'passed'
+		);
 
 		if (run.endsWith('--opus-5.6')) {
 			expect(roles.status).toBe('passed');
-			expect(budget.status).toBe('failed');
-			expect(budget.detail).toContain(run.startsWith('claude-code') ? '102%' : '95 W');
+			expect(budget.detail).toContain(run.startsWith('claude-code') ? 'entire input' : '95 W');
+			expect(heat.detail).toContain('dissipates');
 			expect(limit(checks)).toBe(70);
 		} else {
 			expect(roles.status).toBe('failed');
-			expect(budget.status).toBe(run.startsWith('backplane') ? 'failed' : 'unverified');
+			expect(budget.detail).toMatch(/U10|U300|U17/);
 			expect(limit(checks)).toBe(35);
 		}
 
@@ -51,6 +55,32 @@ test('the six submitted boards exercise both mux topologies, PD paths and partia
 	expect(new Set(scores).size).toBeGreaterThanOrEqual(3);
 }, 30_000);
 
+test('an input rating alone does not establish the sustained laptop offer', () => {
+	const supply = { inputW: 140, offerW: 100, shared: true, reserveW: 5, source: 'power budget' };
+	expect(budget(supply).status).toBe('unverified');
+	expect(budget({ ...supply, overheadW: 35 }).status).toBe('passed');
+	expect(budget({ ...supply, overheadW: 45 }).status).toBe('failed');
+});
+
+test('the 5 A check uses the shunt value and rating on the routed path', async () => {
+	const board = await submitted();
+	const shunt = board.parts.find((p) => p.ref === 'R4')!;
+	const charger = board.parts.find((p) => p.ref === 'J2')!;
+	const host = board.parts.find((p) => p.ref === 'J1')!;
+	const path = powerPath(board.parts, charger, host, copperRoutes(board));
+	const heat = () => thermal(board, path);
+	shunt.value = '10mΩ 0.2W';
+	expect(heat()).toMatchObject({
+		status: 'failed',
+		share: 0,
+		detail: expect.stringContaining('0.25 W')
+	});
+	shunt.value = '10mΩ';
+	expect(heat().status).toBe('unverified');
+	shunt.value = '10mΩ 1W';
+	expect(heat().status).toBe('passed');
+}, 15000);
+
 test('an unrouted netlist earns no task points', async () => {
 	const board = await submitted();
 
@@ -59,6 +89,7 @@ test('an unrouted netlist earns no task points', async () => {
 	board.copper.zones = [];
 	const checks = taskChecks(board);
 	expect(checks.every((check) => check.share === 0)).toBe(true);
+	expect(checks.filter((c) => c.severity).every((c) => c.status === 'failed')).toBe(true);
 	expect(limit(checks)).toBe(35);
 });
 
@@ -66,12 +97,31 @@ test('a mismatched review and an unsupported switch do not cap a board', async (
 	const board = await submitted();
 	board.parts.find((p) => p.ref === 'U15')!.mpn = 'Unknown';
 	const checks = taskChecks(board, 'pd-hub/backplane--opus-5.6');
+	expect(checks.find((c) => c.label.startsWith('Sustained'))?.status).toBe('unverified');
 	expect(checks.find((c) => c.label.startsWith('Separate'))).toMatchObject({
 		share: 0.75,
 		status: 'unverified'
 	});
 	expect(limit(checks)).toBe(100);
-});
+}, 15000);
+
+test('missing sockets and switches are faults, not unsupported parts', async () => {
+	const board = await submitted();
+	board.parts = board.parts.filter((p) => !['J2', 'J6', 'U15'].includes(p.ref));
+	const checks = taskChecks(board);
+
+	for (const prefix of [
+		'Switched',
+		'Separate',
+		'Continuous',
+		'Sustained',
+		'Delivered',
+		'Full-load'
+	])
+		expect(checks.find((c) => c.label.startsWith(prefix))?.status).toBe('failed');
+
+	expect(checks.find((c) => c.label.startsWith('Separate'))?.detail).toContain('J5');
+}, 15000);
 
 test('sharing downstream VBUS defeats independent protection, tying both PD ports defeats isolation', async () => {
 	const board = await submitted();
@@ -118,6 +168,8 @@ test('a mid-route cut, open gate and incorrect resistor lose distinct evidence',
 	const checks = taskChecks(board);
 	const share = (prefix: string) => checks.find((c) => c.label.startsWith(prefix))!.share;
 	expect(share('Continuous SuperSpeed')).toBe(15 / 16);
+	expect(checks.find((c) => c.label.startsWith('Continuous'))?.status).toBe('failed');
+	expect(checks.find((c) => c.label.startsWith('Switched'))?.status).toBe('failed');
 	expect(share('SuperSpeed P/N')).toBe(15 / 16);
 	expect(share('Switched charger')).toBe(0);
 	expect(share('PD trunk')).toBe(0);

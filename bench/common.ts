@@ -63,9 +63,14 @@ function supplyShort(shorts: Inspection['drc']['shorts']) {
 function schematicParity(issues: number | undefined): Fatal {
 	const label = 'Schematic and board agree';
 
-	if (issues === undefined) return { label, status: 'unverified', detail: 'Unknown parity issues' };
+	if (issues === undefined)
+		return { label, status: 'unverified', detail: 'The KiCad report has no schematic comparison.' };
 
-	return { label, status: issues === 0 ? 'passed' : 'failed', detail: `${issues} parity issues` };
+	return {
+		label,
+		status: issues === 0 ? 'passed' : 'failed',
+		detail: `KiCad found ${issues} ${issues === 1 ? 'difference' : 'differences'}.`
+	};
 }
 
 export function commonChecks(evidence: Inspection | CommonEvidence, board: Board): Check[] {

@@ -15,9 +15,11 @@ const fill = (net: string, left: number, right: number) =>
 	`(zone (net "${net}") (layers "B.Cu") (filled_polygon (layer "B.Cu") (pts
 		(xy ${left} -5) (xy ${right} -5) (xy ${right} 5) (xy ${left} 5))))`;
 
+const port = part('J1', 'USB-C', pad('A5', 'CC', 0, -1) + pad('A6', 'D+', 0, 0));
+
 function fixture(x = 8) {
 	return parseBoard(`(kicad_pcb (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
-		${part('J1', 'USB-C', pad('A5', 'CC', 0, -1) + pad('A6', 'D+', 0, 0))}
+		${port}
 		${part('D1', 'TPD2E2U06', pad('1', 'D+', x, 0) + pad('2', 'GND', x, 1))}
 		${track('D+', 0, x, 0)} ${track('GND', x, x + 1, 1)}
 		(via (at ${x + 1} 1) (size 0.5) (net "GND")) ${fill('GND', -1, 20)}
@@ -33,6 +35,36 @@ test('shared ten-point screens distinguish clean geometry from absent evidence',
 	const empty = emcChecks(parseBoard('(kicad_pcb)'));
 	expect(empty.map((c) => c.label)).toEqual(checks.map((c) => c.label));
 	expect(empty.every((c) => c.status === 'unverified' && c.share === 0)).toBe(true);
+});
+
+test('identified USB and switch nets without routing fail the layout checks', () => {
+	const board = fixture();
+	board.copper.tracks = [];
+	const checks = emcChecks(board);
+	expect(checks[0]).toMatchObject({ status: 'failed', share: 0 });
+	expect(checks[3]).toMatchObject({ status: 'failed', share: 0 });
+	expect(checks[3]!.detail).toContain('SW has no traces');
+});
+
+function unclampedPort(device: string) {
+	const chip = part('U2', device, pad('1', 'D+', 8, 0));
+	const board = parseBoard(`(kicad_pcb ${port} ${chip} ${track('D+', 0, 8, 0)})`);
+
+	return emcChecks(board).slice(1, 3);
+}
+
+test('a USB bridge without an external clamp fails both ESD checks', () => {
+	for (const check of unclampedPort('JMS583-QHFA3A')) {
+		expect(check.status).toBe('failed');
+		expect(check.share).toBe(0);
+	}
+});
+
+test('an unidentified chip on a USB data line needs review for ESD protection', () => {
+	for (const check of unclampedPort('Unknown IC')) {
+		expect(check.status).toBe('unverified');
+		expect(check.detail).toContain('U2');
+	}
 });
 
 test('a narrow split across the return plane breaks an otherwise covered path', () => {

@@ -22,13 +22,12 @@ const drcTypes = Object.entries(drc.byType);
 	<section>
 		<h3>Part lifecycle and pricing</h3>
 		<p>
-			LCSC confirmed the original part as active on {parts.active} of {parts.lines} priced lines.
-			Unknown status and substitutions earn no lifecycle credit.
+			LCSC lists {parts.active} of the {parts.lines} original part numbers as active.
 		</p>
-		{parts.discontinued.length > 0 && <p class="fail">Discontinued parts in the quote, including any substitutions: {parts.discontinued.join(', ')}.</p>}
+		{parts.discontinued.length > 0 && <p class="fail">The quote includes discontinued parts: {parts.discontinued.join(', ')}.</p>}
 		<p class="dim small">
 			<a href={Astro.props.pricing}>Unit prices and sources</a> as of {boardCost.pricedAt.slice(0, 10)}.
-			{parts.manualPrices > 0 && ` ${parts.manualPrices} manual price estimates could not be refreshed automatically.`}
+			{parts.manualPrices > 0 && ` We used manual estimates for ${parts.manualPrices} ${parts.manualPrices === 1 ? 'price' : 'prices'}.`}
 		</p>
 	</section>
 

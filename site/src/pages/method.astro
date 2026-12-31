@@ -33,59 +33,64 @@ import { GITHUB, tasks } from '../data/runs';
 		<header class="intro">
 			<h1>Method</h1>
 			<p class="lede">
-				Each <a href="/tasks">task</a> awards up to 70 points for meeting the design brief,
-				10 for electromagnetic compatibility (EMC) checks and 20 for
-				<a href={`${GITHUB}/blob/main/bench/common.ts`}>other common checks</a>.
+				We score each design out of 100 points. The <a href="/tasks">task</a> brief accounts for 70,
+				electromagnetic compatibility checks for 10 and
+				<a href={`${GITHUB}/blob/main/bench/common.ts`}>checks common to all boards</a> for 20.
 			</p>
 		</header>
 
 		<section class="section" id="score">
 			<h2>How scoring works</h2>
 			<p>
-				The <strong>raw score</strong> adds up the points earned on each check. For example,
-				75% credit on an 8-point check earns 6 points. The <strong>final score</strong> scales
-				the raw score by the most severe confirmed functional failure. A board with 90 raw points
-				and a major failure earns 63. Multiple failures do not stack.
+				The <strong>raw score</strong> is the sum of the points earned on each check. For example,
+				KiCad's design rule check (DRC) earns 2 points with no errors. With {DRC_ZERO_ERRORS / 2}
+				errors it earns 1 point, unless an error such as a short costs both points.
 			</p>
+			<p>
+				The <strong>final score</strong> equals the raw score unless the evaluator finds a functional
+				failure. Only the most severe failure counts. A major failure leaves {LIMITS.major}% of the
+				raw score, a fundamental failure leaves {LIMITS.fundamental}% and a catastrophic failure
+				leaves {LIMITS.catastrophic}%.
+			</p>
+			<p>
+				For example, the USB hub must deliver 100 W to the laptop. If the hub reserves 5 W of a
+				100 W input for itself, it can deliver at most 95 W. That's a major failure. With 90 raw
+				points and no worse failure, the hub scores 90 × {LIMITS.major}% = {(90 * LIMITS.major) / 100}.
+			</p>
+			<h3>Functional assessment</h3>
 			<ul class="facts">
-				{Object.entries(LIMITS).map(([severity, limit]) => (
-					<li>A {severity} failure retains <strong>{limit}%</strong> of the raw score.</li>
-				))}
+				<li><strong>Failed requirement.</strong> At least one functional check failed.</li>
+				<li>
+					<strong>Needs review.</strong> No functional check failed, but the evaluator can't tell
+					whether a critical requirement is met. For example, it may not recognize a power switch.
+					Missing evidence can cost raw points but never triggers a multiplier.
+				</li>
+				<li><strong>No functional penalty.</strong> The board passed the checks that can reduce its score by a percentage. It can still lose points on other checks.</li>
 			</ul>
-			<p>
-				Unverified checks can cost raw points but never trigger a multiplier.
-				<strong>Rubric coverage</strong> excludes only the points assigned to unverified checks.
-				If the only unverified check is worth 8 points, coverage is 92%.
-			</p>
-			<h3>Functional checks</h3>
-			<ul class="facts">
-				<li><strong>Blocked:</strong> at least one functional check failed.</li>
-				<li><strong>Unverified:</strong> no functional check failed, but at least one is unresolved.</li>
-				<li><strong>No known blocker:</strong> all functional checks passed.</li>
-			</ul>
-			<p>
-				The EMC checks cover USB return paths, clamp placement, discharge paths and switch-node
-				copper area. They cannot establish FCC or CE compliance. No hardware has been tested.
-			</p>
-			<p>
-				Download the <a href="/scores.json">scores and check evidence</a> or read the
-				{' '}<a href={`${GITHUB}/blob/main/bench/scoring.md`}>comparison of four scoring methods</a>.
-			</p>
 			<h3>Rankings and averages</h3>
 			<p>
-				Each attempt gets its own row. Boards with the same final score to one decimal place
-				share a task rank. For <a href="/">model and harness averages</a>, we average final scores
-				within each task, including zeros, then weight each attempted task equally. We average
-				raw scores and coverage the same way. Functional counts include every attempt.
+				We rank each attempt by its final score. Scores that match to one decimal place share a rank.
+				For the <a href="/">overall scores</a>, we first average each model and tool's attempts
+				at the same task, including zeros. Then we give each attempted task equal weight.
 			</p>
-			<h3>What the checks cover</h3>
 			<p>
-				The USB checks trace pad assignments on the JMS583 bridge and the USB7206 and VL822 hub
-				families. Critical paths need copper connecting the pads. We also check the NVMe regulator's
-				feedback network and the hub's power paths and current limits. An unknown pinout can lose
-				credit even if it works. The RP2350 checks include radio and microSD wiring, battery monitoring
-				and local bypass capacitors.
-				These checks do not establish firmware behavior, 10 Gb/s operation or 100 W power delivery.
+				Download the <a href="/scores.json">scores and check evidence</a> or read
+				<a href={`${GITHUB}/blob/main/bench/scoring.md`}>why we use a multiplier</a>.
+			</p>
+		</section>
+
+		<section class="section">
+			<h2>Task rubrics</h2>
+			<p>
+				The <a href={`${GITHUB}/tree/main/bench/tasks`}>task checks</a> use design files, not hardware
+				tests. For the JMS583 bridge and USB7206 and VL822 hubs, we check pad assignments and trace
+				the copper between critical pads. An unfamiliar pinout can cost points even if it works.
+				We also check the NVMe regulator's feedback network, hub power paths and current limits.
+				These checks can't confirm firmware behavior, 10 Gb/s operation or 100 W delivery.
+			</p>
+			<p>
+				The electromagnetic compatibility checks examine USB return paths, clamp placement,
+				discharge paths and switch-node copper area. They can't establish FCC or CE compliance.
 			</p>
 			{
 				tasks.map((task) => {
@@ -120,25 +125,20 @@ import { GITHUB, tasks } from '../data/runs';
 		</section>
 
 		<section class="section">
-			<h2>Can the RP2350 board be ordered as delivered?</h2>
+			<h2>RP2350 runs and pre-order checks</h2>
 			<p>
-				Only the RP2350 task has <a href="/tasks/rp2350-devboard#qualification">pre-order qualification</a>.
-				It is independent of the score. For example, one design rule check (DRC) error can prevent
-				a board from qualifying even when its score is high.
+				Only the RP2350 task has a separate <a href="/tasks/rp2350-devboard#qualification">pre-order check</a>.
+				One DRC error can disqualify a high-scoring board. Have an engineer review the design before ordering.
 			</p>
-			<p>We check design files only. Have an engineer review the design before ordering.</p>
-		</section>
-		<section class="section">
-			<h2>How the RP2350 runs worked</h2>
 			<ol class="steps">
 				<li>
 					The agent gets the task prompt with its model and reasoning effort filled in, a clean
 					machine with KiCad, and up to {WALL_CLOCK_LIMIT_HOURS} hours.
 				</li>
-				<li>The run's work folder, logs, tokens and AI cost are collected.</li>
+				<li>We save the work folder, logs, token counts and AI cost.</li>
 				<li>
-					Scripts run DRC and ERC with the run's own KiCad version, match the fab files to the board,
-					and check the BOM, placement file, parts, gates and layout.
+					We run design and electrical rule checks in the agent's version of KiCad. We compare the
+					fabrication files with the board and check the bill of materials, placement file and layout.
 				</li>
 				<li>
 					PCBWay quotes 1 and {BATCH_BOARDS} assembled boards, after any fixes needed to order them.
@@ -149,47 +149,49 @@ import { GITHUB, tasks } from '../data/runs';
 		<section class="section">
 			<h2>How we check RP2350 layouts</h2>
 			<p>
-				"Every connector can be mated" is checked by hand in each board's renders. A connector passes
-				when its plug or card has a clear path in from the board edge or from above.
+				We inspect board renders by hand. Each plug or card needs a clear path to its connector
+				from the board edge or above. A connector counts as an edge connector within {EDGE_REACH_MM} mm
+				of the edge.
+			</p>
+			<h3>Power and battery drain</h3>
+			<p>
+				We estimate trace heating at {POWER_PATH_AMPS} A with the same IPC-2152 model KiCad uses.
+				We find the coolest routes from the charger to the battery connector and to the regulator.
+				The hottest trace on either route sets the score. A rise up to {RISE_FULL_C} °C earns full
+				points. Credit drops linearly to zero at {RISE_ZERO_C} °C.
 			</p>
 			<p>
-				The power check estimates trace temperature rise at {POWER_PATH_AMPS} A with Brooks and Adam's
-				fit to the IPC-2152 data, the same one KiCad's calculator uses.
-				It finds the coolest path from the charger to the battery connector and to the regulator.
-				The hottest trace on either path sets the points. A rise of {RISE_FULL_C} °C or less earns
-				full points, falling linearly to zero at {RISE_ZERO_C} °C.
-				A narrow stretch counts as cool when less than {SHORT_RUN_MM} mm of it lies outside pads,
-				vias, pours and wider traces. Connected pieces of a trace are measured together.
+				We measure connected narrow segments together. We ignore their heating if less than
+				{SHORT_RUN_MM} mm lies outside pads, vias, pours and wider traces.
 			</p>
 			<p>
-				Each USB, QSPI and crystal net may be up to {DETOUR_FACTOR} times the shortest tree
-				joining its pads plus {DETOUR_ALLOWANCE_MM} mm. The length beyond that, summed over the nets,
-				sets the route points: none extra earns full points, falling linearly to zero at{' '}
-				{DETOUR_ZERO_MM} mm.
+				Battery drain earns full points up to {DRAIN_FULL_UA} µA. Credit drops to zero at {DRAIN_ZERO_UA} µA.
+			</p>
+			<h3>Signal and return paths</h3>
+			<p>
+				For each USB, QSPI and crystal net, we multiply the length of the shortest tree joining its
+				pads by {DETOUR_FACTOR} and add {DETOUR_ALLOWANCE_MM} mm. We sum only the lengths beyond
+				those allowances. No excess earns full points. Credit drops linearly to zero at {DETOUR_ZERO_MM} mm.
 			</p>
 			<p>
-				Each USB, QSPI and microSD net earns full coverage credit when at least {GROUNDED_SHARE * 100}%
-				of its length runs over ground. Shorter coverage earns proportional credit.
-				That share is cut by the longest extra path its return current takes around a gap in the
-				ground or to a stitching via where it changes layers: full credit up to{' '}
-				{RETURN_DETOUR_FULL_MM} mm, falling to zero at {RETURN_DETOUR_ZERO_MM} mm. Each bus earns
-				an equal share of the points from the average of its net scores. A missing bus earns zero.
-				The coverage column shows the fraction of total track length over ground, not the score.
+				For USB, QSPI and microSD, each net starts with full credit if at least {GROUNDED_SHARE * 100}%
+				of its length runs over ground. Shorter lengths earn proportional credit. We then measure
+				the longest detour the return current takes around a ground gap or to a stitching via at a
+				layer change. Detours up to {RETURN_DETOUR_FULL_MM} mm cost nothing. Credit drops to zero
+				at {RETURN_DETOUR_ZERO_MM} mm. We average the nets within each bus and weight the buses equally.
+				A missing bus earns zero.
+			</p>
+			<h3>Fabrication and board size</h3>
+			<p>
+				Before DRC, we raise any minimum below PCBWay's manufacturing limits for track width,
+				clearance, drill size, annular ring, edge clearance and hole spacing. PCBWay prices finer
+				work in the quote. DRC credit drops linearly to zero at {DRC_ZERO_ERRORS} errors. A single
+				error of any of these types costs all DRC points: <code>{DRC_DEFECTS.join(', ')}</code>.
 			</p>
 			<p>
-				DRC runs with the board's minimum track width, clearance, drill, annular ring, edge
-				clearance and hole spacing raised to the finest PCBWay builds where the agent set them
-				lower. Finer-than-standard work is not an error, since the board's PCBWay quote prices it. DRC points
-				fall linearly from full with no errors to zero at {DRC_ZERO_ERRORS} errors. Any violation
-				of type <code>{DRC_DEFECTS.join(', ')}</code> costs all the DRC points.
-				Battery drain earns full points up to{' '}
-				{DRAIN_FULL_UA} µA, falling to zero at {DRAIN_ZERO_UA} µA.
-			</p>
-			<p>
-				Connectors count as at the edge within {EDGE_REACH_MM} mm. Board size earns full points at
-				the Feather RP2350's {FEATHER_MM.width} × {FEATHER_MM.height} mm area, falling to zero at{' '}
-				{ZERO_SIZE_FACTOR} times that area. Each exposed pad earns its share of the via count its
-				package needs, and the pads are averaged.
+				Boards no larger in area than the Feather RP2350 at {FEATHER_MM.width} × {FEATHER_MM.height} mm
+				earn full size points. Credit drops to zero at {ZERO_SIZE_FACTOR} times that area. For each
+				exposed pad, we count the fraction of required vias present and average those fractions.
 			</p>
 			<p>
 				We tested the decoupling distance, DRC floor and wiring checks on Raspberry Pi's RP2350A and
@@ -202,46 +204,41 @@ import { GITHUB, tasks } from '../data/runs';
 
 		<section class="section">
 			<h2>RP2350 circuit checks</h2>
+			<p>We check radio and microSD wiring, battery monitoring and local bypass capacitors. We also check these requirements:</p>
 			<ul class="facts">
 				<li>
-					<strong>Prompt features.</strong> The BOM has a part for every feature the prompt asks for.
+					The bill of materials lists a part for each requested feature.
 				</li>
 				<li>
-					<strong>Crystal.</strong> Its load capacitors are within {LOAD_CAP_TOLERANCE * 100}% of what
-					its datasheet needs, with {STRAY_PF} pF of board capacitance.
+					The crystal's load capacitors match the datasheet within {LOAD_CAP_TOLERANCE * 100}%,
+					assuming {STRAY_PF} pF of board capacitance.
 				</li>
 				<li>
-					<strong>Buttons.</strong> BOOT pulls QSPI_SS to ground through a switch, and RUN has its own
-					switch to ground.
+					BOOT grounds QSPI_SS. RUN has a separate switch to ground.
 				</li>
 				<li>
-					<strong>Power path.</strong> The charger takes USB VBUS, charges the battery connector and
-					feeds the 3.3 V regulator.
+					The charger draws power from USB VBUS, charges the battery and feeds the 3.3 V regulator.
 				</li>
 			</ul>
 		</section>
 
 		<section class="section">
-			<h2>Not in the score</h2>
+			<h2>Time and cost don't affect the score</h2>
 			<ul class="facts">
 				<li>
-					<strong>AI cost.</strong> The run's token usage at API list prices, including subagents.
+					We price all tokens at API list prices, including tokens used by subagents.
 				</li>
 				<li>
-					<strong>Time.</strong> How long the agent was working, without waits between retried API
-					requests.
+					We exclude waits between API retries from the agent's work time.
 				</li>
 				<li>
-					<strong>Board price.</strong> PCB, assembly and parts at PCBWay's instant-quote prices,
-					without shipping. PCBWay makes at least 5 PCBs, so 1 board means 5 PCBs with 1 assembled.
-					We refresh component prices and lifecycle status from LCSC when pricing the board, regardless
-					of when the agent ran. We flag manual price estimates. Only confirmed active original parts
-					earn lifecycle credit. We don't check inventory.
+					PCBWay quotes include fabrication, assembly and parts but exclude shipping. Its minimum
+					order is five PCBs, so the price for one board includes five PCBs and one assembly.
 				</li>
 			</ul>
 			<p>
-				See the <a href={`${GITHUB}/tree/main/bench/tasks`}>task rubrics</a> and
-				<a href={`${GITHUB}/blob/main/bench/common.ts`}>common checks</a> for the scoring rules.
+				At quote time we refresh part prices and lifecycle status from LCSC. We flag manual price
+				estimates and don't check stock. Only original parts confirmed active earn lifecycle points.
 			</p>
 		</section>
 	</article>

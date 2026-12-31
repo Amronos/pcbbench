@@ -24,13 +24,13 @@ export { points as scoreText };
 export const STATUS = {
 	passed: { class: 'pass', label: 'Pass' },
 	failed: { class: 'fail', label: 'Fail' },
-	unverified: { class: 'warn', label: 'Unverified' }
+	unverified: { class: 'warn', label: 'Needs review' }
 } as const;
 
 export const FUNCTIONAL = {
-	failed: 'Blocked',
-	unverified: 'Unverified',
-	passed: 'No known blocker'
+	failed: 'Failed requirement',
+	unverified: 'Needs review',
+	passed: 'No functional penalty'
 } as const;
 
 export const percent = (value: number) => `${points(value)}%`;

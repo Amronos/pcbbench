@@ -1,4 +1,4 @@
-import { FUNCTIONAL, percent } from '../../data/format';
+import { FUNCTIONAL } from '../../data/format';
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import { byScore, pairAverages, shown } from './score';
@@ -10,26 +10,7 @@ function Result({ entry }: { entry: LeaderboardEntry }) {
 	return (
 		<span class={styles.result}>
 			<span data-functional={entry.functional}>{FUNCTIONAL[entry.functional]}</span>
-			{entry.limit < 100 && ` · ${shown(entry.rawScore)} raw × ${entry.limit}%`}
-			{` · ${percent(entry.coverage * 100)} coverage`}
-		</span>
-	);
-}
-
-function PairResult({ pair }: { pair: ReturnType<typeof pairAverages<LeaderboardEntry>>[number] }) {
-	if (pair.boards.length === 1) return <Result entry={pair.boards[0]} />;
-
-	const groups = Map.groupBy(pair.boards, (entry) => entry.functional);
-
-	return (
-		<span class={styles.result}>
-			{[...groups].map(([status, runs]) => (
-				<span key={status} data-functional={status}>
-					{FUNCTIONAL[status]}: {runs.length}
-					{' · '}
-				</span>
-			))}
-			{shown(pair.rawScore)} raw · {percent(pair.coverage * 100)} coverage
+			{entry.issue && `: ${entry.issue}`}
 		</span>
 	);
 }
@@ -99,7 +80,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 							#
 						</th>
 						{header('model', 'Model')}
-						{header('harness', 'Harness', styles.harnessCol)}
+						{header('harness', 'Tool', styles.harnessCol)}
 						{header('score', 'Score / 100', styles.scoreCol)}
 						{METRICS.map(({ key, label, title }) => header(key, label, styles.num, title))}
 					</tr>
@@ -159,13 +140,13 @@ export function Averages({
 	data: LeaderboardData;
 	entries: LeaderboardEntry[];
 }) {
-	const { harness, model } = lookup(data);
+	const { harness, model, task } = lookup(data);
 	const pairs = pairAverages(entries).sort(byScore);
 
 	return (
 		<div class={styles.averages}>
 			<div class={styles.scale} aria-hidden="true">
-				<span>Model and harness</span>
+				<span>Model and tool</span>
 				<span class={styles.ticks}>
 					{[0, 25, 50, 75, 100].map((tick) => (
 						<span key={tick}>{tick}</span>
@@ -197,7 +178,7 @@ export function Averages({
 								<span class={styles.track} aria-hidden="true">
 									<span style={{ width: `${pair.score}%` }} />
 								</span>
-								<PairResult pair={pair} />
+								{single && <Result entry={board} />}
 							</span>
 							<strong class={styles.average}>{score}</strong>
 						</>
@@ -214,8 +195,10 @@ export function Averages({
 									<summary class={styles.pair}>{content}</summary>
 									{pair.boards.map((entry) => (
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
-											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
-											reasoning, attempt {entry.attempt}: {shown(entry.score)}
+											{task(entry.task)}
+											{pair.boards.length > pair.scoredTasks &&
+												`, ${entry.effort} reasoning, attempt ${entry.attempt}`}
+											{`: ${shown(entry.score)}`}
 											<Result entry={entry} />
 										</a>
 									))}

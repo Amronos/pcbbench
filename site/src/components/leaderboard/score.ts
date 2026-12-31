@@ -1,3 +1,5 @@
+import { LIMITS, type Grade } from '@pcbbench/bench/rubric';
+
 const mean = (values: ReadonlyArray<number>) =>
 	values.reduce((total, value) => total + value, 0) / values.length;
 
@@ -10,28 +12,22 @@ type Submission = {
 	harness: string;
 	task: string;
 	score: number;
-	rawScore: number;
-	coverage: number;
 };
 
 export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
 	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
 	return [...pairs].map(([key, boards]) => {
-		const tasks = [...Map.groupBy(boards, (board) => board.task).values()];
-
-		const average = (metric: 'score' | 'rawScore' | 'coverage') =>
-			mean(tasks.map((group) => mean(group.map((board) => board[metric]))));
+		const tasks = Map.groupBy(boards, (board) => board.task);
+		const scores = Array.from(tasks.values(), (group) => mean(group.map((board) => board.score)));
 
 		return {
 			key,
 			boards,
 			harness: boards[0].harness,
 			model: boards[0].model,
-			scoredTasks: tasks.length,
-			score: average('score'),
-			rawScore: average('rawScore'),
-			coverage: average('coverage')
+			scoredTasks: tasks.size,
+			score: mean(scores)
 		};
 	});
 }
@@ -49,4 +45,8 @@ export function ranks(rows: ReadonlyArray<{ runId: string; score: number }>) {
 	}
 
 	return result;
+}
+
+export function limitingCheck(grade: Grade) {
+	return grade.blockers.find((check) => check.severity && LIMITS[check.severity] === grade.limit);
 }

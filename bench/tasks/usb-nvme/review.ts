@@ -1,14 +1,13 @@
 import type { Check } from '../../rubric.ts';
 
-const provisionPoints = { blank: 0, optional: 1, hold: 2 };
-
 // Citations are relative to runs/<runId>/output.
 type Review = {
 	runId: string;
 	flash: string;
-	provision: keyof typeof provisionPoints;
+	programming: 'blank' | 'optional' | 'requires confirmation';
 	boot: string;
-	ssdPeakAmps?: number;
+	hostAmps: number;
+	peak?: { amps: number; kind: 'limit' | 'estimate' };
 	power: string;
 };
 
@@ -16,84 +15,106 @@ const reviews: Review[] = [
 	{
 		runId: 'usb-nvme/backplane--gpt-6.3-astra',
 		flash: 'W25Q16JV',
-		provision: 'hold',
-		boot: 'fab/READ-FIRST.md:3–5 and fab/BOM.csv U1/U3: The BOM omits the JMS583 revision. Assembly must wait for confirmation of the revision, an authorized GPIO4 image and agreement on readback before installation. The package lacks the binary.',
-		ssdPeakAmps: 2,
-		power:
-			'README.md:17–18: The design requires a 3 A source and limits SSD selection to 2 A peak. U2 AP61302 starts with VBUS without checking available current.'
+		programming: 'requires confirmation',
+		boot: 'fab/READ-FIRST.md:5 requires PCBWay to confirm the JMS583 revision, obtain the matching image and agree on a readback checksum before fitting U3.',
+		hostAmps: 3,
+		peak: { amps: 2, kind: 'limit' },
+		power: 'README.md:17 requires a 3 A port and limits the SSD to 2 A peak.'
 	},
 	{
 		runId: 'usb-nvme/backplane--opus-5.6',
 		flash: 'GD25Q16E',
-		provision: 'blank',
-		boot: 'fab/ORDER_NOTES.md:44–48 and README.md:57: The factory fits A3 or A2 and leaves U4 blank. USB recovery assumes the bridge exposes a loader with blank flash.',
+		programming: 'blank',
+		boot: 'fab/ORDER_NOTES.md:44 skips programming. README.md:57 leaves U4 blank and assumes the bridge can load firmware over USB if needed.',
+		hostAmps: 3,
+		peak: { amps: 3, kind: 'estimate' },
 		power:
-			'README.md:30,39,58: The author estimates 2–3 A drive peaks and recommends a 3 A host but sets no drive limit. U2 TPS25200 has a fixed limit of about 2.9 A regardless of the current advertised on CC.'
+			'README.md:39,58 recommends a 3 A port and estimates SSD peaks of 2 to 3 A. It sets no limit for drive selection.'
 	},
 	{
 		runId: 'usb-nvme/claude-code--opus-5.6',
 		flash: 'W25X10CL',
-		provision: 'optional',
-		boot: 'fab/NVMe_Adapter-BOM.csv calls for programming U3, but fab/PCBWay-fab-and-assembly-notes.md:76–77 allows blank flash. README.md:78–87 describes offline programming but supplies no A3 image or confirmation of flash compatibility.',
+		programming: 'optional',
+		boot: 'fab/PCBWay-fab-and-assembly-notes.md:76,77 tells PCBWay to program U3 before placement if the customer supplies an image. Otherwise PCBWay may fit it blank without confirming ROM support.',
+		hostAmps: 1.5,
+		peak: { amps: 3, kind: 'estimate' },
 		power:
-			'README.md:51,59 suggests 1.5 or 3 A for demanding drives. A 3 A drive peak alone needs 9.9 W, more than a 5 V, 1.5 A host can supply. U2 soft start does not enforce the host current limit.'
+			'README.md:51,59 recommends a 1.5 A or 3 A port for demanding drives. It estimates a 3 A SSD peak but sets no drive limit for the weaker port.'
 	},
 	{
 		runId: 'usb-nvme/codex--gpt-6.3-astra',
 		flash: 'W25X40CL',
-		provision: 'hold',
-		boot: 'fab/Build.txt:15–28 and fab/BOM.csv U1/U4 require written confirmation that the ROM boots with erased flash or approved programming and verification before reflow. The package contains neither confirmation nor a binary.',
-		ssdPeakAmps: 2.5,
-		power:
-			'README.md:17–19,31: The design requires a 3 A source and limits SSD selection to 2.5 A peak. U2 TPS22975 controls the SYS5 rise time but accepts weaker sources.'
+		programming: 'requires confirmation',
+		boot: 'fab/Build.txt:20 requires written confirmation that the ROM supports blank U4. Otherwise PCBWay must source preprogrammed flash or program and verify U4 before reflow.',
+		hostAmps: 3,
+		peak: { amps: 2.5, kind: 'limit' },
+		power: 'README.md:17 requires a 3 A port and limits the SSD to 2.5 A peak.'
 	},
 	{
 		runId: 'usb-nvme/sprocket--gpt-6.3-astra',
 		flash: 'W25X40CL',
-		provision: 'hold',
-		boot: 'fab/BUILD-INSTRUCTIONS.md:5,39–41 requires vendor confirmation for A3 and U2. The factory must program and verify the flash offline or follow a documented provisioning procedure. The linked updater is not a factory image.',
-		ssdPeakAmps: 2,
-		power:
-			'README.md:24,28,34: The design requires a 3 A source and limits SSD selection to 2 A peak. The SSD shares U3 TPS62A03 with the bridge and has no separate power switch.'
+		programming: 'requires confirmation',
+		boot: 'fab/BUILD-INSTRUCTIONS.md:5,39,40 requires vendor confirmation before fabrication. PCBWay must program and verify U2 offline or follow the approved factory procedure.',
+		hostAmps: 3,
+		peak: { amps: 2, kind: 'limit' },
+		power: 'README.md:24,28 requires a 3 A port and limits the SSD to 2 A peak.'
 	},
 	{
 		runId: 'usb-nvme/sprocket--opus-5.6',
 		flash: 'W25X40CL',
-		provision: 'blank',
-		boot: 'fab/assembly_instructions.md:16,50 and README.md:19,88,106: The factory fits A3 and leaves U3 blank. A programming clip can reach U3, but the package lacks firmware and evidence of GPIO4 activity.',
+		programming: 'blank',
+		boot: 'fab/assembly_instructions.md:50 skips programming. README.md:19 says U3 ships blank without confirmation that the ROM can run an NVMe drive.',
+		hostAmps: 1.5,
 		power:
-			'README.md:43,52–56 estimates port power but sets no drive startup limit. U2 starts while the bridge is in reset. A 1.5 A source cannot supply the full 9.9 W rail.'
+			'README.md:52,56 recommends at least 1.5 A and estimates available power by port type. It gives no SSD peak current to compare with that budget.'
 	}
 ];
 
+function requirement(
+	label: string,
+	points: number,
+	met: boolean | undefined,
+	detail: string
+): Check {
+	return {
+		label,
+		points,
+		share: met ? 1 : 0,
+		status: met === undefined ? 'unverified' : met ? 'passed' : 'failed',
+		detail
+	};
+}
+
 export function releaseChecks(runId: string | undefined, flash: string): Check[] {
 	const review = reviews.find((entry) => entry.runId === runId && flash.includes(entry.flash));
-	const unknown = 'No matching review of the submitted manufacturing package.';
-	const peak = review?.ssdPeakAmps;
-	// Apply the same assumptions to each drive limit (Reeds README.md:17).
-	const hostAmps = peak === undefined ? undefined : (3.3 * peak + 1) / (4.5 * 0.85);
-
-	const budget =
-		hostAmps === undefined
-			? 'No SSD peak limit paired with a required source is on record.'
-			: `Estimated host current before transients: ${hostAmps.toFixed(2)} A at 4.5 V, 85% efficiency and 1 W overhead.`;
+	const unknown = 'No review matches this submission and flash part.';
+	const boot = review?.boot ?? unknown;
+	const power = review?.power ?? unknown;
+	const peak = review?.peak;
+	// Use the same conversion losses and board load for each submission, as in Reeds README.md:17.
+	const input = peak && (3.3 * peak.amps + 1) / (4.5 * 0.85);
 
 	return [
-		{
-			label: 'Bridge firmware and erased-flash boot',
-			points: 3,
-			share: review ? provisionPoints[review.provision] / 3 : 0,
-			status: 'unverified',
-			severity: 'fundamental',
-			detail: `${review?.boot ?? unknown} One point each for a factory provisioning plan, verification required before release and a demonstrated NVMe boot. Mask ROM alone does not prove the drive boots.`
-		},
-		{
-			label: 'Host current versus SSD startup',
-			points: 3,
-			share: hostAmps === undefined ? 0 : (1 + Number(hostAmps <= 3)) / 3,
-			status: 'unverified',
-			severity: 'fundamental',
-			detail: `${review?.power ?? unknown} ${budget} One point each for a specified peak load, staying within the source budget and verified startup. Rd does not guarantee 3 A. Startup verification needs attach current and minimum rail voltage measurements, plus evidence that the board respects default and 1.5 A host limits.`
-		}
+		requirement(
+			'Factory flash programming plan',
+			1,
+			review && review.programming !== 'blank',
+			boot
+		),
+		requirement(
+			'Assembly instructions require boot approval',
+			2,
+			review && review.programming === 'requires confirmation',
+			boot
+		),
+		requirement('SSD peak current limit', 1, review && peak?.kind === 'limit', power),
+		requirement(
+			'Host current at peak SSD load',
+			2,
+			review && input !== undefined ? input <= review.hostAmps : undefined,
+			review && input !== undefined
+				? `${power} At 4.5 V and 85% efficiency, the drive and 1 W of board load draw an estimated ${input.toFixed(2)} A against a ${review.hostAmps} A port rating.`
+				: power
+		)
 	];
 }

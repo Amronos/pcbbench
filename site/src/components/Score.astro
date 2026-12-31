@@ -1,36 +1,45 @@
 ---
-import type { Grade } from '@pcbbench/bench/rubric';
+import type { Check, Grade } from '@pcbbench/bench/rubric';
 import { STATUS, points } from '../data/format';
+import { limitingCheck } from './leaderboard/score';
 
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
+
+const penalty = limitingCheck(grade);
+
+const priority = (check: Check) => {
+	if (check === penalty) return -1;
+
+	if (check.severity && check.status === 'failed') return 0;
+
+	if (check.status === 'unverified') return 1;
+
+	return check.share < 1 ? 2 : 3;
+};
+
+const checks = grade.checks.toSorted((a, b) => priority(a) - priority(b));
 ---
 
-{grade.blockers.length > 0 && (
+{penalty && (
 	<p>
-		<strong class="fail">Retains {grade.limit}% of raw points.</strong>{' '}
-		{grade.blockers.map((check) => `${check.label} (${check.severity})`).join('; ')}
+		The board earned {points(grade.rawScore)} points. The {100 - grade.limit}% penalty for the first
+		failure below reduced its score to <strong>{points(grade.score)}</strong>.
 	</p>
 )}
-{grade.unknowns.length > 0 && (
-	<p>
-		<strong class="warn">Unverified:</strong>{' '}
-		{grade.unknowns.map((check) => check.label).join('; ')}
-	</p>
-)}
-<div class="scroll" role="region" tabindex="0" aria-label="Rubric checks and points">
+<div class="scroll" role="region" tabindex="0" aria-label="Checks and points">
 	<table class="data">
 		<thead>
 			<tr>
 				<th scope="col">Check</th>
-				<th scope="col">Evidence</th>
+				<th scope="col">What we found</th>
 				<th scope="col" class="n">Points</th>
 			</tr>
 		</thead>
 		<tbody>
 			{
-				grade.checks.map((check) => (
+				checks.map((check) => (
 					<tr>
 						<th scope="row">
 							{check.label}
@@ -50,12 +59,14 @@ const { grade } = Astro.props;
 			}
 		</tbody>
 		<tfoot>
+			{penalty && (
+				<tr>
+					<th scope="row" colspan="2">Before penalty</th>
+					<td class="n">{points(grade.rawScore)} of 100</td>
+				</tr>
+			)}
 			<tr>
-				<th scope="row" colspan="2">Raw score</th>
-				<td class="n">{points(grade.rawScore)} of 100</td>
-			</tr>
-			<tr>
-				<th scope="row" colspan="2">Final score {grade.limit < 100 && `(raw × ${grade.limit}%)`}</th>
+				<th scope="row" colspan="2">Final score</th>
 				<td class="n">{points(grade.score)} of 100</td>
 			</tr>
 		</tfoot>

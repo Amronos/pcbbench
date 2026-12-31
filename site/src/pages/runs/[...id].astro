@@ -9,7 +9,7 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { FUNCTIONAL, STATUS, hours, percent, points, scoreText, tokens, usd } from '../../data/format';
+import { FUNCTIONAL, STATUS, hours, points, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
 import { GITHUB, runs, tasks, type Run } from '../../data/runs';
 import pulses from '../../../../bench/simulation/results.json';
@@ -80,7 +80,6 @@ const facts = [
 				<a class={STATUS[grade.functional].class} href="#score">
 					{FUNCTIONAL[grade.functional]}
 				</a>
-				{grade.limit < 100 && <small>{points(grade.rawScore)} raw × {grade.limit}%</small>}
 			</p>
 		</header>
 
@@ -118,23 +117,16 @@ const facts = [
 
 		<section class="section" id="score">
 			<h2>Score breakdown</h2>
-			<p class="lede">
-				Functional checks: <strong>{FUNCTIONAL[grade.functional]}</strong>.
-				Rubric coverage: <strong>{percent(grade.coverage * 100)}</strong>.
-				We reviewed the <a href={run.files.metrics}>archived metrics</a> and submitted files, not hardware.{' '}
-				<a href="/method#score">How scoring works</a>
-			</p>
 			<Score grade={grade} />
+			<p class="sources"><a href="/method#score">How scoring works</a> · <a href={run.files.metrics}>Board measurements</a></p>
 		</section>
 		{pulse && (
 			<section class="section" id="pulse">
-				<h2>SSD rail load step · unscored</h2>
-				<p>We simulated this board's {pulse.nominalUf} µF capacitor bank in ngspice with a
-					0.2 to 1.7 A load step. The 3.3 V rail dipped to <strong>{pulse.nominal.minV.toFixed(3)} V</strong> and
-					peaked at {pulse.nominal.maxV.toFixed(3)} V after release. With capacitance halved,
-					the minimum fell to {pulse.halfCapacitance.minV.toFixed(3)} V.</p>
-				<p>The <a href={`${GITHUB}/tree/main/bench/simulation`}>test circuit</a> uses the same source
-					and wiring impedance for every board. It does not model this regulator or prove SSD startup.</p>
+				<h2>SSD power simulation</h2>
+				<p>When the simulated load rose from 0.2 A to 1.7 A, the supply voltage fell from 3.3 V to
+					{' '}<strong>{pulse.nominal.minV.toFixed(3)} V</strong>. Halving the capacitance lowered it to {pulse.halfCapacitance.minV.toFixed(3)} V.</p>
+				<p>The <a href={`${GITHUB}/tree/main/bench/simulation`}>ngspice model</a> uses this board's {pulse.nominalUf} µF of capacitance
+					and the same power source for every board. It leaves out the actual regulator and wiring, so we don't score the result.</p>
 			</section>
 		)}
 
@@ -142,14 +134,12 @@ const facts = [
 		<section class="section" id="gates">
 			<h2>RP2350 pre-order checks</h2>
 			<p class="lede">
-				Fatal checks: <strong>{STATUS[grade.status].label}</strong>.
-				A failed or unverified gate blocks <a href="/tasks/rp2350-devboard#qualification">pre-order qualification</a>,
-				which is separate from the score and functional result.
+				These checks cover the circuit and connector access. See the{' '}
+				<a href="/tasks/rp2350-devboard#qualification">ordering checklist</a> for fabrication and assembly issues.
 			</p>
 			{grade.fatal.filter((check) => check.status !== 'passed').map((check) => (
 				<p><strong class={STATUS[check.status].class}>{STATUS[check.status].label}: {check.label}</strong>. {check.detail}</p>
 			))}
-			<h3>Circuit gates</h3>
 			<Gates run={run} />
 		</section>
 
@@ -175,8 +165,8 @@ const facts = [
 		</>}
 
 		<section class="section" id="order">
-			<h2>Orderable</h2>
-			{metrics.boardCost ? <Ordering metrics={metrics} /> : <p>Incomplete design. No fabrication package, BOM or placement file was supplied, so there is no assembly quote.</p>}
+			<h2>Manufacturing cost</h2>
+			{metrics.boardCost ? <Ordering metrics={metrics} /> : <p>We couldn't price this board. The submission lacks fabrication files, a parts list and a placement file.</p>}
 		</section>
 
 		{metrics.boardCost && <section class="section" id="parts">
