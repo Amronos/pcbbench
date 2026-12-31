@@ -101,7 +101,12 @@ export function socketFaults(parts: Footprint[]) {
 	let unknown = 0;
 
 	for (const jack of parts) {
-		if (!/^J\d/.test(jack.ref) && !/USB.*(?:receptacle|type[-_ ]?[AC])/i.test(jack.libId)) continue;
+		if (!/^J\d/.test(jack.ref)) {
+			const usb = jack.libId.search(/USB/i);
+
+			if (usb < 0 || !/receptacle|type[-_ ]?[AC]/i.test(jack.libId.slice(usb))) continue;
+		}
+
 		const reversible = typeC(jack);
 		const { tx, rx } = reversible ? usbCPairs : usbAPairs;
 		const contacts = [...tx, ...rx].flat();
