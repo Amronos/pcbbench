@@ -76,10 +76,6 @@
 						"share": 1,
 						"detail": "2 of 2 lines"
 					},
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
-					},
 					"Exposed pads with enough vias to a plane": {
 						"share": 1,
 						"detail": "1 of 1 pads"
@@ -87,6 +83,10 @@
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
 						"share": 1,
 						"detail": "1 of 1 at the edge"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
 					},
 					"Silkscreen text at least 0.8 mm": {
 						"share": 1,
@@ -314,10 +314,6 @@
 						"share": 1,
 						"detail": "2 of 2 lines"
 					},
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
-					},
 					"Exposed pads with enough vias to a plane": {
 						"share": 1,
 						"detail": "1 of 1 pads"
@@ -325,6 +321,10 @@
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
 						"share": 1,
 						"detail": "1 of 1 at the edge"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
 					},
 					"Silkscreen text at least 0.8 mm": {
 						"share": 1,
@@ -556,24 +556,24 @@
 						"detail": "13 of 13 nets"
 					},
 					"USB, QSPI and microSD return paths": {
-						"share": 0.3,
-						"detail": "USB 19%, QSPI 67%, microSD 4%"
+						"share": 0.287,
+						"detail": "USB 19%, QSPI 67%, microSD 0%"
 					},
 					"USB series resistors": {
 						"share": 1,
 						"detail": "2 of 2 lines"
-					},
-					"DRC errors": {
-						"share": 1,
-						"detail": "0 errors"
 					},
 					"Exposed pads with enough vias to a plane": {
 						"share": 0.556,
 						"detail": "U3 5 of 9 vias"
 					},
 					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
-						"share": 0.5,
-						"detail": "MICRO_SD1 2.9 mm in"
+						"share": 1,
+						"detail": "1 of 1 at the edge"
+					},
+					"DRC errors": {
+						"share": 1,
+						"detail": "0 errors"
 					},
 					"Silkscreen text at least 0.8 mm": {
 						"share": 0.84,
@@ -625,9 +625,9 @@
 							"share": 0.667
 						},
 						"microSD": {
-							"coverage": 0.058,
+							"coverage": null,
 							"longestDetourMm": null,
-							"share": 0.041
+							"share": 0
 						}
 					},
 					"routeExcessMm": 0,
@@ -659,8 +659,8 @@
 					"id": "usb-return-plane-removed",
 					"description": "Ground pours removed from every layer except the one carrying the USB traces",
 					"check": "USB, QSPI and microSD return paths",
-					"before": 0.3,
-					"after": 0.118,
+					"before": 0.287,
+					"after": 0.117,
 					"outcome": "detected",
 					"measured": {
 						"before": 0.116,
@@ -679,7 +679,7 @@
 					"id": "usb-connector-inset",
 					"description": "USB connector moved 3 mm in from the board edge",
 					"check": "USB-C, microSD, Qwiic and battery connectors",
-					"before": 0.5,
+					"before": 1,
 					"after": 0,
 					"outcome": "detected"
 				},

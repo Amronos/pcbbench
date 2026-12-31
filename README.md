@@ -14,11 +14,13 @@ PCBBench compares PCB designs made by AI agents. Inspect the KiCad files, see wh
 
 ## How scoring works
 
-Every board gets a score out of 100. Each task assigns 60 points to its required circuitry and layout. The other 40 points come from [common checks](bench/common.ts) for electrical integrity, manufacture and handoff.
+Each task assigns 70 points to its required circuitry, operating scenarios and layout. Another 10 cover [EMC layout checks](bench/emc.ts) and 20 cover [electrical integrity, manufacture and handoff](bench/common.ts).
 
-The score is the sum of `points × share` across all checks. A check worth 8 points with a share of 0.75 earns 6 points. No failed or unverified check can erase points earned elsewhere or leave the board unscored.
+The raw score adds up `points × share`. The most severe confirmed functional failure determines how much of that score counts: 70% for a major requirement failure, 35% for a fundamental blocker, 10% for a catastrophic fault. Without a confirmed blocker, the full raw score counts. Unverified checks can lose raw points but never trigger a multiplier. Coverage measures how many rubric points have a verdict, not the probability of working hardware.
 
-The USB tasks trace routed copper between critical pads. The RP2350 checks include radio and microSD wiring, battery monitoring and local bypass capacitors. Only the RP2350 task has [pre-order qualification](https://pcbbench.dev/tasks/rp2350-devboard#qualification), independent of the score.
+The USB tasks trace routed copper and review firmware and power budgets. The RP2350 checks include boot, power sources, regulator startup and peripheral wiring. Its [pre-order qualification](https://pcbbench.dev/tasks/rp2350-devboard#qualification) is separate. These are design reviews, not hardware tests or FCC/CE assessments.
+
+See the [scoring experiment](bench/scoring.md), [reference-board fault injections](bench/calibration/README.md) and [ngspice load-step experiment](bench/simulation/README.md).
 
 One point measures the fraction of priced BOM lines confirmed active. [Pricing](RUNNING.md) records current LCSC prices and flags manual estimates. Neither inventory nor price affects the score.
 

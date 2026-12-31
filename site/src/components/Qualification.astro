@@ -5,7 +5,7 @@ import { submissions } from '../data/qualification';
 const passed = submissions.filter(({ status }) => status === 'passed').length;
 
 const columns = [
-	['fatal', 'Fatal checks', 'score'],
+	['fatal', 'Fatal checks', 'gates'],
 	['rules', 'ERC / DRC', 'rules'],
 	['order', 'Ordering', 'order']
 ] as const;

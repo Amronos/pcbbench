@@ -18,7 +18,9 @@ Results are on [the website](https://pcbbench.dev). AI costs are calculated at A
    bun check.ts <run-id>
    ```
 
-5. Check every connector in the renders and add the run to [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts).
+5. Review the submitted files. For RP2350, check connector access in the renders and record it in [connector-review.ts](bench/tasks/rp2350-devboard/connector-review.ts). For [PD hubs](bench/tasks/pd-hub/review.ts), trace the contracts, local power draw, source and data roles, programming files and thermal margin. For [NVMe](bench/tasks/usb-nvme/review.ts), check the bridge revision, boot image, factory instructions and SSD peak against the specified host supply. Cite delivered files and device references. An unmatched USB review remains unverified. Do not use transcript claims as proof or run submitted firmware.
+
+6. Build the site from `site/` with `bun run build`. Inspect `dist/scores.json` for per-check evidence, multipliers and coverage. Run `bun scripts/compare-scores.ts` to compare aggregation policies. The optional [ngspice experiment](bench/simulation/README.md) is separate from scoring.
 
 ## Recordings
 

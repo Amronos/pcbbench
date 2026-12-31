@@ -4,7 +4,7 @@ This runs the RP2350 task's evaluator on published, known-good boards. Then it i
 
 ```sh
 nix develop -c bun bench/calibration/calibrate.ts   # fetches, runs DRC and writes results.json
-nix develop -c bun test ./bench/calibration         # reruns the object-level defects on fetched boards
+nix develop -c bun test ./bench/calibration         # reruns DRC and all injections on cached boards
 ```
 
 [`results.json`](results.json) is the record behind every number below. It was made with kicad-cli 11.0.0.
@@ -23,7 +23,8 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 
 - Only checks a minimal board can be held to are scored: DRC, decoupling, thermal vias, USB ESD and series resistors, direct routes, bus return paths, silkscreen, edge connectors, and the crystal, button, diode, short and unconnected fatal checks. The charger, Wi-Fi, battery, circuit wiring, order-file and render-review checks are left out.
 - [`evaluate.ts`](evaluate.ts) runs `checkDecoupling`, `checkUsb`, `checkLayout`, `checkGates`, `audit` and `rubric` unchanged on each board as published. [`drc.ts`](drc.ts) runs DRC with the PCBWay floor from `bench/drc.ts`, as `inspect.ts` does.
-- Each defect names the check it should lower or fail, and is either detected or missed. It is masked when the board already scores 0 on that check. A fatal check counts as 0 only when it fails, so a defect that leaves it unverified is missed. A control either holds or raises a false alarm.
+- The CLI and tests require zero published DRC errors and a pass on each of the five applicable fatal checks. Every defect must lower its target share or produce a confirmed failure. A zero baseline masks a defect and fails calibration. The correctly fitted TVS must still pass. The CLI exits before replacing `results.json` if any assertion fails.
+- Tests skip boards without a cache. Run the CLI once to fetch and verify the references before testing offline.
 
 ## Defect detection
 
@@ -33,9 +34,9 @@ URLs, checksums and part roles are in [`references.ts`](references.ts). Crystal 
 | GND track from QSPI clock to a ground pad (No shorts) | pass → fail     | pass → fail     | pass → fail   |
 | Only decoupling cap of a power pin moved 4 mm         | 1 → 0.929       | 1 → 0.938       | 0.938 → 0.875 |
 | Half the RP2350 exposed-pad vias removed              | 1 → 0.444       | 1 → 0.444       | 0.556 → 0.222 |
-| Ground pours removed from every layer but the USB one | 0.615 → 0       | 0.488 → 0.004   | 0.3 → 0.118   |
+| Ground pours removed from every layer but the USB one | 0.615 → 0       | 0.488 → 0.004   | 0.287 → 0.117 |
 | 30 mm stub on D+                                      | 1 → 0.834       | 1 → 0.829       | 1 → 0.713     |
-| USB connector moved 3 mm inboard                      | 1 → 0           | 1 → 0           | 0.5 → 0       |
+| USB connector moved 3 mm inboard                      | 1 → 0           | 1 → 0           | 1 → 0         |
 | All silkscreen set to 0.6 mm                          | 1 → 0           | 1 → 0           | 0.84 → 0      |
 | Crystal load caps set to 47 pF                        | pass → fail     | pass → fail     | pass → fail   |
 | BOOTSEL button removed                                | pass → fail     | pass → fail     | pass → fail   |
@@ -72,6 +73,5 @@ The audit uses the archived bus net lists but recomputes return paths from each 
 - The object-level defects edit the parsed board, so they test measurement and scoring, not KiCad's file parsing. DRC defects edit the file and go through KiCad.
 - KiCad reassigns a track's net from the pads it touches when it loads a board. A short therefore has to join two pads, which is why the DRC short adds a track instead of renaming a net.
 - The reversed TVS is a synthetic part, because none of the references has VBUS protection.
-- Neither Raspberry Pi Minimal board has microSD, so its return-path score tops out at 0.667. In `measured.returnPaths`, coverage is the fraction of bus length over ground. Share is the mean of individual net scores. Each bus contributes equally.
+- None of the three variants fits microSD. Olimex marks `MICRO_SD1` as `NA(...)`, so its footprint stays in DRC but counts neither as an edge connector nor as a source of bus nets. The rubric still gives the absent bus zero credit, so each board's return-path score tops out at 0.667. In `measured.returnPaths`, coverage is the fraction of bus length over ground. Share is the mean of individual net scores. Each bus contributes equally.
 - The circuit wiring check isn't calibrated here. The minimal boards have no USB-C, charger, PSRAM, Qwiic or RGB LED.
-- Olimex's microSD socket sits 2.9 mm inboard. The files don't show whether that is intended.

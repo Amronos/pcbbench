@@ -54,45 +54,69 @@ function busContacts(jack: Footprint) {
 	);
 }
 
+function switchPins(ic: Footprint) {
+	if (part(ic, /^TPS25810/i)) return { input: 2, output: 14, enable: 6, ground: 12 };
+
+	if (part(ic, /^TPS2065/i)) return { input: 5, output: 1, enable: 4, ground: 2 };
+
+	if (part(ic, /^TPS(255[23]|25221)/i)) return { input: 1, output: 6, enable: 3, ground: 2 };
+}
+
+function grounded(ic: Footprint, pin: number) {
+	return ic.pads.some((pad) => pad.number === String(pin) && isGround(pad.net));
+}
+
 export function currentSwitch(parts: Footprint[], jack: Footprint, { connected }: Routes) {
 	const bus = vbus(jack);
 
 	if (!busContacts(jack) || !connected(bus)) return;
 
-	return parts.find((p) => {
-		const connects = (input: number, output: number) =>
-			net(p, output) === bus && distinct([bus, net(p, input)]) && connected(net(p, input));
+	return parts.find((ic) => {
+		const pin = switchPins(ic);
 
-		if (part(p, /^TPS25810/i)) return connects(2, 14);
+		if (!pin || net(ic, pin.output) !== bus) return false;
+		const input = net(ic, pin.input);
 
-		if (part(p, /^TPS2065/i)) return connects(5, 1);
-
-		return part(p, /^TPS(255[23]|25221)/i) && connects(1, 6);
+		return (
+			distinct([bus, input]) &&
+			connected(input) &&
+			grounded(ic, pin.ground) &&
+			(connected(net(ic, pin.enable)) || (part(ic, /^TPS2552/i) && grounded(ic, pin.enable)))
+		);
 	});
+}
+
+export function bypassed(parts: Footprint[], ic: Footprint) {
+	const pin = switchPins(ic);
+
+	if (!pin) return;
+	const input = net(ic, pin.input);
+	const output = net(ic, pin.output);
+
+	return parts.find(
+		(p) => isResistor(p) && readOhms(p.value) === 0 && onNet(p, input) && onNet(p, output)
+	);
 }
 
 export function limitSet(parts: Footprint[], ic: Footprint, { connected }: Routes) {
 	if (part(ic, /^TPS2065/i)) return true; // fixed limit
-	const ref = part(ic, /^TPS25810/i);
-	const setting = net(ic, ref ? 10 : 5);
-	const rtn = net(ic, 9);
+	const usesReference = part(ic, /^TPS25810/i);
+	const setting = net(ic, usesReference ? 10 : 5);
 
-	return (
-		connected(setting) &&
-		parts.some((p) => {
-			if (!isResistor(p) || !onNet(p, setting)) return false;
-			const ohms = readOhms(p.value) ?? 0;
+	if (!connected(setting)) return false;
+	const [resistor, extra] = parts.filter((p) => isResistor(p) && onNet(p, setting));
 
-			if (ref)
-				return otherNet(p, setting) === rtn && connected(rtn) && Math.abs(ohms - 100000) <= 1000;
+	if (!resistor || extra) return false;
+	const ohms = readOhms(resistor.value) ?? 0;
+	const other = otherNet(resistor, setting);
 
-			return isGround(otherNet(p, setting)) && ohms >= 15000 && ohms <= 100000;
-		})
-	);
+	if (usesReference)
+		return other === net(ic, 9) && connected(other) && Math.abs(ohms - 100_000) <= 1_000;
+
+	return isGround(other) && ohms >= 15_000 && ohms <= 100_000;
 }
 
-// Evidence for monitoring both sides of a pass-through switch: a VBUS divider
-// reaching the PD MCU, with a nominal tap below 3.6 V at 20 V.
+// Controllers without direct VBUS sensing need a divider sized for 20 V.
 export function monitored(parts: Footprint[], bus: string, ic: Footprint, { connected }: Routes) {
 	if (!connected(bus)) return false;
 

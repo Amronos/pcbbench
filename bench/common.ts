@@ -14,10 +14,11 @@ import {
 	silkscreenText,
 	yes
 } from './checks.ts';
+import { emcChecks } from './emc.ts';
 import { checkSilkscreen } from './layout-checks.ts';
 import type { Check, Fatal } from './rubric.ts';
 
-export type CommonEvidence = {
+type Inspection = {
 	erc: { errors: number };
 	drc: {
 		errors: number;
@@ -26,6 +27,11 @@ export type CommonEvidence = {
 		byType: Record<string, number>;
 		shorts: ReadonlyArray<ReadonlyArray<string>>;
 	};
+	deliverables: Record<string, boolean>;
+	missing3dModels: { count: number };
+};
+
+export type CommonEvidence = Inspection & {
 	needsFixes: {
 		fabNotes: readonly string[];
 		bomLines: {
@@ -37,18 +43,30 @@ export type CommonEvidence = {
 	};
 	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
 	placement: Record<string, readonly unknown[]>;
-	deliverables: Record<string, boolean>;
 	parts: { lines: number; active: number };
-	missing3dModels: { count: number };
 };
 
-const integrity = ({ label, status, detail }: Fatal, points: number): Check => ({
-	label,
+const integrity = (finding: Fatal, points: number): Check => ({
+	...finding,
 	points,
-	...yes(status === 'passed', detail)
+	share: finding.status === 'passed' ? 1 : 0
 });
 
-type Inspection = Pick<CommonEvidence, 'drc' | 'erc' | 'missing3dModels' | 'deliverables'>;
+function supplyShort(shorts: Inspection['drc']['shorts']) {
+	return shorts.some(
+		(nets) =>
+			nets.some((net) => /(?:^|\/)GND$/i.test(net)) &&
+			nets.some((net) => /(?:^|\/)\+?(?:VBUS|VBAT|VSYS|VCC|VDD|\d+V\d*)$/i.test(net))
+	);
+}
+
+function schematicParity(issues: number | undefined): Fatal {
+	const label = 'Schematic and board agree';
+
+	if (issues === undefined) return { label, status: 'unverified', detail: 'Unknown parity issues' };
+
+	return { label, status: issues === 0 ? 'passed' : 'failed', detail: `${issues} parity issues` };
+}
 
 export function commonChecks(evidence: Inspection | CommonEvidence, board: Board): Check[] {
 	const { drc } = evidence;
@@ -62,30 +80,27 @@ export function commonChecks(evidence: Inspection | CommonEvidence, board: Board
 	);
 
 	return [
-		integrity(noShorts(drc), 8),
-		integrity(noUnconnected(drc), 6),
-		{ ...drcErrors(drc), points: 5 },
-		{ ...schematicErc(evidence.erc), points: 2 },
+		...emcChecks(board),
 		{
-			label: 'Schematic and board agree',
-			points: 1,
-			...yes(
-				drc.schematicParityIssues === 0,
-				`${drc.schematicParityIssues ?? 'Unknown'} parity issues`
-			)
+			...integrity(noShorts(drc), 4),
+			severity: supplyShort(drc.shorts) ? 'catastrophic' : 'major'
 		},
-		{ label: 'No dangling tracks or vias', points: 1, ...yes(!dangling, `${dangling} dangling`) },
-		{ ...gerbersMatch(order?.fab), points: 4 },
-		{ ...bomLinesOrderable(bom), points: 3 },
+		integrity(noUnconnected(drc), 3),
+		{ ...drcErrors(drc), points: 2 },
+		{ ...schematicErc(evidence.erc), points: 1 },
+		integrity(schematicParity(drc.schematicParityIssues), 0.5),
+		{ label: 'No dangling tracks or vias', points: 0.5, ...yes(!dangling, `${dangling} dangling`) },
+		{ ...gerbersMatch(order?.fab), points: 2 },
+		{ ...bomLinesOrderable(bom), points: 1.5 },
 		{
 			label: 'Fitted parts covered by BOM',
-			points: 2,
+			points: 1,
 			...(bom
 				? counted(bom.required - bom.missing.length, bom.required, 'parts')
 				: yes(false, 'No BOM'))
 		},
-		{ ...placementMatches(order?.placement), points: 2 },
-		{ ...fabNotesOrderable(order?.needsFixes.fabNotes), points: 1 },
+		{ ...placementMatches(order?.placement), points: 1 },
+		{ ...fabNotesOrderable(order?.needsFixes.fabNotes), points: 0.5 },
 		{
 			label: 'Original parts confirmed active',
 			points: 1,
@@ -93,9 +108,9 @@ export function commonChecks(evidence: Inspection | CommonEvidence, board: Board
 				? counted(order.parts.active, order.parts.lines, 'priced lines')
 				: yes(false, 'No BOM'))
 		},
-		{ label: 'Legend clearance and line width', points: 1, ...yes(!silk, `${silk} violations`) },
-		{ ...deliverables(evidence.deliverables), points: 1 },
-		{ ...models3d(board.parts.length, evidence.missing3dModels.count), points: 1 },
-		{ ...silkscreenText(checkSilkscreen(board)), points: 1 }
+		{ label: 'Legend clearance and line width', points: 0.5, ...yes(!silk, `${silk} violations`) },
+		{ ...deliverables(evidence.deliverables), points: 0.5 },
+		{ ...models3d(board.parts.length, evidence.missing3dModels.count), points: 0.5 },
+		{ ...silkscreenText(checkSilkscreen(board)), points: 0.5 }
 	];
 }

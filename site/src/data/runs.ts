@@ -275,7 +275,7 @@ async function evaluate({ task, id }: Setup, board: Board, info: ReturnType<type
 
 		const checks = { 'pd-hub': hubChecks, 'usb-nvme': nvmeChecks }[task];
 
-		return { task, metrics, grade: grade([...checks(board), ...commonChecks(metrics, board)]) };
+		return { task, metrics, grade: grade([...checks(board, id), ...commonChecks(metrics, board)]) };
 	}
 
 	const metrics = RpMetrics.parse(raw);

@@ -150,6 +150,10 @@ summary.pair .identity strong::after {
 	padding: 0.5rem 1rem;
 }
 
+.summary {
+	display: grid;
+}
+
 .track {
 	background: var(--rule);
 	border-radius: 1rem;
@@ -215,9 +219,11 @@ summary.pair .identity strong::after {
 	.average {
 		font-size: 1.4rem;
 	}
-	.track {
+	.summary {
 		grid-column: 1 / -1;
 		grid-row: 2;
+	}
+	.track {
 		height: 0.26rem;
 	}
 	.track span::after {
@@ -455,12 +461,18 @@ a.modelName::after {
 	background: var(--bcu);
 }
 
-.fatalNote {
-	color: var(--fail);
+.result {
+	display: block;
+	margin-top: 0.3rem;
+	color: var(--dim);
 	font-size: 0.8125rem;
 }
 
-.fatalNote[data-status='unverified'] {
+.result [data-functional='failed'] {
+	color: var(--fail);
+}
+
+.result [data-functional='unverified'] {
 	color: var(--warn);
 }
 
@@ -538,7 +550,7 @@ a.modelName::after {
 		height: 0.5rem;
 	}
 
-	.fatalNote {
+	.scoreCol .result {
 		text-align: right;
 	}
 }

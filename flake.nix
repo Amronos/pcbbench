@@ -18,6 +18,13 @@
       {
         formatter = pkgs.nixfmt-tree;
 
+        devShells.simulation = pkgs.mkShell {
+          packages = with pkgs; [
+            bun
+            ngspice
+          ];
+        };
+
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             bun

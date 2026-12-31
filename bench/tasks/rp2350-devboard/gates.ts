@@ -54,8 +54,15 @@ const parsePicofarads = (value: string) => {
 	return Number(number) * (PICOFARADS.get(unit) ?? NaN);
 };
 
-function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
+export function checkCrystal({
+	footprints,
+	pinNet,
+	mpnOf
+}: Pick<Netlist, 'footprints' | 'pinNet' | 'mpnOf'>): Gate {
 	const [xin, xout] = [pinNet('XIN'), pinNet('XOUT')];
+
+	if (!xin || xin.startsWith('unconnected-') || isGround(xin) || xin === xout)
+		return fail(`No independent reference input: XIN (${xin}), XOUT (${xout})`);
 
 	const outNetOf = (footprint: Footprint) =>
 		terminals(footprint)
@@ -65,12 +72,16 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 	const seriesTo = (net: string) =>
 		footprints.find(
 			(footprint) =>
-				isResistor(footprint) && onNet(footprint, xout) && otherNet(footprint, xout) === net
+				footprint.isPart &&
+				isResistor(footprint) &&
+				onNet(footprint, xout) &&
+				otherNet(footprint, xout) === net
 		);
 
 	// Libraries name crystals X, Y or Q, so a part between XIN and XOUT is found by its wiring first.
 	const candidates = footprints.filter(
 		(footprint) =>
+			footprint.isPart &&
 			!/^[RC]\d/.test(footprint.ref) &&
 			[2, 4].includes(terminals(footprint).length) &&
 			onNet(footprint, xin)
@@ -93,18 +104,18 @@ function checkCrystal({ footprints, pinNet, mpnOf }: Netlist): Gate {
 	const outNet = outNetOf(crystal);
 	const series = seriesTo(outNet);
 
-	if (outNet !== xout && !series)
-		return fail(
-			`${crystal.ref} goes from XIN to ${outNet || 'nothing'}, not to XOUT (${xout}) or a resistor from it`,
-			[crystal.ref]
-		);
-
 	const mpn = mpnOf(crystal.ref);
 	const loadPf = CRYSTAL_LOAD_PF.find(([part]) => isSamePart(mpn, part))?.[1];
 
 	if (!loadPf)
 		return unverified(
 			`Unknown crystal ${mpn || crystal.value}; add its load capacitance to CRYSTAL_LOAD_PF`,
+			[crystal.ref]
+		);
+
+	if (!outNet || !xout || isGround(xout) || (outNet !== xout && !series))
+		return fail(
+			`${crystal.ref} goes from XIN to ${outNet || 'nothing'}, not to XOUT (${xout}) or a resistor from it`,
 			[crystal.ref]
 		);
 

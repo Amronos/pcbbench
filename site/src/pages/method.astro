@@ -1,5 +1,6 @@
 ---
 import { BATCH_BOARDS, WALL_CLOCK_LIMIT_HOURS } from '@pcbbench/bench/runs';
+import { LIMITS } from '@pcbbench/bench/rubric';
 import {
 	DETOUR_ALLOWANCE_MM,
 	DETOUR_FACTOR,
@@ -32,25 +33,52 @@ import { GITHUB, tasks } from '../data/runs';
 		<header class="intro">
 			<h1>Method</h1>
 			<p class="lede">
-				Every board gets a score out of 100. Each <a href="/tasks">task</a> assigns 60 points to
-				the circuitry and layout its brief requires. The remaining 40 points come from
-				<a href={`${GITHUB}/blob/main/bench/common.ts`}>common checks</a> for electrical integrity,
-				manufacture and handoff.
+				Each <a href="/tasks">task</a> awards up to 70 points for meeting the design brief,
+				10 for electromagnetic compatibility (EMC) checks and 20 for
+				<a href={`${GITHUB}/blob/main/bench/common.ts`}>other common checks</a>.
 			</p>
 		</header>
 
 		<section class="section" id="score">
 			<h2>How scoring works</h2>
 			<p>
-				For each check, we multiply its points by the share earned, from 0 to 1, then add the
-				results. For example, a board that earns 75% of an 8-point check gets 6 points. A failed
-				or unverified check never wipes out other points or leaves a board unscored.
+				The <strong>raw score</strong> adds up the points earned on each check. For example,
+				75% credit on an 8-point check earns 6 points. The <strong>final score</strong> scales
+				the raw score by the most severe confirmed functional failure. A board with 90 raw points
+				and a major failure earns 63. Multiple failures do not stack.
+			</p>
+			<ul class="facts">
+				{Object.entries(LIMITS).map(([severity, limit]) => (
+					<li>A {severity} failure retains <strong>{limit}%</strong> of the raw score.</li>
+				))}
+			</ul>
+			<p>
+				Unverified checks can cost raw points but never trigger a multiplier.
+				<strong>Rubric coverage</strong> excludes only the points assigned to unverified checks.
+				If the only unverified check is worth 8 points, coverage is 92%.
+			</p>
+			<h3>Functional checks</h3>
+			<ul class="facts">
+				<li><strong>Blocked:</strong> at least one functional check failed.</li>
+				<li><strong>Unverified:</strong> no functional check failed, but at least one is unresolved.</li>
+				<li><strong>No known blocker:</strong> all functional checks passed.</li>
+			</ul>
+			<p>
+				The EMC checks cover USB return paths, clamp placement, discharge paths and switch-node
+				copper area. They cannot establish FCC or CE compliance. No hardware has been tested.
 			</p>
 			<p>
-				Each attempt gets its own row on the task leaderboard. Boards with the same displayed
-				score share a rank. For <a href="/">model and harness averages</a>, we average each pair's
-				scores within each task, including zeros, then give each task the pair attempted equal weight.
+				Download the <a href="/scores.json">scores and check evidence</a> or read the
+				{' '}<a href={`${GITHUB}/blob/main/bench/scoring.md`}>comparison of four scoring methods</a>.
 			</p>
+			<h3>Rankings and averages</h3>
+			<p>
+				Each attempt gets its own row. Boards with the same final score to one decimal place
+				share a task rank. For <a href="/">model and harness averages</a>, we average final scores
+				within each task, including zeros, then weight each attempted task equally. We average
+				raw scores and coverage the same way. Functional counts include every attempt.
+			</p>
+			<h3>What the checks cover</h3>
 			<p>
 				The USB checks trace pad assignments on the JMS583 bridge and the USB7206 and VL822 hub
 				families. Critical paths need copper connecting the pads. We also check the NVMe regulator's
@@ -66,7 +94,7 @@ import { GITHUB, tasks } from '../data/runs';
 						<section class="section" id={task.id}>
 							<h3><a href={`/tasks/${task.id}`}>{task.name}</a></h3>
 							{checks ? (
-								<div class="scroll">
+								<div class="scroll" role="region" tabindex="0" aria-label={`${task.name} rubric`}>
 									<table class="items">
 										<thead>
 											<tr>
@@ -77,7 +105,7 @@ import { GITHUB, tasks } from '../data/runs';
 										<tbody>
 											{checks.map((check) => (
 												<tr>
-													<td>{check.label}</td>
+													<th scope="row">{check.label}</th>
 													<td class="n">{check.points}</td>
 												</tr>
 											))}
@@ -254,6 +282,10 @@ import { GITHUB, tasks } from '../data/runs';
 		vertical-align: top;
 		padding: 0.45rem 1rem 0.45rem 0;
 		border-bottom: 1px solid var(--rule);
+	}
+
+	.items tbody th {
+		font-weight: normal;
 	}
 
 	.items thead th {

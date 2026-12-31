@@ -5,23 +5,33 @@ export const shown = (score: number) => score.toFixed(1);
 
 export const byScore = (a: { score: number }, b: { score: number }) => b.score - a.score;
 
-type Submission = { model: string; harness: string; task: string; score: number };
+type Submission = {
+	model: string;
+	harness: string;
+	task: string;
+	score: number;
+	rawScore: number;
+	coverage: number;
+};
 
 export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
 	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
 	return [...pairs].map(([key, boards]) => {
-		const tasks = Map.groupBy(boards, (board) => board.task);
+		const tasks = [...Map.groupBy(boards, (board) => board.task).values()];
 
-		const scores = [...tasks.values()].map((group) => mean(group.map((board) => board.score)));
+		const average = (metric: 'score' | 'rawScore' | 'coverage') =>
+			mean(tasks.map((group) => mean(group.map((board) => board[metric]))));
 
 		return {
 			key,
 			boards,
 			harness: boards[0].harness,
 			model: boards[0].model,
-			scoredTasks: tasks.size,
-			score: mean(scores)
+			scoredTasks: tasks.length,
+			score: average('score'),
+			rawScore: average('rawScore'),
+			coverage: average('coverage')
 		};
 	});
 }

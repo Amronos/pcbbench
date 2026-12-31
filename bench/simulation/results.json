@@ -1,0 +1,38 @@
+[
+	{
+		"runId": "usb-nvme/backplane--gpt-6.3-astra",
+		"nominalUf": 54.6,
+		"nominal": { "minV": 3.238123, "maxV": 3.304877 },
+		"halfCapacitance": { "minV": 3.22137, "maxV": 3.32163 }
+	},
+	{
+		"runId": "usb-nvme/backplane--opus-5.6",
+		"nominalUf": 93.5,
+		"nominal": { "minV": 3.245393, "maxV": 3.297607 },
+		"halfCapacitance": { "minV": 3.233937, "maxV": 3.309063 }
+	},
+	{
+		"runId": "usb-nvme/claude-code--opus-5.6",
+		"nominalUf": 88.3,
+		"nominal": { "minV": 3.244858, "maxV": 3.298143 },
+		"halfCapacitance": { "minV": 3.232886, "maxV": 3.310114 }
+	},
+	{
+		"runId": "usb-nvme/codex--gpt-6.3-astra",
+		"nominalUf": 50.6,
+		"nominal": { "minV": 3.235364, "maxV": 3.307637 },
+		"halfCapacitance": { "minV": 3.2175, "maxV": 3.325498 }
+	},
+	{
+		"runId": "usb-nvme/sprocket--gpt-6.3-astra",
+		"nominalUf": 44.8,
+		"nominal": { "minV": 3.233953, "maxV": 3.309047 },
+		"halfCapacitance": { "minV": 3.214962, "maxV": 3.328038 }
+	},
+	{
+		"runId": "usb-nvme/sprocket--opus-5.6",
+		"nominalUf": 88.3,
+		"nominal": { "minV": 3.244858, "maxV": 3.298143 },
+		"halfCapacitance": { "minV": 3.232886, "maxV": 3.310114 }
+	}
+]

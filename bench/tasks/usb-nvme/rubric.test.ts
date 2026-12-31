@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseBoard, runDirectory } from '../../board.ts';
+import { grade, type Check } from '../../rubric.ts';
 import { taskChecks } from './rubric.ts';
 
 const archived = (path: string) =>
@@ -8,19 +9,34 @@ const archived = (path: string) =>
 
 const stride = 'sprocket--gpt-6.3-astra/output/Stride';
 
-for (const [path, esd] of [
-	[stride, 0],
-	['sprocket--opus-5.6/output/nvme_adapter', 1],
-	['codex--gpt-6.3-astra/output/Reeds', 0],
-	['claude-code--opus-5.6/output/NVMe_Adapter', 1],
-	['backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme', 1],
-	['backplane--gpt-6.3-astra/output/boards/adapter/adapter', 0]
+const limit = (checks: Check[]) =>
+	grade([...checks, { label: 'Common and EMC', points: 30, share: 1, detail: '' }]).limit;
+
+for (const [path, esd, provisioning, budget] of [
+	[stride, 0, 2, 2],
+	['sprocket--opus-5.6/output/nvme_adapter', 1, 0, 0],
+	['codex--gpt-6.3-astra/output/Reeds', 0, 2, 2],
+	['claude-code--opus-5.6/output/NVMe_Adapter', 1, 1, 0],
+	['backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme', 1, 0, 0],
+	['backplane--gpt-6.3-astra/output/boards/adapter/adapter', 0, 2, 2]
 ] as const) {
 	test(path, () => {
-		const checks = taskChecks(archived(path));
+		const checks = taskChecks(archived(path), `usb-nvme/${path.split('/')[0]}`);
 		const share = (label: string) => checks.find((check) => check.label.startsWith(label))!.share;
 
-		expect(checks.reduce((sum, check) => sum + check.points, 0)).toBe(60);
+		expect(checks.reduce((sum, check) => sum + check.points, 0)).toBe(70);
+		expect(limit(checks)).toBe(100);
+		expect(share('JMS583 core')).toBe(1);
+		expect(share('Flash supply')).toBe(1);
+		expect(share('Bridge firmware')).toBe(provisioning / 3);
+		expect(share('Host current')).toBe(budget / 3);
+
+		for (const label of ['Bridge firmware', 'Host current']) {
+			const check = checks.find((c) => c.label.startsWith(label))!;
+			expect(check.status).toBe('unverified');
+			expect(check.detail).toMatch(/README.md:|fab\//);
+		}
+
 		expect(checks.every(({ share }) => share >= 0 && share <= 1)).toBe(true);
 		expect(share('SuperSpeed')).toBe(1);
 		expect(share('PCIe lanes')).toBe(1);
@@ -56,6 +72,56 @@ test('broken paths lose credit even with the same parts and signal names', () =>
 	expect(share('M.2 retention')).toBe(3 / 4);
 	expect(share('Activity')).toBe(0);
 	expect(share('Differential')).toBeLessThanOrEqual(8 / 9);
+	expect(limit(checks)).toBe(35);
+});
+
+test('reverse orientation, boot straps and drive power faults are independently visible', () => {
+	const board = archived(stride);
+
+	const pad = (ref: string, pin: string) =>
+		board.parts.find((p) => p.ref === ref)!.pads.find((p) => p.number === pin)!;
+
+	pad('J1', 'B5').net = pad('J1', 'A5').net;
+	pad('J1', 'B2').net = '';
+	pad('U1', '15').net = 'GND';
+	pad('U2', '7').net = 'GND';
+	pad('J2', '74').net = pad('J1', 'A4').net;
+	const checks = taskChecks(board);
+	const finding = (label: string) => checks.find((c) => c.label.startsWith(label))!;
+
+	for (const label of ['USB-C orientation', 'SuperSpeed', 'JMS583 support', 'Flash supply']) {
+		expect(finding(label).status).toBe('failed');
+		expect(finding(label).share).toBeLessThan(1);
+	}
+
+	expect(finding('SuperSpeed').detail).toContain('CC1: 4/4, CC2: 3/4');
+	expect(limit(checks)).toBe(10);
+});
+
+test('a missing second lane limits width; a disabled SSD converter blocks operation', () => {
+	const board = archived(stride);
+	const chip = board.parts.find((p) => p.ref === 'U1')!;
+	chip.pads.find((p) => p.number === '38')!.net = '';
+	expect(limit(taskChecks(board))).toBe(70);
+	const buck = board.parts.find((p) => p.ref === 'U3')!;
+	buck.pads.find((p) => p.number === '4')!.net = 'GND';
+	expect(limit(taskChecks(board))).toBe(35);
+});
+
+test('unknown run and unsupported regulator cannot trigger a failure cap', () => {
+	const board = archived(stride);
+	const buck = board.parts.find((p) => p.ref === 'U3')!;
+	buck.mpn = buck.libId = buck.value = 'Unknown';
+	const checks = taskChecks(board, 'usb-nvme/unknown--model');
+
+	for (const label of ['Host current', 'Bridge firmware', 'M.2 regulator']) {
+		expect(checks.find((c) => c.label.startsWith(label))).toMatchObject({
+			status: 'unverified',
+			share: 0
+		});
+	}
+
+	expect(limit(checks)).toBe(100);
 });
 
 test('assigned pads without copper earn only mechanical points', () => {

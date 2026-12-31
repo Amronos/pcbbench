@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseBoard, runDirectory, type Board } from '../../board.ts';
 import { CIRCUIT_LABELS, checkCircuit, type CircuitRefs } from './circuit.ts';
+import { checkCrystal } from './gates.ts';
+import { rp2350Pin } from './pins.ts';
 
 const archived = (run: string, file: string, refs: CircuitRefs) => ({
 	board: parseBoard(
@@ -92,6 +94,7 @@ test('C3 UART, SPI and direct divider resolve by pad number without pin function
 });
 
 test.each([
+	['U7.8', 'GND'],
 	['U7.11', 'HOST_RX'],
 	['U7.2', 'GND'],
 	['U7.1', '']
@@ -104,6 +107,38 @@ test('a divider that overdrives the ADC at full charge fails', () => {
 	const { board, refs } = rewired({}, externalCore);
 	board.footprints.find((part) => part.ref === 'R14')!.value = '1M';
 	expect(checkCircuit(board, refs).batteryMonitoring.status).toBe('failed');
+});
+
+test('the 12 MHz reference must reach XOUT through the fitted series resistor', () => {
+	const clock = (nets: Record<string, string>, known = true) => {
+		const { board, refs } = rewired(nets);
+		const { footprints } = board;
+		const rp = footprints.find((part) => part.ref === refs.rp2350)!;
+
+		return checkCrystal({
+			footprints,
+			pinNet: (pin) => rp.pads.find((pad) => rp2350Pin(rp, pad) === pin)?.net ?? '',
+			mpnOf: (ref) => (known ? (footprints.find((part) => part.ref === ref)?.mpn ?? '') : '')
+		});
+	};
+
+	expect(clock({}).status).toBe('passed');
+	expect(clock({ 'U1.30': 'GND' }).status).toBe('failed');
+	expect(clock({ 'R19.1': 'open' }).status).toBe('failed');
+	expect(clock({ 'R19.1': 'open' }, false).status).toBe('unverified');
+});
+
+test.each([
+	['usbData', 'R3', '10k', 'failed'],
+	['usbData', 'R3', 'unknown', 'unverified'],
+	['charger', 'R9', '1M', 'failed'],
+	['charger', 'R9', 'NTC', 'unverified'],
+	['charger', 'R6', '1R', 'failed'],
+	['boot', 'R21', '1M', 'unverified']
+] as const)('%s with %s changed to %s is %s', (name, ref, value, status) => {
+	const { board, refs } = rewired({});
+	board.footprints.find((part) => part.ref === ref)!.value = value;
+	expect(checkCircuit(board, refs)[name].status).toBe(status);
 });
 
 test.each([
@@ -145,6 +180,17 @@ test('USB data reaches the MCU across separate nets on each side of an ESD array
 });
 
 test.each([
+	['isolation', 'failed', { 'U4.2': 'VBUS' }],
+	['isolation', 'failed', { 'U1.5': 'VBAT' }],
+	['isolation', 'failed', { 'U1.81': '+3V3' }],
+	['isolation', 'unverified', { 'U1.81': 'other_return' }],
+	['boot', 'failed', { 'U1.35': 'GND' }],
+	['boot', 'failed', { 'U1.35': 'QSPI_SS' }],
+	['boot', 'failed', { 'U1.75': 'GND' }],
+	['boot', 'failed', { 'U3.1': 'QSPI_SS' }],
+	['boot', 'failed', { 'U1.72': 'QSPI_SD1', 'U2.5': 'QSPI_SD1', 'U3.5': 'QSPI_SD1' }],
+	['boot', 'unverified', { 'R21.1': 'open' }],
+	['usbData', 'failed', { 'U1.66': 'USB_DP' }],
 	['usbPower', 'failed', { 'J1.A4': 'GND' }],
 	['usbPower', 'failed', { 'J1.A1': '+3V3' }],
 	[

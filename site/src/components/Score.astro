@@ -1,13 +1,25 @@
 ---
 import type { Grade } from '@pcbbench/bench/rubric';
-import { points } from '../data/format';
+import { STATUS, points } from '../data/format';
 
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
 ---
 
-<div class="scroll">
+{grade.blockers.length > 0 && (
+	<p>
+		<strong class="fail">Retains {grade.limit}% of raw points.</strong>{' '}
+		{grade.blockers.map((check) => `${check.label} (${check.severity})`).join('; ')}
+	</p>
+)}
+{grade.unknowns.length > 0 && (
+	<p>
+		<strong class="warn">Unverified:</strong>{' '}
+		{grade.unknowns.map((check) => check.label).join('; ')}
+	</p>
+)}
+<div class="scroll" role="region" tabindex="0" aria-label="Rubric checks and points">
 	<table class="data">
 		<thead>
 			<tr>
@@ -20,8 +32,14 @@ const { grade } = Astro.props;
 			{
 				grade.checks.map((check) => (
 					<tr>
-						<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+						<th scope="row">
 							{check.label}
+							{check.status && (
+								<div class={STATUS[check.status].class}>
+									{STATUS[check.status].label}
+									{check.status === 'failed' && check.severity && ` · ${check.severity}`}
+								</div>
+							)}
 						</th>
 						<td>{check.detail}</td>
 						<td class="n">
@@ -33,7 +51,11 @@ const { grade } = Astro.props;
 		</tbody>
 		<tfoot>
 			<tr>
-				<th scope="row" colspan="2">Score</th>
+				<th scope="row" colspan="2">Raw score</th>
+				<td class="n">{points(grade.rawScore)} of 100</td>
+			</tr>
+			<tr>
+				<th scope="row" colspan="2">Final score {grade.limit < 100 && `(raw × ${grade.limit}%)`}</th>
 				<td class="n">{points(grade.score)} of 100</td>
 			</tr>
 		</tfoot>

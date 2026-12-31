@@ -19,7 +19,7 @@ import {
 import { commonChecks, type CommonEvidence } from '../../common.ts';
 import { round } from '../../geometry.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
-import { grade, type Check, type Fatal, type Status } from '../../rubric.ts';
+import { grade, type Check, type Fatal, type Severity, type Status } from '../../rubric.ts';
 import { POWER_PATH_AMPS, type Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
@@ -105,35 +105,43 @@ export const busReturns = (returnPaths: Audit['returnPaths']) =>
 	});
 
 // Part recognition gates qualification. Credit comes from its circuit, not a BOM match.
-const CIRCUIT_POINTS = new Map(
+type Weight = [points: number, severity?: Severity];
+
+const CIRCUIT = new Map<string, Weight>(
 	Object.entries({
-		usbPower: 2,
-		usbCc: 2,
-		usbData: 2,
-		supplies: 3,
-		coreRegulator: 3,
-		flash: 3,
-		psram: 2,
-		charger: 2,
-		wifiBle: 3,
-		microSd: 2.5,
-		batteryMonitoring: 2,
-		qwiic: 1,
-		rgbLed: 1
-	} satisfies Record<keyof Audit['circuit'], number>)
+		usbPower: [2, 'major'],
+		usbCc: [2, 'major'],
+		usbData: [2, 'major'],
+		isolation: [2, 'catastrophic'],
+		supplies: [3, 'fundamental'],
+		coreRegulator: [3, 'fundamental'],
+		boot: [2, 'fundamental'],
+		flash: [3, 'fundamental'],
+		psram: [2, 'major'],
+		battery: [3, 'major'],
+		regulator: [3, 'fundamental'],
+		charger: [2, 'major'],
+		wifiBle: [3, 'major'],
+		microSd: [2.5, 'major'],
+		batteryMonitoring: [2, 'major'],
+		qwiic: [1, 'major'],
+		rgbLed: [1]
+	} satisfies Record<keyof Audit['circuit'], Weight>)
 );
 
-const GATE_POINTS = new Map([
-	[GATE_LABELS.get('crystal'), 2],
-	[GATE_LABELS.get('buttons'), 1],
-	[GATE_LABELS.get('powerPath'), 3]
+const GATE_WEIGHTS = new Map<string, Weight>([
+	[GATE_LABELS.get('crystal')!, [2, 'fundamental']],
+	[GATE_LABELS.get('buttons')!, [1]],
+	[GATE_LABELS.get('powerPath')!, [3]]
 ]);
 
-const scored = ({ label, status, detail }: Fatal, points: number): Check => ({
-	label,
-	points,
-	...yes(status === 'passed', detail)
-});
+function scored({ label, status, detail }: Fatal, points: number, severity?: Severity): Check {
+	const check: Check = { label, points, status, ...yes(status === 'passed', detail) };
+
+	if (severity) check.severity = severity;
+
+	return check;
+}
 
 export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview, board: Board) {
 	const { design, layout, drc } = evidence;
@@ -156,7 +164,7 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 
 	const wiring = Object.entries(audit.circuit).map(([name, { status, detail }]) => ({
 		check: { label: CIRCUIT_LABELS.get(name) ?? name, status, detail: detail || status },
-		points: CIRCUIT_POINTS.get(name)!
+		weight: CIRCUIT.get(name)!
 	}));
 
 	const gateChecks = gates(evidence.gates, GATE_LABELS);
@@ -174,10 +182,10 @@ export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview
 	];
 
 	const checks: Check[] = [
-		...gateChecks.map((check) => scored(check, GATE_POINTS.get(check.label)!)),
-		...wiring.map(({ check, points }) => scored(check, points)),
+		...gateChecks.map((check) => scored(check, ...GATE_WEIGHTS.get(check.label)!)),
+		...wiring.map(({ check, weight }) => scored(check, ...weight)),
 		scored(diodes, 2),
-		scored(mating, 3),
+		scored(mating, 3, 'major'),
 		{
 			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
 			points: 3,

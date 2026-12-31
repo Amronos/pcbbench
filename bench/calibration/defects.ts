@@ -4,15 +4,14 @@ import { boundingBox, distance, isInside } from '../geometry.ts';
 import { isGround, isTwoTerminal, onNet, otherNet, terminals } from '../netlist.ts';
 import { rp2350Pin } from '../tasks/rp2350-devboard/pins.ts';
 import type { DrcSummary } from './drc.ts';
-import { evaluate, type Evaluation } from './evaluate.ts';
+import { evaluate, FATAL, type Evaluation } from './evaluate.ts';
 import type { Reference } from './references.ts';
 
 type Variant = { board: Board; reference: Reference };
 
 type Transform = (variant: Variant) => Variant;
 
-// What a defect should do to its check: lower a rubric share, fail a fatal check, or, for a control, leave it
-// unchanged. A measurement shows whether the evaluator still sees a defect whose check the board already fails.
+// A measurement can expose a change even when the baseline score is already zero.
 type Defect = {
 	id: string;
 	description: string;
@@ -37,9 +36,7 @@ const moved = (footprint: Footprint, dx: number, dy: number): Footprint => {
 	const shift = <T extends Point>(point: T): T => ({ ...point, x: point.x + dx, y: point.y + dy });
 
 	return {
-		...footprint,
-		x: footprint.x + dx,
-		y: footprint.y + dy,
+		...shift(footprint),
 		pads: footprint.pads.map((pad) => ({ ...shift(pad), outline: pad.outline.map(shift) })),
 		courtyard: footprint.courtyard.map(shift),
 		body: footprint.body.map(shift)
@@ -332,7 +329,7 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 	{
 		id: 'crystal-load-caps-47p',
 		description: 'Both crystal load capacitors changed to 47 pF',
-		check: 'Crystal and load capacitors',
+		check: FATAL.crystal,
 		expect: 'fail',
 		apply: (variant) => {
 			const crystal = footprint(variant, variant.reference.roles.crystal);
@@ -354,7 +351,7 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 	{
 		id: 'boot-button-removed',
 		description: 'BOOTSEL button removed',
-		check: 'BOOTSEL and RUN buttons',
+		check: FATAL.buttons,
 		expect: 'fail',
 		apply: (variant) =>
 			mapFootprints(variant, (part) =>
@@ -364,14 +361,14 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 	{
 		id: 'tvs-reversed',
 		description: `A unidirectional ${SYNTHETIC_TVS_MPN} TVS added with its cathode on ground and anode on VBUS`,
-		check: 'Protection diodes face the right way',
+		check: FATAL.diodes,
 		expect: 'fail',
 		apply: addTvs(true)
 	},
 	{
 		id: 'tvs-correct',
 		description: `The same ${SYNTHETIC_TVS_MPN} TVS added the right way round, as a control`,
-		check: 'Protection diodes face the right way',
+		check: FATAL.diodes,
 		expect: 'unchanged',
 		apply: addTvs(false)
 	}
@@ -388,14 +385,18 @@ export const outcome = (expect: Defect['expect'], before: number, after: number)
 	return after < before ? 'detected' : 'missed';
 };
 
-// A rubric check's share, or 0 for a fatal check that fails and 1 otherwise, since only a proven failure scores 0.
-const valueOf = (evaluation: Evaluation, check: string) => {
-	const scored = Object.entries(evaluation.checks).find(([label]) => label.startsWith(check))?.[1];
-	const fatal = evaluation.fatal[check];
+// An unverified verdict proves neither a failure nor a passing control.
+const checkValue = (evaluation: Evaluation, { check, expect }: Defect) => {
+	if (expect === 'lower') {
+		const scored = Object.entries(evaluation.checks).find(([label]) => label.startsWith(check));
 
-	if (scored) return scored.share;
+		if (scored) return scored[1].share;
+	} else {
+		const fatal = evaluation.fatal[check];
 
-	if (fatal) return fatal.status === 'failed' ? 0 : 1;
+		if (fatal)
+			return Number(expect === 'unchanged' ? fatal.status === 'passed' : fatal.status !== 'failed');
+	}
 
 	throw new Error(`No check ${check}`);
 };
@@ -404,31 +405,27 @@ export const injectDefects = Effect.fn('injectDefects')(function* (
 	published: Variant,
 	drc: DrcSummary
 ) {
-	const before = yield* evaluate(published.board, published.reference, drc);
+	const baseline = yield* evaluate(published.board, published.reference, drc);
 
-	const defects = yield* Effect.forEach(DEFECTS, (defect) => {
-		const broken = defect.apply(published);
+	const inject = Effect.fnUntraced(function* (defect: Defect) {
+		const { id, description, check, measure } = defect;
+		const { board, reference } = defect.apply(published);
+		const modified = yield* evaluate(board, reference, drc);
+		const before = checkValue(baseline, defect);
+		const after = checkValue(modified, defect);
 
-		return evaluate(broken.board, broken.reference, drc).pipe(
-			Effect.map((after) => {
-				const [was, is] = [valueOf(before, defect.check), valueOf(after, defect.check)];
-
-				return {
-					id: defect.id,
-					description: defect.description,
-					check: defect.check,
-					before: was,
-					after: is,
-					outcome: outcome(defect.expect, was, is),
-					...(defect.measure && {
-						measured: { before: defect.measure(before), after: defect.measure(after) }
-					})
-				};
-			})
-		);
+		return {
+			id,
+			description,
+			check,
+			before,
+			after,
+			outcome: outcome(defect.expect, before, after),
+			...(measure && { measured: { before: measure(baseline), after: measure(modified) } })
+		};
 	});
 
-	return { before, defects };
+	return { before: baseline, defects: yield* Effect.forEach(DEFECTS, inject) };
 });
 
 // One segment on a matching net, edited in the board file so KiCad's DRC sees the defect.
@@ -479,7 +476,7 @@ export const TEXT_DEFECTS: ReadonlyArray<TextDefect> = [
 	{
 		id: 'track-shorted-to-gnd',
 		description: 'A ground track added from the QSPI clock to the nearest ground pad on its layer',
-		check: 'No shorts',
+		check: FATAL.shorts,
 		expect: 'fail',
 		edit: shortToGround
 	}

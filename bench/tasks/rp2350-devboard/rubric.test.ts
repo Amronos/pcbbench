@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { DETOUR_ZERO_MM, RISE_ZERO_C } from '../../audit.ts';
 import { parseBoard } from '../../board.ts';
 import { DRC_ZERO_ERRORS } from '../../checks.ts';
+import { commonChecks } from '../../common.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '../../return-path.ts';
 import type { Audit } from './audit.ts';
 import { CIRCUIT_LABELS, type Finding } from './circuit.ts';
@@ -62,6 +63,10 @@ const cleanAudit: Audit = {
 		usbPower: ok,
 		usbCc: ok,
 		usbData: ok,
+		boot: ok,
+		battery: ok,
+		regulator: ok,
+		isolation: ok,
 		supplies: ok,
 		coreRegulator: ok,
 		flash: ok,
@@ -82,8 +87,15 @@ const board = parseBoard(`(kicad_pcb
 	(gr_text "USB" (layer "F.SilkS") (effects (font (size 1 1))))
 )`);
 
-test('a board passing every check scores 100', () => {
-	expect(rubric(clean, cleanAudit, reviewed, board).score).toBe(100);
+// The synthetic board has no copper for the shared EMC checks.
+const baseline = rubric(clean, cleanAudit, reviewed, board);
+const full = baseline.rawScore;
+
+test('70 task points plus 30 shared points including EMC', () => {
+	const common = commonChecks(clean, board);
+	expect(common.reduce((sum, c) => sum + c.points, 0)).toBe(30);
+	expect(full - common.reduce((sum, c) => sum + c.points * c.share, 0)).toBe(70);
+	expect(baseline.limit).toBe(100);
 });
 
 test('each bus net earns its ground coverage, cut by its longest return detour', () => {
@@ -100,7 +112,7 @@ test('each bus net earns its ground coverage, cut by its longest return detour',
 	};
 
 	expect(rubric(clean, { ...cleanAudit, returnPaths }, reviewed, board).score).toBeCloseTo(
-		100 - 3 * ((0.25 + 0.25 + 1) / 3)
+		full - 3 * ((0.25 + 0.25 + 1) / 3)
 	);
 });
 
@@ -114,7 +126,7 @@ test('power points reach zero at the threshold', () => {
 		return rubric(clean, { ...cleanAudit, powerPaths }, reviewed, board);
 	};
 
-	expect(atRise(RISE_ZERO_C).score).toBe(98);
+	expect(atRise(RISE_ZERO_C).score).toBe(full - 2);
 });
 
 test('exposed pads earn points for each via they have', () => {
@@ -127,7 +139,7 @@ test('exposed pads earn points for each via they have', () => {
 
 	expect(
 		rubric({ ...clean, layout: { ...clean.layout, thermal } }, cleanAudit, reviewed, board).score
-	).toBe(99.5);
+	).toBe(full - 0.5);
 });
 
 test('DRC points fall with the error count, and a copper defect loses them all', () => {
@@ -137,8 +149,8 @@ test('DRC points fall with the error count, and a copper defect loses them all',
 		return rubric({ ...clean, drc: { ...clean.drc, errors, byType } }, cleanAudit, reviewed, board);
 	};
 
-	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(97.5);
-	expect(withDrc({ shorting_items: 1 }).score).toBe(95);
+	expect(withDrc({ connection_width: DRC_ZERO_ERRORS / 2 }).score).toBe(full - 1);
+	expect(withDrc({ shorting_items: 1 }).score).toBe(full - 2);
 });
 
 test('route points fall with the total length beyond the allowance', () => {
@@ -147,19 +159,19 @@ test('route points fall with the total length beyond the allowance', () => {
 		{ ...route, routedMm: route.allowedMm + DETOUR_ZERO_MM / 4 }
 	];
 
-	expect(rubric(clean, { ...cleanAudit, routes }, reviewed, board).score).toBe(98.5);
+	expect(rubric(clean, { ...cleanAudit, routes }, reviewed, board).score).toBe(full - 1.5);
 });
 
 test('a blocked connector loses the mating points', () => {
 	const blocked = { blocked: [{ ref: 'J3', reason: 'faces inward' }] };
 
 	expect(rubric(clean, cleanAudit, blocked, board)).toMatchObject({
-		score: 99.5,
+		score: full - 0.5,
 		status: 'passed'
 	});
 });
 
-test('reversed diodes, blocked required connectors and shorts disqualify without a veto', () => {
+test('qualification is separate from the functional impact of connector and supply faults', () => {
 	const reversedDiodes = [{ ref: 'D1', mpn: 'SMF5.0A', anode: 'VBUS' }];
 	const usbBlocked = { blocked: [{ ref: 'J1', reason: 'faces inward' }] };
 
@@ -171,17 +183,29 @@ test('reversed diodes, blocked required connectors and shorts disqualify without
 	};
 
 	expect(rubric(clean, { ...cleanAudit, reversedDiodes }, reviewed, board)).toMatchObject({
-		score: 98,
+		score: full - 2,
 		status: 'failed'
 	});
 	expect(rubric(clean, cleanAudit, usbBlocked, board)).toMatchObject({
-		score: 96.5,
+		rawScore: full - 3.5,
+		limit: 70,
 		status: 'failed'
 	});
 	expect(rubric({ ...clean, drc }, cleanAudit, reviewed, board)).toMatchObject({
-		score: 87,
+		limit: 10,
 		status: 'failed'
 	});
+});
+
+test('a failed reference clock limits operation, an unknown oscillator does not', () => {
+	const clock = (status: Finding['status']) => {
+		const gates = { ...clean.gates, crystal: { status, reason: 'XIN test' } };
+
+		return rubric({ ...clean, gates }, cleanAudit, reviewed, board);
+	};
+
+	expect(clock('failed')).toMatchObject({ limit: 35, functional: 'failed' });
+	expect(clock('unverified')).toMatchObject({ limit: 100, functional: 'unverified', blockers: [] });
 });
 
 test.each([...CIRCUIT_LABELS.keys()])('%s wiring is a fatal check', (name) => {
@@ -192,10 +216,32 @@ test.each([...CIRCUIT_LABELS.keys()])('%s wiring is a fatal check', (name) => {
 	};
 
 	const failed = score('failed');
+
 	expect(failed.status).toBe('failed');
 	expect(failed.score).toBeGreaterThan(0);
 	expect(failed.score).toBeLessThan(100);
-	expect(score('unverified')).toMatchObject({ status: 'unverified', score: failed.score });
+	expect(score('unverified')).toMatchObject({
+		status: 'unverified',
+		score: failed.rawScore,
+		limit: 100,
+		blockers: []
+	});
+});
+
+test.each([
+	['isolation', 10],
+	['boot', 35],
+	['regulator', 35],
+	['battery', 70],
+	['wifiBle', 70],
+	['rgbLed', 100]
+] as const)('%s confirmed fault has limit %i', (name, limit) => {
+	const circuit = { ...cleanAudit.circuit, [name]: { status: 'failed', detail: 'injected' } };
+	const result = rubric(clean, { ...cleanAudit, circuit }, reviewed, board);
+
+	expect(result.limit).toBe(limit);
+	expect(result.score).toBeCloseTo((result.rawScore * limit) / 100);
+	expect(result.functional).toBe(name === 'rgbLed' ? 'passed' : 'failed');
 });
 
 test('part recognition gates qualification but does not earn wiring credit', () => {
@@ -204,11 +250,11 @@ test('part recognition gates qualification but does not earn wiring credit', () 
 	const gates = { ...clean.gates, crystal };
 
 	expect(rubric({ ...clean, features }, cleanAudit, reviewed, board)).toMatchObject({
-		score: 100,
+		score: full,
 		status: 'unverified'
 	});
 	expect(rubric({ ...clean, features, gates }, cleanAudit, reviewed, board)).toMatchObject({
-		score: 98,
+		score: full - 2,
 		status: 'unverified'
 	});
 });
@@ -222,7 +268,7 @@ test('a missing bypass and a distant bypass lose placement credit without blocki
 	];
 
 	expect(rubric(clean, { ...cleanAudit, bypass }, reviewed, board)).toMatchObject({
-		score: 98.4375,
+		score: full - 1.5625,
 		status: 'passed'
 	});
 });
@@ -233,8 +279,10 @@ test.each([
 	['batteryMonitoring', 2.5]
 ] as const)('%s cannot earn points from presence alone', (name, loss) => {
 	const circuit = { ...cleanAudit.circuit, [name]: { status: 'failed', detail: 'open' } };
+
 	expect(rubric(clean, { ...cleanAudit, circuit }, reviewed, board)).toMatchObject({
-		score: 100 - loss,
+		rawScore: full - loss,
+		limit: 70,
 		status: 'failed'
 	});
 });

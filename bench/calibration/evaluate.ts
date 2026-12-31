@@ -16,8 +16,7 @@ import { busReturns, rubric, type Evidence } from '../tasks/rp2350-devboard/rubr
 import type { DrcSummary } from './drc.ts';
 import { referencePaths, type Reference } from './references.ts';
 
-// Rubric checks a reference board can be held to. The rest need parts a minimal board doesn't have (charger,
-// Wi-Fi module, battery), order files, or the hand review of renders.
+// Minimal boards lack some peripherals, order files and render reviews.
 const SCORED = [
 	'DRC errors',
 	'RP2350 power pins decoupled',
@@ -30,13 +29,15 @@ const SCORED = [
 	'USB series resistors'
 ];
 
-const FATAL = [
-	GATE_LABELS.get('crystal'),
-	GATE_LABELS.get('buttons'),
-	'Protection diodes face the right way',
-	'No shorts',
-	'No unconnected items'
-];
+export const FATAL = {
+	crystal: GATE_LABELS.get('crystal')!,
+	buttons: GATE_LABELS.get('buttons')!,
+	diodes: 'Protection diodes face the right way',
+	shorts: 'No shorts',
+	unconnected: 'No unconnected items'
+};
+
+const fatalLabels = Object.values(FATAL);
 
 const absent = { status: 'needsReview', refs: [] };
 
@@ -77,7 +78,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 	drc: DrcSummary
 ) {
 	const run = referenceRun(board, reference, drc);
-	const rp2350 = run.byReference.get(reference.roles.rp2350);
+	const [rp2350] = run.rp2350s;
 	const usbConnector = run.byReference.get(reference.roles.usb);
 
 	if (!rp2350 || !usbConnector)
@@ -85,15 +86,15 @@ export const evaluate = Effect.fn('evaluate')(function* (
 			`${reference.id} has no ${reference.roles.rp2350} or ${reference.roles.usb}`
 		);
 
+	const microSd = run.fittedLines.find((line) => line.refs === reference.roles.microSd);
+
 	const features: Features = {
 		rp2350: { status: 'found', refs: [rp2350.ref] },
 		qspiFlash: absent,
 		psram: absent,
 		usbC: { status: 'found', refs: [usbConnector.ref] },
 		wifiBle: absent,
-		microSd: reference.roles.microSd
-			? { status: 'found', refs: [reference.roles.microSd] }
-			: absent,
+		microSd: microSd ? { status: 'found', refs: [microSd.refs] } : absent,
 		qwiic: absent,
 		rgbLed: absent,
 		chargerWithPowerPath: absent,
@@ -102,7 +103,8 @@ export const evaluate = Effect.fn('evaluate')(function* (
 
 	const decoupling = checkDecoupling(run, rp2350);
 	const usb = yield* checkUsb(run, rp2350, usbConnector);
-	const layout = checkLayout(run, features, [...usb.dPlusNets, ...usb.dMinusNets]);
+	const usbNets = [...usb.dPlusNets, ...usb.dMinusNets];
+	const layout = checkLayout(run, features, usbNets);
 	const gates = checkGates(run, features);
 
 	const audited = audit(board, { features, gates, layout });
@@ -123,7 +125,7 @@ export const evaluate = Effect.fn('evaluate')(function* (
 			antennaKeepout: { keepouts: [] }
 		},
 		layout,
-		fab: { layersDiffering: [], layersMissing: [] },
+		fab: run.fab,
 		placement: {},
 		deliverables: {},
 		parts: { active: 0, lines: 0 },
@@ -141,13 +143,13 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		),
 		fatal: Object.fromEntries(
 			grade.fatal
-				.filter((check) => FATAL.includes(check.label))
+				.filter((check) => fatalLabels.includes(check.label))
 				.map((check) => [check.label, { status: check.status, detail: check.detail }])
 		),
 		measured: {
 			decouplingWorstMm: Math.max(...decoupling.pins.map((pin) => pin.mm ?? Infinity)),
 			usbEsd: usb.esd,
-			usbNets: [...usb.dPlusNets, ...usb.dMinusNets],
+			usbNets,
 			thermal: layout.thermal.pads.map(({ ref, vias, minVias }) => ({ ref, vias, minVias })),
 			returnPaths: Object.fromEntries(
 				busReturns(audited.returnPaths).map((bus) => [

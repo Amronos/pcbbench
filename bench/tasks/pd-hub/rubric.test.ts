@@ -1,19 +1,43 @@
 import { expect, test } from 'bun:test';
 import { parseBoard, runDirectory } from '../../board.ts';
+import { grade, type Check } from '../../rubric.ts';
 import { copperRoutes } from './copper.ts';
 import { powerPath } from './power.ts';
 import { taskChecks } from './rubric.ts';
 
 const directory = runDirectory('pd-hub');
 
+const limit = (checks: Check[]) =>
+	grade([...checks, { label: 'Shared and EMC', points: 30, share: 1, detail: '' }]).limit;
+
+const submitted = async () =>
+	parseBoard(await Bun.file(`${directory}/claude-code--opus-5.6/output/usbc_hub.kicad_pcb`).text());
+
 test('the six submitted boards exercise both mux topologies, PD paths and partial routing', async () => {
 	const scores = [];
 
 	for (const path of new Bun.Glob('*/output/**/*.kicad_pcb').scanSync(directory)) {
 		const board = parseBoard(await Bun.file(`${directory}/${path}`).text());
-		const checks = taskChecks(board);
+		const run = path.split('/')[0]!;
+		const checks = taskChecks(board, `pd-hub/${run}`);
 
-		expect(checks.reduce((sum, check) => sum + check.points, 0)).toBe(60);
+		expect(checks.reduce((sum, check) => sum + check.points, 0)).toBe(70);
+		const budget = checks.find((c) => c.label.startsWith('Sustained'))!;
+		const roles = checks.find((c) => c.label.startsWith('Delivered'))!;
+		const heat = checks.find((c) => c.label.startsWith('Full-load'))!;
+		expect(heat.status).toBe('unverified');
+		expect(heat.detail).toContain('.md');
+
+		if (run.endsWith('--opus-5.6')) {
+			expect(roles.status).toBe('passed');
+			expect(budget.status).toBe('failed');
+			expect(budget.detail).toContain(run.startsWith('claude-code') ? '102%' : '95 W');
+			expect(limit(checks)).toBe(70);
+		} else {
+			expect(roles.status).toBe('failed');
+			expect(budget.status).toBe(run.startsWith('backplane') ? 'failed' : 'unverified');
+			expect(limit(checks)).toBe(35);
+		}
 
 		for (const check of checks) {
 			expect(check.share).toBeGreaterThanOrEqual(0);
@@ -28,20 +52,49 @@ test('the six submitted boards exercise both mux topologies, PD paths and partia
 }, 30_000);
 
 test('an unrouted netlist earns no task points', async () => {
-	const board = parseBoard(
-		await Bun.file(`${directory}/claude-code--opus-5.6/output/usbc_hub.kicad_pcb`).text()
-	);
+	const board = await submitted();
 
 	board.copper.tracks = [];
 	board.copper.vias = [];
 	board.copper.zones = [];
-	expect(taskChecks(board).every((check) => check.share === 0)).toBe(true);
+	const checks = taskChecks(board);
+	expect(checks.every((check) => check.share === 0)).toBe(true);
+	expect(limit(checks)).toBe(35);
 });
 
+test('a mismatched review and an unsupported switch do not cap a board', async () => {
+	const board = await submitted();
+	board.parts.find((p) => p.ref === 'U15')!.mpn = 'Unknown';
+	const checks = taskChecks(board, 'pd-hub/backplane--opus-5.6');
+	expect(checks.find((c) => c.label.startsWith('Separate'))).toMatchObject({
+		share: 0.75,
+		status: 'unverified'
+	});
+	expect(limit(checks)).toBe(100);
+});
+
+test('sharing downstream VBUS defeats independent protection, tying both PD ports defeats isolation', async () => {
+	const board = await submitted();
+	board.parts.find((p) => p.ref === 'J6')!.pads.find((p) => p.number === '1')!.net =
+		'/Downstream USB-A/VBUS_A1';
+
+	const checks = taskChecks(board);
+
+	expect(checks.find((c) => c.label.startsWith('Separate'))).toMatchObject({
+		share: 0.5,
+		status: 'failed'
+	});
+	expect(limit(checks)).toBe(70);
+
+	for (const pad of board.parts.find((p) => p.ref === 'J2')!.pads) {
+		if (pad.net === 'VBUS_IN') pad.net = 'VBUS_UP';
+	}
+
+	expect(limit(taskChecks(board))).toBe(10);
+}, 15000);
+
 test('a mid-route cut, open gate and incorrect resistor lose distinct evidence', async () => {
-	const board = parseBoard(
-		await Bun.file(`${directory}/claude-code--opus-5.6/output/usbc_hub.kicad_pcb`).text()
-	);
+	const board = await submitted();
 
 	const line = board.copper.tracks.filter((t) => t.net === 'DN1_RX_N');
 

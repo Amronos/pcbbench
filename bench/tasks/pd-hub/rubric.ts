@@ -17,7 +17,8 @@ import {
 	vbus,
 	type Lane
 } from './ports.ts';
-import { ccController, currentSwitch, limitSet, monitored, powerPath } from './power.ts';
+import { bypassed, ccController, currentSwitch, limitSet, monitored, powerPath } from './power.ts';
+import { reviewChecks } from './review.ts';
 
 function support(parts: Footprint[], hub: Footprint, { connected }: Routes) {
 	const { clock, reset, config } = hubPins(hub);
@@ -37,7 +38,7 @@ function support(parts: Footprint[], hub: Footprint, { connected }: Routes) {
 	].filter(Boolean);
 }
 
-function layout({ tracks, vias }: Routes, routed: Lane[]) {
+function layout({ tracks, vias }: Routes, routed: Lane[], opens: string[]): Check[] {
 	const length = (path: string[]) =>
 		path.flatMap((n) => tracks.get(n) ?? []).reduce((sum, t) => sum + trackLength(t), 0);
 
@@ -74,7 +75,15 @@ function layout({ tracks, vias }: Routes, routed: Lane[]) {
 		{
 			label: 'Continuous SuperSpeed routes through muxes and capacitors',
 			points: 14,
-			...counted(routed.length, 16, 'connector pairs including hub-side nets')
+			severity: 'fundamental',
+			status: opens.length ? 'failed' : routed.length === 16 ? 'passed' : 'unverified',
+			...counted(
+				routed.length,
+				16,
+				opens.length
+					? `pairs; no copper on ${opens.join(', ')}`
+					: 'connector pairs including hub-side nets'
+			)
 		},
 		{
 			label: 'SuperSpeed pair proximity',
@@ -93,8 +102,8 @@ function layout({ tracks, vias }: Routes, routed: Lane[]) {
 	];
 }
 
-export function taskChecks(board: Board): Check[] {
-	const { parts } = board;
+export function taskChecks(board: Board, runId?: string): Check[] {
+	const parts = board.parts.filter((p) => p.isPart);
 	const hub = parts.find((p) => part(p, /^(USB7206|VL822[- ]?Q[78])/i));
 	const routes = copperRoutes(board);
 	const found = hub ? support(parts, hub, routes) : [];
@@ -102,6 +111,7 @@ export function taskChecks(board: Board): Check[] {
 	const data: Footprint[] = [];
 	const legacy: Footprint[] = [];
 	const pairs: Lane[] = [];
+	const opens = new Set<string>();
 	const reversible: string[] = [];
 	let host: Footprint | undefined;
 
@@ -130,6 +140,16 @@ export function taskChecks(board: Board): Check[] {
 			)
 				legacy.push(jack);
 			const { results, selector, integrated } = lanes(parts, hub, port, jack);
+
+			// A marginal pad contact can fool the geometric model. Only cap a known
+			// conductor with no route at all, not an ambiguous intersection.
+			for (const lane of results) {
+				for (const n of lane.pairs.flat(2)) {
+					if (routes.tracks.has(n) || board.copper.zones.some((z) => z.net === n)) continue;
+
+					if (!routes.connected(n)) opens.add(n);
+				}
+			}
 
 			const routed = results.filter(({ pairs }) =>
 				pairs.flat(2).every((n) => routes.connected(n) && routes.route(n).allTracks)
@@ -161,12 +181,31 @@ export function taskChecks(board: Board): Check[] {
 	});
 
 	const path = charger && host && powerPath(parts, charger, host, routes);
+	const tied = charger && host && vbus(charger) === vbus(host);
+	const faults: string[] = [];
 
 	const protectedPorts = data.flatMap((p) => {
-		const ic = p !== host && currentSwitch(parts, p, routes);
+		if (p === host || !vbus(p)) return [];
 
-		return ic && jacks.filter((j) => vbus(j) === vbus(p)).length === 1 ? [ic] : [];
+		if (jacks.some((j) => j !== p && vbus(j) === vbus(p))) {
+			faults.push(`${p.ref} shares ${vbus(p)}`);
+
+			return [];
+		}
+
+		const ic = currentSwitch(parts, p, routes);
+
+		if (!ic) return [];
+		const jumper = bypassed(parts, ic);
+
+		if (!jumper) return [ic];
+
+		faults.push(`${jumper.ref} bypasses ${ic.ref}`);
+
+		return [];
 	});
+
+	const configured = protectedPorts.filter((ic) => limitSet(parts, ic, routes));
 
 	const coupled = pairs.filter(
 		({ tx, pairs }) => tx && pairs.some((pair) => pair.every((leg) => leg.length === 2))
@@ -216,11 +255,15 @@ export function taskChecks(board: Board): Check[] {
 		{
 			label: 'Switched charger-to-laptop VBUS topology',
 			points: 6,
+			severity: 'catastrophic',
+			status: tied ? 'failed' : path ? 'passed' : 'unverified',
 			...yes(
 				!!path,
 				path
 					? `${path.refs.join(' → ')}; 100 W and reverse blocking unverified`
-					: 'No known switched path between distinct rails'
+					: tied
+						? 'Charger and laptop VBUS tied directly, no isolation'
+						: 'No known switched path between distinct rails'
 			)
 		},
 		{
@@ -248,16 +291,14 @@ export function taskChecks(board: Board): Check[] {
 		{
 			label: 'Separate downstream current-limit outputs',
 			points: 5,
-			...counted(protectedPorts.length, 4, 'routed switch inputs and unique VBUS outputs')
+			severity: 'major',
+			status: faults.length ? 'failed' : protectedPorts.length === 4 ? 'passed' : 'unverified',
+			...counted(protectedPorts.length, 4, ['independent switched outputs', ...faults].join('; '))
 		},
 		{
 			label: 'Downstream current-limit settings',
 			points: 2,
-			...counted(
-				protectedPorts.filter((ic) => limitSet(parts, ic, routes)).length,
-				4,
-				'fixed limits or routed ILIM/reference resistors'
-			)
+			...counted(configured.length, 4, 'fixed limits or routed ILIM/reference resistors')
 		},
 		{
 			label: 'Series capacitors on TX pairs',
@@ -269,6 +310,7 @@ export function taskChecks(board: Board): Check[] {
 			points: 1,
 			...counted(clamped.length, 42, 'connector data nets')
 		},
-		...layout(routes, pairs)
+		...layout(routes, pairs, [...opens]),
+		...reviewChecks(parts, runId)
 	];
 }

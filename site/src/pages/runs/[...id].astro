@@ -9,9 +9,10 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { fatalNote, hours, points, scoreText, tokens, usd } from '../../data/format';
+import { FUNCTIONAL, STATUS, hours, percent, points, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
-import { runs, tasks, type Run } from '../../data/runs';
+import { GITHUB, runs, tasks, type Run } from '../../data/runs';
+import pulses from '../../../../bench/simulation/results.json';
 
 export function getStaticPaths() {
 	return runs.map((run) => ({ params: { id: run.id }, props: { run } }));
@@ -21,6 +22,7 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics, grade } = run;
+const pulse = pulses.find(({ runId }) => runId === run.id);
 const powerPins = run.task === 'rp2350-devboard' ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
 
@@ -35,7 +37,6 @@ const title = (item: Run) =>
 
 const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
 const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
-const note = fatalNote(grade);
 
 const { boardCost } = metrics;
 
@@ -76,13 +77,10 @@ const facts = [
 				<a href="#score">Score</a>
 				<span class="big">{scoreText(grade.score)}</span>{' '}
 				<span class="of">of 100</span>
-				{
-					note && (
-						<a class={grade.status === 'failed' ? 'fail' : 'warn'} href="#score">
-							{note}
-						</a>
-					)
-				}
+				<a class={STATUS[grade.functional].class} href="#score">
+					{FUNCTIONAL[grade.functional]}
+				</a>
+				{grade.limit < 100 && <small>{points(grade.rawScore)} raw × {grade.limit}%</small>}
 			</p>
 		</header>
 
@@ -121,18 +119,37 @@ const facts = [
 		<section class="section" id="score">
 			<h2>Score breakdown</h2>
 			<p class="lede">
-				Each check earns points from this run's <a href={run.files.metrics}>archived metrics</a> and
-				board file. <a href="/method#score">How scoring works</a>
+				Functional checks: <strong>{FUNCTIONAL[grade.functional]}</strong>.
+				Rubric coverage: <strong>{percent(grade.coverage * 100)}</strong>.
+				We reviewed the <a href={run.files.metrics}>archived metrics</a> and submitted files, not hardware.{' '}
+				<a href="/method#score">How scoring works</a>
 			</p>
 			<Score grade={grade} />
 		</section>
+		{pulse && (
+			<section class="section" id="pulse">
+				<h2>SSD rail load step · unscored</h2>
+				<p>We simulated this board's {pulse.nominalUf} µF capacitor bank in ngspice with a
+					0.2 to 1.7 A load step. The 3.3 V rail dipped to <strong>{pulse.nominal.minV.toFixed(3)} V</strong> and
+					peaked at {pulse.nominal.maxV.toFixed(3)} V after release. With capacitance halved,
+					the minimum fell to {pulse.halfCapacitance.minV.toFixed(3)} V.</p>
+				<p>The <a href={`${GITHUB}/tree/main/bench/simulation`}>test circuit</a> uses the same source
+					and wiring impedance for every board. It does not model this regulator or prove SSD startup.</p>
+			</section>
+		)}
 
 		{run.task === 'rp2350-devboard' && <>
 		<section class="section" id="gates">
-			<h2>Circuit gates</h2>
+			<h2>RP2350 pre-order checks</h2>
 			<p class="lede">
-				A failed or unverified gate earns no points for that check and blocks pre-order qualification.
+				Fatal checks: <strong>{STATUS[grade.status].label}</strong>.
+				A failed or unverified gate blocks <a href="/tasks/rp2350-devboard#qualification">pre-order qualification</a>,
+				which is separate from the score and functional result.
 			</p>
+			{grade.fatal.filter((check) => check.status !== 'passed').map((check) => (
+				<p><strong class={STATUS[check.status].class}>{STATUS[check.status].label}: {check.label}</strong>. {check.detail}</p>
+			))}
+			<h3>Circuit gates</h3>
 			<Gates run={run} />
 		</section>
 
@@ -264,7 +281,8 @@ const facts = [
 		font-family: var(--font-body);
 	}
 
-	.score a {
+	.score a,
+	.score small {
 		grid-column: 1 / -1;
 		font-size: var(--step--1);
 	}

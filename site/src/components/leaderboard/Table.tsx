@@ -1,9 +1,38 @@
+import { FUNCTIONAL, percent } from '../../data/format';
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
 import { byScore, pairAverages, shown } from './score';
 import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
+
+function Result({ entry }: { entry: LeaderboardEntry }) {
+	return (
+		<span class={styles.result}>
+			<span data-functional={entry.functional}>{FUNCTIONAL[entry.functional]}</span>
+			{entry.limit < 100 && ` · ${shown(entry.rawScore)} raw × ${entry.limit}%`}
+			{` · ${percent(entry.coverage * 100)} coverage`}
+		</span>
+	);
+}
+
+function PairResult({ pair }: { pair: ReturnType<typeof pairAverages<LeaderboardEntry>>[number] }) {
+	if (pair.boards.length === 1) return <Result entry={pair.boards[0]} />;
+
+	const groups = Map.groupBy(pair.boards, (entry) => entry.functional);
+
+	return (
+		<span class={styles.result}>
+			{[...groups].map(([status, runs]) => (
+				<span key={status} data-functional={status}>
+					{FUNCTIONAL[status]}: {runs.length}
+					{' · '}
+				</span>
+			))}
+			{shown(pair.rawScore)} raw · {percent(pair.coverage * 100)} coverage
+		</span>
+	);
+}
 
 type Props = {
 	data: LeaderboardData;
@@ -103,11 +132,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
 									<Score score={row.score} />
-									{row.fatalNote && (
-										<div class={styles.fatalNote} data-status={row.status}>
-											{row.fatalNote}
-										</div>
-									)}
+									<Result entry={row} />
 								</td>
 								{METRICS.map(({ key, format }) => (
 									<td key={key} class={styles.num}>
@@ -168,8 +193,11 @@ export function Averages({
 									)}
 								</span>
 							</span>
-							<span class={styles.track} aria-hidden="true">
-								<span style={{ width: `${pair.score}%` }} />
+							<span class={styles.summary}>
+								<span class={styles.track} aria-hidden="true">
+									<span style={{ width: `${pair.score}%` }} />
+								</span>
+								<PairResult pair={pair} />
 							</span>
 							<strong class={styles.average}>{score}</strong>
 						</>
@@ -188,6 +216,7 @@ export function Averages({
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
 											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
 											reasoning, attempt {entry.attempt}: {shown(entry.score)}
+											<Result entry={entry} />
 										</a>
 									))}
 								</details>

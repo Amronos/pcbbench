@@ -2,17 +2,18 @@ import type { Board, Footprint } from '../../board.ts';
 import { counted, falloff } from '../../checks.ts';
 import { distance, round } from '../../geometry.ts';
 import { isGround, isResistor, isTwoTerminal, onNet, otherNet, readOhms } from '../../netlist.ts';
-import type { Check } from '../../rubric.ts';
+import type { Check, Severity } from '../../rubric.ts';
 import { routedParts } from './connectivity.ts';
 import { pairChecks, retention, type Pair } from './layout.ts';
+import { releaseChecks } from './review.ts';
 
 const identity = (part: Footprint) => `${part.mpn} ${part.value} ${part.libId}`;
 
 const regulators = [
-	{ model: /TPS62130/i, vin: 11, sw: 1, fb: 5, reference: 0.8, softStart: 9 },
-	{ model: /TPS62A03/i, vin: 3, sw: 2, fb: 5, reference: 0.6 },
-	{ model: /TPS62827/i, vin: 1, sw: 5, fb: 3, reference: 0.6 },
-	{ model: /AP61302/i, vin: 3, sw: 4, fb: 1, reference: 0.6 }
+	{ model: /TPS62130/i, vin: 11, sw: 1, fb: 5, en: 13, gnd: 6, reference: 0.8, softStart: 9 },
+	{ model: /TPS62A03/i, vin: 3, sw: 2, fb: 5, en: 4, gnd: 1, reference: 0.6 },
+	{ model: /TPS62827/i, vin: 1, sw: 5, fb: 3, en: 6, gnd: 4, reference: 0.6 },
+	{ model: /AP61302/i, vin: 3, sw: 4, fb: 1, en: 5, gnd: 2, reference: 0.6 }
 ];
 
 function findRegulator(parts: Footprint[]) {
@@ -50,7 +51,16 @@ function check(label: string, points: number, items: boolean[], noun: string): C
 	return { label, points, ...counted(items.filter(Boolean).length, items.length, noun) };
 }
 
-export function taskChecks(board: Board): Check[] {
+function critical(check: Check, severity: Severity, fault: string): Check {
+	return {
+		...check,
+		severity,
+		status: fault ? 'failed' : check.share === 1 ? 'passed' : 'unverified',
+		detail: fault ? `${check.detail} ${fault}` : check.detail
+	};
+}
+
+export function taskChecks(board: Board, runId?: string): Check[] {
 	const parts = routedParts(board);
 	const find = (pattern: RegExp) => parts.find((part) => pattern.test(identity(part)));
 	const bridge = find(/\bJMS583\b/i);
@@ -77,25 +87,48 @@ export function taskChecks(board: Board): Check[] {
 	const flash = find(/\b(?:W25[QX]|GD25Q)/i);
 	const clock = find(/25\s*MHz/i);
 	const reset = chip(15);
+	const supervisor = find(/(?:STM|MAX)809/i);
+
+	const pull = (line: string, supply: string) =>
+		resistors.some((r) => between(r, line, supply) && (readOhms(r.value) ?? 0) > 0);
+
+	const powered = (line: string) => same(line, rail) || same(line, chip(19));
+	const spi = [3, 4, 5, 7].map(chip);
+	const resetBias = resistors.some((r) => onNet(r, reset) && powered(otherNet(r, reset)));
 
 	const support = check(
 		'JMS583 support circuit',
 		4,
 		[
 			!!bridge && isGround(chip(63)) && groundedCap(chip(2)),
-			[
-				[3, 2],
-				[4, 6],
-				[5, 5],
-				[7, 1]
-			].every(([a, b]) => same(chip(a!), net(flash, b!))),
-			!!clock && signal(chip(50)) && onNet(clock, chip(50)),
-			signal(reset) && (groundedCap(reset) || same(reset, net(find(/(?:STM|MAX)809/i), 2)))
+			spi.every(signal) &&
+				new Set(spi).size === 4 &&
+				[2, 6, 5, 1].every((pin, i) => same(spi[i]!, net(flash, pin))),
+			!!clock &&
+				signal(chip(50)) &&
+				onNet(clock, chip(50)) &&
+				((same(net(clock, 4), rail) && same(net(clock, 3), chip(50)) && isGround(net(clock, 2))) ||
+					(signal(chip(51)) &&
+						chip(50) !== chip(51) &&
+						onNet(clock, chip(51)) &&
+						groundedCap(chip(50)) &&
+						groundedCap(chip(51)))),
+			signal(reset) &&
+				((groundedCap(reset) && resetBias) ||
+					(same(reset, net(supervisor, 2)) &&
+						isGround(net(supervisor, 1)) &&
+						powered(net(supervisor, 3))))
 		],
-		'bridge supply, SPI flash wiring, clock input and reset checks. Firmware not verified.'
+		'bridge supply, SPI, 25 MHz XO or loaded crystal and biased RC or supervised reset. Timing not measured.'
 	);
 
 	const cc = [port('A5'), port('B5')];
+	const rd = cc.map((line) => resistors.filter((r) => shunt(r, line)));
+
+	// Parallel external pull-downs matter. The board file cannot establish internal Rd.
+	const resistance = rd.map((group) =>
+		group.length ? 1 / group.reduce((sum, r) => sum + 1 / (readOhms(r.value) ?? NaN), 0) : NaN
+	);
 
 	const orientation = check(
 		'USB-C orientation inputs and sink resistors',
@@ -105,16 +138,16 @@ export function taskChecks(board: Board): Check[] {
 
 			return [
 				independent && same(line, chip(62 - i)),
-				independent &&
-					resistors.some((r) => shunt(r, line) && Math.abs((readOhms(r.value) ?? 0) - 5100) <= 510)
+				independent && Math.abs(resistance[i]! - 5100) <= 510
 			];
 		}),
-		'independent CC connections and 5.1 kΩ pull-downs'
+		'independent CC connections and external 5.1 kΩ pull-downs. Verify effective Rd with the selected silicon.'
 	);
 
 	// JMS583 QFN64 pad map, P then N. Do not infer polarity or lane identity from net names.
 	const pairs: Pair[] = [];
 	const coupled: boolean[] = [];
+	const badCaps: string[] = [];
 
 	function pair(name: string, p: number, n: number, plus: string, minus: string, tx = false) {
 		function leg(pin: number, end: string) {
@@ -125,6 +158,8 @@ export function taskChecks(board: Board): Check[] {
 			if (tx) {
 				const nf = cap ? nanofarads(cap) : 0;
 				coupled.push(nf >= 75 && nf <= 265);
+
+				if (cap && Number.isFinite(nf) && nf < 1) badCaps.push(`${name} ${cap.ref} ${nf} nF`);
 			}
 
 			if (cap) return [start, end];
@@ -144,7 +179,13 @@ export function taskChecks(board: Board): Check[] {
 	pair('PCIe TX1', 38, 37, drive(37), drive(35), true);
 	pair('PCIe RX1', 35, 34, drive(31), drive(29));
 	pair('REFCLK', 48, 47, drive(55), drive(53));
-	const legs = pairs.flatMap(({ p, n }) => [p.length > 0, n.length > 0]);
+	const paths = pairs.flatMap(({ p, n }) => [p, n]);
+
+	const legs = paths.map(
+		(path) =>
+			path.length > 0 &&
+			!paths.some((other) => other !== path && other.some((line) => path.includes(line)))
+	);
 
 	const esd = parts.filter(
 		(part) => /TPD4E|ESD|USBLC/i.test(identity(part)) && part.pads.some((pad) => isGround(pad.net))
@@ -167,6 +208,11 @@ export function taskChecks(board: Board): Check[] {
 
 	const input = same(vin, vbus) || switched;
 
+	const enabled =
+		!!supplyPins && same(net(buck, supplyPins.en), vin) && isGround(net(buck, supplyPins.gnd));
+
+	const railPins = [2, 4, 12, 14, 16, 18, 70, 72, 74];
+
 	const output =
 		signal(sw) && parts.some((part) => /^L\d/.test(part.ref) && between(part, sw, rail));
 
@@ -175,13 +221,13 @@ export function taskChecks(board: Board): Check[] {
 		4,
 		[
 			['A4', 'A9', 'B4', 'B9'].every((pad) => same(port(pad), vbus)) && isGround(port('A1')),
-			input,
+			input && enabled,
 			output,
 			!!rail && rail !== vbus && !isGround(rail) && groundedCap(rail),
-			[4, 12, 14, 16, 18, 70, 72, 74].every((pin) => same(drive(pin), rail)),
+			railPins.every((pin) => same(drive(pin), rail)),
 			[3, 9, 15, 27, 33, 39, 45, 51, 57, 71, 73].every((pin) => isGround(drive(pin)))
 		],
-		'VBUS, buck, rail and return checks. Loaded voltage not measured.'
+		'VBUS, enabled buck, rail and return checks. Loaded voltage not measured.'
 	);
 
 	const fb = supplyPins ? net(buck, supplyPins.fb) : '';
@@ -260,6 +306,7 @@ export function taskChecks(board: Board): Check[] {
 		[
 			input &&
 				output &&
+				enabled &&
 				!!supplyPins &&
 				(!supplyPins.softStart || groundedCap(net(buck, supplyPins.softStart))),
 			!!switched && output
@@ -286,9 +333,107 @@ export function taskChecks(board: Board): Check[] {
 		})
 	);
 
+	// PDS-17001 rev 2.1, sections 5–7. Inspect assigned pads separately: a missed
+	// island in the copper approximation is not proof of an open circuit.
+	const raw = (part: Footprint | undefined, pin: string | number) =>
+		net(
+			board.parts.find((p) => p.ref === part?.ref),
+			pin
+		);
+
+	function broken(part: Footprint | undefined, pins: (string | number)[]) {
+		if (!part) return '';
+
+		for (const pin of pins) {
+			if (!part.pads.some((p) => p.number === String(pin))) continue;
+			const value = raw(part, pin);
+
+			if (!value || isGround(value)) return `${part.ref}.${pin} is ${value || 'unassigned'}.`;
+		}
+
+		return '';
+	}
+
+	function signalFault(part: Footprint | undefined, pins: (string | number)[]) {
+		const seen = new Set<string>();
+
+		for (const pin of pins) {
+			const line = raw(part, pin);
+
+			if (!line) continue;
+
+			if (seen.has(line)) return `${part?.ref}.${pin} shares ${line} with another signal.`;
+
+			if (line === raw(usb, 'A4') || line === raw(socket, 2))
+				return `${part?.ref}.${pin} tied to ${line}.`;
+			seen.add(line);
+		}
+
+		return broken(part, pins);
+	}
+
+	const source = (line: string) =>
+		same(line, vin) ||
+		resistors.some((r) => between(r, line, vin) && (readOhms(r.value) ?? Infinity) <= 2);
+
+	const rails = check(
+		'JMS583 core and I/O supplies',
+		2,
+		[
+			input && source(chip(1)) && source(chip(16)),
+			isGround(chip(65)) && isGround(chip(63)) && isGround(chip(60)),
+			signal(chip(2)) &&
+				core.every((pin) => same(chip(pin), chip(2))) &&
+				parts.some((p) => /^L\d/.test(p.ref) && between(p, chip(64), chip(2))),
+			groundedCap(chip(19)) &&
+				[6, 11, 32, 52, 56].every(
+					(pin) =>
+						powered(chip(pin)) ||
+						parts.some((p) => /^FB\d/.test(p.ref) && between(p, chip(pin), rail))
+				)
+		],
+		'5 V inputs, EP/ground/test mode, LX-to-core inductor and 3.3 V domains'
+	);
+
+	const boot = check(
+		'Flash supply and bridge straps',
+		2,
+		[
+			powered(net(flash, 8)) && isGround(net(flash, 4)),
+			[3, 7].every((pin) => powered(net(flash, pin)) || pull(net(flash, pin), rail)),
+			resistors.some((r) => shunt(r, chip(39)) && readOhms(r.value) === 12000),
+			pull(chip(10), vin) && resistors.some((r) => shunt(r, chip(10)))
+		],
+		'NOR supply, WP#/HOLD# high, 12 kΩ REXT and GPIO6 VBUS divider'
+	);
+
+	const lowRd = resistance.findIndex((ohms) => ohms < 4080);
+
+	const ccFault =
+		signalFault(usb, ['A5', 'B5']) ||
+		signalFault(bridge, [61, 62]) ||
+		(lowRd >= 0 ? `CC${lowRd + 1} external Rd below 5.1 kΩ −20%.` : '');
+
+	const usbFault =
+		signalFault(usb, data.slice(0, 8)) || signalFault(bridge, [21, 22, 23, 24, 26, 27, 28, 29]);
+
+	const lane0 = signalFault(socket, [49, 47, 43, 41]) || signalFault(bridge, [45, 44, 42, 41]);
+	const lane1 = signalFault(socket, [37, 35, 31, 29]) || signalFault(bridge, [38, 37, 35, 34]);
+	const overvoltage = railPins.some((pin) => same(raw(socket, pin), raw(usb, 'A4')));
+	const badVoltage = Number.isFinite(voltage) && feedback.share === 0;
+	const buckFault = supplyPins ? broken(buck, [supplyPins.vin, supplyPins.en, supplyPins.sw]) : '';
+	const flashFault = broken(flash, [7, 8]) || signalFault(flash, [1, 2, 5, 6]);
+
 	return [
-		support,
-		orientation,
+		critical(support, 'fundamental', broken(bridge, [15, 50])),
+		critical(
+			rails,
+			'fundamental',
+			broken(bridge, [1, 2, 16, 64]) || (powered(chip(60)) ? 'TME asserted.' : '')
+		),
+		critical(boot, 'major', flashFault || signalFault(bridge, [3, 4, 5, 7, 39])),
+		...releaseChecks(runId, bridge && flash ? identity(flash) : ''),
+		critical(orientation, 'fundamental', ccFault),
 		check(
 			'USB 2 fallback in both orientations',
 			2,
@@ -298,24 +443,44 @@ export function taskChecks(board: Board): Check[] {
 			),
 			'D+/D− contacts routed to the bridge'
 		),
-		check(
-			'SuperSpeed wiring in both orientations',
-			5,
-			legs.slice(0, 8),
-			'TX/RX legs linked to matching bridge pads'
+		critical(
+			check(
+				'SuperSpeed wiring in both orientations',
+				5,
+				legs.slice(0, 8),
+				`TX/RX legs linked to matching bridge pads. CC1: ${legs.slice(0, 4).filter(Boolean).length}/4, CC2: ${legs.slice(4, 8).filter(Boolean).length}/4. Gen 2 operation not measured.`
+			),
+			'fundamental',
+			usbFault
 		),
-		check('PCIe lanes to M-key socket', 5, legs.slice(8, 16), 'lane 0 and 1 TX/RX legs linked'),
-		check(
-			'PCIe clock and sidebands',
-			3,
-			[...legs.slice(16), same(chip(54), drive(50)), same(chip(55), drive(52))],
-			'REFCLK legs, PERST# and CLKREQ# connections'
+		critical(
+			check('PCIe lanes to M-key socket', 5, legs.slice(8, 16), 'lane 0 and 1 TX/RX legs linked'),
+			lane0 ? 'fundamental' : 'major',
+			lane0 || lane1
 		),
-		check(
-			'TX coupling capacitors',
-			2,
-			coupled,
-			'USB and PCIe TX legs with a 75–265 nF series capacitor'
+		critical(
+			check(
+				'PCIe clock and sidebands',
+				3,
+				[
+					...legs.slice(16),
+					same(chip(54), drive(50)),
+					same(chip(55), drive(52)) && pull(chip(55), rail)
+				],
+				'REFCLK legs, PERST# and pulled-up CLKREQ# connections'
+			),
+			'fundamental',
+			signalFault(socket, [55, 53, 50]) || signalFault(bridge, [48, 47, 54])
+		),
+		critical(
+			check(
+				'TX coupling capacitors',
+				2,
+				coupled,
+				'USB and PCIe TX legs with a 75–265 nF series capacitor'
+			),
+			'major',
+			badCaps.join(', ')
 		),
 		check(
 			'USB ESD coverage',
@@ -323,8 +488,16 @@ export function taskChecks(board: Board): Check[] {
 			data.map(port).map((line) => signal(line) && esd.some((part) => onNet(part, line))),
 			'SuperSpeed, USB 2 and CC lines on grounded ESD parts'
 		),
-		power,
-		feedback,
+		critical(
+			power,
+			overvoltage ? 'catastrophic' : 'fundamental',
+			overvoltage ? 'VBUS on a 3.3 V SSD pad.' : buckFault
+		),
+		critical(
+			feedback,
+			voltage > 3.6 ? 'catastrophic' : 'fundamental',
+			badVoltage ? 'Divider outside the SSD supply range.' : ''
+		),
 		local,
 		ramp,
 		{

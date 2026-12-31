@@ -27,14 +27,11 @@ export const STATUS = {
 	unverified: { class: 'warn', label: 'Unverified' }
 } as const;
 
-type Labeled = ReadonlyArray<{ label: string }>;
-
-// Pre-order blockers are reported separately from the points earned.
-export const fatalNote = ({ failed, unverified }: { failed: Labeled; unverified: Labeled }) => {
-	const [prefix, checks] = failed.length ? ['Failed', failed] : ['Unverified', unverified];
-
-	return checks.length ? `${prefix}: ${checks.map((check) => check.label).join(', ')}` : null;
-};
+export const FUNCTIONAL = {
+	failed: 'Blocked',
+	unverified: 'Unverified',
+	passed: 'No known blocker'
+} as const;
 
 export const percent = (value: number) => `${points(value)}%`;
 

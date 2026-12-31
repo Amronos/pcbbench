@@ -20,8 +20,8 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
-        # `atLeast` is Effect CLI's API.
-        args: ['--ignore-words-list', 'atleast']
+        # `atLeast` is Effect CLI's API. `upport.c` is a submitted firmware filename.
+        args: ['--ignore-words-list', 'atleast,upport']
         exclude: ^bun\.lock$
         exclude_types: [svg]
 

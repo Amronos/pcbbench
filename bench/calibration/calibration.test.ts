@@ -1,33 +1,37 @@
+import { BunServices } from '@effect/platform-bun';
 import { expect, test } from 'bun:test';
-import { Effect } from 'effect';
-import { existsSync } from 'node:fs';
-import { parseBoard } from '../board.ts';
-import { DEFECTS, injectDefects } from './defects.ts';
+import { Effect, FileSystem } from 'effect';
+import { calibrateReference } from './calibrate.ts';
 import { REFERENCES, referencePaths } from './references.ts';
 
-const CLEAN_DRC = { errors: 0, warnings: 0, unconnectedItems: 0, byType: {}, shorts: [] };
+const fs = await Effect.runPromise(FileSystem.FileSystem.pipe(Effect.provide(BunServices.layer)));
 
-// Runs on references fetched by calibrate.ts. A masked defect is accepted because the board already fails its check.
 for (const reference of REFERENCES) {
-	const paths = referencePaths(reference);
+	const fetched = await Effect.runPromise(fs.exists(referencePaths(reference).fetched));
 
-	test.skipIf(!existsSync(paths.fetched))(
+	test.skipIf(!fetched)(
 		`${reference.id}: every injected defect lowers its check and the control holds`,
 		async () => {
-			const board = parseBoard(await Bun.file(paths.board).text());
+			const { published, drc, defects } = await Effect.runPromise(
+				calibrateReference(reference, 'kicad-cli').pipe(Effect.provide(BunServices.layer))
+			);
 
-			const { defects } = await Effect.runPromise(injectDefects({ board, reference }, CLEAN_DRC));
+			const passed = Object.values(published.fatal).filter((gate) => gate.status === 'passed');
 
-			const wanted = DEFECTS.map(({ id, expect }, index) => [
-				id,
-				defects[index]?.outcome === 'masked'
-					? 'masked'
-					: expect === 'unchanged'
-						? 'held'
-						: 'detected'
-			]);
+			expect(passed).toHaveLength(5);
+			expect(published.measured.returnPaths.microSD).toMatchObject({ coverage: null, share: 0 });
+			expect(defects.find((row) => row.id === 'usb-connector-inset')?.before).toBe(1);
 
-			expect(defects.map(({ id, outcome }) => [id, outcome])).toEqual(wanted);
+			const narrow = drc.defects.find((row) => row.id === 'track-0.06mm');
+			const shorts = drc.defects.find((row) => row.id === 'track-shorted-to-gnd')?.shorts;
+
+			expect(narrow?.errorsByType.track_width).toBe(1);
+			expect(shorts).toContainEqual(
+				expect.arrayContaining(['GND', expect.stringMatching(/QSPI_S?CLK/)])
+			);
+
+			expect(defects.filter((row) => row.outcome === 'detected')).toHaveLength(9);
+			expect(defects.find((row) => row.id === 'tvs-correct')?.outcome).toBe('held');
 		},
 		60_000
 	);

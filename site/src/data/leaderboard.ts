@@ -1,6 +1,5 @@
 import { getImage } from 'astro:assets';
 import { HARNESSES, MODELS } from './catalog';
-import { fatalNote } from './format';
 import { runs, tasks } from './runs';
 
 // Everything the leaderboard island needs, small enough to serialise into the page.
@@ -16,8 +15,10 @@ export const leaderboard = {
 			effort: run.effort,
 			attempt: run.attempt,
 			score: run.grade.score,
-			status: run.grade.status,
-			fatalNote: fatalNote(run.grade),
+			rawScore: run.grade.rawScore,
+			coverage: run.grade.coverage,
+			functional: run.grade.functional,
+			limit: run.grade.limit,
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes
 		}))
