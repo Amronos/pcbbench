@@ -30,7 +30,7 @@ export const STATUS = {
 export const FUNCTIONAL = {
 	failed: 'Failed requirement',
 	unverified: 'Needs review',
-	passed: 'No functional penalty'
+	passed: 'No blocker found'
 } as const;
 
 export const percent = (value: number) => `${points(value)}%`;

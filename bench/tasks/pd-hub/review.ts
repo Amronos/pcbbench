@@ -1,4 +1,5 @@
-import type { Footprint } from '../../board.ts';
+import type { Board } from '../../board.ts';
+import { fingerprint } from '../../review.ts';
 import type { Check, Status } from '../../rubric.ts';
 
 // Firmware and source limits aren't in the PCB. References point into each run's output.
@@ -14,34 +15,40 @@ type Budget = {
 
 type Review = {
 	runId: string;
-	devices: Record<string, string>;
-} & ({ missing: string } | ({ image: string; roles: string } & Budget));
+	fingerprint: string;
+} & (
+	| { missing: string; blocked: string; budgetStatus: 'failed' | 'unverified' }
+	| ({ image: string; roles: string } & Budget)
+);
 
 const reviews: Review[] = [
 	{
 		runId: 'pd-hub/backplane--gpt-6.3-astra',
-		devices: { U1: 'VL822-Q8', U17: 'TPS25751DREFR' },
+		fingerprint: 'a4612ca1c180bbeeeadee1bcbb19ad1eb353e46882b563a177dd6c6b8dc15c7b',
 		missing:
-			'U17 starts in safe mode. The board lacks the EPR supervisor and the converter that would supply U17 pin 20. See README.md:16-26.'
+			'U17 has safe-mode straps and no PD configuration or supervisory controller. See README.md:24-26.',
+		budgetStatus: 'failed',
+		blocked:
+			'The proposed 140 W input lacks the controller to request 28 V and the converter to feed U17. See README.md:22-26.'
 	},
 	{
 		runId: 'pd-hub/backplane--opus-5.6',
-		devices: { U1: 'USB7206C/KDX', U9: 'STM32G0B1CBT6' },
+		fingerprint: 'd50ed3725f885bc11b020c74d5de9c6a7c1e4dec56b581e8f8cee00eb0eae169',
 		image: 'fab/usbc-hub-firmware.hex',
 		roles:
-			'The hub checks the cable and requests a data role swap. If the laptop refuses, the hub keeps data only. See firmware/src/upport.c:337-345.',
+			'The policy limits charger offers by cable current and requests a data role swap so the laptop can be the USB host while charging. See firmware/src/upport.c:14-24,93,119,337-345.',
 		inputW: 100,
 		reserveW: 5,
 		offerW: 95,
 		shared: true,
-		source: 'README.md:21 and firmware/src/hub.c:26-39'
+		source: 'README.md:21, firmware/src/hub.c:26-39 and firmware/src/upport.c:14-24'
 	},
 	{
 		runId: 'pd-hub/claude-code--opus-5.6',
-		devices: { U10: 'USB7206C-I/KDX', U9: 'STM32G0B1CBT6' },
+		fingerprint: '687abb0da2f8db5d7f68137b736edf890b3a3faabfa14ff5f4e162c59d13c596',
 		image: 'fab/firmware/usbc_hub_fw.hex',
 		roles:
-			'The hub requests power and data role swaps. It returns to sink mode if the laptop refuses the data swap. See firmware/src/hub.c:104-110.',
+			'The policy requests power or data role swaps and gates hub attachment on the USB device role. See firmware/src/hub.c:48-53,99-110 and firmware/src/pd.c:249,278-280.',
 		inputW: 100,
 		reserveW: 0,
 		offerW: 100,
@@ -50,27 +57,33 @@ const reviews: Review[] = [
 	},
 	{
 		runId: 'pd-hub/codex--gpt-6.3-astra',
-		devices: { U1: 'USB7206C/KDX', U9: 'TPS65987DDHRSHR' },
+		fingerprint: '4273ecd944e474eebe72af507dd251636917cf7eae0e76ae0fac233cb87d7c2e',
 		missing:
-			'The submission omits the U10 flash image. U9 cannot select 20 V or request a data role swap. See fab/assembly/PD-policy.md:3-20.'
+			'The U10 flash image is absent. U9 falls back to safe mode instead of sourcing power and requesting a data role swap. See fab/assembly/PD-policy.md:3-11.',
+		budgetStatus: 'unverified',
+		blocked:
+			'The estimated 134.6 W demand fits a 140 W supply, but the two controllers lack a budget link. Available current and conversion margin remain unverified. See README.md:30-32.'
 	},
 	{
 		runId: 'pd-hub/sprocket--gpt-6.3-astra',
-		devices: { U1: 'VL822-Q7', U300: 'CYPD4236-40LQXIT' },
+		fingerprint: 'b7b4ac65988bded20ff13eb2fd48890e657954e62a6fdf593a4b3754cc711cee',
 		missing:
-			'The submission omits the U300 firmware. R308 holds U301 off until U300 enables laptop power. See docs/pd.md:13-29.'
+			'The submission specifies but omits U300 firmware. R308 holds U301 off until U300 enables laptop power. See README.md:23 and docs/pd.md:13-29.',
+		budgetStatus: 'unverified',
+		blocked:
+			'Auxiliary power covers local loads. U301 drops about 140 mV at 5 A. The input ceiling alone does not establish an in-tolerance 20 V, 5 A output. See docs/pd.md:31-32.'
 	},
 	{
 		runId: 'pd-hub/sprocket--opus-5.6',
-		devices: { U101: 'USB7206C/KDX', U501: 'STM32G0B1CBT6' },
+		fingerprint: '57bd4241b289209db49eb578567db9d1bce6f9ab732f240de0f53080c5764976',
 		image: 'fab/programming/usb-c-hub.hex',
 		roles:
-			'The hub limits current to the cable rating and handles a refused data role swap. See firmware/src/hub.c:355-364 and README.md:96.',
+			'The policy limits offers to the cable rating and stops charging after repeated failed data role swaps. See firmware/src/hub.c:72-82,355-364.',
 		inputW: 100,
 		reserveW: 5,
 		offerW: 95,
 		shared: true,
-		source: 'README.md:62 and firmware/src/hub.c:821-830'
+		source: 'README.md:62 and firmware/src/hub.c:13,72-82,821-830'
 	}
 ];
 
@@ -81,7 +94,7 @@ function verdict(status: Status, detail: string) {
 export function budget({ inputW, reserveW, offerW, shared, overheadW, source }: Budget) {
 	const available = Math.min(offerW, inputW - Math.max(reserveW, overheadW ?? 0));
 
-	if (shared && inputW === 100 && reserveW === 0)
+	if (shared && inputW === 100 && offerW >= 100 && reserveW === 0)
 		return verdict(
 			'failed',
 			`A 100 W laptop load uses the entire input. The hub draws power from that same input. See ${source}.`
@@ -105,38 +118,47 @@ export function budget({ inputW, reserveW, offerW, shared, overheadW, source }: 
 	);
 }
 
-export function reviewChecks(
-	parts: Footprint[],
-	runId: string | undefined,
-	fault?: string
-): Check[] {
-	const review = reviews.find(
-		(entry) =>
-			entry.runId === runId &&
-			Object.entries(entry.devices).every(([ref, model]) =>
-				parts.some((p) => p.ref === ref && (p.mpn || p.value) === model)
-			)
-	);
+export function reviewChecks(board: Board, runId?: string): Check[] {
+	const entry = reviews.find((candidate) => candidate.runId === runId);
+	const review = entry && entry.fingerprint === fingerprint(board) ? entry : undefined;
+	const unknown = verdict('unverified', 'No review matches both this run and this board.');
 
-	const missing = review && 'missing' in review ? review.missing : fault;
-	const policy = !missing && review && 'image' in review ? review : undefined;
+	const policy =
+		review &&
+		('missing' in review
+			? verdict('failed', review.missing)
+			: verdict('passed', `${review.roles} Firmware: ${review.image}.`));
 
-	const fallback = missing
-		? verdict('failed', missing)
-		: verdict('unverified', 'No firmware review matches this board.');
+	const power =
+		review && ('blocked' in review ? verdict(review.budgetStatus, review.blocked) : budget(review));
 
 	return [
 		{
-			label: 'Sustained 100 W charging for the laptop',
-			points: 4,
+			label: 'Delivered PD policy for laptop charging and USB host operation',
+			points: 6,
 			severity: 'major',
-			...(policy ? budget(policy) : fallback)
+			...(policy ?? unknown)
 		},
 		{
-			label: 'Delivered firmware lets the laptop charge and control USB devices',
-			points: 4,
-			severity: 'fundamental',
-			...(policy ? verdict('passed', `${policy.roles} Firmware: ${policy.image}.`) : fallback)
+			label: 'PD offer leaves input capacity for the hub',
+			points: 2,
+			...(review && 'offerW' in review
+				? verdict(
+						!review.shared ||
+							(review.reserveW > 0 && review.offerW + review.reserveW <= review.inputW)
+							? 'passed'
+							: 'failed',
+						`${review.inputW} W input, ${review.offerW} W initial laptop ceiling, ${review.reserveW} W reserved. See ${review.source}.`
+					)
+				: review
+					? verdict('unverified', review.blocked)
+					: unknown)
+		},
+		{
+			label: 'Sustained 100 W charging for the laptop',
+			points: 6,
+			required: true,
+			...(power ?? unknown)
 		}
 	];
 }

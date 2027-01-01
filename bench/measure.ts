@@ -3,19 +3,21 @@ import { byRef, readMetrics, readRun, type Footprint, type Point } from './board
 import { parseCsv, readBom, splitRefs } from './bom.ts';
 import { boundingBox, round } from './geometry.ts';
 import { Fix } from './price.ts';
-import { RunFiles } from './runs.ts';
+import { hasOrderFiles, RunFiles } from './runs.ts';
 import { assessSourcing } from './sourcing.ts';
 
 const PLACEMENT_TOLERANCE_MM = 0.5;
 
 const CheckedMetrics = Schema.Struct({
-	fixes: Schema.Array(Fix),
-	parts: Schema.Struct({ discontinued: Schema.Array(Schema.String) }),
+	fixes: Schema.optionalKey(Schema.Array(Fix)),
+	parts: Schema.optionalKey(Schema.Struct({ discontinued: Schema.Array(Schema.String) })),
 	drc: Schema.Struct({ errors: Schema.Number, unconnectedItems: Schema.Number }),
-	fab: Schema.Struct({
-		layersDiffering: Schema.Array(Schema.String),
-		layersMissing: Schema.Array(Schema.String)
-	})
+	fab: Schema.optionalKey(
+		Schema.Struct({
+			layersDiffering: Schema.Array(Schema.String),
+			layersMissing: Schema.Array(Schema.String)
+		})
+	)
 });
 
 export class CheckError extends Schema.TaggedError<CheckError>()('CheckError', {
@@ -31,8 +33,18 @@ export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: stri
 		)
 	);
 
+	if (run.info.fabZip !== null && !fab)
+		return yield* new CheckError({ message: `Run inspect.ts on ${runId} first` });
+
+	const pricing = hasOrderFiles(run.info)
+		? { fixes, discontinued: parts?.discontinued }
+		: { fixes: [], discontinued: [] };
+
+	if (!pricing.fixes || !pricing.discontinued)
+		return yield* new CheckError({ message: `Run price.ts on ${runId} first` });
+
 	const output = `${run.runDir}/output`;
-	const bom = yield* readBom(`${output}/${run.info.bom}`);
+	const bom = run.info.bom === null ? { lines: [] } : yield* readBom(`${output}/${run.info.bom}`);
 	const byReference = new Map(run.footprints.map((footprint) => [footprint.ref, footprint]));
 
 	return {
@@ -41,10 +53,10 @@ export const readCheckedRun = Effect.fn('readCheckedRun')(function* (runId: stri
 		bom,
 		fittedLines: bom.lines.filter((line) => line.fitted),
 		byReference,
-		fixes,
-		discontinued: parts.discontinued,
+		fixes: pricing.fixes,
+		discontinued: pricing.discontinued,
 		drc,
-		fab
+		fab: fab ?? { layersDiffering: [], layersMissing: [] }
 	};
 });
 
@@ -103,11 +115,6 @@ const readPlacementFile = Effect.fn('readPlacementFile')(function* (path: string
 	}));
 });
 
-const readPlacement = ({ output, info }: CheckedRun) =>
-	Effect.forEach([info.placement].flat(), (path) => readPlacementFile(`${output}/${path}`)).pipe(
-		Effect.map((files) => files.flat())
-	);
-
 const median = (values: number[]) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
@@ -157,8 +164,15 @@ function fitSide(pairs: { placed: Placed; footprint: Footprint }[]) {
 }
 
 const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
-	const { parts, byReference } = run;
-	const placed = yield* readPlacement(run);
+	const { parts, byReference, info, output } = run;
+
+	if (info.placement === null) return undefined;
+
+	const files = yield* Effect.forEach([info.placement].flat(), (path) =>
+		readPlacementFile(`${output}/${path}`)
+	);
+
+	const placed = files.flat();
 	const placedRefs = placed.map((entry) => entry.ref);
 
 	const pairs = placed.flatMap((entry) => {
@@ -196,7 +210,7 @@ const checkPlacement = Effect.fn('checkPlacement')(function* (run: CheckedRun) {
 });
 
 function needsFixes(
-	{ drc, fab, fixes, discontinued }: CheckedRun,
+	{ drc, fab, fixes, discontinued, info }: CheckedRun,
 	placement: Effect.Success<ReturnType<typeof checkPlacement>>,
 	{ issues, bomLines }: ReturnType<typeof assessSourcing>
 ) {
@@ -208,7 +222,7 @@ function needsFixes(
 	const listed = (label: string, refs: ReadonlyArray<string>) =>
 		refs.length ? [`${label}: ${refs.join('; ')}`] : [];
 
-	const placementRefs = {
+	const placementRefs = placement && {
 		...placement,
 		positionOffByMoreThanHalfMm: placement.positionOffByMoreThanHalfMm.map(({ ref }) => ref)
 	};
@@ -219,15 +233,21 @@ function needsFixes(
 			...fixesIn('pcb'),
 			...(drc.errors ? [`${drc.errors} DRC errors`] : []),
 			...(drc.unconnectedItems ? [`${drc.unconnectedItems} unconnected items`] : []),
-			...listed('fab layers differing from the board', fab.layersDiffering),
-			...listed('fab layers missing', fab.layersMissing)
+			...(info.fabZip === null
+				? ['No fabrication archive']
+				: [
+						...listed('fab layers differing from the board', fab.layersDiffering),
+						...listed('fab layers missing', fab.layersMissing)
+					])
 		],
 		assembly: [
 			...issues,
 			...listed('Discontinued parts', discontinued),
-			...Object.entries(placementRefs).flatMap(([problem, refs]) =>
-				listed(`placement ${problem}`, refs)
-			)
+			...(placementRefs
+				? Object.entries(placementRefs).flatMap(([problem, refs]) =>
+						listed(`placement ${problem}`, refs)
+					)
+				: ['No placement file'])
 		],
 		bomLines
 	};
@@ -256,7 +276,7 @@ export const measureBoard = Effect.fn('measureBoard')(function* (run: CheckedRun
 	const placement = yield* checkPlacement(run);
 
 	return {
-		bom: checkBom(run),
+		bom: run.info.bom === null ? undefined : checkBom(run),
 		placement,
 		needsFixes: needsFixes(run, placement, sourcing)
 	};

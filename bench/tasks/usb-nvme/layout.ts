@@ -26,11 +26,13 @@ export function retention(board: Board, socket: Footprint | undefined): Check[] 
 
 		const target = fromPin({ x: 9.25, y: length + 3.525 });
 
-		const hole = holes.find(
-			(pad) =>
-				distance(pad, target) <= 0.5 &&
-				Math.max(...pad.outline.map((p) => p.x)) - Math.min(...pad.outline.map((p) => p.x)) >= 2
-		);
+		const hole = holes.find((pad) => {
+			if (distance(pad, target) > 0.5) return false;
+
+			const xs = pad.outline.map((point) => point.x);
+
+			return Math.max(...xs) - Math.min(...xs) >= 2;
+		});
 
 		return hole ? [{ length, hole }] : [];
 	});
@@ -47,7 +49,7 @@ export function retention(board: Board, socket: Footprint | undefined): Check[] 
 	return [
 		{
 			label: 'M.2 retention hole positions',
-			points: 4,
+			points: 3,
 			share: found.length / sizes.length,
 			detail: `${found.length}/${sizes.length} within 0.5 mm: ${found.map(({ length }) => `22${length}`).join(', ') || 'none'}. Minimum pad span 2 mm, drill diameter unknown.`
 		},
@@ -60,7 +62,7 @@ export function retention(board: Board, socket: Footprint | undefined): Check[] 
 	];
 }
 
-// Each leg includes both nets of a series coupling capacitor.
+// A series coupling capacitor splits a leg across two nets.
 export type Pair = { name: string; p: string[]; n: string[] };
 
 function outerStack(board: Board, layer: string) {
@@ -88,20 +90,26 @@ function outerStack(board: Board, layer: string) {
 	}
 }
 
-function sampleLeg(
+function impedanceCreditMm(
 	tracks: Track[],
 	mates: Track[],
 	stacks: Map<string, ReturnType<typeof outerStack>>,
 	target: number
 ) {
-	let adjacent = 0;
-	let impedance = 0;
+	let credit = 0;
 
 	for (const track of tracks) {
 		const { start, end, layer } = track;
+		const stack = stacks.get(layer);
+
+		if (!stack || track.width <= 0) continue;
+
+		// IPC-2141 edge-coupled microstrip. Only the gap varies along a track.
+		const { h, er, thickness } = stack;
+		const effectiveWidth = 0.8 * track.width + thickness;
+		const z0 = (87 / Math.sqrt(er + 1.41)) * Math.log((5.98 * h) / effectiveWidth);
 		const length = trackLength(track);
 		const steps = Math.ceil(length / 0.25);
-		const stack = stacks.get(layer);
 
 		for (let i = 0; i < steps; i++) {
 			const t = (i + 0.5) / steps;
@@ -121,25 +129,19 @@ function sampleLeg(
 				}
 			}
 
-			if (spacing > 0.6) continue;
-
-			adjacent += length / steps;
-
 			const gap = spacing - (track.width + mateWidth) / 2;
 
-			if (!stack || gap <= 0 || track.width <= 0 || mateWidth <= 0) continue;
+			if (spacing > 0.6 || gap <= 0 || mateWidth <= 0) continue;
 
-			// IPC-2141 edge-coupled microstrip, evaluated separately along each leg.
-			const { h, er, thickness } = stack;
-			const effectiveWidth = 0.8 * track.width + thickness;
-			const z0 = (87 / Math.sqrt(er + 1.41)) * Math.log((5.98 * h) / effectiveWidth);
 			const ohms = 2 * z0 * (1 - 0.48 * Math.exp((-0.96 * gap) / h));
-			impedance += (length / steps) * falloff(Math.abs(ohms - target) / target, 0.1, 0.25);
+			credit += (length / steps) * falloff(Math.abs(ohms - target) / target, 0.1, 0.25);
 		}
 	}
 
-	return { adjacent, impedance };
+	return credit;
 }
+
+const isPcie = ({ name }: Pair) => !name.startsWith('USB');
 
 export function pairChecks(board: Board, pairs: Pair[]): Check[] {
 	const byNet = Map.groupBy(board.copper.tracks, (track) => track.net);
@@ -150,20 +152,20 @@ export function pairChecks(board: Board, pairs: Pair[]): Check[] {
 		({ p, n }) => p.length && n.length && [...p, ...n].every((net) => byNet.has(net))
 	);
 
-	const nets = routed.flatMap(({ p, n }) => [...p, ...n]);
+	const nets = routed.filter(isPcie).flatMap(({ p, n }) => [...p, ...n]);
 	const returns = nets.length && board.edges.length ? returnPaths(board, { nets }).nets : [];
 	const stacks = new Map(['F.Cu', 'B.Cu'].map((layer) => [layer, outerStack(board, layer)]));
 	let matched = 0;
-	let adjacent = 0;
 	let impedance = 0;
 	let grounded = 0;
 	const skews = [];
 
-	for (const { name, p, n } of routed) {
-		const a = tracks(p);
-		const b = tracks(n);
-		const pLength = length(a);
-		const nLength = length(b);
+	for (const pair of routed) {
+		const { name, p, n } = pair;
+		const plus = tracks(p);
+		const minus = tracks(n);
+		const pLength = length(plus);
+		const nLength = length(minus);
 		const total = pLength + nLength;
 
 		if (!total) continue;
@@ -171,11 +173,16 @@ export function pairChecks(board: Board, pairs: Pair[]): Check[] {
 		const skew = Math.abs(pLength - nLength);
 		skews.push(`${name} ${round(skew)}`);
 		matched += falloff(skew, 0.15, 1.5);
-		const target = name.startsWith('USB') ? 90 : 85;
-		const plus = sampleLeg(a, b, stacks, target);
-		const minus = sampleLeg(b, a, stacks, target);
-		adjacent += Math.min(1, (plus.adjacent + minus.adjacent) / total);
-		impedance += Math.min(1, (plus.impedance + minus.impedance) / total);
+
+		const target = name === 'REFCLK' ? 100 : isPcie(pair) ? 85 : 90;
+
+		const credit =
+			impedanceCreditMm(plus, minus, stacks, target) +
+			impedanceCreditMm(minus, plus, stacks, target);
+
+		impedance += Math.min(1, credit / total);
+
+		if (!isPcie(pair)) continue;
 
 		const legs = returns.filter(({ net }) => p.includes(net) || n.includes(net));
 		const mm = legs.reduce((sum, leg) => sum + leg.mm, 0);
@@ -183,33 +190,26 @@ export function pairChecks(board: Board, pairs: Pair[]): Check[] {
 		if (mm) grounded += legs.reduce((sum, leg) => sum + leg.referencedMm, 0) / mm;
 	}
 
-	const mean = (sum: number) => (pairs.length ? sum / pairs.length : 0);
-	const proximity = mean(adjacent);
-	const coverage = mean(grounded);
+	const mean = (sum: number, count = pairs.length) => (count ? sum / count : 0);
+	const coverage = mean(grounded, pairs.filter(isPcie).length);
 
 	return [
 		{
 			label: 'Differential trace length match',
-			points: 4,
+			points: 3,
 			share: mean(matched),
 			detail: `P/N length differences in mm: ${skews.join(', ') || 'none'}. Full credit at 0.15 mm, zero at 1.5 mm.`
 		},
 		{
-			label: 'Pair proximity',
-			points: 2,
-			share: proximity,
-			detail: `On average, ${round(100 * proximity)}% of each pair's trace length is within 0.6 mm of its mate on the same layer. This does not measure impedance.`
-		},
-		{
 			label: 'Pair impedance',
-			points: 5,
+			points: 4,
 			share: mean(impedance),
 			detail:
-				'IPC-2141 estimate from saved outer stackup and sampled trace widths and gaps. USB 90 Ω, PCIe including REFCLK 85 Ω. Full credit within 10%, zero at 25% error. Missing or unpaired geometry scores zero.'
+				'IPC-2141 estimates outer-layer impedance, not channel compliance. Targets: USB 90 Ω, PCIe data 85 Ω, REFCLK 100 Ω. Full credit within 10%, zero at 25% error. Inner-layer and unpaired traces score zero.'
 		},
 		{
-			label: 'Ground under differential pairs',
-			points: 2,
+			label: 'Ground under PCIe data and clock pairs',
+			points: 1,
 			share: coverage,
 			detail: `On average, ${round(100 * coverage)}% of each pair's trace length runs over adjacent ground. Missing pairs count as zero.`
 		}

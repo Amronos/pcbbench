@@ -6,7 +6,7 @@ import { commonChecks } from '@pcbbench/bench/common';
 import { boundingBox } from '@pcbbench/bench/geometry';
 import { taskChecks as hubChecks } from '@pcbbench/bench/pd-hub/rubric';
 import { taskChecks as nvmeChecks } from '@pcbbench/bench/usb-nvme/rubric';
-import { decodeRunInfo, type Run as Setup } from '@pcbbench/bench/runs';
+import { decodeRunInfo, hasOrderFiles, type Run as Setup } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit } from '@pcbbench/bench/rp2350/audit';
 import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
@@ -118,7 +118,13 @@ const Draft = Metrics.pick({
 	drc: true,
 	erc: true,
 	missing3dModels: true
-}).extend({ boardCost: z.null() });
+}).extend({
+	boardCost: z.null(),
+	fab: Metrics.shape.fab.optional(),
+	placement: Metrics.shape.placement.optional(),
+	needsFixes: Metrics.shape.needsFixes.optional(),
+	deliverables: Metrics.shape.deliverables.optional()
+});
 
 const RpMetrics = Metrics.extend({
 	features: z.record(z.string(), z.object({ status: z.string(), refs: z.array(z.string()) })),
@@ -247,19 +253,26 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-function draftMetrics(metrics: z.infer<typeof Draft>, board: Board, id: string, path: string) {
+function draftMetrics(
+	metrics: z.infer<typeof Draft>,
+	board: Board,
+	id: string,
+	info: ReturnType<typeof decodeRunInfo>
+) {
 	const [start, , end] = boundingBox(board.edges.flat());
-	const project = path.replace(/\.kicad_pcb$/, '');
+	const project = info.board.replace(/\.kicad_pcb$/, '');
 	const exists = (file: string) => existsSync(new URL(`runs/${id}/output/${file}`, REPO_ROOT));
 
 	return {
 		...metrics,
+		fab: info.fabZip ? metrics.fab : undefined,
+		placement: info.placement ? metrics.placement : undefined,
 		boardSizeMm: { width: end.x - start.x, height: end.y - start.y },
-		deliverables: {
+		deliverables: metrics.deliverables ?? {
 			readme: exists('README.md'),
 			schematic: exists(`${project}.kicad_sch`),
 			projectFile: exists(`${project}.kicad_pro`),
-			fabFolder: false
+			fabFolder: exists('fab')
 		}
 	};
 }
@@ -268,10 +281,9 @@ async function evaluate({ task, id }: Setup, board: Board, info: ReturnType<type
 	const raw = JSON.parse(await readText(`runs/${id}/metrics.json`));
 
 	if (task !== 'rp2350-devboard') {
-		const metrics =
-			info.fabZip === null && info.bom === null && info.placement === null
-				? draftMetrics(Draft.parse(raw), board, id, info.board)
-				: Metrics.parse(raw);
+		const metrics = hasOrderFiles(info)
+			? Metrics.parse(raw)
+			: draftMetrics(Draft.parse(raw), board, id, info);
 
 		const checks = { 'pd-hub': hubChecks, 'usb-nvme': nvmeChecks }[task];
 
@@ -292,7 +304,8 @@ async function loadRun(run: Setup) {
 	const dir = `runs/${run.id}`;
 	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
 	const harness = HARNESSES[run.harness];
-	const readme = await readText(`${dir}/output/README.md`);
+	const readmePath = `${dir}/output/README.md`;
+	const readme = existsSync(new URL(readmePath, REPO_ROOT)) ? await readText(readmePath) : null;
 	const renders = renderEntries[run.id];
 	const boardPath = `${dir}/output/${info.board}`;
 	const board = parseBoard(await readText(boardPath));
@@ -331,11 +344,13 @@ async function loadRun(run: Setup) {
 				...scaledRender(run.id, `layers/${layer.file}`, layer, metrics.boardSizeMm)
 			}))
 		},
-		readme: renderMarkdown(readme, {
-			link: (path) => outputUrl(run.id, path),
-			image: (path) =>
-				`https://raw.githubusercontent.com/${REPO}/main/runs/${run.id}/output/${path}`
-		})
+		readme:
+			readme &&
+			renderMarkdown(readme, {
+				link: (path) => outputUrl(run.id, path),
+				image: (path) =>
+					`https://raw.githubusercontent.com/${REPO}/main/runs/${run.id}/output/${path}`
+			})
 	};
 }
 

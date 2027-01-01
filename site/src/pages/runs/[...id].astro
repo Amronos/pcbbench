@@ -166,7 +166,7 @@ const facts = [
 
 		<section class="section" id="order">
 			<h2>Manufacturing cost</h2>
-			{metrics.boardCost ? <Ordering metrics={metrics} /> : <p>We couldn't price this board. The submission lacks fabrication files, a parts list and a placement file.</p>}
+			{metrics.boardCost ? <Ordering metrics={metrics} /> : <p>We couldn't price this board because the manufacturing package is incomplete.</p>}
 		</section>
 
 		{metrics.boardCost && <section class="section" id="parts">
@@ -191,10 +191,10 @@ const facts = [
 				<li><a href={run.files.info}>info.json</a></li>
 				<li><a href={run.files.metrics}>metrics.json</a></li>
 			</ul>
-			<details class="readme">
+			{run.readme && <details class="readme">
 				<summary>The agent's README</summary>
 				<div class="prose" set:html={run.readme} />
-			</details>
+			</details>}
 		</section>
 
 		<nav class="pager" aria-label={`Other runs in ${task.name}`}>

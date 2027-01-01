@@ -3,6 +3,7 @@ import type { Board, Footprint, Pad, Point } from '../board.ts';
 import { boundingBox, distance, isInside } from '../geometry.ts';
 import { isGround, isTwoTerminal, onNet, otherNet, terminals } from '../netlist.ts';
 import { rp2350Pin } from '../tasks/rp2350-devboard/pins.ts';
+import { GATE_LABELS } from '../tasks/rp2350-devboard/qualification.ts';
 import type { DrcSummary } from './drc.ts';
 import { evaluate, FATAL, type Evaluation } from './evaluate.ts';
 import type { Reference } from './references.ts';
@@ -231,7 +232,7 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 	{
 		id: 'usb-return-plane-removed',
 		description: 'Ground pours removed from every layer except the one carrying the USB traces',
-		check: 'USB, QSPI and microSD return paths',
+		check: 'USB signal return paths',
 		expect: 'lower',
 		measure: (evaluation) => evaluation.measured.returnPaths.USB?.coverage ?? null,
 		apply: (variant) => {
@@ -291,46 +292,24 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 		}
 	},
 	{
-		id: 'usb-connector-inset',
-		description: 'USB connector moved 3 mm in from the board edge',
-		check: 'USB-C, microSD, Qwiic and battery connectors',
+		id: 'qspi-ground-removed',
+		description: 'All ground pours removed to interrupt QSPI return paths',
+		check: 'QSPI signal return paths',
 		expect: 'lower',
-		apply: (variant) => {
-			const usb = footprint(variant, variant.reference.roles.usb);
-			const middle = center(variant.board.edges.flat());
-			const inward = { x: middle.x - usb.x, y: middle.y - usb.y };
-			const dominant = Math.abs(inward.x) > Math.abs(inward.y);
-
-			return replaceFootprint(variant, usb.ref, (part) =>
-				moved(part, dominant ? 3 * Math.sign(inward.x) : 0, dominant ? 0 : 3 * Math.sign(inward.y))
-			);
-		}
-	},
-	{
-		id: 'silkscreen-shrunk',
-		description: 'Every silkscreen text set to 0.6 mm',
-		check: 'Silkscreen text',
-		expect: 'lower',
-		apply: (variant) => {
-			const shrink = (texts: Board['silkscreen']) =>
-				texts.map((text) => ({ ...text, height: 0.6 }));
-
-			const shrunk = mapFootprints(variant, (part) => ({
-				...part,
-				silkscreen: shrink(part.silkscreen)
-			}));
-
-			return {
-				...shrunk,
-				board: { ...shrunk.board, silkscreen: shrink(variant.board.silkscreen) }
-			};
-		}
+		measure: (evaluation) => evaluation.measured.returnPaths.QSPI?.coverage ?? null,
+		apply: ({ board, reference }) => ({
+			reference,
+			board: {
+				...board,
+				copper: { ...board.copper, zones: board.copper.zones.filter((zone) => !isGround(zone.net)) }
+			}
+		})
 	},
 	{
 		id: 'crystal-load-caps-47p',
 		description: 'Both crystal load capacitors changed to 47 pF',
 		check: FATAL.crystal,
-		expect: 'fail',
+		expect: 'lower',
 		apply: (variant) => {
 			const crystal = footprint(variant, variant.reference.roles.crystal);
 
@@ -349,9 +328,22 @@ export const DEFECTS: ReadonlyArray<Defect> = [
 		}
 	},
 	{
+		id: 'xin-open',
+		description: 'RP2350 XIN pin disconnected from the crystal network',
+		check: FATAL.crystal,
+		expect: 'fail',
+		apply: (variant) =>
+			replaceFootprint(variant, variant.reference.roles.rp2350, (part) => ({
+				...part,
+				pads: part.pads.map((pad) =>
+					rp2350Pin(part, pad) === 'XIN' ? { ...pad, net: 'XIN_OPEN' } : pad
+				)
+			}))
+	},
+	{
 		id: 'boot-button-removed',
 		description: 'BOOTSEL button removed',
-		check: FATAL.buttons,
+		check: GATE_LABELS.get('buttons')!,
 		expect: 'fail',
 		apply: (variant) =>
 			mapFootprints(variant, (part) =>
@@ -386,16 +378,17 @@ export const outcome = (expect: Defect['expect'], before: number, after: number)
 };
 
 // An unverified verdict proves neither a failure nor a passing control.
-const checkValue = (evaluation: Evaluation, { check, expect }: Defect) => {
+export const checkValue = (evaluation: Evaluation, { check, expect }: Defect | TextDefect) => {
 	if (expect === 'lower') {
 		const scored = Object.entries(evaluation.checks).find(([label]) => label.startsWith(check));
 
 		if (scored) return scored[1].share;
 	} else {
-		const fatal = evaluation.fatal[check];
+		const verdict = evaluation.fatal[check] ?? evaluation.checks[check];
 
-		if (fatal)
-			return Number(expect === 'unchanged' ? fatal.status === 'passed' : fatal.status !== 'failed');
+		if (verdict?.status === 'unverified') throw new Error(`Unverified check: ${check}`);
+
+		if (verdict?.status) return Number(verdict.status === 'passed');
 	}
 
 	throw new Error(`No check ${check}`);
@@ -421,6 +414,7 @@ export const injectDefects = Effect.fn('injectDefects')(function* (
 			before,
 			after,
 			outcome: outcome(defect.expect, before, after),
+			status: modified.fatal[check]?.status ?? modified.checks[check]?.status,
 			...(measure && { measured: { before: measure(baseline), after: measure(modified) } })
 		};
 	});
@@ -431,7 +425,7 @@ export const injectDefects = Effect.fn('injectDefects')(function* (
 // One segment on a matching net, edited in the board file so KiCad's DRC sees the defect.
 const editSegment = (pcb: string, net: RegExp, edit: (segment: string) => string) => {
 	const segments = pcb.matchAll(
-		/\(segment\s+\(start [^)]*\)\s+\(end [^)]*\)\s+\(width [\d.]+\)\s+\(layer "[^"]+"\)\s+\(net "([^"]*)"\)/g
+		/\(segment\s+\(start [^)]*\)\s+\(end [^)]*\)\s+\(width [\d.]+\)\s+\(layer "[^"]+"\)\s+\(net "([^"]*)"\)\s+\(uuid "[^"]+"\)\s*\)/g
 	);
 
 	const target = [...segments].find(([, name]) => net.test(name ?? ''));
@@ -472,6 +466,13 @@ export const TEXT_DEFECTS: ReadonlyArray<TextDefect> = [
 		expect: 'lower',
 		edit: (pcb) =>
 			editSegment(pcb, QSPI_NET, (segment) => segment.replace(/\(width [\d.]+\)/, '(width 0.06)'))
+	},
+	{
+		id: 'track-open',
+		description: 'One QSPI clock segment removed',
+		check: FATAL.unconnected,
+		expect: 'fail',
+		edit: (pcb) => editSegment(pcb, QSPI_NET, () => '')
 	},
 	{
 		id: 'track-shorted-to-gnd',

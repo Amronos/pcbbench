@@ -1,33 +1,36 @@
 ---
-import type { Check, Grade } from '@pcbbench/bench/rubric';
-import { STATUS, points } from '../data/format';
+import type { Grade } from '@pcbbench/bench/rubric';
+import { STATUS, percent, points } from '../data/format';
 import { limitingCheck } from './leaderboard/score';
 
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
 
-const penalty = limitingCheck(grade);
+const blocker = limitingCheck(grade);
 
-const priority = (check: Check) => {
-	if (check === penalty) return -1;
+type ScoredCheck = Grade['checks'][number];
 
-	if (check.severity && check.status === 'failed') return 0;
+function priority(check: ScoredCheck) {
+	if (check === blocker) return 0;
 
-	if (check.status === 'unverified') return 1;
+	if (grade.missed.includes(check)) return 1;
 
-	return check.share < 1 ? 2 : 3;
-};
+	return check.status === 'unverified' ? 2 : 3;
+}
 
-const checks = grade.checks.toSorted((a, b) => priority(a) - priority(b));
+const lost = (check: ScoredCheck) => check.points - check.earned;
+
+const checks = grade.checks.toSorted(
+	(a, b) => priority(a) - priority(b) || lost(b) - lost(a)
+);
 ---
 
-{penalty && (
-	<p>
-		The board earned {points(grade.rawScore)} points. The {100 - grade.limit}% penalty for the first
-		failure below reduced its score to <strong>{points(grade.score)}</strong>.
-	</p>
-)}
+<p>
+	The board scored <strong>{points(grade.score)} of 100</strong>.
+	{blocker && ` The ${blocker.severity} failure in "${blocker.label}" sets a maximum of ${grade.limit}.`}
+	{grade.unknowns.length > 0 && ` Unverified checks cover ${percent(100 * (1 - grade.coverage))} of the rubric and earn no credit.`}
+</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Checks and points">
 	<table class="data">
 		<thead>
@@ -59,9 +62,9 @@ const checks = grade.checks.toSorted((a, b) => priority(a) - priority(b));
 			}
 		</tbody>
 		<tfoot>
-			{penalty && (
+			{grade.rawScore > grade.limit && (
 				<tr>
-					<th scope="row" colspan="2">Before penalty</th>
+					<th scope="row" colspan="2">Before cap</th>
 					<td class="n">{points(grade.rawScore)} of 100</td>
 				</tr>
 			)}

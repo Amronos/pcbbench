@@ -1,46 +1,28 @@
 import type { Board } from '../../board.ts';
 import {
-	boardSize,
-	connectorsAtEdge,
-	connectorsMate,
 	counted,
 	diodesFaceRightWay,
 	directRoutes,
-	gates,
 	falloff,
+	gates,
 	noShorts,
 	noUnconnected,
-	powerTraces,
 	requiredConnectorsMate,
 	requiredFeatures,
-	yes,
 	type ConnectorReview
 } from '../../checks.ts';
 import { commonChecks, type CommonEvidence } from '../../common.ts';
 import { round } from '../../geometry.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
 import { grade, type Check, type Fatal, type Severity, type Status } from '../../rubric.ts';
-import { POWER_PATH_AMPS, type Audit } from './audit.ts';
+import type { Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
+import { radioAccess } from './radio.ts';
 
-// Battery current drawn by unswitched monitor dividers. A small LiPo loses roughly 50 µA to its own
-// self-discharge, so a monitor drawing that much halves the time it holds its charge.
-export const DRAIN_FULL_UA = 5;
-export const DRAIN_ZERO_UA = 50;
-
-// Adafruit's Feather RP2350 fits all of the brief but Wi-Fi and microSD. Board size earns full
-// points at its area, falling to none at ZERO_SIZE_FACTOR times it.
+// Area reference for the layout report, not a scoring target.
 export const FEATHER_MM = { width: 50.8, height: 22.8 };
-export const ZERO_SIZE_FACTOR = 5;
-
 export const GROUNDED_SHARE = 0.9;
-
-const GROUNDED_BUSES = [
-	['usb', 'USB'],
-	['qspi', 'QSPI'],
-	['microSd', 'microSD']
-] as const;
 
 type Copper = {
 	tracks: number;
@@ -69,198 +51,210 @@ export type Evidence = CommonEvidence & {
 	boardSizeMm: { width: number; height: number };
 };
 
-const isEmpty = ({ tracks, vias, zoneFills, pads }: Copper) =>
-	!tracks && !vias && !zoneFills.length && !pads.length;
+const buses = [
+	['usb', 'USB'],
+	['qspi', 'QSPI'],
+	['microSd', 'microSD']
+] as const;
 
-// A net earns its share of length over ground, full at GROUNDED_SHARE, cut by the longest detour its return
-// current takes, so one gap counts however much of the net is over ground.
 const returnShare = ({ mm, referencedMm, detour }: NetReturn) =>
-	Math.min(1, referencedMm / mm / GROUNDED_SHARE) *
-	falloff(detour?.mm ?? 0, RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM);
+	mm > 0
+		? Math.min(1, referencedMm / mm / GROUNDED_SHARE) *
+			falloff(detour?.mm ?? 0, RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM)
+		: 0;
 
-const longestDetour = (nets: ReadonlyArray<NetReturn>) =>
-	nets
-		.flatMap(({ net, detour }) => (detour ? [{ net, ...detour }] : []))
-		.reduce<(NonNullable<NetReturn['detour']> & { net: string }) | null>(
-			(most, next) => (next.mm > (most?.mm ?? 0) ? next : most),
-			null
-		);
-
-// Each bus's return-path measurements and share, as the rubric scores them. A bus without nets earns nothing.
 export const busReturns = (returnPaths: Audit['returnPaths']) =>
-	GROUNDED_BUSES.map(([bus, label]) => {
+	buses.map(([bus, label]) => {
 		const nets = returnPaths[bus];
 		const sum = (key: 'mm' | 'referencedMm') => nets.reduce((total, net) => total + net[key], 0);
+
+		const longest =
+			nets
+				.flatMap(({ net, detour }) => (detour ? [{ net, ...detour }] : []))
+				.toSorted((a, b) => b.mm - a.mm)[0] ?? null;
 
 		return {
 			label,
 			nets,
 			mm: sum('mm'),
 			referencedMm: sum('referencedMm'),
-			longest: longestDetour(nets),
+			longest,
 			share: nets.length
 				? nets.reduce((total, net) => total + returnShare(net), 0) / nets.length
 				: 0
 		};
 	});
 
-// Part recognition gates qualification. Credit comes from its circuit, not a BOM match.
-type Weight = [points: number, severity?: Severity];
+type Weight = [points: number, severity: Severity | undefined, feature: string];
 
-const CIRCUIT = new Map<string, Weight>(
-	Object.entries({
-		usbPower: [2, 'major'],
-		usbCc: [2, 'major'],
-		usbData: [2, 'major'],
-		isolation: [2, 'catastrophic'],
-		supplies: [3, 'fundamental'],
-		coreRegulator: [3, 'fundamental'],
-		boot: [2, 'fundamental'],
-		flash: [3, 'fundamental'],
-		psram: [2, 'major'],
-		battery: [3, 'major'],
-		regulator: [3, 'fundamental'],
-		charger: [2, 'major'],
-		wifiBle: [3, 'major'],
-		microSd: [2.5, 'major'],
-		batteryMonitoring: [2, 'major'],
-		qwiic: [1, 'major'],
-		rgbLed: [1]
-	} satisfies Record<keyof Audit['circuit'], Weight>)
-);
+const weights: Record<keyof Audit['circuit'], Weight> = {
+	supplies: [3, 'fundamental', 'rp2350'],
+	coreRegulator: [3, 'fundamental', 'rp2350'],
+	boot: [2, 'fundamental', 'rp2350'],
+	flash: [4, 'fundamental', 'qspiFlash'],
+	psram: [4, 'major', 'psram'],
+	usbPower: [2, 'major', 'usbC'],
+	usbCc: [2, 'major', 'usbC'],
+	usbData: [4, 'major', 'usbC'],
+	isolation: [3, 'catastrophic', 'rp2350'],
+	regulator: [4, 'fundamental', 'rp2350'],
+	battery: [4, 'major', 'chargerWithPowerPath'],
+	charger: [3, 'major', 'chargerWithPowerPath'],
+	batteryMonitoring: [3, 'major', 'batteryMonitoring'],
+	wifiBle: [4, 'major', 'wifiBle'],
+	microSd: [4, 'major', 'microSd'],
+	qwiic: [3, 'major', 'qwiic'],
+	rgbLed: [2, undefined, 'rgbLed']
+};
 
-const GATE_WEIGHTS = new Map<string, Weight>([
-	[GATE_LABELS.get('crystal')!, [2, 'fundamental']],
-	[GATE_LABELS.get('buttons')!, [1]],
-	[GATE_LABELS.get('powerPath')!, [3]]
-]);
+const weightByName = new Map(Object.entries(weights));
 
-function scored({ label, status, detail }: Fatal, points: number, severity?: Severity): Check {
-	const check: Check = { label, points, status, ...yes(status === 'passed', detail) };
-
-	if (severity) check.severity = severity;
-
-	return check;
+function scored(finding: Fatal, points: number, severity?: Severity): Check & Fatal {
+	return { ...finding, points, severity, share: Number(finding.status === 'passed') };
 }
 
-export function rubric(evidence: Evidence, audit: Audit, review: ConnectorReview, board: Board) {
-	const { design, layout, drc } = evidence;
-	const { usb, decoupling } = design;
-	const { keepouts } = design.antennaKeepout;
-	const keepoutClear = keepouts.every((keepout) => isEmpty(keepout.copperInside));
+function unknown(label: string, detail: string): Fatal {
+	return { label, detail, status: 'unverified' };
+}
 
-	const buses = busReturns(audit.returnPaths);
-	const longest = longestDetour(buses.flatMap((bus) => bus.nets));
-	const costlyDetour = longest && longest.mm > RETURN_DETOUR_FULL_MM ? longest : null;
+export function rubric(
+	evidence: Evidence,
+	audit: Audit,
+	review: ConnectorReview | undefined,
+	board: Board
+) {
+	const { design, layout, drc, features } = evidence;
 
-	const drainMicroamps = design.battery.dividers
-		.filter((divider) => !divider.switchedBy)
-		.reduce((total, divider) => total + divider.microampsAtFullCharge, 0);
-
-	const seriesResistors = [usb.dPlusNets, usb.dMinusNets].filter((nets) => nets.length > 1).length;
+	const {
+		decoupling,
+		antennaKeepout: { keepouts }
+	} = design;
 
 	const { pads } = layout.thermal;
-	const shortPads = pads.filter((pad) => pad.share < 1);
-
-	const wiring = Object.entries(audit.circuit).map(([name, { status, detail }]) => ({
-		check: { label: CIRCUIT_LABELS.get(name) ?? name, status, detail: detail || status },
-		weight: CIRCUIT.get(name)!
-	}));
-
-	const gateChecks = gates(evidence.gates, GATE_LABELS);
 	const diodes = diodesFaceRightWay(audit.reversedDiodes);
-	const mating = requiredConnectorsMate(review, audit.connectors);
+
+	const wiring = Object.entries(audit.circuit).map(([name, finding]) => {
+		const [points, severity, feature] = weightByName.get(name)!;
+		const label = CIRCUIT_LABELS.get(name)!;
+
+		if (name === 'isolation' && diodes.status === 'failed')
+			return scored({ ...diodes, label }, points, 'catastrophic');
+
+		const check =
+			features[feature]?.status === 'found' || finding.status === 'failed'
+				? { label, status: finding.status, detail: finding.detail }
+				: unknown(label, `No confirmed ${FEATURE_LABELS.get(feature)}`);
+
+		return { ...scored(check, points, finding.impact ?? severity), required: true };
+	});
+
+	const gate = (name: string) =>
+		gates(evidence.gates, new Map([[name, GATE_LABELS.get(name)!]]))[0]!;
+
+	const clock = gate('crystal');
+	const buttons = gate('buttons');
+	const radioLabel = 'C3 download access or RM2 host interrupt';
+
+	const radio =
+		features.wifiBle?.status === 'found'
+			? { label: radioLabel, ...radioAccess(board) }
+			: unknown(radioLabel, 'No confirmed radio');
+
+	const mating =
+		review && new Set(audit.connectors.map(({ ref }) => ref)).size === 4
+			? requiredConnectorsMate(review, audit.connectors)
+			: unknown(
+					'Required connectors can be mated',
+					'Need a review covering USB, cell, microSD and Qwiic'
+				);
 
 	const fatal = [
-		requiredFeatures(evidence.features, FEATURE_LABELS),
-		...gateChecks,
-		...wiring.map(({ check }) => check),
+		requiredFeatures(features, FEATURE_LABELS),
+		clock,
+		...wiring,
 		diodes,
 		noShorts(drc),
 		noUnconnected(drc),
 		mating
 	];
 
+	const keepoutLabel = 'Declared antenna keepout free of copper';
+
+	const clear = keepouts.every(
+		({ copperInside: c }) => !c.tracks && !c.vias && !c.zoneFills.length && !c.pads.length
+	);
+
+	const returns = busReturns(audit.returnPaths);
+	const route = directRoutes('USB, QSPI and crystal', audit.routes);
+	const bypassLabel = 'Local bypass capacitors for flash, PSRAM, microSD and radio';
+	const thermalLabel = 'Exposed pads with enough vias to a plane';
+	const pinLabel = `RP2350 power pins decoupled within ${decoupling.maxMm} mm`;
+
 	const checks: Check[] = [
-		...gateChecks.map((check) => scored(check, ...GATE_WEIGHTS.get(check.label)!)),
-		...wiring.map(({ check, weight }) => scored(check, ...weight)),
-		scored(diodes, 2),
-		scored(mating, 3, 'major'),
-		{
-			label: `RP2350 power pins decoupled within ${decoupling.maxMm} mm`,
-			points: 3,
-			...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
-		},
-		{
-			label: 'Local bypass capacitors for flash, PSRAM, microSD and radio',
-			points: 2.5,
-			// Use the same close-placement target as the MCU, fading to zero at twice that distance.
-			share: audit.bypass.length
-				? audit.bypass.reduce(
-						(sum, { mm }) =>
-							sum + (mm === null ? 0 : falloff(mm, decoupling.maxMm, 2 * decoupling.maxMm)),
-						0
-					) / audit.bypass.length
-				: 0,
-			detail: audit.bypass
-				.map(({ pin, mm }) => `${pin} ${mm === null ? 'no bypass' : `${round(mm, 1)} mm`}`)
-				.join(', ')
-		},
-		{
-			...powerTraces('Charger output and battery traces', POWER_PATH_AMPS, audit.powerPaths),
-			points: 2
-		},
-		{
-			label: 'USB ESD protection',
-			points: 1,
-			...yes(usb.esd.length > 0, usb.esd.length ? usb.esd.join(', ') : 'none on D+ and D−')
-		},
-		{
-			label: 'Battery monitor drain',
-			points: 0.5,
-			...(audit.circuit.batteryMonitoring.status === 'passed' && design.battery.dividers.length
-				? {
-						share: falloff(drainMicroamps, DRAIN_FULL_UA, DRAIN_ZERO_UA),
-						detail: `${round(drainMicroamps, 1)} µA unswitched`
-					}
-				: yes(false, 'no verified battery divider'))
-		},
-		{ ...directRoutes('USB, QSPI and crystal', audit.routes), points: 3 },
-		{
-			label: 'USB, QSPI and microSD return paths',
-			points: 3,
-			share: buses.reduce((total, bus) => total + bus.share, 0) / buses.length,
-			detail: [
-				buses.map((bus) => `${bus.label} ${Math.round(bus.share * 100)}%`).join(', '),
-				...(costlyDetour
-					? [
-							`${costlyDetour.net} ${Number.isFinite(costlyDetour.mm) ? `${costlyDetour.mm} mm detour` : 'no ground path'} at ${costlyDetour.at.x}, ${costlyDetour.at.y}`
-						]
-					: [])
-			].join('; ')
-		},
-		{
-			label: 'Antenna keepout free of copper',
-			points: 1,
-			...(keepouts.length
-				? yes(keepoutClear, keepoutClear ? 'no copper inside' : 'copper inside')
-				: yes(false, 'no keepout'))
-		},
-		{ label: 'USB series resistors', points: 0.5, ...counted(seriesResistors, 2, 'lines') },
-		{
-			label: 'Exposed pads with enough vias to a plane',
-			points: 2,
-			share: pads.length ? pads.reduce((total, pad) => total + pad.share, 0) / pads.length : 0,
-			detail: shortPads.length
-				? shortPads.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} vias`).join(', ')
-				: `${pads.length} of ${pads.length} pads`
-		},
-		{ ...connectorsMate(review), points: 0.5 },
-		{ ...boardSize(evidence.boardSizeMm, FEATHER_MM, ZERO_SIZE_FACTOR), points: 0.5 },
-		{
-			...connectorsAtEdge('USB-C, microSD, Qwiic and battery connectors', audit.connectors),
-			points: 1
-		},
+		...wiring,
+		scored(clock, 2, 'major'),
+		scored(buttons, 2),
+		scored(radio, 2),
+		scored(mating, 2, 'major'),
+		decoupling.powerPins
+			? {
+					label: pinLabel,
+					points: 2,
+					...counted(decoupling.pinsWithin, decoupling.powerPins, 'pins')
+				}
+			: scored(unknown(pinLabel, 'No supply pins measured'), 2),
+		audit.bypass.length && audit.bypass.every(({ pin }) => !pin.includes('?'))
+			? {
+					label: bypassLabel,
+					points: 1,
+					share:
+						audit.bypass.reduce(
+							(sum, { mm }) =>
+								sum + (mm === null ? 0 : falloff(mm, decoupling.maxMm, 2 * decoupling.maxMm)),
+							0
+						) / audit.bypass.length,
+					detail: audit.bypass
+						.map(({ pin, mm }) => `${pin} ${mm === null ? 'no bypass' : `${round(mm, 1)} mm`}`)
+						.join(', ')
+				}
+			: scored(unknown(bypassLabel, 'Incomplete peripheral pin map'), 1),
+		pads.length
+			? {
+					label: thermalLabel,
+					points: 1,
+					share: pads.reduce((total, pad) => total + pad.share, 0) / pads.length,
+					detail: pads
+						.map((pad) => `${pad.ref} ${pad.vias} of ${pad.minVias} reference vias`)
+						.join(', ')
+				}
+			: scored(unknown(thermalLabel, 'No exposed pads measured'), 1),
+		keepouts.length && features.wifiBle?.status === 'found'
+			? scored(
+					{
+						label: keepoutLabel,
+						status: clear ? 'passed' : 'failed',
+						detail: clear ? 'No copper inside declared region' : 'Copper inside declared region'
+					},
+					1
+				)
+			: scored(unknown(keepoutLabel, 'No radio keepout measured'), 1),
+		audit.routes.length
+			? { ...route, points: 1 }
+			: scored(unknown(route.label, 'No routes measured'), 1),
+		...returns.map(({ label, nets, mm, share, longest }) => {
+			const title = `${label} signal return paths`;
+			const points = label === 'QSPI' ? 1 : 0.5;
+
+			if (!mm || nets.some((net) => !net.mm))
+				return scored(unknown(title, 'No complete route measurements'), points);
+
+			return {
+				label: title,
+				points,
+				share,
+				detail: `${nets.length} nets, ${round(mm, 1)} mm${longest ? `; worst detour ${longest.net}: ${longest.mm} mm` : ''}`
+			};
+		}),
 		...commonChecks(evidence, board)
 	];
 

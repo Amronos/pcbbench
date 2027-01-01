@@ -10,29 +10,33 @@ for (const reference of REFERENCES) {
 	const fetched = await Effect.runPromise(fs.exists(referencePaths(reference).fetched));
 
 	test.skipIf(!fetched)(
-		`${reference.id}: every injected defect lowers its check and the control holds`,
+		`${reference.id}: detects injected defects and accepts the correctly wired TVS`,
 		async () => {
 			const { published, drc, defects } = await Effect.runPromise(
 				calibrateReference(reference, 'kicad-cli').pipe(Effect.provide(BunServices.layer))
 			);
 
-			const passed = Object.values(published.fatal).filter((gate) => gate.status === 'passed');
-
-			expect(passed).toHaveLength(5);
 			expect(published.measured.returnPaths.microSD).toMatchObject({ coverage: null, share: 0 });
-			expect(defects.find((row) => row.id === 'usb-connector-inset')?.before).toBe(1);
+			expect(published.checks['microSD signal return paths']?.status).toBe('unverified');
 
 			const narrow = drc.defects.find((row) => row.id === 'track-0.06mm');
-			const shorts = drc.defects.find((row) => row.id === 'track-shorted-to-gnd')?.shorts;
+			const open = drc.defects.find((row) => row.id === 'track-open');
+			const short = drc.defects.find((row) => row.id === 'track-shorted-to-gnd');
 
-			expect(narrow?.errorsByType.track_width).toBe(1);
-			expect(shorts).toContainEqual(
+			expect(narrow).toMatchObject({ errorsByType: { track_width: 1 }, after: 0 });
+			expect(open?.unconnectedItems).toBeGreaterThan(0);
+			expect(short?.shorts).toContainEqual(
 				expect.arrayContaining(['GND', expect.stringMatching(/QSPI_S?CLK/)])
 			);
 
-			expect(defects.filter((row) => row.outcome === 'detected')).toHaveLength(9);
-			expect(defects.find((row) => row.id === 'tvs-correct')?.outcome).toBe('held');
+			expect(defects.find((row) => row.id === 'crystal-load-caps-47p')?.status).toBe('unverified');
+			expect(defects.find((row) => row.id === 'xin-open')?.status).toBe('failed');
+			expect(defects.find((row) => row.id === 'tvs-correct')).toMatchObject({
+				before: 1,
+				after: 1
+			});
 		},
-		60_000
+		// Four sequential KiCad DRC runs with zone refills can exceed a minute under load.
+		300_000
 	);
 }

@@ -2,7 +2,9 @@ import type { Footprint, Pad } from '../../board.ts';
 
 // Raspberry Pi RM2 and Espressif ESP32-C3-WROOM-02 module pin tables.
 export function radioPins({ mpn, value }: Footprint) {
-	if (/^(RMC20452|SC1169|RM2\b)/i.test(mpn || value))
+	const part = mpn || value;
+
+	if (/^(RMC20452|SC1169|RM2\b)/i.test(part))
 		return {
 			family: 'RM2',
 			power: ['14', '16'],
@@ -11,7 +13,7 @@ export function radioPins({ mpn, value }: Footprint) {
 			bus: { CLK: '3', CS: '9', DI: '5', DO: '6' }
 		} as const;
 
-	if (/^ESP32-C3-WROOM-02/i.test(mpn || value))
+	if (/^ESP32-C3-WROOM-02/i.test(part))
 		return {
 			family: 'C3',
 			power: ['1'],
@@ -217,9 +219,14 @@ const RP2350B_PINS = new Map(
 	})
 );
 
-// Keep ADC aliases for battery monitoring. KiCad libraries may omit them or mark active-low pins with ~{}.
 export const rp2350Pin = (rp2350: Footprint, pad: Pad) => {
-	const named = pad.pinFunction
+	// Prefer the datasheet because KiCad libraries may omit ADC aliases used for battery monitoring.
+	const isQfn80 = rp2350.pads.some(({ number }) => number === '80');
+	const pin = (isQfn80 ? RP2350B_PINS : RP2350A_PINS).get(pad.number);
+
+	if (pin) return pin;
+
+	return pad.pinFunction
 		.split('/')
 		.filter((name, index) => index === 0 || /^ADC\d/.test(name))
 		.join('/')
@@ -227,9 +234,4 @@ export const rp2350Pin = (rp2350: Footprint, pad: Pad) => {
 		.replace(/_\d+$/, '')
 		.replace(/~\{|\}/g, '')
 		.replace(/^QSPI_SSn$/, 'QSPI_SS');
-
-	const isQfn80 = rp2350.pads.some(({ number }) => number === '80');
-	const datasheet = (isQfn80 ? RP2350B_PINS : RP2350A_PINS).get(pad.number) ?? '';
-
-	return !named || datasheet.startsWith(`${named}/`) ? datasheet : named;
 };

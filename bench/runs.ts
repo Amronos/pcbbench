@@ -236,16 +236,17 @@ export const RunBoard = Schema.Struct({
 
 export const RunFiles = Schema.Struct({
 	...RunBoard.fields,
-	bom: Schema.String,
-	placement: Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]),
-	fabZip: Schema.String
+	bom: Schema.NullOr(Schema.String),
+	placement: Schema.NullOr(Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]))
 });
+
+export function hasOrderFiles({ bom, placement, fabZip }: typeof RunFiles.Type) {
+	return bom !== null && placement !== null && fabZip !== null;
+}
 
 export function decodeRunInfo(run: Run, input: string) {
 	const info = withProvenance(run, {
-		...RunBoard.fields,
-		bom: Schema.NullOr(RunFiles.fields.bom),
-		placement: Schema.NullOr(RunFiles.fields.placement),
+		...RunFiles.fields,
 		...harnessFields(run),
 		machine: Schema.Literal(run.machine)
 	});

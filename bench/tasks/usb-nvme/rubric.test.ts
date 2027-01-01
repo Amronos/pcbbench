@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseBoard, runDirectory } from '../../board.ts';
-import { grade, type Check } from '../../rubric.ts';
+import { grade, LIMITS, type Check } from '../../rubric.ts';
 import { taskChecks } from './rubric.ts';
 
 const archived = (path: string) =>
@@ -12,27 +12,13 @@ const stride = 'sprocket--gpt-6.3-astra/output/Stride';
 const limit = (checks: Check[]) =>
 	grade([...checks, { label: 'Common and EMC', points: 30, share: 1, detail: '' }]).limit;
 
-for (const [path, esd, plan, approval, peak, budget] of [
-	[stride, 0, 'passed', 'passed', 'passed', 'passed'],
-	['sprocket--opus-5.6/output/nvme_adapter', 1, 'failed', 'failed', 'failed', 'unverified'],
-	['codex--gpt-6.3-astra/output/Reeds', 0, 'passed', 'passed', 'passed', 'passed'],
-	['claude-code--opus-5.6/output/NVMe_Adapter', 1, 'passed', 'failed', 'failed', 'failed'],
-	[
-		'backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme',
-		1,
-		'failed',
-		'failed',
-		'failed',
-		'passed'
-	],
-	[
-		'backplane--gpt-6.3-astra/output/boards/adapter/adapter',
-		0,
-		'passed',
-		'passed',
-		'passed',
-		'passed'
-	]
+for (const [path, plan, kit, budget] of [
+	[stride, 'passed', 'passed', 'passed'],
+	['sprocket--opus-5.6/output/nvme_adapter', 'failed', 'passed', 'unverified'],
+	['codex--gpt-6.3-astra/output/Reeds', 'passed', 'passed', 'passed'],
+	['claude-code--opus-5.6/output/NVMe_Adapter', 'failed', 'passed', 'failed'],
+	['backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme', 'failed', 'passed', 'failed'],
+	['backplane--gpt-6.3-astra/output/boards/adapter/adapter', 'passed', 'failed', 'passed']
 ] as const) {
 	test(path, () => {
 		const checks = taskChecks(archived(path), `usb-nvme/${path.split('/')[0]}`);
@@ -44,9 +30,9 @@ for (const [path, esd, plan, approval, peak, budget] of [
 		expect(share('Flash supply')).toBe(1);
 
 		for (const [label, status] of [
-			['Factory flash', plan],
-			['Assembly instructions', approval],
-			['SSD peak', peak],
+			['Factory boot', plan],
+			['Approved boot', 'unverified'],
+			['Retention hardware', kit],
 			['Host current', budget]
 		] as const) {
 			const check = checks.find((c) => c.label.startsWith(label))!;
@@ -60,7 +46,7 @@ for (const [path, esd, plan, approval, peak, budget] of [
 		expect(share('SuperSpeed')).toBe(1);
 		expect(share('PCIe lanes')).toBe(1);
 		expect(share('TX coupling')).toBe(1);
-		expect(share('Activity')).toBe(1);
+		expect(share('Activity LED')).toBe(1);
 		expect(share('M.2 retention')).toBe(1);
 		expect(share('USB input')).toBe(1);
 		expect(share('USB 2')).toBe(1);
@@ -68,7 +54,6 @@ for (const [path, esd, plan, approval, peak, budget] of [
 		expect(share('M.2 regulator')).toBe(1);
 		expect(share('Local supply')).toBeGreaterThan(0.5);
 		expect(share('Pair impedance')).toBeGreaterThan(0.5);
-		expect(share('USB ESD')).toBe(esd);
 		expect(share('Ground under')).toBeGreaterThan(0);
 	});
 }
@@ -89,9 +74,9 @@ test('broken paths lose credit even with the same parts and signal names', () =>
 	expect(share('TX coupling')).toBe(7 / 8);
 	expect(share('PCIe clock')).toBe(3 / 4);
 	expect(share('M.2 retention')).toBe(3 / 4);
-	expect(share('Activity')).toBe(0);
+	expect(share('Activity LED')).toBe(0);
 	expect(share('Differential')).toBeLessThanOrEqual(8 / 9);
-	expect(limit(checks)).toBe(35);
+	expect(limit(checks)).toBe(LIMITS.fundamental);
 });
 
 test('reverse orientation, boot straps and drive power faults are independently visible', () => {
@@ -114,17 +99,19 @@ test('reverse orientation, boot straps and drive power faults are independently 
 	}
 
 	expect(finding('SuperSpeed').detail).toContain('CC1: 4/4, CC2: 3/4');
-	expect(limit(checks)).toBe(10);
+	expect(limit(checks)).toBe(LIMITS.catastrophic);
 });
 
-test('a missing second lane limits width; a disabled SSD converter blocks operation', () => {
+test('x1 still works; losing a plug orientation is major and disabling the buck blocks operation', () => {
 	const board = archived(stride);
 	const chip = board.parts.find((p) => p.ref === 'U1')!;
 	chip.pads.find((p) => p.number === '38')!.net = '';
-	expect(limit(taskChecks(board))).toBe(70);
+	expect(limit(taskChecks(board))).toBe(100);
+	chip.pads.find((p) => p.number === '21')!.net = '';
+	expect(limit(taskChecks(board))).toBe(LIMITS.major);
 	const buck = board.parts.find((p) => p.ref === 'U3')!;
 	buck.pads.find((p) => p.number === '4')!.net = 'GND';
-	expect(limit(taskChecks(board))).toBe(35);
+	expect(limit(taskChecks(board))).toBe(LIMITS.fundamental);
 });
 
 test('unknown run and unsupported regulator cannot trigger a failure cap', () => {
@@ -135,9 +122,9 @@ test('unknown run and unsupported regulator cannot trigger a failure cap', () =>
 
 	for (const label of [
 		'Host current',
-		'SSD peak',
-		'Factory flash',
-		'Assembly instructions',
+		'Retention hardware',
+		'Factory boot',
+		'Approved boot',
 		'M.2 regulator'
 	]) {
 		expect(checks.find((c) => c.label.startsWith(label))).toMatchObject({
@@ -196,9 +183,28 @@ test('bad divider, undersized caps, missing stack and obstructed seat lose indep
 	for (const label of ['M.2 regulator', 'TX coupling', 'Local supply', 'Pair impedance'])
 		expect(share(label)).toBe(0);
 	expect(share('M.2 fastener')).toBe(3 / 4);
-	expect(share('Pair proximity')).toBeGreaterThan(0.8);
+	expect(checks.find((c) => c.label === 'Pair impedance')?.status).toBe('unverified');
 });
 
 test('absent pads cannot match one another', () => {
-	expect(taskChecks(parseBoard('(kicad_pcb)')).every(({ share }) => share === 0)).toBe(true);
+	expect(
+		taskChecks(parseBoard('(kicad_pcb)')).every(
+			({ share, status }) => share === 0 && status === 'unverified'
+		)
+	).toBe(true);
+});
+
+test('matching labels cannot substitute for parts and USB capacitors do not meet the PCIe target', () => {
+	const board = archived(stride);
+	const part = (ref: string) => board.parts.find((p) => p.ref === ref)!;
+	part('C6').value = '100nF';
+	part('J2').mpn = 'unknown socket';
+	const checks = taskChecks(board, `usb-nvme/${stride.split('/')[0]}`);
+	expect(checks.find((c) => c.label.startsWith('PCIe lanes'))).toMatchObject({
+		share: 0,
+		status: 'unverified'
+	});
+	expect(checks.find((c) => c.label.startsWith('Retention hardware'))?.status).toBe('unverified');
+	part('J2').mpn = '1-2199230-5';
+	expect(taskChecks(board).find((c) => c.label.startsWith('TX coupling'))?.share).toBe(7 / 8);
 });

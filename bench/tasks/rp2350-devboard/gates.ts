@@ -6,6 +6,7 @@ import {
 	isTwoTerminal,
 	onNet,
 	otherNet,
+	readOhms,
 	supplyNets,
 	terminals
 } from '../../netlist.ts';
@@ -34,7 +35,6 @@ export const LOAD_CAP_TOLERANCE = 0.25;
 
 const fail = (reason: string, refs: string[] = []): Gate => ({ status: 'failed', reason, refs });
 
-// The board may be right, but the check doesn't know a part it needs or can't find it by reference.
 const unverified = (reason: string, refs: string[] = []): Gate => ({
 	status: 'unverified',
 	reason,
@@ -122,17 +122,27 @@ export function checkCrystal({
 	const targetPf = 2 * (loadPf - STRAY_PF);
 	const [minPf, maxPf] = [targetPf * (1 - LOAD_CAP_TOLERANCE), targetPf * (1 + LOAD_CAP_TOLERANCE)];
 
+	const unreadable: string[] = [];
+
 	const sides = [xin, outNet].map((net) => {
 		const caps = footprints.filter(
 			(footprint) =>
-				isTwoTerminal(footprint, 'C') && onNet(footprint, net) && isGround(otherNet(footprint, net))
+				footprint.isPart &&
+				isTwoTerminal(footprint, 'C') &&
+				onNet(footprint, net) &&
+				isGround(otherNet(footprint, net))
 		);
 
-		return {
-			net,
-			caps,
-			pf: caps.reduce((sum, cap) => sum + parsePicofarads(cap.value), 0)
-		};
+		let pf = 0;
+
+		for (const cap of caps) {
+			const value = parsePicofarads(cap.value);
+
+			if (Number.isNaN(value)) unreadable.push(`${cap.ref} ${cap.value}`);
+			pf += value;
+		}
+
+		return { net, caps, pf };
 	});
 
 	const refs = [
@@ -141,11 +151,7 @@ export function checkCrystal({
 		...sides.flatMap((side) => side.caps.map((cap) => cap.ref))
 	];
 
-	const wrong = sides.filter((side) => !(side.pf >= minPf && side.pf <= maxPf));
-
-	const unreadable = sides.flatMap((side) =>
-		side.caps.filter((cap) => Number.isNaN(parsePicofarads(cap.value)))
-	);
+	const inRange = sides.every(({ pf }) => pf >= minPf && pf <= maxPf);
 
 	const described = sides
 		.map((side) =>
@@ -156,13 +162,11 @@ export function checkCrystal({
 		.join('; ');
 
 	return {
-		status: unreadable.length ? 'unverified' : wrong.length ? 'failed' : 'passed',
+		status: inRange ? 'passed' : 'unverified',
 		reason:
 			`${crystal.ref} ${mpn} (CL ${loadPf} pF) between XIN and XOUT${series ? ` via ${series.ref} ${series.value}` : ''}; ` +
-			`load caps ${described}; needs ${minPf}–${maxPf} pF per side for ${STRAY_PF} pF stray` +
-			(unreadable.length
-				? `; can't read ${unreadable.map((cap) => `${cap.ref} ${cap.value}`).join(', ')}`
-				: ''),
+			`load caps ${described}; target ${minPf}–${maxPf} pF per side assuming ${STRAY_PF} pF stray` +
+			(unreadable.length ? `; can't read ${unreadable.join(', ')}` : ''),
 		refs
 	};
 }
@@ -179,44 +183,53 @@ function checkButtons({ footprints, pinNet, isFitted }: Netlist): Gate {
 		return unverified('No fitted switch with an SW, S, K, BTN, BOOT, RST or RESET reference');
 
 	const resistorsOn = (net: string) =>
-		footprints.filter((footprint) => isResistor(footprint) && onNet(footprint, net));
+		footprints.filter(
+			(part) =>
+				part.isPart &&
+				isFitted(part.ref) &&
+				isResistor(part) &&
+				onNet(part, net) &&
+				(readOhms(part.value) ?? Infinity) <= 1000
+		);
 
 	// At most one resistor in the path, on either side of the switch.
-	const switchToGround = (net: string, allowResistor: boolean) =>
-		switches
-			.filter((button) => onNet(button, net))
-			.map((button) => {
-				const others = terminals(button)
-					.map((pad) => pad.net)
-					.filter((other) => other !== net);
+	function switchToGround(net: string, allowResistor: boolean) {
+		for (const button of switches) {
+			if (!onNet(button, net)) continue;
 
-				if (others.some(isGround)) return [button.ref];
+			const others = terminals(button)
+				.map((pad) => pad.net)
+				.filter((other) => other !== net);
 
-				const resistor = allowResistor
-					? others.flatMap((other) =>
-							resistorsOn(other).filter((r) => isGround(otherNet(r, other)))
-						)[0]
-					: undefined;
+			if (others.some(isGround)) return [button.ref];
 
-				return resistor ? [button.ref, resistor.ref] : null;
-			})
-			.find(Boolean);
+			if (!allowResistor) continue;
 
-	const pressedToGround = (net: string) =>
-		switchToGround(net, true) ??
-		resistorsOn(net)
-			.map((resistor) => {
-				const path = switchToGround(otherNet(resistor, net), false);
+			for (const other of others) {
+				const resistor = resistorsOn(other).find((r) => isGround(otherNet(r, other)));
 
-				return path ? [resistor.ref, ...path] : null;
-			})
-			.find(Boolean);
+				if (resistor) return [button.ref, resistor.ref];
+			}
+		}
+	}
 
-	const results = ['QSPI_SS', 'RUN'].map((pin) => ({
-		pin,
-		net: pinNet(pin),
-		path: pressedToGround(pinNet(pin))
-	}));
+	function pressedToGround(net: string) {
+		const direct = switchToGround(net, true);
+
+		if (direct) return direct;
+
+		for (const resistor of resistorsOn(net)) {
+			const path = switchToGround(otherNet(resistor, net), false);
+
+			if (path) return [resistor.ref, ...path];
+		}
+	}
+
+	const results = ['QSPI_SS', 'RUN'].map((pin) => {
+		const net = pinNet(pin);
+
+		return { pin, net, path: pressedToGround(net) };
+	});
 
 	return {
 		status: results.every((result) => result.path) ? 'passed' : 'failed',
@@ -269,11 +282,13 @@ function checkPowerPath(
 				.map((pad) => pad.number)
 		).size;
 
+	const batteryNets = joined(battery);
+
 	const batteryConnector = footprints.find(
 		(footprint) =>
 			/^J\d/.test(footprint.ref) &&
 			[2, 3].includes(pinCount(footprint)) &&
-			touches(footprint, joined(battery))
+			touches(footprint, batteryNets)
 	);
 
 	const rail = pinNet('IOVDD');
@@ -286,7 +301,8 @@ function checkPowerPath(
 			onNet(footprint, rail)
 	);
 
-	const regulator = onRail.find((footprint) => touches(footprint, joined(system)));
+	const systemNets = joined(system);
+	const regulator = onRail.find((footprint) => touches(footprint, systemNets));
 
 	const findings = [
 		usb

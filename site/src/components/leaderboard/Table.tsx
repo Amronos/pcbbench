@@ -141,7 +141,7 @@ export function Averages({
 	entries: LeaderboardEntry[];
 }) {
 	const { harness, model, task } = lookup(data);
-	const pairs = pairAverages(entries).sort(byScore);
+	const pairs = pairAverages(entries, data.tasks.length);
 
 	return (
 		<div class={styles.averages}>
@@ -185,7 +185,7 @@ export function Averages({
 					);
 
 					return (
-						<li key={pair.key} data-leader={score === shown(pairs[0].score)}>
+						<li key={pair.key} data-leader={pair.complete && score === shown(pairs[0].score)}>
 							{single ? (
 								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}

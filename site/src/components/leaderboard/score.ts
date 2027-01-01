@@ -14,22 +14,25 @@ type Submission = {
 	score: number;
 };
 
-export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
+export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>, taskCount: number) {
 	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
-	return [...pairs].map(([key, boards]) => {
-		const tasks = Map.groupBy(boards, (board) => board.task);
-		const scores = Array.from(tasks.values(), (group) => mean(group.map((board) => board.score)));
+	return [...pairs]
+		.map(([key, boards]) => {
+			const tasks = Map.groupBy(boards, (board) => board.task);
+			const scores = Array.from(tasks.values(), (group) => mean(group.map((board) => board.score)));
 
-		return {
-			key,
-			boards,
-			harness: boards[0].harness,
-			model: boards[0].model,
-			scoredTasks: tasks.size,
-			score: mean(scores)
-		};
-	});
+			return {
+				key,
+				boards,
+				harness: boards[0].harness,
+				model: boards[0].model,
+				scoredTasks: tasks.size,
+				complete: tasks.size === taskCount,
+				score: mean(scores)
+			};
+		})
+		.sort((a, b) => Number(b.complete) - Number(a.complete) || byScore(a, b));
 }
 
 // Scores that print the same to one decimal share a rank.

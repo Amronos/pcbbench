@@ -16,7 +16,6 @@ export const DETOUR_ALLOWANCE_MM = 5;
 
 // Route points fall to none at this much length beyond the allowance, summed over the nets.
 export const DETOUR_ZERO_MM = 100;
-export const EDGE_REACH_MM = 1;
 
 // Pad 1 is the cathode on these unidirectional TVS diodes.
 const UNIDIRECTIONAL_TVS = /^(SMF|SMAJ|SMBJ|SMCJ|P6SMB|1SMA)\d+(\.\d+)?A(?!\w*CA)/i;

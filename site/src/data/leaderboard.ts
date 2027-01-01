@@ -17,7 +17,9 @@ export const leaderboard = {
 			score: run.grade.score,
 			issue:
 				limitingCheck(run.grade)?.label ??
-				run.grade.unknowns.find((check) => check.severity)?.label,
+				run.grade.missed[0]?.label ??
+				run.grade.unknowns.find((check) => check.severity)?.label ??
+				run.grade.unknowns[0]?.label,
 			functional: run.grade.functional,
 			costUsd: run.metrics.costUsd,
 			minutes: run.metrics.minutes

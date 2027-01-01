@@ -4,20 +4,13 @@ import { Argument, Command } from 'effect/cli';
 import { FetchHttpClient } from 'effect/http';
 import { ChildProcess } from 'effect/process';
 import { parseBoard } from '../board.ts';
-import { drcErrors, noShorts } from '../checks.ts';
-import { round } from '../geometry.ts';
 import { run } from '../command.ts';
-import { DEFECTS, injectDefects, outcome, TEXT_DEFECTS } from './defects.ts';
-import { flooredDrc, type DrcSummary } from './drc.ts';
-import { FATAL } from './evaluate.ts';
+import { checkValue, DEFECTS, injectDefects, outcome, TEXT_DEFECTS } from './defects.ts';
+import { flooredDrc } from './drc.ts';
+import { evaluate, FATAL } from './evaluate.ts';
 import { fetchReference, REFERENCES, referencePaths, type Reference } from './references.ts';
 
 const RESULTS = `${import.meta.dir}/results.json`;
-
-const drcShare = (drc: DrcSummary, check: string) =>
-	check === FATAL.shorts
-		? Number(noShorts(drc).status !== 'failed')
-		: round(drcErrors(drc).share, 3);
 
 class CalibrationError extends Schema.TaggedError<CalibrationError>()('CalibrationError', {
 	message: Schema.String
@@ -32,40 +25,39 @@ export const calibrateReference = Effect.fn('calibrateReference')(function* (
 	const board = parseBoard(yield* fs.readFileString(paths.board));
 	const drc = yield* flooredDrc(paths, kicadCli);
 
-	const drcDefects = yield* Effect.forEach(TEXT_DEFECTS, (defect) =>
-		flooredDrc(paths, kicadCli, (pcb) => defect.edit(pcb, board)).pipe(
-			Effect.map((broken) => {
-				const before = drcShare(drc, defect.check);
-				const after = drcShare(broken, defect.check);
+	const { before: published, defects } = yield* injectDefects({ board, reference }, drc);
 
-				return {
-					id: defect.id,
-					description: defect.description,
-					check: defect.check,
-					before,
-					after,
-					errorsByType: broken.byType,
-					shorts: broken.shorts,
-					outcome: outcome(defect.expect, before, after)
-				};
-			})
-		)
-	);
+	const injectDrcDefect = Effect.fnUntraced(function* (defect: (typeof TEXT_DEFECTS)[number]) {
+		const broken = yield* flooredDrc(paths, kicadCli, (pcb) => defect.edit(pcb, board));
+		const modified = yield* evaluate(board, reference, broken);
+		const before = checkValue(published, defect);
+		const after = checkValue(modified, defect);
 
-	const injected = yield* injectDefects({ board, reference }, drc);
+		return {
+			id: defect.id,
+			description: defect.description,
+			check: defect.check,
+			before,
+			after,
+			errorsByType: broken.byType,
+			unconnectedItems: broken.unconnectedItems,
+			shorts: broken.shorts,
+			outcome: outcome(defect.expect, before, after)
+		};
+	});
+
+	const drcDefects = yield* Effect.forEach(TEXT_DEFECTS, injectDrcDefect);
 	const failures: string[] = [];
 
 	if (drc.errors) failures.push(`${drc.errors} published DRC errors`);
 
 	for (const label of Object.values(FATAL)) {
-		const status = injected.before.fatal[label]?.status;
+		const status = published.fatal[label]?.status;
 
 		if (status !== 'passed') failures.push(`${label}: ${status ?? 'missing'}`);
 	}
 
-	const outcomes = new Map(
-		[...drcDefects, ...injected.defects].map((row) => [row.id, row.outcome])
-	);
+	const outcomes = new Map([...drcDefects, ...defects].map((row) => [row.id, row.outcome]));
 
 	for (const { id, expect } of [...TEXT_DEFECTS, ...DEFECTS]) {
 		const expected = expect === 'unchanged' ? 'held' : 'detected';
@@ -86,8 +78,8 @@ export const calibrateReference = Effect.fn('calibrateReference')(function* (
 		page: reference.page,
 		files: reference.files,
 		drc: { published: drc, defects: drcDefects },
-		published: injected.before,
-		defects: injected.defects
+		published,
+		defects
 	};
 });
 

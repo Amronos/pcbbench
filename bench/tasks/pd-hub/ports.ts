@@ -58,7 +58,7 @@ const pair = (fp: Footprint, start: number) => pins(fp, [start, start + 1]);
 
 type Pair = [string[], string[]];
 
-export type Lane = { tx: boolean; pairs: Pair[] };
+export type Lane = { tx: boolean; face: number; bank: number; pairs: Pair[] };
 
 // Polarity inversion is allowed. Each conductor must reach a different pad of
 // the destination pair, directly or through a series capacitor.
@@ -81,6 +81,28 @@ function link(parts: Footprint[], from: string[], to: string[]): Pair | undefine
 }
 
 const usbAPairs = { tx: [['8', '9']], rx: [['5', '6']] };
+
+export function coupled(parts: Footprint[], lane: Lane) {
+	const series = lane.pairs.filter((pair) => pair.some((leg) => leg.length > 1));
+
+	if (!lane.tx) return !series.length;
+
+	return (
+		series.length === 1 &&
+		series[0]!.every(
+			([a, b]) =>
+				!!a &&
+				!!b &&
+				parts.some(
+					(p) =>
+						isTwoTerminal(p, 'C') &&
+						onNet(p, a) &&
+						onNet(p, b) &&
+						/^(?:(?:100|150|220)\s*n|0\.(?:10?|15|22)\s*[uµμ])F?\b/i.test(p.value)
+				)
+		)
+	);
+}
 
 const usbCPairs = {
 	tx: [
@@ -168,17 +190,19 @@ export function lanes(parts: Footprint[], hub: Footprint, port: Port, jack: Foot
 		const route = mux ? muxRoute(parts, pair(hub, start), mux, Boolean(integrated)) : undefined;
 
 		if (external && !route) continue;
-		const branches = new Set(route?.branches ?? (orientation ? [start, start + 2] : [start]));
+		const branches = route?.branches ?? (orientation ? [start, start + 2] : [start]);
+		const used = new Set<number>();
 
-		for (const socket of sockets[direction]) {
+		for (const [face, socket] of sockets[direction].entries()) {
 			const ends = pins(jack, socket);
 
-			for (const branch of branches) {
+			for (const [bank, branch] of branches.entries()) {
+				if (used.has(bank)) continue;
 				const paths = link(parts, ends, pair(mux ?? hub, branch));
 
 				if (!paths) continue;
-				branches.delete(branch);
-				results.push({ tx, pairs: route ? [paths, route.trunk] : [paths] });
+				used.add(bank);
+				results.push({ tx, face, bank, pairs: route ? [paths, route.trunk] : [paths] });
 				break;
 			}
 		}
@@ -186,5 +210,5 @@ export function lanes(parts: Footprint[], hub: Footprint, port: Port, jack: Foot
 
 	const selector = mux ? net(mux, 9) : orientation ? net(hub, orientation) : '';
 
-	return { results, selector, integrated };
+	return { results, selector, integrated, mux };
 }

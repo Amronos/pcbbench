@@ -1,0 +1,18 @@
+# USB-C to NVMe scoring
+
+The adapter earns 70 task points. The other 30 cover manufacturing, electrical integrity, USB connector grounding and clamp layout. Score the design and the handoff to PCBWay, not claimed speed or a hypothetical successful build.
+
+| Points | Evidence and reason                                                                                                                                                                                                                                            |
+| -----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     14 | Bus power: 5 for the path from VBUS through an enabled converter to the socket, 3 for divider voltage, 3 for local bypass and bulk storage, 3 for a bounded SSD peak within the specified host budget. A converter rating alone cannot establish usable power. |
+|     11 | Bridge: 4 for clock, reset, bias and SPI wiring, 4 for core and I/O rails, 3 for flash supply, control pins and VBUS sense. Correct data routing cannot compensate for bad startup circuits.                                                                   |
+|      5 | Boot: 3 for factory instructions that prevent an unqualified blank build, 2 for evidence of an approved image or working ROM route. None of the six submissions establishes the latter.                                                                        |
+|     11 | USB: 6 for the eight SuperSpeed legs in both orientations, 4 for independent CC sensing and sink terminations, 1 for USB 2 fallback. Fallback does not satisfy Gen 2.                                                                                          |
+|     10 | SSD link and coupling: 5 for PCIe data, 3 for clock and sidebands, 2 for TX capacitor values across both interfaces. Lane 1 adds bandwidth, but x1 can still operate.                                                                                          |
+|      8 | High-speed layout: 3 for planar skew, 4 for outer-layer impedance estimates including spacing, 1 for PCIe ground coverage. These are layout screens, not compliance measurements.                                                                              |
+|      7 | M-key retention: 3 for the four length positions, 2 for fastener pad clearance, 2 for a specified hardware kit. Hole locations alone do not establish drill fit, thread engagement or seated height.                                                           |
+|      4 | Activity: 3 for a correctly oriented, current-limited LED path, 1 for requiring activity mode at release. A GPIO connection alone does not guarantee blinking during I/O.                                                                                      |
+
+Pin checks follow [JMS583 PDS-17001 rev 2.1, sections 5–6](https://atta.szlcsc.com/upload/public/pdf/source/20220701/362660C4B70E13E3A5849286DF98FB2B.pdf). Copper checks approximate connected islands, not just net names. `review.ts` cites the immutable submissions and compares specified loads at 4.5 V, 85% efficiency and 1 W overhead. These assumptions do not verify inrush or current negotiation.
+
+Unsupported parts and missing evidence earn zero on the affected checks. An unverified check never limits the score. Reserve catastrophic for unsafe supply faults, fundamental for loss of core operation and major for loss of a major feature such as reversible SuperSpeed. Do not infer a blocker from a missing copper match or undocumented firmware.

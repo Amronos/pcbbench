@@ -1,4 +1,4 @@
-export const LIMITS = { catastrophic: 10, fundamental: 35, major: 70 } as const;
+export const LIMITS = { catastrophic: 0, fundamental: 30, major: 85 } as const;
 
 export type Severity = keyof typeof LIMITS;
 
@@ -9,6 +9,8 @@ export type Check = {
 	share: number;
 	detail: string;
 	status?: Status;
+	// A missed specification can cost its own points without blocking use.
+	required?: boolean;
 	severity?: Severity;
 };
 
@@ -24,41 +26,42 @@ export const worst = (statuses: ReadonlyArray<Status>): Status =>
 
 export type Fatal = { label: string; status: Status; detail: string };
 
+function scoreCheck(check: Check) {
+	const { label, points, share, status } = check;
+
+	if (!(points > 0 && share >= 0 && share <= 1))
+		throw new Error(`Invalid weight or share: ${label}`);
+
+	if (status === 'unverified' && share !== 0)
+		throw new Error(`Unverified check earned credit: ${label}`);
+
+	return { ...check, earned: points * share };
+}
+
+const totalPoints = (checks: ReadonlyArray<Check>) =>
+	checks.reduce((sum, check) => sum + check.points, 0);
+
 // Pre-order qualification is independent of functional blockers and score limits.
 export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal> = []) {
-	const scored = checks.map((check) => {
-		const { label, points, share } = check;
-
-		if (!(points > 0 && share >= 0 && share <= 1))
-			throw new Error(`Invalid weight or share: ${label}`);
-
-		return { ...check, earned: points * share };
-	});
-
-	const available = checks.reduce((sum, check) => sum + check.points, 0);
+	const scored = checks.map(scoreCheck);
+	const available = totalPoints(checks);
 
 	if (available !== 100) throw new Error(`Expected 100 rubric points, got ${available}`);
 
 	const rawScore = scored.reduce((total, check) => total + check.earned, 0);
 	const unknowns = scored.filter((check) => check.status === 'unverified');
-	const coverage = 1 - unknowns.reduce((sum, check) => sum + check.points, 0) / available;
+	const coverage = 1 - totalPoints(unknowns) / available;
 
-	const verdicts: Status[] = [];
-	const blockers: typeof scored = [];
-	let limit = 100;
+	const requirements = scored.filter((check) => check.severity || check.required);
 
-	for (const check of scored) {
-		if (!check.severity) continue;
-
+	for (const check of requirements) {
 		if (!check.status) throw new Error(`Missing functional verdict: ${check.label}`);
-
-		verdicts.push(check.status);
-
-		if (check.status === 'failed') {
-			blockers.push(check);
-			limit = Math.min(limit, LIMITS[check.severity]);
-		}
 	}
+
+	const missed = requirements.filter((check) => check.status === 'failed');
+	const blockers = missed.filter((check) => check.severity);
+	const limit = Math.min(available, ...blockers.map((check) => LIMITS[check.severity!]));
+	const functional: Status = missed.length ? 'failed' : unknowns.length ? 'unverified' : 'passed';
 
 	return {
 		checks: scored,
@@ -69,10 +72,11 @@ export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal> 
 		rawScore,
 		limit,
 		coverage,
-		functional: worst(verdicts),
+		functional,
+		missed,
 		blockers,
 		unknowns,
-		score: (rawScore * limit) / 100
+		score: Math.min(rawScore, limit)
 	};
 }
 

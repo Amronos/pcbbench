@@ -22,8 +22,8 @@ function unfinishedBoard(shorts: string[][] = []) {
 }
 
 test('an unfinished board earns credit for the available evidence', () => {
-	// Partial task, no shorts, clean DRC and three of four deliverables.
-	expect(unfinishedBoard().rawScore).toBe(35 + 4 + 2 + 0.375);
+	// Partial task, no shorts and clean process-rule checks. No credit for file counts.
+	expect(unfinishedBoard().rawScore).toBe(35 + 5 + 4);
 });
 
 test('a supply short to ground is catastrophic and a signal short is major', () => {
@@ -56,6 +56,16 @@ test('unresolved dependencies reduce coverage without proving failure', () => {
 	expect(() => grade([other, flash])).toThrow('Missing functional verdict');
 });
 
+test('a missed rating stays visible without capping unrelated work', () => {
+	const result = grade([
+		{ ...check, points: 94, share: 1 },
+		{ ...check, label: '100 W output', points: 6, share: 0, required: true, status: 'failed' }
+	]);
+
+	expect(result).toMatchObject({ functional: 'failed', score: 94, blockers: [] });
+	expect(result.missed[0]?.label).toBe('100 W output');
+});
+
 test('the most severe finding controls the limit regardless of order', () => {
 	const failure = { ...check, status: 'failed', points: 5, share: 0 } as const;
 
@@ -68,13 +78,27 @@ test('the most severe finding controls the limit regardless of order', () => {
 	for (const order of [checks, checks.toReversed()]) {
 		const result = grade(order);
 		expect(result.limit).toBe(LIMITS.catastrophic);
-		expect(result.score).toBe(9);
+		expect(result.score).toBe(0);
 		expect(result.blockers).toHaveLength(2);
 	}
 });
 
+test('a blocker sets a minimum loss, not a second charge for points already lost', () => {
+	const failed = { ...check, status: 'failed', severity: 'fundamental', share: 0 } as const;
+
+	const capped = (points: number) =>
+		grade([
+			{ ...failed, points: 100 - points },
+			{ ...check, label: 'Other work', points, share: 1 }
+		]).score;
+
+	expect(capped(96)).toBe(30);
+	expect(capped(12)).toBe(12);
+});
+
 test('reject incomplete point budgets and invalid shares before ranking', () => {
 	expect(() => grade([check])).toThrow('Expected 100');
+	expect(() => grade([{ ...check, points: 100, status: 'unverified' }])).toThrow('Task');
 
 	for (const share of [-0.1, 1.1, NaN]) {
 		expect(() => grade([{ ...check, points: 100, share }])).toThrow('Task');

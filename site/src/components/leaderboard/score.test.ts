@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { grade } from '@pcbbench/bench/rubric';
 import { limitingCheck, pairAverages, ranks } from './score';
 
-test('the reported failure is the one that set the penalty', () => {
+test('the reported failure is the one that set the cap', () => {
 	const failed = { points: 50, share: 0.5, status: 'failed', detail: '' } as const;
 
 	const result = grade([
@@ -44,12 +44,12 @@ test('each model and harness pair averages tasks equally across attempts and eff
 		{ ...base, model: 'c', score: 0 }
 	];
 
-	const pairs = pairAverages(boards);
+	const pairs = pairAverages(boards, 2);
 
 	expect(pairs.map((pair) => [pair.model, pair.harness, pair.scoredTasks, pair.score])).toEqual([
 		['a', 'one', 2, 55],
-		['a', 'two', 1, 85],
 		['b', 'one', 1, 90],
+		['a', 'two', 1, 85],
 		['c', 'one', 1, 0]
 	]);
 });

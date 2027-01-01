@@ -103,7 +103,7 @@ export function currentSwitch(parts: Footprint[], jack: Footprint, routes: Route
 			return { fault: `${ic.ref} has no active enable connection` };
 		const jumper = bypassed(parts, ic);
 
-		return jumper ? { fault: `${jumper.ref} bypasses ${ic.ref}` } : { ic };
+		return jumper ? { fault: `${jumper.ref} bypasses ${ic.ref}` } : { ic, input };
 	}
 
 	return { unknown: `Could not identify a switch for ${jack.ref} on ${bus}` };
@@ -137,30 +137,6 @@ export function limitSet(parts: Footprint[], ic: Footprint, { connected }: Route
 		return other === net(ic, 9) && connected(other) && Math.abs(ohms - 100_000) <= 1_000;
 
 	return isGround(other) && ohms >= 15_000 && ohms <= 100_000;
-}
-
-// Controllers without direct VBUS sensing need a divider sized for 20 V.
-export function monitored(parts: Footprint[], bus: string, ic: Footprint, { connected }: Routes) {
-	if (!connected(bus)) return false;
-
-	if (part(ic, /^(TPS65987|TPS25751|HUSB238)/i)) return onNet(ic, bus);
-
-	return parts.some((top) => {
-		if (!isResistor(top) || !onNet(top, bus)) return false;
-		const tap = otherNet(top, bus);
-
-		if (!tap || isGround(tap) || !onNet(ic, tap) || !connected(tap)) return false;
-		const high = readOhms(top.value) ?? 0;
-
-		return parts.some((bottom) => {
-			if (!isResistor(bottom) || !onNet(bottom, tap) || !isGround(otherNet(bottom, tap)))
-				return false;
-			const low = readOhms(bottom.value) ?? 0;
-			const volts = (20 * low) / (high + low);
-
-			return volts >= 0.5 && volts <= 3.6;
-		});
-	});
 }
 
 // Only follow known power terminals, not sense, control or bias pins. The

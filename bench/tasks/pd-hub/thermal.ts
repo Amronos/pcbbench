@@ -7,19 +7,18 @@ import type { powerPath } from './power.ts';
 
 const amps = 5;
 
-export function thermal(board: Board, path: ReturnType<typeof powerPath>, fault?: string): Check {
+export function thermal(board: Board, path: ReturnType<typeof powerPath>): Check {
 	const check = {
-		label: `Full-load trace heating and shunt ratings at ${amps} A`,
-		points: 2,
-		severity: 'major'
+		label: `PD copper and shunt screen at ${amps} A`,
+		points: 3
 	} as const;
 
 	if (!path)
 		return {
 			...check,
 			share: 0,
-			status: fault ? 'failed' : 'unverified',
-			detail: fault ?? 'Could not trace the switched power path.'
+			status: 'unverified',
+			detail: 'Could not trace the switched power path.'
 		};
 
 	const traces = path.legs.map(({ rail, start, end }) => {
@@ -36,7 +35,7 @@ export function thermal(board: Board, path: ReturnType<typeof powerPath>, fault?
 	});
 
 	const copper = powerTraces('PD', amps, traces);
-	const details = [copper.detail];
+	const details = [copper.detail, path.redundant ? 'No single via cut' : 'Single via cut'];
 
 	const statuses = traces.map(({ hottest }): Status => {
 		if (!hottest) return 'unverified';
@@ -63,7 +62,7 @@ export function thermal(board: Board, path: ReturnType<typeof powerPath>, fault?
 	return {
 		...check,
 		status,
-		share: status === 'passed' ? copper.share : 0,
+		share: status === 'passed' ? copper.share * (path.redundant ? 1 : 2 / 3) : 0,
 		detail: details.join('. ')
 	};
 }

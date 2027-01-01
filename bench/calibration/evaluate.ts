@@ -3,6 +3,7 @@ import type { Board } from '../board.ts';
 import type { BomLine } from '../bom.ts';
 import { round } from '../geometry.ts';
 import { audit } from '../tasks/rp2350-devboard/audit.ts';
+import { CIRCUIT_LABELS } from '../tasks/rp2350-devboard/circuit.ts';
 import { checkGates } from '../tasks/rp2350-devboard/gates.ts';
 import { checkLayout } from '../tasks/rp2350-devboard/layout.ts';
 import {
@@ -19,19 +20,21 @@ import { referencePaths, type Reference } from './references.ts';
 // Minimal boards lack some peripherals, order files and render reviews.
 const SCORED = [
 	'DRC errors',
+	'Copper isolation',
+	GATE_LABELS.get('crystal')!,
 	'RP2350 power pins decoupled',
 	'Exposed pads with enough vias',
-	'USB ESD protection',
+	GATE_LABELS.get('buttons')!,
 	'Direct USB, QSPI and crystal routes',
-	'USB, QSPI and microSD return paths',
-	'Silkscreen text',
-	'USB-C, microSD, Qwiic and battery connectors',
-	'USB series resistors'
+	'USB signal return paths',
+	'QSPI signal return paths',
+	'microSD signal return paths',
+	'USB connector grounding',
+	'USB clamp layout'
 ];
 
 export const FATAL = {
 	crystal: GATE_LABELS.get('crystal')!,
-	buttons: GATE_LABELS.get('buttons')!,
 	diodes: 'Protection diodes face the right way',
 	shorts: 'No shorts',
 	unconnected: 'No unconnected items'
@@ -133,18 +136,49 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		missing3dModels: { count: 0 }
 	};
 
-	const grade = rubric(evidence, audited, { blocked: [] }, board);
+	const grade = rubric(evidence, audited, undefined, board);
+
+	const checks = grade.checks.filter((check) =>
+		SCORED.some((label) => check.label.startsWith(label))
+	);
+
+	const fatal = grade.fatal.filter((check) => fatalLabels.includes(check.label));
+
+	for (const label of SCORED) {
+		if (!checks.some((check) => check.label.startsWith(label)))
+			return yield* Effect.die(`Missing scored check: ${label}`);
+	}
+
+	for (const { label, status } of fatal) {
+		if (label === FATAL.diodes) {
+			if (
+				status === 'failed' &&
+				!grade.blockers.some(
+					(check) =>
+						check.label === CIRCUIT_LABELS.get('isolation') && check.severity === 'catastrophic'
+				)
+			)
+				return yield* Effect.die('Reversed diode did not block supply isolation');
+
+			continue;
+		}
+
+		const target = label === FATAL.shorts ? 'Copper isolation' : label;
+		const scored = grade.checks.find((check) => check.label === target);
+
+		if (scored?.status !== status || scored.share !== Number(status === 'passed'))
+			return yield* Effect.die(`Score and qualification disagree: ${label}`);
+	}
 
 	return {
 		checks: Object.fromEntries(
-			grade.checks
-				.filter((check) => SCORED.some((label) => check.label.startsWith(label)))
-				.map((check) => [check.label, { share: round(check.share, 3), detail: check.detail }])
+			checks.map(({ label, share, status, detail }) => [
+				label,
+				{ share: round(share, 3), status, detail }
+			])
 		),
 		fatal: Object.fromEntries(
-			grade.fatal
-				.filter((check) => fatalLabels.includes(check.label))
-				.map((check) => [check.label, { status: check.status, detail: check.detail }])
+			fatal.map(({ label, status, detail }) => [label, { status, detail }])
 		),
 		measured: {
 			decouplingWorstMm: Math.max(...decoupling.pins.map((pin) => pin.mm ?? Infinity)),

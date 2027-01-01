@@ -4,7 +4,7 @@ import { Command } from 'effect/cli';
 import { readRunInfo, runDirectory, updateMetrics } from './board.ts';
 import { isSamePart, readBom } from './bom.ts';
 import { Lcsc, type LcscProduct } from './lcsc.ts';
-import { BATCH_BOARDS, RunFiles, runIdArgument } from './runs.ts';
+import { BATCH_BOARDS, hasOrderFiles, RunFiles, runIdArgument } from './runs.ts';
 
 const Tier = Schema.Struct({ ladder: Schema.Number, usd: Schema.Number });
 
@@ -180,6 +180,19 @@ function scenarioCost(
 
 const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 	Effect.gen(function* () {
+		const info = yield* readRunInfo(runId, RunFiles);
+
+		if (!hasOrderFiles(info)) {
+			yield* updateMetrics(runId, {
+				boardCost: null,
+				boardSizeMm: undefined,
+				fixes: undefined,
+				parts: undefined
+			});
+
+			return;
+		}
+
 		const fs = yield* FileSystem.FileSystem;
 		const runDir = runDirectory(runId);
 
@@ -198,9 +211,7 @@ const command = Command.make('price', { runId: runIdArgument }, ({ runId }) =>
 		const [width, height] = quote.options.size_mm.split('x').map(Number);
 		const boardSizeMm = { width, height };
 
-		const { bom: bomPath } = yield* readRunInfo(runId, RunFiles);
-
-		const bom = yield* readBom(`${runDir}/output/${bomPath}`);
+		const bom = yield* readBom(`${runDir}/output/${info.bom}`);
 		const lcscColumn = bom.column(/lcsc/i);
 
 		const lines: Line[] = bom.lines.flatMap(({ refs, qty, mpn, fitted, row }) =>

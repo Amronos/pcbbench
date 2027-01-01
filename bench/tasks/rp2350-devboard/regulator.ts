@@ -104,9 +104,17 @@ export function regulator(board: Board, refs: CircuitRefs): Finding {
 			['VIN', vin],
 			['EN', en]
 		] as const) {
-			if (rail === vbus) return fail(`${label} ${name} on ${rail} prevents battery-only startup`);
+			if (rail === vbus)
+				return {
+					...fail(`${label} ${name} on ${rail} prevents battery-only startup`),
+					impact: 'major'
+				};
 
-			if (rail === bat) return fail(`${label} ${name} on ${rail} prevents USB-only startup`);
+			if (rail === bat)
+				return {
+					...fail(`${label} ${name} on ${rail} prevents USB-only startup`),
+					impact: 'major'
+				};
 		}
 	}
 
@@ -186,8 +194,13 @@ export function regulator(board: Board, refs: CircuitRefs): Finding {
 
 		volts = 0.5 * (1 + upper / lower);
 
-		if (volts < 3 || volts > 3.6)
-			return fail(`${label} ${top.ref}/${bottom.ref} sets ${volts.toFixed(3)} V on ${io}`);
+		const setting = `${label} ${top.ref}/${bottom.ref} sets ${volts.toFixed(3)} V on ${io}`;
+
+		if (volts >= 4) return { ...fail(setting), impact: 'catastrophic' };
+
+		if (volts < 1.8) return fail(setting);
+
+		if (volts < 3 || volts > 3.6) return unknown(`${setting}, check load ratings`);
 	}
 
 	if (!charger || !path || pin(charger, path.pins.system) !== vin)

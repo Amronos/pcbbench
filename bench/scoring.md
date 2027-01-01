@@ -1,22 +1,31 @@
-# Choosing a score for a blocked board
+# How we score a board
 
-We held the check results fixed across 18 submissions and varied how a confirmed functional failure changes the score. The six hubs illustrate the trade-off. Two policies reserve 5 W out of 100 W, leaving at most 95 W for the laptop. A third offers the full input while drawing from it. Two designs lack a required controller image, and another is unfinished. See the [evidence for each hub](tasks/pd-hub/review.ts).
+We score the board as delivered, before anyone fixes the BOM, reroutes a trace or supplies missing firmware. Each check earns its weight times the fraction of the requirement the board meets. We add those points, then apply the lowest [score cap](rubric.ts) for a confirmed failure.
 
-| Rule                                | 95 W hub, Sprocket + Opus | Unfinished hub | Distinct hub scores |
-| ----------------------------------- | ------------------------: | -------------: | ------------------: |
-| Add all earned points               |                      94.1 |            8.8 |                   6 |
-| Zero on a blocker                   |                         0 |              0 |                   1 |
-| Clamp at the severity limit         |                        70 |            8.8 |                   3 |
-| Multiply by the severity percentage |                      65.8 |            3.1 |                   6 |
+- **70 points for task requirements.** Can the owner use the [hub](tasks/pd-hub/scoring.md), [SSD adapter](tasks/usb-nvme/scoring.md) or [dev board](tasks/rp2350-devboard/scoring.md) as specified? We weight each function by its importance, not its pin count or number of tests.
+- **25 points for [electrical integrity and manufacturing](manufacturing.md).** Incorrect copper or missing parts can ruin a batch. Correcting documentation before ordering costs less than reworking assembled boards.
+- **5 points for [interference and discharge risks](emc.md).** Layout geometry can flag risks, but it gives weaker evidence than an open circuit. It cannot establish emissions or immunity compliance.
 
-We use the multiplier because a confirmed blocker must matter, and fixing other defects should still improve a blocked design. Even a board below a hard ceiling can earn more points. The cost is that a four-point improvement on a fundamentally blocked board moves its final score by only 1.4 points. The reports show both scores and every blocker.
+We use the same weights for every attempt. They reflect engineering judgment. A score of 90 does not predict a 90% manufacturing yield or establish that the board is ready to order.
 
-The percentages are policy choices, not estimates of yield. Catastrophic electrical hazards retain 10%, missing core operation 35%, and a broken major requirement 70%. Only the worst confirmed failure applies. An unresolved dependency can lose raw points but cannot trigger a multiplier. For example, the [NVMe reviews](tasks/usb-nvme/review.ts) found no verified bridge boot across the six submissions. That does not prove that the bridges cannot boot. All four rules give identical results on boards without confirmed blockers.
+## When a failure caps the score
 
-After building the site, run `nix develop -c bun site/scripts/compare-scores.ts`. The script reads `site/dist/scores.json` and also compares a hypothetical four-point loss at each severity. It does not change any submission. The [reference tests](calibration/README.md) assess defect detection on a subset of the RP2350 checks, not the accuracy of these percentages.
+| Failure      | Maximum score | Example                                                   |
+| ------------ | ------------: | --------------------------------------------------------- |
+| Catastrophic |             0 | A supply short to ground makes the board unsafe to power. |
+| Fundamental  |            30 | The adapter cannot power the SSD.                         |
+| Major        |            85 | A required subsystem is unusable.                         |
 
-## Evidence boundaries
+The fundamental cap equals the 30 points shared across tasks. Losing a major subsystem costs at least 15 points, roughly one of four or five main functions.
 
-Recordings suggested which problems to investigate. The grader uses the design files, saved measurements and cited reviews of the submissions. A missing or mismatched review leaves the corresponding questions open. Review the device mappings and cited files before applying findings to new revisions.
+A cap only lowers scores above it. A fundamental failure takes an 80-point board to 30 and leaves a 12-point board at 12. Multiple failures can each cost check points, but their caps don't stack. If boards tie at the cap, compare their uncapped totals and individual checks.
 
-The EMC points screen USB return continuity, clamp placement, local discharge paths and switch-node extent. These geometry thresholds are not regulatory limits. They do not measure emissions, immunity, cable currents, enclosure behavior or radio compliance. The [load-step simulation](simulation/README.md) also stays outside the score: capacitor derating changes the simulated minima by as much as or more than the spread between boards.
+Partial performance, minor faults and risk indicators cost only the affected check points. For example, a 95 W contract falls short of the required 100 W but still charges the laptop.
+
+## Missing evidence
+
+Unverified checks earn no points and cannot trigger a cap. Coverage is the share of the 100 points we could verify. If an 8-point check is the only unresolved one, coverage is 92%.
+
+For example, we may not know whether a bridge revision boots with blank flash. To confirm a failure, we need evidence that the controller requires an image and the submission lacks it. Review findings apply only to the cited submissions. Recheck them when devices or files change.
+
+The [reference tests](calibration/README.md) measure defect detection for a subset of RP2350 checks. They do not validate the weights. We exclude the [ngspice load step](simulation/README.md) because halving the assumed capacitance changed the minimum voltage at least as much as switching boards.

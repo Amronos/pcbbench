@@ -88,7 +88,7 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 
 		return /^(B|BAT|BATT)?-(?:_\d+)?$/i.test(positive.pinFunction) ||
 			/^(B|BAT|BATT)?\+(?:_\d+)?$/i.test(negative.pinFunction)
-			? fail(`${detail}, reversed relative to pin functions`)
+			? { ...fail(`${detail}, reversed relative to pin functions`), impact: 'catastrophic' }
 			: pass(detail);
 	}
 
@@ -177,6 +177,7 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 
 	return {
 		status: worst(checks.map((check) => check.status)),
+		impact: checks.find((check) => check.impact)?.impact,
 		detail: checks.map((check) => check.detail).join('; ')
 	};
 }
