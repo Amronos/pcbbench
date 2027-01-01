@@ -2,16 +2,20 @@ import type { Board } from './board.ts';
 import { drcErrors, noShorts, noUnconnected, type Drc } from './checks.ts';
 import { emcChecks } from './emc.ts';
 import type { Check, Fatal, Severity } from './rubric.ts';
+import { converterFaults } from './tasks/pd-hub/converters.ts';
+import { interfaceFaults } from './tasks/pd-hub/interfaces.ts';
+import { reviewedBoard } from './tasks/pd-hub/review.ts';
+import { deviceFaults } from './tasks/rp2350-devboard/devices.ts';
+import { supplyFaults } from './tasks/usb-nvme/supply.ts';
 
-type Inspection = {
+export type CommonEvidence = {
+	missingRelease?: string;
 	erc: { errors: number };
 	drc: Drc & { schematicParityIssues?: number; unconnectedItems: number };
 	deliverables?: Record<string, boolean>;
+	parts?: { lines: number; active: number };
 	missing3dModels?: { count: number };
-};
-
-export type CommonEvidence = Inspection & {
-	needsFixes: {
+	needsFixes?: {
 		fabNotes: readonly string[];
 		bomLines: {
 			total: number;
@@ -20,9 +24,8 @@ export type CommonEvidence = Inspection & {
 			missing: readonly string[];
 		};
 	};
-	fab: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
-	placement: Record<string, readonly unknown[]>;
-	parts?: { lines: number; active: number };
+	fab?: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
+	placement?: Record<string, readonly unknown[]>;
 };
 
 function scored(points: number, finding: Fatal, severity?: Severity): Check {
@@ -63,13 +66,13 @@ function issues(label: string, findings: string[] | undefined, clean: string): F
 	};
 }
 
-function fabrication(order?: CommonEvidence): Fatal {
+function fabrication({ fab, needsFixes }: CommonEvidence): Fatal {
 	const label = 'Fabrication layers and order instructions';
-	const fab = order?.fab;
 
-	if (!fab) return { label, status: 'unverified', detail: 'No fabrication comparison.' };
+	if (!fab || !needsFixes)
+		return { label, status: 'unverified', detail: 'No fabrication comparison.' };
 
-	const findings = [...order.needsFixes.fabNotes];
+	const findings = [...needsFixes.fabNotes];
 
 	for (const [problem, layers] of [
 		['Missing', fab.layersMissing],
@@ -83,9 +86,9 @@ function fabrication(order?: CommonEvidence): Fatal {
 	return issues(label, findings, 'Production layers match. No order corrections recorded.');
 }
 
-function sourcing(order: CommonEvidence | undefined, bare: Set<string>): Fatal {
+function sourcing({ needsFixes }: CommonEvidence, bare: Set<string>): Fatal {
 	const label = 'BOM covers fitted parts with consistent quantities and part numbers';
-	const lines = order?.needsFixes.bomLines;
+	const lines = needsFixes?.bomLines;
 
 	if (!lines?.total || !lines.required)
 		return { label, status: 'unverified', detail: 'No fitted parts or BOM lines compared.' };
@@ -100,8 +103,7 @@ function sourcing(order: CommonEvidence | undefined, bare: Set<string>): Fatal {
 	return issues(label, findings, `${lines.total} lines checked, no missing fitted parts.`);
 }
 
-function placement(order: CommonEvidence | undefined, bare: Set<string>): Fatal {
-	const report = order?.placement;
+function placement({ placement: report }: CommonEvidence, bare: Set<string>): Fatal {
 	const label = 'Placement references, sides and positions agree';
 
 	// Rotation zero depends on the placement library, not just the KiCad footprint.
@@ -139,9 +141,13 @@ function placement(order: CommonEvidence | undefined, bare: Set<string>): Fatal 
 	);
 }
 
-export function commonChecks(evidence: Inspection | CommonEvidence, board: Board): Check[] {
-	const { drc, erc } = evidence;
-	const order = 'needsFixes' in evidence ? evidence : undefined;
+export function commonChecks(evidence: CommonEvidence, board: Board, runId?: string): Check[] {
+	const { drc, erc, missingRelease } = evidence;
+
+	const release = (finding: Fatal, file: string): Fatal =>
+		missingRelease
+			? { label: finding.label, status: 'failed', detail: `${missingRelease} Missing ${file}.` }
+			: finding;
 
 	const bare = new Set(
 		board.footprints
@@ -157,11 +163,20 @@ export function commonChecks(evidence: Inspection | CommonEvidence, board: Board
 		'No differences reported by KiCad.'
 	);
 
+	const faults = erc.errors ? [`${erc.errors} ERC errors`] : [];
+
+	for (const check of [converterFaults, interfaceFaults, deviceFaults, supplyFaults]) {
+		faults.push(...check(board));
+	}
+
 	const electrical = issues(
-		'Schematic ERC',
-		erc.errors ? [`${erc.errors} errors`] : [],
-		'No ERC errors.'
+		'Schematic ERC and IC pin checks',
+		faults,
+		'ERC and IC pin checks passed.'
 	);
+
+	const review =
+		!evidence.needsFixes && drc.unconnectedItems ? reviewedBoard(board, runId) : undefined;
 
 	return [
 		isolation(drc),
@@ -169,9 +184,9 @@ export function commonChecks(evidence: Inspection | CommonEvidence, board: Board
 		{ ...drcErrors(drc), points: 4 },
 		scored(2, agreement),
 		scored(1, electrical),
-		scored(3, fabrication(order), 'major'),
-		scored(3, sourcing(order, bare)),
-		scored(2, placement(order, bare)),
-		...emcChecks(board)
+		scored(3, release(fabrication(evidence), 'production layers and drill files'), 'major'),
+		scored(3, release(sourcing(evidence, bare), 'bill of materials')),
+		scored(2, release(placement(evidence, bare), 'component placement data')),
+		...emcChecks(board, review?.openGrounds)
 	];
 }

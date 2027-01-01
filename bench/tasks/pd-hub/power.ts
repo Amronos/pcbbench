@@ -54,6 +54,8 @@ function busContacts(jack: Footprint) {
 	);
 }
 
+const shunt = (p: Footprint) => isResistor(p) && /^\d+(\.\d+)?\s*m[ΩR]/.test(p.value);
+
 export function busFault(parts: Footprint[], jack: Footprint, routes: Routes) {
 	const bus = vbus(jack);
 
@@ -61,9 +63,15 @@ export function busFault(parts: Footprint[], jack: Footprint, routes: Routes) {
 
 	if (!routes.connected(bus)) return `${jack.ref} has an open VBUS route on ${bus}`;
 
-	const source = parts.some((p) => p !== jack && onNet(p, bus) && !/^(C|TP)\d/.test(p.ref));
+	const source = parts.some(
+		(p) =>
+			p !== jack &&
+			onNet(p, bus) &&
+			!/^(C|TP)\d/.test(p.ref) &&
+			(!isResistor(p) || shunt(p) || (readOhms(p.value) ?? 0) < 1)
+	);
 
-	if (!source) return `${jack.ref} has no power connection beyond capacitors or test points`;
+	if (!source) return `${jack.ref} has no power path beyond passives or test points`;
 }
 
 function switchPins(ic: Footprint) {
@@ -92,6 +100,9 @@ export function currentSwitch(parts: Footprint[], jack: Footprint, routes: Route
 
 		if (input === bus) return { fault: `${ic.ref} shorts its input to its output` };
 
+		if (part(ic, /^TPS25810/i) && (net(ic, 3) !== input || net(ic, 15) !== bus))
+			return { fault: `${ic.ref} needs both IN1 and both OUT pads connected` };
+
 		if (!routes.connected(input)) return { fault: `${ic.ref} has no routed input` };
 
 		if (!grounded(ic, pin.ground)) return { fault: `${ic.ref} lacks ground` };
@@ -103,7 +114,11 @@ export function currentSwitch(parts: Footprint[], jack: Footprint, routes: Route
 			return { fault: `${ic.ref} has no active enable connection` };
 		const jumper = bypassed(parts, ic);
 
-		return jumper ? { fault: `${jumper.ref} bypasses ${ic.ref}` } : { ic, input };
+		if (jumper) return { fault: `${jumper.ref} bypasses ${ic.ref}` };
+
+		if (!limitSet(parts, ic, routes)) return { fault: `${ic.ref} lacks a valid limit network` };
+
+		return { ic, input };
 	}
 
 	return { unknown: `Could not identify a switch for ${jack.ref} on ${bus}` };
@@ -121,22 +136,48 @@ function bypassed(parts: Footprint[], ic: Footprint) {
 	);
 }
 
-export function limitSet(parts: Footprint[], ic: Footprint, { connected }: Routes) {
-	if (part(ic, /^TPS2065/i)) return true; // fixed limit
-	const usesReference = part(ic, /^TPS25810/i);
-	const setting = net(ic, usesReference ? 10 : 5);
-
-	if (!connected(setting)) return false;
+function settingResistor(parts: Footprint[], setting: string, { connected }: Routes) {
+	if (!connected(setting)) return;
 	const [resistor, extra] = parts.filter((p) => isResistor(p) && onNet(p, setting));
 
-	if (!resistor || extra) return false;
-	const ohms = readOhms(resistor.value) ?? 0;
-	const other = otherNet(resistor, setting);
+	if (!resistor || extra) return;
+
+	return { ohms: readOhms(resistor.value) ?? 0, other: otherNet(resistor, setting) };
+}
+
+export function limitSet(parts: Footprint[], ic: Footprint, routes: Routes) {
+	if (part(ic, /^TPS2065/i)) return true; // fixed limit
+	const usesReference = part(ic, /^TPS25810/i);
+	const setting = settingResistor(parts, net(ic, usesReference ? 10 : 5), routes);
+
+	if (!setting) return false;
+	const { other, ohms } = setting;
 
 	if (usesReference)
-		return other === net(ic, 9) && connected(other) && Math.abs(ohms - 100_000) <= 1_000;
+		return other === net(ic, 9) && routes.connected(other) && Math.abs(ohms - 100_000) <= 1_000;
 
-	return isGround(other) && ohms >= 15_000 && ohms <= 100_000;
+	if (!isGround(other)) return false;
+
+	return part(ic, /^TPS25221/i)
+		? ohms >= 20_000 && ohms <= 210_000
+		: ohms >= 15_000 && ohms <= 232_000;
+}
+
+function fuseConnected(parts: Footprint[], ic: Footprint, routes: Routes) {
+	const enable = net(ic, 1);
+
+	if (!grounded(ic, 8) || !routes.connected(enable)) return false;
+
+	const drive = parts.some(
+		(p) =>
+			p !== ic &&
+			onNet(p, enable) &&
+			(/^U\d/.test(p.ref) || (isResistor(p) && !isGround(otherNet(p, enable))))
+	);
+
+	const limit = settingResistor(parts, net(ic, 9), routes);
+
+	return drive && limit && isGround(limit.other) && limit.ohms >= 549 && limit.ohms <= 6650;
 }
 
 // Only follow known power terminals, not sense, control or bias pins. The
@@ -171,33 +212,39 @@ export function powerPath(
 	for (const p of parts) {
 		if (part(p, /^(CSD1757[78]|AON7544)/i)) {
 			const gate = net(p, 4);
+			const source = net(p, 1);
 
-			if (
-				(traceNetlist && !gate) ||
-				((traceNetlist || routes.connected(gate)) &&
-					parts.some(
-						(ic) =>
-							(part(ic, /^TCPP0[13]/i) && net(ic, 5) === gate) ||
-							(part(ic, /^TCPP03/i) && net(ic, 7) === gate)
-					))
-			)
-				add(p, 1, 5, true, true);
+			const driven =
+				routes.connected(gate) &&
+				parts.some(
+					(ic) =>
+						(part(ic, /^TCPP01/i) && matches(ic, [5, 4, 8], [gate, source, net(p, 5)])) ||
+						(part(ic, /^TCPP03/i) &&
+							(matches(ic, [5, 6], [gate, source]) || matches(ic, [7, 8], [gate, source])))
+				);
+
+			if (traceNetlist || driven) add(p, 1, 5, true, true);
 		}
 
-		if (
-			part(p, /^TPS25947/i) &&
-			(traceNetlist || (routes.connected(net(p, 1)) && routes.connected(net(p, 9))))
-		)
+		if (part(p, /^TPS25947/i) && (traceNetlist || fuseConnected(parts, p, routes)))
 			add(p, 5, 6, true);
 
-		if (part(p, /^TPS65987/i)) add(p, 11, 13, true);
+		if (
+			part(p, /^TPS65987/i) &&
+			(traceNetlist || (net(p, 11) === net(p, 12) && net(p, 13) === net(p, 14)))
+		)
+			add(p, 11, 13, true);
 
 		if (part(p, /^TPS25751/i)) add(p, 20, 32, true);
 
-		if (part(p, /^LM61460/i)) add(p, 8, 10, false);
+		if (
+			part(p, /^LM61460/i) &&
+			(traceNetlist ||
+				(net(p, 8) === net(p, 12) && routes.connected(net(p, 7)) && routes.connected(net(p, 4))))
+		)
+			add(p, 8, 10, false);
 
-		if (/^L\d/.test(p.ref) || (isResistor(p) && /^\d+(\.\d+)?\s*m[ΩR]/.test(p.value)))
-			add(p, 1, 2, false, true);
+		if (/^L\d/.test(p.ref) || shunt(p)) add(p, 1, 2, false, true);
 	}
 
 	const reached = new Map<

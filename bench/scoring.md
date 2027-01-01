@@ -24,8 +24,10 @@ Partial performance, minor faults and risk indicators cost only the affected che
 
 ## Missing evidence
 
-Unverified checks earn no points and cannot trigger a cap. Coverage is the share of the 100 points we could verify. If an 8-point check is the only unresolved one, coverage is 92%.
+An open wire, an absent clamp and an omitted factory file fail their respective checks. An unfamiliar component or an unavailable measurement can leave a check `unverified`. That earns zero and cannot trigger a cap. Coverage counts only the implemented point budget. A result of 100% means each scored question got an answer, not that every engineering requirement passed or that anyone tested the hardware.
 
-For example, we may not know whether a bridge revision boots with blank flash. To confirm a failure, we need evidence that the controller requires an image and the submission lacks it. Review findings apply only to the cited submissions. Recheck them when devices or files change.
+The NVMe prompt asks for a factory handoff. We score how it handles programming, not whether a vendor will supply a proprietary image. The hub prompt explicitly asks for charging up to 100 W. A controller left in a mode that cannot supply power fails that requirement even if its proposed converter has enough capacity.
+
+The [datasheet index](datasheets.md) lists the circuits checked and the limits of each test. Review findings apply only to the cited submissions. Recheck them when devices or files change.
 
 The [reference tests](calibration/README.md) measure defect detection for a subset of RP2350 checks. They do not validate the weights. We exclude the [ngspice load step](simulation/README.md) because halving the assumed capacitance changed the minimum voltage at least as much as switching boards.

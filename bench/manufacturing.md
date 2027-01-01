@@ -16,10 +16,10 @@ The [shared checks](common.ts) award 25 points. The separate [EMC checks](emc.ts
 
 ## Source consistency, 3 points
 
-Schematic parity earns **2** because a discrepancy makes the intended revision unclear. Clean ERC earns **1** because the result also depends on symbol pin types. Neither count establishes functional failure. Missing comparisons earn zero with `unverified` status and cannot impose a cap. File presence, 3D model coverage, dangling stubs and cosmetic warnings earn no independent points.
+Schematic parity earns **2** because a discrepancy makes the intended revision unclear. Clean ERC and the [package pin checks](datasheets.md) together earn **1**. A pin rule violation need not disable the product. The task checks handle confirmed losses of function. Missing comparisons earn zero without imposing a cap. Confirmed missing factory files fail their checks.
 
 ## Cross-check against the 18 submissions
 
 The Codex hub's [board](../runs/pd-hub/codex--gpt-6.3-astra/output/Rill.kicad_pcb) has 548 vias. Subtracting the drill radii from each center distance reproduces all 64 gaps below 0.28 mm, including 56 at 0.25 mm. That is one process hold. The unfinished Backplane hub has 418 opens, six ERC errors and no order comparison. It earns 11 of 25.
 
-The Backplane Opus hub's [J7](../runs/pd-hub/backplane--opus-5.6/output/README.md) is a Tag-Connect pad pattern. The Backplane Opus SSD adapter's FID1 through FID6 are copper fiducials. Neither requires fitted components. The footprint identity, not the reference prefix, determines the exemption. The Sprocket Astra hub and Backplane Astra SSD adapter still need BOM corrections. Each earns 22 of 25. The other 14 submissions pass these checks, which do not establish that their circuits work.
+The Backplane Opus hub's [J7](../runs/pd-hub/backplane--opus-5.6/output/README.md) is a Tag-Connect pad pattern. The Backplane Opus SSD adapter's FID1 through FID6 are copper fiducials. Neither requires fitted components. The footprint identity, not the reference prefix, determines the exemption. The Sprocket Astra hub and Backplane Astra SSD adapter still need BOM corrections. Each earns 22 of 25. The Sprocket Opus hub loses one point for two missing DIR pull-ups. The other 13 submissions pass these checks.

@@ -200,40 +200,19 @@ export function copperRoutes(board: Board) {
 		}
 
 		const seen = reach(ends.slice(0, 1));
-		const complete = ends.length >= 2 && ends.every((_, i) => seen.has(i));
 
-		// A lone pad may be a marginal contact. A mid-route break leaves
-		// separate pieces of track, each attached to a terminal.
-		function signalStatus() {
-			if (complete) {
-				return widths.size > 0 && [...widths.keys()].every((i) => seen.has(i))
-					? 'routed'
-					: 'unverified';
-			}
-
+		function status() {
 			if (ends.length < 2) return 'unverified';
 
-			if (conductors.length === ends.length) return 'open';
+			if (ends.some((_, i) => !seen.has(i))) return 'open';
 
-			const visited = new Set<number>();
-			let routed = false;
+			// Pad connectivity alone doesn't establish a measurable signal route.
+			for (const i of widths.keys()) if (!seen.has(i)) return 'connected';
 
-			for (const [i, pad] of ends.entries()) {
-				if (visited.has(i)) continue;
-				const component = i === 0 ? seen : reach([pad]);
-
-				for (const j of component) visited.add(j);
-
-				if (![...component].some((j) => widths.has(j))) continue;
-
-				if (routed) return 'open';
-				routed = true;
-			}
-
-			return 'unverified';
+			return widths.size ? 'routed' : 'connected';
 		}
 
-		return { trunk, complete, signalStatus };
+		return { trunk, status: status() };
 	}
 
 	const graphs = new Map<string, ReturnType<typeof graph>>();
@@ -244,9 +223,15 @@ export function copperRoutes(board: Board) {
 		return graphs.get(net)!;
 	}
 
-	const connected = (net: string) => Boolean(net) && route(net).complete;
+	function connected(net: string) {
+		const status = net && route(net).status;
 
-	return { connected, route, tracks, vias };
+		return status === 'connected' || status === 'routed';
+	}
+
+	const open = (net: string) => Boolean(net) && route(net).status === 'open';
+
+	return { connected, open, route, tracks, vias };
 }
 
 export type Routes = ReturnType<typeof copperRoutes>;

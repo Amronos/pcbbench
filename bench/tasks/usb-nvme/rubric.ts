@@ -16,7 +16,7 @@ const parallel = (group: Footprint[]) =>
 const regulators = [
 	{ model: /TPS62130/i, vin: 11, sw: 1, fb: 5, en: 13, gnd: 6, reference: 0.8, softStart: 9 },
 	{ model: /TPS62A03/i, vin: 3, sw: 2, fb: 5, en: 4, gnd: 1, reference: 0.6 },
-	{ model: /TPS62827/i, vin: 1, sw: 5, fb: 3, en: 6, gnd: 4, reference: 0.6 },
+	{ model: /TPS62827/i, vin: 6, sw: 5, fb: 3, en: 1, gnd: 4, reference: 0.6 },
 	{ model: /AP61302/i, vin: 3, sw: 4, fb: 1, en: 5, gnd: 2, reference: 0.6 }
 ];
 
@@ -63,6 +63,83 @@ function critical(check: Check, severity: Severity, fault: string): Check {
 	return check;
 }
 
+function referenceBias(r: Footprint | undefined): Check {
+	const label = 'JMS583 REXT';
+
+	if (!r) {
+		return { label, points: 1, share: 0, detail: 'Expected one routed REXT resistor to ground.' };
+	}
+
+	const marked = Number(r.value.match(/(\d*\.?\d+)\s*%/)?.[1]);
+	const known = /^(?:RC0402FR-0712KL|0402WGF1202TCE)$/i.test(r.mpn);
+	const tolerance = known && !Number.isFinite(marked) ? 1 : marked;
+	const ohms = readOhms(r.value);
+	const wrong = (ohms !== undefined && ohms !== 12000) || tolerance > 1;
+	const pass = ohms === 12000 && tolerance > 0 && tolerance <= 1;
+
+	return {
+		label,
+		points: 1,
+		share: Number(pass),
+		status: pass ? 'passed' : wrong ? 'failed' : 'unverified',
+		detail: `${r.ref} ${r.value} ${r.mpn}: ${Number.isFinite(tolerance) ? `±${tolerance}%` : 'unknown tolerance'}. Pin 39 requires 12 kΩ ±1%.`
+	};
+}
+
+function resetTiming(loads: Footprint[], reset: string, powered: (line: string) => boolean): Check {
+	const point = { label: 'JMS583 support circuit: reset', points: 1 };
+	const supervisor = loads[0];
+
+	if (
+		loads.length === 1 &&
+		supervisor &&
+		/^(?:STM809TWX6F|MAX809TTRG)$/i.test(supervisor.mpn) &&
+		same(reset, net(supervisor, 2)) &&
+		isGround(net(supervisor, 1)) &&
+		powered(net(supervisor, 3))
+	) {
+		return {
+			...point,
+			share: 1,
+			status: 'passed',
+			detail: `${supervisor.mpn}: 140 ms minimum, ≥120 ms required.`
+		};
+	}
+
+	const pulls = loads.filter((p) => isResistor(p) && powered(otherNet(p, reset)));
+	const caps = loads.filter((p) => isTwoTerminal(p, 'C') && isGround(otherNet(p, reset)));
+
+	const discharge = loads.filter(
+		(p) => isTwoTerminal(p, 'D') && net(p, 2) === reset && powered(net(p, 1))
+	);
+
+	// PDS-17001 §6.8: T4 ends at 1.77 V, not at one time constant or VIH.
+	const nf = caps.reduce((sum, c) => sum + nanofarads(c), 0);
+	const t4 = (-Math.log1p(-1.77 / 3.3) * parallel(pulls) * nf) / 1e6;
+
+	if (
+		!caps.length ||
+		!Number.isFinite(t4) ||
+		pulls.length + caps.length + discharge.length !== loads.length
+	) {
+		return {
+			...point,
+			share: 0,
+			status: 'unverified',
+			detail: 'No supported routed RC or active-low supervisor on pin 15.'
+		};
+	}
+
+	const pass = t4 >= 120 && t4 <= 500;
+
+	return {
+		...point,
+		share: Number(pass),
+		status: pass ? 'passed' : 'failed',
+		detail: `Nominal T4 to 1.77 V: ${round(t4, 2)} ms at 3.3 V. RC target 120–500 ms.`
+	};
+}
+
 export function taskChecks(board: Board, runId?: string): Check[] {
 	const parts = routedParts(board);
 	const find = (pattern: RegExp) => parts.find((part) => pattern.test(identity(part)));
@@ -88,39 +165,52 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const flash = find(/\b(?:W25[QX]|GD25Q)/i);
 	const clock = parts.find((p) => /\b25(?:\.0+)?\s*MHz/i.test(p.value));
 	const reset = chip(15);
-	const supervisor = find(/(?:STM|MAX)809/i);
+	const assigned = board.parts.find((part) => part.ref === bridge?.ref);
 
 	const pull = (line: string, supply: string) =>
 		resistors.some((r) => between(r, line, supply) && (readOhms(r.value) ?? 0) > 0);
 
 	const powered = (line: string) => line !== vbus && (same(line, rail) || same(line, chip(19)));
 	const spi = [3, 4, 5, 7].map(chip);
-	const resetBias = resistors.some((r) => onNet(r, reset) && powered(otherNet(r, reset)));
+
+	function loads(pin: number) {
+		const line = chip(pin);
+
+		if (!signal(line) || bridge?.pads.some((p) => p.number !== String(pin) && p.net === line))
+			return [];
+
+		return parts.filter((p) => p !== bridge && onNet(p, line));
+	}
+
+	const bias = loads(39);
+
+	const rext =
+		bias.length === 1 ? bias.find((r) => isResistor(r) && shunt(r, chip(39))) : undefined;
+
+	const ppm = Number(clock?.value.match(/([\d.]+)\s*ppm/i)?.[1]);
 
 	const support = check(
-		'JMS583 support circuit',
-		4,
+		'JMS583 SPI and clock',
+		2,
 		[
-			resistors.some((r) => signal(chip(39)) && shunt(r, chip(39)) && readOhms(r.value) === 12000),
 			spi.every(signal) &&
 				new Set(spi).size === 4 &&
 				[2, 6, 5, 1].every((pin, i) => same(spi[i]!, net(flash, pin))),
 			!!clock &&
+				!(ppm > 30) &&
 				signal(chip(50)) &&
 				onNet(clock, chip(50)) &&
-				((same(net(clock, 4), rail) && same(net(clock, 3), chip(50)) && isGround(net(clock, 2))) ||
+				((!net(assigned, 51) &&
+					powered(net(clock, 4)) &&
+					same(net(clock, 3), chip(50)) &&
+					isGround(net(clock, 2))) ||
 					(signal(chip(51)) &&
 						chip(50) !== chip(51) &&
 						onNet(clock, chip(51)) &&
 						groundedCap(chip(50)) &&
-						groundedCap(chip(51)))),
-			signal(reset) &&
-				((groundedCap(reset) && resetBias) ||
-					(same(reset, net(supervisor, 2)) &&
-						isGround(net(supervisor, 1)) &&
-						powered(net(supervisor, 3))))
+						groundedCap(chip(51))))
 		],
-		'checks pass for 12 kΩ REXT, SPI wiring, 25 MHz source and reset circuit.'
+		'checks pass for SPI wiring and 25 MHz topology. Verify ±30 ppm and startup on hardware.'
 	);
 
 	const cc = [port('A5'), port('B5')];
@@ -404,15 +494,20 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		'5 V inputs, EP/ground/test mode, LX-to-core inductor and 3.3 V domains'
 	);
 
+	const sense = chip(10);
+	const top = parallel(resistors.filter((r) => between(r, sense, vin) || between(r, sense, vbus)));
+	const bottom = parallel(resistors.filter((r) => shunt(r, sense)));
+	const detect = (5 * bottom) / (top + bottom);
+
 	const boot = check(
 		'Flash supply and bridge straps',
 		3,
 		[
 			same(net(flash, 8), rail) && isGround(net(flash, 4)),
 			[3, 7].every((pin) => powered(net(flash, pin)) || pull(net(flash, pin), rail)),
-			signal(chip(10)) && pull(chip(10), vin) && resistors.some((r) => shunt(r, chip(10)))
+			signal(sense) && sense !== vin && detect >= 2 && detect <= 3.6
 		],
-		'NOR supply, WP#/HOLD# high and GPIO6 divider topology (firmware dependent)'
+		`NOR supply, WP#/HOLD# high and GPIO6 divider (2–3.6 V screen at 5 V, unloaded): ${Number.isFinite(detect) ? `${round(detect, 2)} V` : 'unknown'}.`
 	);
 
 	const lowRd = resistance.findIndex((ohms) => ohms < 4080);
@@ -445,7 +540,9 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const flashFault = broken(flash, [7, 8]);
 
 	const checks: Check[] = [
-		critical(support, 'fundamental', broken(bridge, [15, 50])),
+		critical(resetTiming(loads(15), reset, powered), 'fundamental', broken(bridge, [15])),
+		referenceBias(rext),
+		critical(support, 'fundamental', broken(bridge, [50])),
 		critical(
 			rails,
 			'fundamental',

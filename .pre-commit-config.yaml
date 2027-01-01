@@ -21,7 +21,8 @@ repos:
     hooks:
       - id: codespell
         # `atLeast` is Effect CLI's API. `upport.c` is a submitted firmware filename.
-        args: ['--ignore-words-list', 'atleast,upport']
+        # Preserve TI's OEn pin name and DigiKey's datasheet URL path.
+        args: ['--ignore-words-list', 'atleast,upport', '--ignore-regex', '\bOEn\b|/medias/']
         exclude: ^bun\.lock$
         exclude_types: [svg]
 

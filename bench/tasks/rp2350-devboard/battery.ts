@@ -1,6 +1,7 @@
 import type { Board, Footprint } from '../../board.ts';
 import { isGround, isResistor, onNet, otherNet, readOhms, terminals } from '../../netlist.ts';
 import { worst } from '../../rubric.ts';
+import { chargeSettings } from './charge.ts';
 import type { CircuitRefs, Finding } from './circuit.ts';
 import { findCharger } from './pins.ts';
 
@@ -27,6 +28,7 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 		return fail(`${charger.ref} needs distinct live rails: IN=${input}, BAT=${bat}, SYS=${sys}`);
 
 	const bq2407 = config.family === 'BQ2407x';
+	const settings = chargeSettings(parts, charger, config);
 	const ground = pin(bq2407 ? '8' : '5');
 	const resistors = parts.filter(isResistor);
 	const pulls = (name: string) => resistors.filter((part) => onNet(part, name));
@@ -107,19 +109,17 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 		if (!usb.pads.some((p) => /[AB]1(2)?(?!\d)/.test(p.number) && p.net === ground))
 			return unknown(`USB only: check return to ${ground}`);
 
-		const path = `USB only: ${input} → ${sys}`;
+		const path = `5 V USB, cell disconnected or discharged (2.5 V): ${input} → ${sys}`;
+		const startup = settings.startup();
 
-		if (config.family === 'BQ25185') {
-			const select = pullOhms(pin(config.pins.ilimVset), ground);
-
-			if (select < 1500) return fail(`${path} blocked by battery-only strap`);
-
-			return select <= 180_000 ? pass(path) : unknown(`${path}, check ILIM/VSET`);
-		}
+		if (config.family === 'BQ25185' || startup.status !== 'passed')
+			return { ...startup, detail: `${path}, ${startup.detail}` };
 
 		// BQ2407x EN inputs have internal pull-downs. BAT is not a reliable high without a cell.
 		const level = (name: string) => {
-			if (open(name) || pullOhms(name, ground) <= 100_000) return 'low';
+			if (open(name)) return 'unknown';
+
+			if (pullOhms(name, ground) <= 100_000) return 'low';
 
 			if (pullOhms(name, sys) <= 10_000 || pullOhms(name, input) <= 10_000) return 'high';
 			const divider = pulls(name);
@@ -141,10 +141,10 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 		if (en1 === 'unknown' || en2 === 'unknown') return unknown(detail);
 
 		if (en2 === 'high') {
-			const ilim = pullOhms(pin(config.pins.ilim), ground);
+			const ilim = settings.limit;
 
-			return ilim >= 1100 && ilim <= 8000
-				? pass(`${detail} selects ILIM`)
+			return ilim !== undefined && ilim >= 1100 && ilim <= 8000
+				? pass(`${detail} selects ILIM ${ilim} Ω`)
 				: unknown(`${detail}, check ILIM`);
 		}
 
@@ -154,17 +154,26 @@ export function battery(board: Board, refs: CircuitRefs): Finding {
 	};
 
 	const batteryOnly = (): Finding => {
-		const path = `Battery only: ${bat} → ${sys}`;
+		const path = `USB removed, 3.7 V cell: ${bat} → ${sys}`;
+
+		if (!bq2407) {
+			// A sustained low arms factory mode while VBUS is still present.
+			if (pullOhms(pin(config.pins.ts), ground) === 0)
+				return fail(`${path} blocked by TS/MR low for 10 s before removal`);
+
+			return pass(`${path}; at 2.5 V BUVLO disconnects BAT`);
+		}
 
 		if (/^BQ2407[59]/i.test(charger.mpn)) {
 			const off = pin('15');
 
-			if (open(off) || off === bat) return fail(`${path} blocked by SYSOFF (internal pull-up)`);
+			if (open(off) || off === bat || off === sys)
+				return fail(`${path} blocked by SYSOFF (internal pull-up)`);
 
 			if (pullOhms(off, ground) > 100_000) return unknown(`${path}, check SYSOFF on ${off}`);
 		}
 
-		return pass(path);
+		return pass(`${path}; no pack undervoltage cutoff assumed`);
 	};
 
 	const checks = [connector(), usbOnly(), batteryOnly()];

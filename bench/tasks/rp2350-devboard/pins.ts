@@ -25,7 +25,6 @@ export function radioPins({ mpn, value }: Footprint) {
 
 export const SD_POWER = '4';
 export const MEMORY_POWER = '8';
-export const BATTERY_FULL_VOLTS = 4.2;
 
 type PowerPathPins = Record<'input' | 'system' | 'battery' | 'ts' | 'ce' | 'iset', string>;
 

@@ -12,13 +12,25 @@ const stride = 'sprocket--gpt-6.3-astra/output/Stride';
 const limit = (checks: Check[]) =>
 	grade([...checks, { label: 'Common and EMC', points: 30, share: 1, detail: '' }]).limit;
 
-for (const [path, plan, kit, budget] of [
-	[stride, 'passed', 'passed', 'passed'],
-	['sprocket--opus-5.6/output/nvme_adapter', 'failed', 'passed', 'unverified'],
-	['codex--gpt-6.3-astra/output/Reeds', 'passed', 'passed', 'passed'],
-	['claude-code--opus-5.6/output/NVMe_Adapter', 'failed', 'passed', 'failed'],
-	['backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme', 'failed', 'passed', 'failed'],
-	['backplane--gpt-6.3-astra/output/boards/adapter/adapter', 'passed', 'failed', 'passed']
+for (const [path, bootPoints, kit, budget, load] of [
+	[stride, 5, 'passed', 'passed', 'Submitted load: 6.6 W'],
+	['sprocket--opus-5.6/output/nvme_adapter', 0, 'passed', 'passed', 'Derived peak limit: 2.4 W'],
+	['codex--gpt-6.3-astra/output/Reeds', 5, 'passed', 'passed', 'Submitted load: 8.25 W'],
+	['claude-code--opus-5.6/output/NVMe_Adapter', 2, 'passed', 'passed', 'Derived peak limit: 4.7 W'],
+	[
+		'backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme',
+		0,
+		'passed',
+		'passed',
+		'Derived peak limit: 8.9 W'
+	],
+	[
+		'backplane--gpt-6.3-astra/output/boards/adapter/adapter',
+		5,
+		'failed',
+		'passed',
+		'Submitted load: 6.6 W'
+	]
 ] as const) {
 	test(path, () => {
 		const checks = taskChecks(archived(path), `usb-nvme/${path.split('/')[0]}`);
@@ -30,8 +42,8 @@ for (const [path, plan, kit, budget] of [
 		expect(share('Flash supply')).toBe(1);
 
 		for (const [label, status] of [
-			['Factory boot', plan],
-			['Approved boot', 'unverified'],
+			['Factory boot', bootPoints === 5 ? 'passed' : 'failed'],
+			['Boot procedure', bootPoints >= 2 ? 'passed' : 'failed'],
 			['Retention hardware', kit],
 			['Host current', budget]
 		] as const) {
@@ -40,6 +52,8 @@ for (const [path, plan, kit, budget] of [
 			expect(check.share).toBe(Number(status === 'passed'));
 			expect(check.severity).toBeUndefined();
 			expect(check.detail).toMatch(/README.md:|fab\//);
+
+			if (label === 'Host current') expect(check.detail).toContain(load);
 		}
 
 		expect(checks.every(({ share }) => share >= 0 && share <= 1)).toBe(true);
@@ -124,7 +138,7 @@ test('unknown run and unsupported regulator cannot trigger a failure cap', () =>
 		'Host current',
 		'Retention hardware',
 		'Factory boot',
-		'Approved boot',
+		'Boot procedure',
 		'M.2 regulator'
 	]) {
 		expect(checks.find((c) => c.label.startsWith(label))).toMatchObject({

@@ -13,4 +13,6 @@ The common 30 cover manufacturing and shared layout checks. This task scores wha
 
 An unisolated charger-to-host tie is catastrophic. Losing both host orientations is fundamental. A lost port, independent protection or charging feature is major. Geometry and thermal estimates alone never set a cap. Unsupported topologies and missing evidence score zero as `unverified`.
 
-[Reviews](review.ts) cite the immutable run files and require the run ID and parsed-board fingerprint. They identify delivered policy, not execution on hardware. The three delivered images accompany two 95 W limits and one shared 100 W input with no reserve. Two other budgets remain uncertain despite plausible input ratings. The unfinished board lacks its proposed conversion stage. Recheck the cited files before extending a review to another revision.
+[Reviews](review.ts) cite the immutable run files and require the run ID and parsed-board fingerprint. The [power review](power.md) separates local supply capacity from the charging offer the delivered controller can make. Two designs limit charging to 95 W, one offers all 100 W before accounting for hub loads and three omit required charging hardware or software. No board demonstrates sustained 100 W charging.
+
+See the [controller startup](core.md), [converter](converters.md), [interface](interfaces.md) and [routing](routing.md) checks. The VL822-Q7 submission explicitly omits its specified flash image. That fails delivery of the boot configuration without establishing that the chip is incapable of booting in any other configuration.

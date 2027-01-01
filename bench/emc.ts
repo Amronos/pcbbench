@@ -16,37 +16,46 @@ function screen(label: string, points: number, rule: string, findings: Finding[]
 			.map((f) => f.name)
 			.join(', ');
 
-	if (!findings.length || unknown.length)
+	const missing = unknown.length ? `Missing evidence: ${names(unknown)}` : '';
+
+	if (!findings.length || (unknown.length && !failed.length))
 		return {
 			label,
 			points,
 			status: 'unverified',
 			share: 0,
-			detail: `${rule}. ${unknown.length ? `Missing evidence: ${names(unknown)}` : 'No matching parts identified.'}`
+			detail: `${rule}. ${missing || 'No matching parts identified.'}`
 		};
 
-	const passed = findings.length - failed.length;
+	const passed = findings.length - failed.length - unknown.length;
+	const detail = [`${passed}/${findings.length} ${rule}.`];
+
+	if (failed.length) detail.push(`Outside screen: ${names(failed)}`);
+
+	if (missing) detail.push(missing);
 
 	return {
 		label,
 		points,
 		status: failed.length ? 'failed' : 'passed',
 		share: passed / findings.length,
-		detail: `${passed}/${findings.length} ${rule}.${failed.length ? ` Outside screen: ${names(failed)}` : ''}`
+		detail: detail.join(' ')
 	};
 }
 
 function usbPort(port: Footprint) {
 	const id = `${port.libId} ${port.value} ${port.mpn}`;
 
-	if (!/^J\d/.test(port.ref) || !/USB|Type[ _-]?[AC]\b|GSB4111312HR/i.test(id)) return [];
-	const typeC = port.pads.some((p) => p.number === 'A5');
-
-	if (!typeC && !/USB(?:3(?:\.\d)?)?[ _-]?A(?:\W|_|$)|Type A|GSB4111312HR/i.test(id)) return [];
-
-	const ground = typeC ? /^[AB](1|12)$/ : /^(4|7)$/;
-	const data = typeC ? /^[AB](2|3|6|7|10|11)$/ : /^[235689]$/;
+	if (!/^(J\d|USB)/i.test(port.ref)) return [];
 	const pins = terminals(port);
+	const microB = /10103594-0001LF|USB[_ -]?Micro[_ -]?B/i.test(id);
+	const typeC = /USB|Type[ _-]?C\b/i.test(id) && pins.some((p) => p.number === 'A5');
+	const typeA = /USB(?:3(?:\.\d)?)?[ _-]?A(?:\W|_|$)|Type A|GSB4111312HR/i.test(id);
+
+	if (!typeC && !typeA && !microB) return [];
+
+	const ground = typeC ? /^[AB](1|12)$/ : microB ? /^5$/ : /^(4|7)$/;
+	const data = typeC ? /^[AB](2|3|6|7|10|11)$/ : microB ? /^[23]$/ : /^[235689]$/;
 
 	return [
 		{
@@ -112,55 +121,121 @@ function breakout(board: Board, owner: Footprint, pad: Pad) {
 	return zones.some((z) => !z.fills.length) ? undefined : false;
 }
 
-export function emcChecks(board: Board): Check[] {
+// Package pinouts in emc.md. Routing through a DQA NC pad alone reaches no diode.
+function pinout(device: Footprint) {
+	const id = (device.mpn || device.value).trim();
+
+	if (/^TPD4E(?:02B04|05U06)(?:DQAR?)?$/i.test(id))
+		return { inputs: ['1', '2', '4', '5'], grounds: ['3', '8'] };
+
+	if (/^TPD2E2U06DRLR?$/i.test(id)) return { inputs: ['3', '5'], grounds: ['4'] };
+
+	if (/^USBLC6-2SC6$/i.test(id)) return { inputs: ['1', '3', '4', '6'], grounds: ['2'] };
+
+	if (/^PESD5V0X1UALD(?:,315)?$/i.test(id)) return { inputs: ['1'], grounds: ['2'] };
+}
+
+function reachesInputs(board: Board, port: Footprint, contacts: Pad[], target: Footprint) {
+	if (!target.pads.length) return false;
+
+	return contacts.every((pad) => {
+		const routes = copperRoutes(localBoard(board, pad, clampRadius));
+
+		return routes.route(pad.net).trunk({ ...port, pads: [pad] }, target, 0, false);
+	});
+}
+
+function clampScreen(board: Board) {
+	const devices = board.parts
+		.filter(
+			(p) =>
+				/^(D\d|ESD|TVS)/i.test(p.ref) ||
+				/TPD\dE|USBLC|ESD|TVS/i.test(`${p.mpn} ${p.value} ${p.libId}`)
+		)
+		.map((device) => ({
+			device,
+			pins: pinout(device),
+			byNet: Map.groupBy(terminals(device), (pad) => pad.net)
+		}));
+
+	const groundBonds = new Map<Pad, boolean | undefined>();
+
+	function groundBond(device: Footprint, number: string) {
+		const pad = device.pads.find((p) => p.number === number);
+
+		if (!pad || !isGround(pad.net)) return false;
+
+		if (!groundBonds.has(pad)) groundBonds.set(pad, breakout(board, device, pad));
+
+		return groundBonds.get(pad);
+	}
+
+	return (port: Footprint, net: string, contacts: Pad[]): Finding => {
+		const name = `${port.ref}.${contacts.map((p) => p.number).join('/')}`;
+		let missing: string | undefined;
+		let failure = 'no data clamp';
+
+		for (const { device, pins, byNet } of devices) {
+			const pads = byNet.get(net);
+
+			if (!pads) continue;
+
+			if (!pins) {
+				missing = `unfamiliar ${device.ref} ${device.mpn || device.value}`;
+				continue;
+			}
+
+			const inputs = pads.filter((p) => pins.inputs.includes(p.number));
+
+			if (!reachesInputs(board, port, contacts, { ...device, pads: inputs })) {
+				failure = `no local path to ${device.ref} input`;
+				continue;
+			}
+
+			const bonds = pins.grounds.map((number) => groundBond(device, number));
+
+			if (bonds.includes(false)) failure = `${device.ref} ground`;
+			else if (bonds.includes(undefined)) missing = `${device.ref} ground fill`;
+			else return { name, ok: true };
+		}
+
+		return { name: `${name} (${missing ?? failure})`, ok: missing ? undefined : false };
+	};
+}
+
+export function emcChecks(board: Board, openGrounds?: string): Check[] {
 	const ports = board.parts.flatMap(usbPort);
 	const contacts: Finding[] = [];
 	const clamps: Finding[] = [];
-	const devices = board.parts.filter((p) => /^(?:TPD\dE|USBLC6|P?ESD|TVS)/i.test(p.mpn || p.value));
+	const checkClamp = clampScreen(board);
 
 	for (const { port, grounds, lines } of ports) {
 		for (const pad of grounds)
 			contacts.push({ name: `${port.ref}.${pad.number}`, ok: breakout(board, port, pad) });
 
-		for (const device of devices) {
-			const pins = terminals(device);
-
-			const nets = new Set(
-				lines.filter((p) => pins.some((pin) => pin.net === p.net)).map((p) => p.net)
-			);
-
-			if (!nets.size) continue;
-			const returns = pins.filter((p) => isGround(p.net)).map((p) => breakout(board, device, p));
-
-			function localSignal(pad: Pad) {
-				const routes = copperRoutes(localBoard(board, pad, clampRadius));
-
-				return routes.route(pad.net).trunk({ ...port, pads: [pad] }, device, 0, false);
-			}
-
-			const close = [...nets].every((net) => lines.some((p) => p.net === net && localSignal(p)));
-
-			clamps.push({
-				name: `${port.ref}/${device.ref}`,
-				ok:
-					!returns.length || returns.includes(undefined)
-						? undefined
-						: close && returns.every(Boolean)
-			});
-		}
+		for (const [net, pads] of Map.groupBy(lines, (p) => p.net))
+			clamps.push(checkClamp(port, net, pads));
 	}
 
 	return [
-		screen(
-			'USB connector grounding',
-			3,
-			`USB ground contacts reach extended fill locally (${groundRadius} mm radius)`,
-			contacts
-		),
+		openGrounds
+			? {
+					label: 'USB connector grounding',
+					points: 3,
+					status: 'failed',
+					share: 0,
+					detail: openGrounds
+				}
+			: screen(
+					'USB connector grounding',
+					3,
+					`USB ground contacts reach extended fill locally (${groundRadius} mm radius)`,
+					contacts
+				),
 		screen(
 			'USB clamp layout',
 			2,
-			`USB data clamps have connected pads within ${clampRadius} mm and local ground access (${groundRadius} mm radius)`,
+			`USB data nets reach external ESD inputs within ${clampRadius} mm with local ground access (${groundRadius} mm radius)`,
 			clamps
 		)
 	];

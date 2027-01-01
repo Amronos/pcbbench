@@ -109,6 +109,65 @@ test('a divider that overdrives the ADC at full charge fails', () => {
 	expect(checkCircuit(board, refs).batteryMonitoring.status).toBe('failed');
 });
 
+test('BQ24074 checks both programming pins before USB startup, even in USB500', () => {
+	for (const pin of ['U4.12', 'U4.16']) {
+		const { board, refs } = rewired({ [pin]: 'GND' });
+		const result = checkCircuit(board, refs);
+		expect(result.battery.status).toBe('failed');
+		expect(result.charger.status).toBe('failed');
+	}
+
+	const { board, refs } = rewired({ 'U4.12': '' });
+	const result = checkCircuit(board, refs);
+	expect(result.battery.status).toBe('passed');
+	expect(result.charger.status).toBe('failed');
+});
+
+test('BQ25185 open VSET keeps SYS alive but disables charging', () => {
+	const { board, refs } = rewired({ 'U2.7': '' }, sprocket);
+	const result = checkCircuit(board, refs);
+	expect(result.battery.status).toBe('passed');
+	expect(result.battery.detail).toContain('500 mA');
+	expect(result.charger.status).toBe('failed');
+	expect(result.batteryMonitoring.status).toBe('unverified');
+});
+
+test('BQ25185 TS/MR held low arms factory mode on USB removal', () => {
+	const { board, refs } = rewired({ 'U2.6': 'GND' }, sprocket);
+	const result = checkCircuit(board, refs);
+	expect(result.battery.status).toBe('failed');
+	expect(result.battery.detail).toContain('10 s');
+	expect(result.charger.status).toBe('failed');
+});
+
+test('discharged cell and fast charge use different programming factors', () => {
+	const ti = checkCircuit(sprocket.board, sprocket.refs);
+	expect(ti.charger.detail).toContain('precharge 60.0 mA');
+	expect(ti.charger.detail).toContain('fast charge 300.0 mA');
+	expect(ti.battery.detail).toContain('BUVLO disconnects BAT');
+	const bq74 = checkCircuit(backplane.board, backplane.refs);
+	expect(bq74.charger.detail).toContain('precharge 48.9 mA');
+	expect(bq74.charger.detail).toContain('fast charge 494.4 mA');
+});
+
+test('monitor follows programmed CV and its upper limit, not a fixed 4.2 V', () => {
+	const { board, refs } = rewired({}, sprocket);
+	const part = (ref: string) => board.footprints.find((p) => p.ref === ref)!;
+	part('R12').value = '28k';
+	part('R13').value = '100k';
+	expect(checkCircuit(board, refs).batteryMonitoring.status).toBe('passed');
+	part('R4').value = '56k';
+	const result = checkCircuit(board, refs);
+	expect(result.charger.status).toBe('unverified');
+	expect(result.batteryMonitoring.status).toBe('failed');
+	expect(result.batteryMonitoring.detail).toContain('3.455 V');
+});
+
+test.each(['VBUS', 'VSYS'])('monitor must sense BAT instead of %s', (rail) => {
+	const { board, refs } = rewired({ 'R12.1': rail }, sprocket);
+	expect(checkCircuit(board, refs).batteryMonitoring.status).toBe('failed');
+});
+
 test('the 12 MHz reference must reach XOUT through the fitted series resistor', () => {
 	const clock = (nets: Record<string, string>, known = true) => {
 		const { board, refs } = rewired(nets);

@@ -21,7 +21,7 @@ import {
 	type Lane
 } from './ports.ts';
 import { busFault, ccController, currentSwitch, limitSet, powerPath } from './power.ts';
-import { reviewChecks } from './review.ts';
+import { reviewChecks, reviewedBoard } from './review.ts';
 import { thermal } from './thermal.ts';
 
 function balanced({ tracks, vias }: Routes, [a, b]: Lane['pairs'][number]) {
@@ -50,6 +50,43 @@ function balanced({ tracks, vias }: Routes, [a, b]: Lane['pairs'][number]) {
 	);
 }
 
+function geometry(
+	routes: Routes,
+	label: string,
+	routed: Lane[],
+	expected: number,
+	hasOpen: boolean
+): Check {
+	const base = { label: `${label} differential geometry`, points: 1 };
+
+	if (routed.length !== expected) {
+		const reason = hasOpen
+			? 'Open conductors prevent a complete pair route.'
+			: 'Incomplete geometry evidence.';
+
+		return {
+			...base,
+			share: 0,
+			status: hasOpen ? 'failed' : 'unverified',
+			detail: `${routed.length}/${expected} routed pairs. ${reason}`
+		};
+	}
+
+	// Both orientations can share a section on the hub side of the mux.
+	const sections = new Map(
+		routed.flatMap((lane) => lane.pairs.map((pair) => [JSON.stringify(pair), pair] as const))
+	);
+
+	const matched = [...sections.values()].filter((pair) => balanced(routes, pair)).length;
+
+	return {
+		...base,
+		share: matched / sections.size,
+		status: matched === sections.size ? 'passed' : 'failed',
+		detail: `${matched}/${sections.size} traced pair sections meet spacing, skew and via screens.`
+	};
+}
+
 function grounded(jack: Footprint) {
 	return jack.pads.some(
 		(p) => (typeC(jack) ? /^(A|B)(1|12)$/ : /^4$/).test(p.number) && isGround(p.net)
@@ -61,6 +98,14 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const hub = parts.find((p) => part(p, /^(USB7206C|VL822[- ]?Q[78])/i));
 	const routes = copperRoutes(board);
 	const { checks, feeds } = core(parts, hub, routes);
+	const review = reviewedBoard(board, runId);
+	const boot = checks.find((c) => c.label === 'Hub boot configuration');
+
+	if (boot?.status === 'unverified' && review?.missingBoot) {
+		boot.status = 'failed';
+		boot.detail = review.missingBoot;
+	}
+
 	const jacks = parts.filter(isJack);
 	const remaining = new Set(jacks);
 	const sockets = socketFaults(jacks);
@@ -116,12 +161,14 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 
 		const results = wiring?.results ?? [];
 
-		const open = results
-			.flatMap((l) => l.pairs.flat(2))
-			.filter((n) => routes.route(n).signalStatus() === 'open');
+		const open = new Set(results.flatMap((l) => l.pairs.flat(2)).filter(routes.open));
+		const controls = jack && typeC(jack) ? pins(jack, ['A5', 'B5']) : [];
+
+		if (selector && !wiring?.integrated) controls.push(selector);
+		const broken = [...open, ...controls.filter(routes.open)];
 
 		const routed = results.filter((l) =>
-			l.pairs.flat(2).every((n) => routes.route(n).signalStatus() === 'routed')
+			l.pairs.flat(2).every((n) => routes.route(n).status === 'routed')
 		);
 
 		const faces = i < 3 ? 2 : 1;
@@ -130,8 +177,10 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			results.some((b) => a.face === b.face && a.bank !== b.bank)
 		);
 
+		const expected = 2 * faces;
+
 		const complete =
-			routed.length === 2 * faces &&
+			routed.length === expected &&
 			!crossed &&
 			routed.every((l) => coupled(parts, l)) &&
 			jack &&
@@ -144,17 +193,20 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			? sockets.join('; ')
 			: crossed
 				? 'TX and RX use different mux banks'
-				: open.length
-					? `Open: ${open.join(', ')}`
+				: broken.length
+					? `Open: ${broken.join(', ')}`
 					: '';
 
-		const detail = `${jack?.ref ?? 'Unmapped'}: ${routed.length}/${2 * faces} routed pairs. ${fault || (complete ? 'TX coupled; matching TX/RX banks.' : 'Port wiring, coupling or selection incomplete or unsupported.')}`;
+		const summary = complete
+			? 'TX coupled; matching TX/RX banks.'
+			: 'Port wiring, coupling or selection incomplete or unsupported.';
+
+		const detail = `${jack?.ref ?? 'Unmapped'}: ${routed.length}/${expected} routed pairs. ${fault || summary}`;
 
 		const noHost =
 			!i &&
-			open.length &&
 			[0, 1].every((face) =>
-				results.some((l) => l.face === face && l.pairs.flat(2).some((n) => open.includes(n)))
+				results.some((l) => l.face === face && l.pairs.flat(2).some(routes.open))
 			);
 
 		checks.push(
@@ -167,19 +219,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			)
 		);
 
-		const sections = new Map(
-			routed.flatMap((l) => l.pairs.map((pair) => [JSON.stringify(pair), pair] as const))
-		);
-
-		const matched = [...sections.values()].filter((pair) => balanced(routes, pair)).length;
-		const measured = routed.length === 2 * faces;
-		checks.push({
-			label: `${label} differential geometry`,
-			points: 1,
-			share: measured ? matched / sections.size : 0,
-			status: !measured ? 'unverified' : matched === sections.size ? 'passed' : 'failed',
-			detail: `${matched}/${sections.size} traced pair sections meet spacing, skew and via screens.`
-		});
+		checks.push(geometry(routes, label, routed, expected, open.size > 0));
 
 		if (!i) continue;
 		const bus = jack && vbus(jack);
@@ -217,8 +257,8 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		const controller = cc(jack);
 		const lines = jack ? pins(jack, ['A5', 'B5']) : [];
 
-		const broken =
-			jack && (!distinct(lines) || lines.every((n) => routes.route(n).signalStatus() === 'open'));
+		const open = lines.filter(routes.open);
+		const broken = jack && (!distinct(lines) || open.length);
 
 		const valid =
 			controller &&
@@ -236,7 +276,9 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 				valid ? 'passed' : broken ? 'failed' : 'unverified',
 				valid
 					? `${jack!.ref} CC1/2 to ${controller.ref}`
-					: `${jack?.ref ?? role}: no verified pair to a suitable controller.`,
+					: open.length
+						? `${jack!.ref} open CC: ${open.join(', ')}`
+						: `${jack?.ref ?? role}: no verified pair to a suitable controller.`,
 				'major'
 			)
 		);
@@ -277,7 +319,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			tied ? 'catastrophic' : 'major'
 		)
 	);
-	checks.push(thermal(board, path), ...reviewChecks(board, runId));
+	checks.push(thermal(board, path, fault), ...reviewChecks(review));
 
 	return checks;
 }

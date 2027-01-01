@@ -60,7 +60,7 @@ const open = (net: string) => !net || net.startsWith('unconnected-');
 const fail = (detail: string): Finding => ({ status: 'failed', detail });
 const unknown = (detail: string): Finding => ({ status: 'unverified', detail });
 
-export function regulator(board: Board, refs: CircuitRefs): Finding {
+export function regulator(board: Board, refs: CircuitRefs): Finding & { volts?: number } {
 	const parts = board.footprints.filter((p) => p.isPart);
 	const rp = parts.find((p) => p.ref === refs.rp2350);
 	const io = rp?.pads.find((p) => rp2350Pin(rp, p) === 'IOVDD')?.net;
@@ -212,11 +212,18 @@ export function regulator(board: Board, refs: CircuitRefs): Finding {
 		if (pull && !more && across(pull, en, ground))
 			return fail(`${label} EN pulled low by ${pull.ref}`);
 
+		if (pull && !more && across(pull, en, pin(charger, path.pins.input)))
+			return { ...fail(`${label} EN loses bias on USB removal`), impact: 'major' };
+
+		if (pull && !more && across(pull, en, pin(charger, path.pins.battery)))
+			return unknown(`${label} EN depends on BAT with the cell disconnected`);
+
 		return unknown(`${label} check EN drive on ${en}`);
 	}
 
 	return {
 		status: 'passed',
+		volts,
 		detail: `${label} VIN ${vin}, EN ${en}, ${volts.toFixed(3)} V on ${io}`
 	};
 }

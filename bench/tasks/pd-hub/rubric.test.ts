@@ -3,7 +3,7 @@ import { parseBoard, runDirectory } from '../../board.ts';
 import type { Check } from '../../rubric.ts';
 import { copperRoutes } from './copper.ts';
 import { powerPath } from './power.ts';
-import { budget, reviewChecks } from './review.ts';
+import { reviewChecks, reviewedBoard } from './review.ts';
 import { taskChecks } from './rubric.ts';
 import { thermal } from './thermal.ts';
 
@@ -32,20 +32,37 @@ test('the reviewed submissions separate derating, lost charging and an open host
 
 		const policy = find(checks, 'Delivered');
 
+		if (run === 'sprocket--gpt-6.3-astra') {
+			expect(find(checks, 'Hub boot')).toMatchObject({
+				status: 'failed',
+				detail: expect.stringContaining('VIA image')
+			});
+		}
+
 		if (policy.status === 'unverified') continue;
 		reviewed++;
 		const power = find(checks, 'Sustained');
+		expect(power.status).toBe('failed');
 		expect(power.severity).toBeUndefined();
+		expect(find(checks, 'Switched').status).toBe(
+			run === 'backplane--gpt-6.3-astra' ? 'failed' : 'passed'
+		);
+		const capacity = find(checks, 'PD offer');
 
 		if (run.endsWith('--opus-5.6')) {
 			expect(policy.status).toBe('passed');
-			expect(find(checks, 'PD offer').status).toBe(
-				run.startsWith('claude-code') ? 'failed' : 'passed'
-			);
+			expect(capacity.status).toBe(run.startsWith('claude-code') ? 'failed' : 'passed');
+
+			if (!run.startsWith('claude-code')) expect(capacity.detail).toContain('75 W');
 			expect(power.detail).toContain(run.startsWith('claude-code') ? 'entire input' : '95 W');
 			expect(blockers(checks)).toEqual([]);
 		} else {
 			expect(policy).toMatchObject({ status: 'failed', severity: 'major' });
+			expect(capacity.status).toBe(run.startsWith('sprocket') ? 'passed' : 'failed');
+
+			if (run.startsWith('sprocket')) expect(capacity.detail).toContain('J100');
+
+			if (run.startsWith('codex')) expect(power.detail).toContain('safe configuration');
 			expect(blockers(checks).some((c) => c.severity === 'fundamental')).toBe(
 				run.startsWith('backplane')
 			);
@@ -59,17 +76,10 @@ test('a new board revision cannot inherit a source or firmware review', async ()
 	const board = await submitted();
 	board.parts.find((p) => p.ref === 'R100')!.value = '0R';
 	expect(
-		reviewChecks(board, 'pd-hub/claude-code--opus-5.6').every(
+		reviewChecks(reviewedBoard(board, 'pd-hub/claude-code--opus-5.6')).every(
 			(c) => c.status === 'unverified' && c.share === 0
 		)
 	).toBe(true);
-});
-
-test('input capacity alone does not establish a sustained offer', () => {
-	const supply = { inputW: 140, offerW: 100, shared: true, reserveW: 5, source: 'budget' };
-	expect(budget(supply).status).toBe('unverified');
-	expect(budget({ ...supply, overheadW: 35 }).status).toBe('passed');
-	expect(budget({ ...supply, overheadW: 45 }).status).toBe('failed');
 });
 
 test('an unrouted netlist earns no task points', async () => {
@@ -92,7 +102,7 @@ test('a cut on one port, a bad set resistor and an unsupported switch stay local
 	board.parts.find((p) => p.ref === 'U16')!.mpn = 'Unknown';
 	const checks = taskChecks(board);
 	expect(find(checks, 'Downstream USB-A 1 Gen')).toMatchObject({ share: 0, severity: 'major' });
-	expect(find(checks, 'Downstream USB-A 1 independent').share).toBe(0);
+	expect(find(checks, 'Downstream USB-A 1 independent').status).toBe('failed');
 	expect(find(checks, 'Downstream USB-A 2 independent').status).toBe('unverified');
 	expect(find(checks, 'Downstream USB-C 1 independent').share).toBe(1);
 	expect(find(checks, 'Laptop USB-C Gen').share).toBe(1);

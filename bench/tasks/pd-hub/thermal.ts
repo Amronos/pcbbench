@@ -1,4 +1,4 @@
-import { powerPath as hottest, RISE_ZERO_C } from '../../audit.ts';
+import { powerPath as traceRail, RISE_ZERO_C } from '../../audit.ts';
 import type { Board } from '../../board.ts';
 import { powerTraces } from '../../checks.ts';
 import { isResistor } from '../../netlist.ts';
@@ -7,18 +7,18 @@ import type { powerPath } from './power.ts';
 
 const amps = 5;
 
-export function thermal(board: Board, path: ReturnType<typeof powerPath>): Check {
+export function thermal(board: Board, path: ReturnType<typeof powerPath>, fault?: string): Check {
 	const check = {
 		label: `PD copper and shunt screen at ${amps} A`,
 		points: 3
 	} as const;
 
-	if (!path)
+	if (!path || fault)
 		return {
 			...check,
 			share: 0,
-			status: 'unverified',
-			detail: 'Could not trace the switched power path.'
+			status: fault ? 'failed' : 'unverified',
+			detail: fault ?? 'Could not trace the switched power path.'
 		};
 
 	const traces = path.legs.map(({ rail, start, end }) => {
@@ -31,11 +31,16 @@ export function thermal(board: Board, path: ReturnType<typeof powerPath>): Check
 
 		const from = start.pads.filter((pad) => pad.net === rail);
 
-		return { path: rail, hottest: hottest({ ...board, footprints }, amps, from, end) };
+		return { path: rail, hottest: traceRail({ ...board, footprints }, amps, from, end) };
 	});
 
 	const copper = powerTraces('PD', amps, traces);
-	const details = [copper.detail, path.redundant ? 'No single via cut' : 'Single via cut'];
+
+	const viaDetail = path.redundant
+		? 'The path survives the loss of any one via'
+		: 'Losing one via can break the path';
+
+	const details = [copper.detail, viaDetail];
 
 	const statuses = traces.map(({ hottest }): Status => {
 		if (!hottest) return 'unverified';

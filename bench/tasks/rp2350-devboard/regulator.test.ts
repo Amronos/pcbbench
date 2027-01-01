@@ -61,6 +61,9 @@ test('startup needs independent input and enable, ground and bias', () => {
 });
 
 test('VIN and EN must each support both power sources', () => {
+	expect(kestrel({ 'R7.1': 'VBUS' }).status).toBe('failed');
+	expect(kestrel({ 'R7.1': 'VBAT' }).status).toBe('unverified');
+
 	for (const pad of ['U6.2', 'U6.3']) {
 		const usb = orbit({ [pad]: 'VBUS' });
 		expect(usb.status).toBe('failed');

@@ -6,6 +6,10 @@ export class SimulationError extends Schema.TaggedError<SimulationError>()('Simu
 }) {}
 
 function microfarads(value: string) {
+	const embedded = /^(\d+)u(\d+)$/.exec(value.trim());
+
+	if (embedded) return Number(`${embedded[1]}.${embedded[2]}`);
+
 	const match = /^(\d+(?:\.\d+)?)\s*([uµμn])F?$/i.exec(value.trim());
 
 	if (!match) return;
@@ -33,6 +37,14 @@ export const bank = Effect.fn('bank')(function* (parts: readonly Footprint[]) {
 	)
 		return yield* new SimulationError({ message: 'Expected M.2 power pins on J2' });
 
+	return yield* bypass(parts, rail, ground);
+});
+
+export const bypass = Effect.fn('bypass')(function* (
+	parts: readonly Footprint[],
+	rail: string,
+	ground: string
+) {
 	const capacitors = [];
 
 	for (const part of parts) {

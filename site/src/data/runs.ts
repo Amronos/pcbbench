@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parseBoard, type Board } from '@pcbbench/bench/board';
@@ -94,7 +94,6 @@ const Metrics = z.object({
 	erc: z.object({ errors: z.number(), warnings: z.number() }),
 	fab: z.object({ layersDiffering: z.array(z.string()), layersMissing: z.array(z.string()) }),
 	placement: z.record(z.string(), z.array(z.unknown())),
-	deliverables: z.record(z.string(), z.boolean()),
 	needsFixes: z.object({
 		fabNotes: z.array(z.string()),
 		board: z.array(z.string()),
@@ -122,8 +121,7 @@ const Draft = Metrics.pick({
 	boardCost: z.null(),
 	fab: Metrics.shape.fab.optional(),
 	placement: Metrics.shape.placement.optional(),
-	needsFixes: Metrics.shape.needsFixes.optional(),
-	deliverables: Metrics.shape.deliverables.optional()
+	needsFixes: Metrics.shape.needsFixes.optional()
 });
 
 const RpMetrics = Metrics.extend({
@@ -232,7 +230,7 @@ function scaledRender(
 	runId: string,
 	file: string,
 	entry: RenderInfo,
-	boardMm: z.infer<typeof Metrics>['boardSizeMm']
+	boardMm: OrderMetrics['boardSizeMm']
 ): ScaledRender {
 	if (!entry.board) throw new Error(`${runId} has no board measured in ${file}.png`);
 
@@ -253,31 +251,33 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-function draftMetrics(
-	metrics: z.infer<typeof Draft>,
-	board: Board,
-	id: string,
-	info: ReturnType<typeof decodeRunInfo>
-) {
+type RunInfo = ReturnType<typeof decodeRunInfo>;
+
+function missingRelease(id: string, info: RunInfo) {
+	if (info.fabZip || info.bom || info.placement) return;
+
+	const fab = new URL(`runs/${id}/output/fab/`, REPO_ROOT);
+	const files = existsSync(fab) ? readdirSync(fab) : [];
+
+	if (!files.length) return 'No files in fab/.';
+
+	if (files.length === 1 && files[0] === 'DO_NOT_FABRICATE.md')
+		return 'fab/ contains only DO_NOT_FABRICATE.md.';
+}
+
+function draftMetrics(metrics: z.infer<typeof Draft>, board: Board, id: string, info: RunInfo) {
 	const [start, , end] = boundingBox(board.edges.flat());
-	const project = info.board.replace(/\.kicad_pcb$/, '');
-	const exists = (file: string) => existsSync(new URL(`runs/${id}/output/${file}`, REPO_ROOT));
 
 	return {
 		...metrics,
+		missingRelease: missingRelease(id, info),
 		fab: info.fabZip ? metrics.fab : undefined,
 		placement: info.placement ? metrics.placement : undefined,
-		boardSizeMm: { width: end.x - start.x, height: end.y - start.y },
-		deliverables: metrics.deliverables ?? {
-			readme: exists('README.md'),
-			schematic: exists(`${project}.kicad_sch`),
-			projectFile: exists(`${project}.kicad_pro`),
-			fabFolder: exists('fab')
-		}
+		boardSizeMm: { width: end.x - start.x, height: end.y - start.y }
 	};
 }
 
-async function evaluate({ task, id }: Setup, board: Board, info: ReturnType<typeof decodeRunInfo>) {
+async function evaluate({ task, id }: Setup, board: Board, info: RunInfo) {
 	const raw = JSON.parse(await readText(`runs/${id}/metrics.json`));
 
 	if (task !== 'rp2350-devboard') {
@@ -287,7 +287,11 @@ async function evaluate({ task, id }: Setup, board: Board, info: ReturnType<type
 
 		const checks = { 'pd-hub': hubChecks, 'usb-nvme': nvmeChecks }[task];
 
-		return { task, metrics, grade: grade([...checks(board, id), ...commonChecks(metrics, board)]) };
+		return {
+			task,
+			metrics,
+			grade: grade([...checks(board, id), ...commonChecks(metrics, board, id)])
+		};
 	}
 
 	const metrics = RpMetrics.parse(raw);

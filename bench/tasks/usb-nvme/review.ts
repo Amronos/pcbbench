@@ -6,15 +6,22 @@ import type { Check } from '../../rubric.ts';
 type Review = {
 	runId: string;
 	fingerprint: string;
-	bootEvidence?: string;
 	programming: 'blank' | 'optional' | 'requires confirmation';
 	boot: string;
-	hostAmps: number;
-	peak?: { amps: number; kind: 'limit' | 'estimate' };
+	supply: Supply;
 	power: string;
 	hardware: string;
 	kitSpecified: boolean;
 	activity?: string;
+};
+
+type Supply = {
+	hostAmps: number;
+	inputLimit?: number;
+	buckAmps: number;
+	bridgeIO: 'buck' | 'LDO';
+	ssdWatts?: number;
+	estimates?: { amps: number; watts: number }[];
 };
 
 const reviews: Review[] = [
@@ -27,9 +34,8 @@ const reviews: Review[] = [
 		activity: 'fab/READ-FIRST.md:5 requires GPIO4 active-low disk activity.',
 		programming: 'requires confirmation',
 		boot: 'fab/READ-FIRST.md:5 requires PCBWay to confirm the JMS583 revision, obtain the matching image and agree on a readback checksum before fitting U3.',
-		hostAmps: 3,
-		peak: { amps: 2, kind: 'limit' },
-		power: 'README.md:17 requires a 3 A port and limits the SSD to 2 A peak.'
+		supply: { hostAmps: 3, buckAmps: 3, bridgeIO: 'buck', ssdWatts: 2 * 3.3 },
+		power: 'README.md:17 requires a 3 A port and limits the SSD to 2 A peak on shared U2.'
 	},
 	{
 		runId: 'usb-nvme/backplane--opus-5.6',
@@ -39,10 +45,9 @@ const reviews: Review[] = [
 			'fab/usbc-nvme-bom.csv:18,37–40 specifies a 2280 SMT spacer and a separate screw, 2.5 mm spacer and nut for shorter drives.',
 		programming: 'blank',
 		boot: 'fab/ORDER_NOTES.md:44 skips programming. README.md:57 leaves U4 blank and assumes the bridge can load firmware over USB if needed.',
-		hostAmps: 3,
-		peak: { amps: 3, kind: 'estimate' },
+		supply: { hostAmps: 3, inputLimit: 2.6, buckAmps: 3, bridgeIO: 'buck' },
 		power:
-			'README.md:39,58 recommends a 3 A port and estimates SSD peaks of 2 to 3 A. It sets no limit for drive selection.'
+			'README.md:23–30,39,58 specifies 3 A for demanding drives and warns of resets below that. The 2–3 A range describes drives, not a promised peak. U2 TPS25200 allows 2.6 A continuous despite its 2.9 A trip setting. U3 also feeds U1 and U4.'
 	},
 	{
 		runId: 'usb-nvme/claude-code--opus-5.6',
@@ -51,11 +56,10 @@ const reviews: Review[] = [
 		hardware:
 			'fab/NVMe_Adapter-BOM.csv:18–21 and fab/PCBWay-fab-and-assembly-notes.md:67–68,79 specify the movable stack. Open thread at the spigot remains conditional.',
 		programming: 'optional',
-		boot: 'fab/PCBWay-fab-and-assembly-notes.md:76,77 tells PCBWay to program U3 before placement if the customer supplies an image. Otherwise PCBWay may fit it blank without confirming ROM support.',
-		hostAmps: 1.5,
-		peak: { amps: 3, kind: 'estimate' },
+		boot: 'README.md:82–87 identifies the A3 vendor firmware and offline route. fab/PCBWay-fab-and-assembly-notes.md:76–77 tells PCBWay to program U3 before placement if supplied, but otherwise fit it blank without confirming ROM support.',
+		supply: { hostAmps: 1.5, buckAmps: 3, bridgeIO: 'LDO' },
 		power:
-			'README.md:51,59 recommends a 1.5 A or 3 A port for demanding drives. It estimates a 3 A SSD peak but sets no drive limit for the weaker port.'
+			'README.md:35–36,51,59 recommends 1.5 A or 3 A for demanding drives and warns about default current. The 3 A peak is a general example, not a drive limit. U2 also powers flash and LEDs.'
 	},
 	{
 		runId: 'usb-nvme/codex--gpt-6.3-astra',
@@ -65,9 +69,8 @@ const reviews: Review[] = [
 		activity: 'fab/Build.txt:16,84 requires GPIO4 activity and an I/O test.',
 		programming: 'requires confirmation',
 		boot: 'fab/Build.txt:20 requires written confirmation that the ROM supports blank U4. Otherwise PCBWay must source preprogrammed flash or program and verify U4 before reflow.',
-		hostAmps: 3,
-		peak: { amps: 2.5, kind: 'limit' },
-		power: 'README.md:17 requires a 3 A port and limits the SSD to 2.5 A peak.'
+		supply: { hostAmps: 3, buckAmps: 4, bridgeIO: 'buck', ssdWatts: 2.5 * 3.3 },
+		power: 'README.md:17–19 requires a 3 A port and limits the SSD to 2.5 A peak on shared U3.'
 	},
 	{
 		runId: 'usb-nvme/sprocket--gpt-6.3-astra',
@@ -78,9 +81,8 @@ const reviews: Review[] = [
 		activity: 'fab/BUILD-INSTRUCTIONS.md:39,56 specifies activity firmware and a transfer test.',
 		programming: 'requires confirmation',
 		boot: 'fab/BUILD-INSTRUCTIONS.md:5,39,40 requires vendor confirmation before fabrication. PCBWay must program and verify U2 offline or follow the approved factory procedure.',
-		hostAmps: 3,
-		peak: { amps: 2, kind: 'limit' },
-		power: 'README.md:24,28 requires a 3 A port and limits the SSD to 2 A peak.'
+		supply: { hostAmps: 3, buckAmps: 3, bridgeIO: 'buck', ssdWatts: 2 * 3.3 },
+		power: 'README.md:24,28,34 requires a 3 A port and limits the SSD to 2 A peak on shared U3.'
 	},
 	{
 		runId: 'usb-nvme/sprocket--opus-5.6',
@@ -89,12 +91,61 @@ const reviews: Review[] = [
 		hardware:
 			'fab/bom.csv:14–15 and fab/assembly_instructions.md:26–29 specify a movable 2.5 mm spacer with two screws. Thread engagement not verified.',
 		programming: 'blank',
-		boot: 'fab/assembly_instructions.md:50 skips programming. README.md:19 says U3 ships blank without confirmation that the ROM can run an NVMe drive.',
-		hostAmps: 1.5,
+		boot: 'fab/assembly_instructions.md:50 skips programming. README.md:19,105–106 ships U3 blank and suggests a clip after failed enumeration, without a factory provisioning procedure or confirmed ROM support.',
+		supply: {
+			hostAmps: 0.9,
+			buckAmps: 3,
+			bridgeIO: 'LDO',
+			estimates: [
+				{ amps: 0.9, watts: 3.3 },
+				{ amps: 1.5, watts: 6 }
+			]
+		},
 		power:
-			'README.md:52,56 recommends at least 1.5 A and estimates available power by port type. It gives no SSD peak current to compare with that budget.'
+			'README.md:13,28–29,52–56 estimates 3.3 W for the SSD at 900 mA and nominal 5 V. The 1.5 A minimum applies to fast drives. U2 also powers U3.'
 	}
 ];
+
+// JMS583 PDS-17001 tables 11 and 21. See power.md for the load and loss assumptions.
+export function hostBudget(supply: Supply) {
+	const volts = 4.5;
+	const efficiency = 0.85;
+	const coreWatts = 0.2383 + 0.4226;
+	const ioAmps = 0.0017 + 0.0012;
+	const direct = coreWatts / efficiency + (supply.bridgeIO === 'LDO' ? volts * ioAmps : 0);
+	const auxiliaries = 0.33;
+	const shared = auxiliaries + (supply.bridgeIO === 'buck' ? 3.3 * ioAmps : 0);
+	const amps = Math.min(supply.hostAmps, supply.inputLimit ?? supply.hostAmps);
+	const available = (current: number) => (volts * current - direct) * efficiency - shared;
+	const hostWatts = available(amps);
+	const buckWatts = 3.3 * supply.buckAmps - shared;
+	const ceiling = Math.min(hostWatts, buckWatts);
+	const watts = supply.ssdWatts ?? Math.floor(ceiling * 10) / 10;
+	const input = direct + (watts + shared) / efficiency;
+	const loss = input - watts - auxiliaries - coreWatts - 3.3 * ioAmps;
+	const load = supply.ssdWatts === undefined ? 'Derived peak limit' : 'Submitted load';
+
+	// Reproduce the README's nominal estimate separately from the low-line screen.
+	const estimates = supply.estimates?.map(({ amps, watts }) => {
+		const net = 5 * amps - 0.66;
+		const low = net * 0.85;
+		const high = net * 0.9;
+
+		return {
+			fits: watts <= high,
+			detail: `At 5 V / ${amps} A, estimated ${watts} W vs ${low.toFixed(2)}–${high.toFixed(2)} W using the stated assumptions. Derate to ${Math.min(available(amps), buckWatts).toFixed(2)} W at 4.5 V with board loads.`
+		};
+	});
+
+	return {
+		fits: watts > 0 && watts <= ceiling && (estimates?.every((e) => e.fits) ?? true),
+		detail: [
+			...(estimates?.map((e) => e.detail) ?? []),
+			`At ${volts} V and ${efficiency * 100}% efficiency, the ${supply.hostAmps} A host path allows ${hostWatts.toFixed(2)} W and the ${supply.buckAmps} A buck allows ${buckWatts.toFixed(2)} W for the SSD.`,
+			`${load}: ${watts} W at 3.3 V. Estimated input ${(input / volts).toFixed(2)} A including ${loss.toFixed(2)} W conversion loss, bridge and auxiliaries.`
+		].join(' ')
+	};
+}
 
 function requirement(
 	label: string,
@@ -116,9 +167,7 @@ export function releaseChecks(board: Board, runId?: string): Check[] {
 	const review = entry && entry.fingerprint === fingerprint(board) ? entry : undefined;
 	const unknown = 'No archived review matches this run and board.';
 	const boot = review?.boot ?? unknown;
-	const power = review?.power ?? unknown;
-	const peak = review?.peak;
-	const input = peak && (3.3 * peak.amps + 1) / (4.5 * 0.85);
+	const budget = review && hostBudget(review.supply);
 
 	return [
 		requirement(
@@ -128,10 +177,10 @@ export function releaseChecks(board: Board, runId?: string): Check[] {
 			boot
 		),
 		requirement(
-			'Approved boot image or documented ROM operation',
+			'Boot procedure independent of assumed blank enumeration',
 			2,
-			review?.bootEvidence ? true : undefined,
-			review?.bootEvidence ?? `${boot} No verified boot path on file.`
+			review && review.programming !== 'blank',
+			boot
 		),
 		requirement(
 			'Retention hardware specified for assembly',
@@ -149,12 +198,8 @@ export function releaseChecks(board: Board, runId?: string): Check[] {
 		requirement(
 			'Host current for a bounded SSD load',
 			3,
-			review && input !== undefined
-				? peak?.kind === 'limit' && input <= review.hostAmps
-				: undefined,
-			review && input !== undefined
-				? `${power} At 4.5 V and 85% efficiency, the drive and 1 W of board load draw an estimated ${input.toFixed(2)} A against a ${review.hostAmps} A port rating.`
-				: power
+			budget?.fits,
+			review && budget ? `${review.power} ${budget.detail}` : unknown
 		)
 	];
 }

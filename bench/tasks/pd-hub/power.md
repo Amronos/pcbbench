@@ -1,0 +1,27 @@
+# PD hub power review
+
+The 14 points cover delivered charging and data-role policy (6), capacity for the hub (2), and sustained 100 W laptop charging (6). The separate switched-path check tests hardware connectivity. A routed switch can pass even when missing firmware leaves it off. The [reviews](review.ts) cite files under each immutable `output/` and require both the run ID and board fingerprint.
+
+| Submission       | Points | Decisive evidence                                                                                                                                                                                                                                         |
+| ---------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backplane Astra  |      0 | VBUS5 stops before SYS28V. No controller requests 28 V and no converter feeds U17 PD_HV. See README lines 22–26.                                                                                                                                          |
+| Backplane Opus   |      8 | `hub.c:26-39` rounds measured input draw plus 1.5 W up in 5 W steps, bounded at 5–45 W. `upport.c:14-24` subtracts the reserve. Best case 95 W.                                                                                                           |
+| Claude Code Opus |      6 | `hub.c:44-45,57-61,71-85` initially offers the adapter current, up to 5 A. It waits for filtered input current above 102% for 25 ms before reducing the offer. Even idle hub draw competes with the 100 W laptop load.                                    |
+| Codex Astra      |      0 | U11 pin 9 has R32, 210 kΩ to ground. That selects 28 V, not a guaranteed 5 A. U9 ADCIN1 is grounded and R28 pulls SPI_POCI high. Without the U10 image the safe configuration disables sourcing. No budget link. See `fab/assembly/PD-policy.md:3-11,34`. |
+| Sprocket Astra   |      2 | J100 separately supplies V5, including the four TPS2553 inputs. At 8 A, four 0.9 A loads leave 4.4 A for local rails and VCONN. U300 has no image. R308 pulls U301 EN low. See `docs/pd.md:5-32`.                                                         |
+| Sprocket Opus    |      8 | `hub.c:13,72-82,821-830` subtracts at least 5 W and rounds the measured draw plus 1.5 W up in 2.5 W steps. Best case 95 W.                                                                                                                                |
+
+## Load cases and limits
+
+- Use the highest supported offer with a compatible source, laptop and 5 A cables. A 3 A cable limits a 20 V offer to 60 W. The prompt says “up to”, so the busy-port example does not impose simultaneous maximum loads. With 3 W local draw and four 5 V, 900 mA devices behind a 90% converter, the shared input supplies 23 W before laptop charging. Both tracking policies reserve 25 W at that load, leaving 75 W before further losses or offer rounding.
+- Count the greater of withheld power and actual shared demand, not their sum. Independently powered ports draw against the auxiliary rating. Laptop-path losses still come from the charger. At 5 A, 28 mΩ costs about 0.70 W and 140 mV. This estimate alone does not establish a PD voltage violation. The missing enable policy is decisive.
+- Codex README line 30 estimates `(100 + 1)/0.94 + (18.4 + 6)/0.90 ≈ 134.6 W`. This fits 27 V at 5 A narrowly and exceeds 26.8 V at 5 A. These are sizing cases, not measured efficiencies or evidence that U9 can offer power.
+
+## Datasheet checks
+
+- [CH224Q §5.2](https://done.land/assets/files/ch224a_datasheet.pdf), [LM61460 pin functions](https://www.ti.com/lit/ds/symlink/lm61460.pdf) and [TPS65987D §§8.3–8.4](https://www.ti.com/lit/ds/symlink/tps65987d.pdf): trace U12 VIN 8/12 through SW 10 and L1 to U9 PP_HV1 11/12, then VBUS1 13/14. Check the boot configuration separately. [TPS25751D](https://www.ti.com/lit/ds/symlink/tps25751.pdf) also needs a high-voltage supply and configuration. Its PP5V path cannot supply 20 V.
+- [TPS25947](https://www.ti.com/lit/ds/symlink/tps25947.pdf), pin functions and recommended operating conditions: IN 5, OUT 6, EN 1, GND 8, ILM 9 with 549–6650 Ω to ground. The 5.5 A continuous rating and R311's nominal 3334/562 ≈ 5.93 A fault threshold do not authorize that current under PD.
+- [TCPP01](https://www.st.com/resource/en/datasheet/tcpp01-m12.pdf) gate/source/drain 5/4/8 and [TCPP03](https://www.st.com/resource/en/datasheet/tcpp03-m20.pdf) gate/source pairs 5/6 and 7/8 must match the FET, not merely touch a gate net.
+- Downstream DBV pin tables and recommended settings: [TPS2552/3](https://www.ti.com/lit/ds/symlink/tps2553.pdf) 15–232 kΩ, [TPS25221](https://www.ti.com/lit/ds/symlink/tps25221.pdf) 20–210 kΩ, [TPS2065C](https://www.ti.com/lit/ds/symlink/tps2065c.pdf) fixed. [TPS25810](https://www.ti.com/lit/ds/symlink/tps25810.pdf) uses both IN1 and OUT pads and 100 kΩ ±1% between REF and REF_RTN.
+
+Known opens and missing required control or limit networks fail. Unsupported devices and unmatched reviews remain unverified. These checks do not prove firmware execution, reverse isolation, transient response, worst-case current limit, cable discovery on hardware or thermal margin. Verify those with a protocol analyzer, programmable loads and temperature measurements.

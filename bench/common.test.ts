@@ -11,19 +11,16 @@ const board = parseBoard(`(kicad_pcb
 
 const inspection = {
 	erc: { errors: 0 },
-	drc: { errors: 0, unconnectedItems: 0, schematicParityIssues: 0, byType: {}, shorts: [] },
-	deliverables: {},
-	missing3dModels: { count: 3 }
+	drc: { errors: 0, unconnectedItems: 0, schematicParityIssues: 0, byType: {}, shorts: [] }
 };
 
-const order: CommonEvidence = {
+const order = {
 	...inspection,
 	needsFixes: {
 		fabNotes: [],
 		bomLines: { total: 1, required: 2, missing: ['J7'], needingFixes: [] }
 	},
 	fab: { layersMissing: [], layersDiffering: ['F.Silkscreen'] },
-	parts: { lines: 1, active: 0 },
 	placement: {
 		smdPartsMissing: ['FID1'],
 		wrongSide: [],
@@ -32,10 +29,12 @@ const order: CommonEvidence = {
 		positionOffByMoreThanHalfMm: [],
 		rotationDiffersFromBoard: ['R1']
 	}
-};
+} satisfies CommonEvidence;
 
-const manufacturing = (evidence: Parameters<typeof commonChecks>[0]) =>
-	commonChecks(evidence, board).slice(0, -emcChecks(board).length);
+const emcLabels = new Set(emcChecks(board).map((check) => check.label));
+
+const manufacturing = (evidence: CommonEvidence) =>
+	commonChecks(evidence, board).filter((check) => !emcLabels.has(check.label));
 
 function failures(drc: Partial<CommonEvidence['drc']>) {
 	return manufacturing({ ...order, drc: { ...inspection.drc, ...drc } }).filter(
@@ -49,7 +48,26 @@ test('bare debug pads, fiducials, legend differences and rotation conventions ne
 	expect(commonChecks(order, board).reduce((sum, check) => sum + check.points, 0)).toBe(30);
 });
 
-test('a draft has no verified order package or implied fabrication failure', () => {
+test('an absent release fails all three factory handoff checks', () => {
+	const checks = manufacturing({ ...inspection, missingRelease: 'No files in fab/.' });
+	expect(checks.filter((check) => check.status === 'failed')).toMatchObject([
+		{
+			points: 3,
+			severity: 'major',
+			detail: 'No files in fab/. Missing production layers and drill files.'
+		},
+		{ points: 3, detail: 'No files in fab/. Missing bill of materials.' },
+		{ points: 2, detail: 'No files in fab/. Missing component placement data.' }
+	]);
+});
+
+test('placement can be verified without a BOM comparison', () => {
+	const checks = manufacturing({ ...inspection, placement: order.placement });
+	expect(checks.filter((check) => check.status === 'unverified')).toHaveLength(2);
+	expect(checks.find((check) => check.label.startsWith('Placement'))?.status).toBe('passed');
+});
+
+test('missing measurements alone do not establish that files are absent', () => {
 	const checks = manufacturing(inspection).filter((check) => check.status !== 'passed');
 	expect(checks).toHaveLength(3);
 

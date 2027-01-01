@@ -11,9 +11,9 @@ import {
 } from '../../netlist.ts';
 import { severity, worst as worstStatus, type Severity, type Status } from '../../rubric.ts';
 import { battery } from './battery.ts';
+import { chargeSettings } from './charge.ts';
 import { regulator } from './regulator.ts';
 import {
-	BATTERY_FULL_VOLTS,
 	CORE_REGULATOR_PINS,
 	findCharger,
 	MEMORY_POWER,
@@ -105,21 +105,6 @@ const LED_PADS: [RegExp, Record<LedRole, string>][] = [
 
 const RP2350_SUPPLIES = ['IOVDD', 'QSPI_IOVDD', 'USB_OTP_VDD', 'ADC_AVDD', 'VREG_VIN', 'VREG_AVDD'];
 
-// BQ2407x programming constants and valid resistor ranges, from its datasheet's electrical characteristics.
-const BQ2407X = {
-	kIset: 890,
-	isetOhms: [590, 8900]
-} satisfies Record<string, number | OhmRange>;
-
-const BQ25185 = { kIset: 300, isetOhms: [300, 30_000] } satisfies Record<string, number | OhmRange>;
-
-// BQ25185 ILIM/VSET resistors that set the 4.2 V single-cell Li-ion regulation voltage, with their input limits.
-const BQ25185_4V2_ILIM = new Map([
-	[24_000, 100],
-	[18_000, 500],
-	[13_000, 1100]
-]);
-
 const NTC = /^(R|TH|RT|NTC)\d/;
 
 export type CircuitRefs = {
@@ -141,6 +126,8 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 	const rp2350 = byRef.get(refs.rp2350 ?? '');
 	const charger = byRef.get(refs.charger ?? '');
 	const config = charger && findCharger(charger.mpn);
+	const settings = charger && config && chargeSettings(footprints, charger, config);
+	const conversion = regulator(board, refs);
 	const padsByNet = Map.groupBy(footprints.flatMap(terminals), (pad) => pad.net);
 
 	const connected = (net: string) =>
@@ -640,27 +627,31 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 			: unverified(`no ${kind === 'flash' ? 'QSPI flash' : 'PSRAM'} found`);
 
 	function checkCharger(): Finding {
-		if (!charger || !config) return unverified(`no pin table for charger ${charger?.mpn ?? ''}`);
+		if (!charger || !config || !settings)
+			return unverified(`no pin table for charger ${charger?.mpn ?? ''}`);
 		const net = (pin: string) => padNet(charger, pin);
 		const { pins } = config;
 		const high = supplyNets(footprints, [net(pins.input), net(pins.system), net(pins.battery), io]);
 
-		// The BQ2407x pulls CE, EN1 and EN2 down internally, so an open pin reads low there.
 		const level = (pinNet: string): 'low' | 'gpio' | 'high' | 'unknown' => {
 			if (isGround(pinNet)) return 'low';
 
-			if (!connected(pinNet)) return config.family === 'BQ2407x' ? 'low' : 'unknown';
+			if (!connected(pinNet)) return 'unknown';
 
 			if (gpioOn(pinNet) !== undefined) return 'gpio';
 
-			if (high.has(pinNet) || resistorsTo(pinNet, (other) => high.has(other)).length) return 'high';
+			if (high.has(pinNet)) return 'high';
+
+			if (resistorsTo(pinNet, (other) => high.has(other)).length) return 'unknown';
 
 			return resistorsToGround(pinNet).length ? 'low' : 'unknown';
 		};
 
 		const enable = {
 			low: pass('CE low'),
-			gpio: pass('CE driven by a GPIO'),
+			gpio: resistorsToGround(net(pins.ce)).length
+				? pass('CE pulled low, GPIO must allow charging')
+				: unverified('Check GPIO drive on CE before firmware runs'),
 			high: fail('CE is high, so the battery never charges'),
 			unknown: unverified(`CE on ${net(pins.ce) || 'no net'}`)
 		}[level(net(pins.ce))];
@@ -691,60 +682,17 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 			return unverified(`${detail}, check thermistor curve`);
 		};
 
-		const program = (pin: string, label: string, ohms: OhmRange, k: number) => {
-			const [resistor, extra] = resistorsToGround(net(pin));
+		const checks = [enable, temperature(), settings.programming()];
 
-			if (extra || chipsOn(new Set([net(pin)]), [charger]).length)
-				return unverified(`Check ${label} programming network`);
+		if (/^BQ2407[59]/i.test(charger.mpn)) {
+			const off = net('15');
 
-			if (!resistor) return fail(`${label} has no resistor to GND`);
-
-			const value = readOhms(resistor.value);
-
-			if (value === undefined)
-				return unverified(`${label} → ${resistor.ref} ${resistor.value}, value unreadable`);
-
-			return inRange(value, ohms)
-				? pass(
-						`${label} → ${resistor.ref} ${resistor.value} (${Math.round((k / value) * 1000)} mA)`
-					)
-				: fail(`${label} → ${resistor.ref} ${resistor.value}, outside ${ohms.join('–')} Ω`);
-		};
-
-		if (config.family === 'BQ25185') {
-			const ilimVset = (): Finding => {
-				const [resistor] = resistorsToGround(net(config.pins.ilimVset));
-
-				if (!resistor) return fail('ILIM/VSET has no resistor to GND, so charging is disabled');
-				const value = readOhms(resistor.value);
-				const label = `ILIM/VSET → ${resistor.ref} ${resistor.value}`;
-
-				if (value === undefined) return unverified(`${label}, value unreadable`);
-
-				if (value < 1500) return fail(`${label} holds the charger in battery-only mode`);
-
-				if (value > 180_000) return fail(`${label} disables charging`);
-
-				const match = [...BQ25185_4V2_ILIM].find(([ohms]) => Math.abs(value - ohms) <= ohms * 0.05);
-
-				return match
-					? pass(`${label} (4.2 V, input limit ${match[1]} mA)`)
-					: unverified(`${label} doesn't select 4.2 V regulation`);
-			};
-
-			return worst([
-				enable,
-				temperature(),
-				program(pins.iset, 'ISET', BQ25185.isetOhms, BQ25185.kIset),
-				ilimVset()
-			]);
+			if (!connected(off) || high.has(off)) checks.push(fail('SYSOFF disables charging'));
+			else if (!isGround(off) && !resistorsToGround(off).length)
+				checks.push(unverified(`Check SYSOFF drive on ${off}`));
 		}
 
-		return worst([
-			enable,
-			temperature(),
-			program(pins.iset, 'ISET', BQ2407X.isetOhms, BQ2407X.kIset)
-		]);
+		return worst(checks);
 	}
 
 	function checkRails(part: Footprint, power: readonly string[], ground: readonly string[]) {
@@ -872,6 +820,9 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 			return fail(`${top.ref} on ${source} and ${adc.net}, expected a cell divider`);
 
 		if (source !== battery) {
+			if ([pins.system, pins.input].some((pin) => padNet(charger, pin) === source))
+				return fail(`${top.ref} senses ${source}, not BAT while USB is present`);
+
 			const chip = footprints.find(
 				(part) =>
 					part.isPart && /^Q\d/.test(part.ref) && onNet(part, source) && onNet(part, battery)
@@ -906,10 +857,34 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 			return unverified(`check divider values at ${adc.pin}`);
 
 		if (!high || !low) return fail(`${top.ref}/${bottom.ref} has a zero-ohm leg`);
-		const volts = (BATTERY_FULL_VOLTS * low) / (high + low);
-		const detail = `${battery} via ${top.ref}/${bottom.ref} to ${adc.pin}: ${volts.toFixed(2)} V at full charge`;
 
-		return volts > 3.3 ? fail(`${detail}, above ADC range`) : pass(detail);
+		if (
+			resistorsTo(adc.net, () => true).length !== 2 ||
+			chipsOn(new Set([adc.net]), [rp2350]).length
+		)
+			return unverified(`Check additional loads on ${adc.net}`);
+		const avdd = rpNet('ADC_AVDD');
+
+		if (!connected(avdd) || isGround(avdd)) return fail(`ADC_AVDD on ${avdd || 'no net'}`);
+
+		if (
+			!ioSupply.has(avdd) &&
+			!resistorsTo(avdd, (n) => ioSupply.has(n)).some((r) => inRange(readOhms(r.value), [0, 100]))
+		)
+			return unverified(`Cannot trace ADC_AVDD (${avdd}) to ${io}`);
+
+		if (!settings?.volts || !settings.maxVolts || !conversion.volts)
+			return unverified('Cannot establish charge voltage and ADC supply');
+		const ratio = low / (high + low);
+		const peak = settings.maxVolts * ratio;
+		const detail = `${battery} via ${top.ref}/${bottom.ref} to ${adc.pin}: ${(2.5 * ratio).toFixed(2)} V at 2.5 V, ${(settings.volts * ratio).toFixed(2)} V at full charge, ${peak.toFixed(3)} V at CV upper limit vs ${conversion.volts.toFixed(3)} V ADC supply`;
+
+		if (peak > conversion.volts) return fail(`${detail}, above ADC range`);
+
+		if ((settings.volts - 2.5) * ratio < conversion.volts / 4096)
+			return fail(`${detail}, span below one 12-bit step`);
+
+		return pass(detail);
 	}
 
 	function checkQwiic(ref: string): Finding {
@@ -1023,7 +998,7 @@ export function checkCircuit(board: Board, refs: CircuitRefs) {
 		isolation: checkIsolation(),
 		boot: needs(!!rp2350, checkBoot, 'no RP2350 found'),
 		battery: battery(board, refs),
-		regulator: regulator(board, refs),
+		regulator: conversion,
 		supplies: needs(!!rp2350, checkSupplies, 'no RP2350 found'),
 		coreRegulator: needs(!!rp2350, checkCoreRegulator, 'no RP2350 found'),
 		flash: needs(!!rp2350, () => checkMemories(refs.flash, 'flash'), 'no RP2350 found'),
