@@ -70,7 +70,7 @@ function referenceBias(r: Footprint | undefined): Check {
 		return { label, points: 1, share: 0, detail: 'Expected one routed REXT resistor to ground.' };
 	}
 
-	const marked = Number(r.value.match(/(\d*\.?\d+)\s*%/)?.[1]);
+	const marked = Number(r.value.match(/(?<![\d.])(\d{1,3}|\d{0,3}\.\d{1,6})\s*%/)?.[1]);
 	const known = /^(?:RC0402FR-0712KL|0402WGF1202TCE)$/i.test(r.mpn);
 	const tolerance = known && !Number.isFinite(marked) ? 1 : marked;
 	const ohms = readOhms(r.value);
@@ -187,7 +187,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const rext =
 		bias.length === 1 ? bias.find((r) => isResistor(r) && shunt(r, chip(39))) : undefined;
 
-	const ppm = Number(clock?.value.match(/([\d.]+)\s*ppm/i)?.[1]);
+	const ppm = Number(clock?.value.match(/(?<![\d.])(\d{1,6}(?:\.\d{1,6})?)\s*ppm/i)?.[1]);
 
 	const support = check(
 		'JMS583 SPI and clock',
