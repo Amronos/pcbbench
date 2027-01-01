@@ -112,7 +112,7 @@ export function core(parts: Footprint[], hub: Footprint | undefined, { connected
 			(p) =>
 				/^Y\d/.test(p.ref) &&
 				onNet(p, xi) &&
-				(/25\s*(?:\.0+)?\s*MHz|X322525MSB4SI/i.test(p.mpn) || /25\s*MHz/i.test(p.value)) &&
+				(/25(?:\.0+)?\s*MHz|X322525MSB4SI/i.test(p.mpn) || /25\s*MHz/i.test(p.value)) &&
 				((connected(xo) && xo !== xi && onNet(p, xo)) ||
 					(part(p, /^ASE-/) && net(p, 3) === xi && connected(net(p, 4))))
 		);

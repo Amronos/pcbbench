@@ -115,20 +115,21 @@ const usbCPairs = {
 	]
 };
 
+export function isJack({ ref, libId }: Footprint) {
+	if (/^J\d/.test(ref)) return true;
+	const usb = libId.search(/USB/i);
+
+	return usb >= 0 && /receptacle|type[-_ ]?[AC]/i.test(libId.slice(usb));
+}
+
 // Check the sockets independently of hub, USB 2 and mux recognition. Allow
 // unfamiliar connector pinouts to fill a vacancy rather than proving a fault.
-export function socketFaults(parts: Footprint[]) {
+export function socketFaults(jacks: Footprint[]) {
 	let usbC = 0;
 	let usbA = 0;
 	let unknown = 0;
 
-	for (const jack of parts) {
-		if (!/^J\d/.test(jack.ref)) {
-			const usb = jack.libId.search(/USB/i);
-
-			if (usb < 0 || !/receptacle|type[-_ ]?[AC]/i.test(jack.libId.slice(usb))) continue;
-		}
-
+	for (const jack of jacks) {
 		const reversible = typeC(jack);
 		const { tx, rx } = reversible ? usbCPairs : usbAPairs;
 		const contacts = [...tx, ...rx].flat();

@@ -9,6 +9,7 @@ import {
 	coupled,
 	distinct,
 	hubPins,
+	isJack,
 	lanes,
 	net,
 	part,
@@ -60,9 +61,9 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const hub = parts.find((p) => part(p, /^(USB7206C|VL822[- ]?Q[78])/i));
 	const routes = copperRoutes(board);
 	const { checks, feeds } = core(parts, hub, routes);
-	const jacks = parts.filter((p) => /^J\d/.test(p.ref) || /USB.*receptacle/i.test(p.libId));
+	const jacks = parts.filter(isJack);
 	const remaining = new Set(jacks);
-	const sockets = socketFaults(parts);
+	const sockets = socketFaults(jacks);
 
 	const slots = [
 		'Laptop USB-C',
