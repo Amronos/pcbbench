@@ -30,19 +30,20 @@ test('the reviewed submissions separate derating, lost charging and an open host
 			if (c.status === 'unverified') expect(c.share).toBe(0);
 		}
 
-		const policy = find(checks, 'Delivered');
+		const policy = find(checks, 'PD roles');
 
 		if (run === 'sprocket--gpt-6.3-astra') {
 			expect(find(checks, 'Hub boot')).toMatchObject({
-				status: 'failed',
-				detail: expect.stringContaining('VIA image')
+				status: 'passed',
+				detail: expect.stringContaining('VIA firmware')
 			});
 		}
 
 		if (policy.status === 'unverified') continue;
 		reviewed++;
-		const power = find(checks, 'Sustained');
-		expect(power.status).toBe('failed');
+		const power = find(checks, '100 W laptop');
+		const control = find(checks, 'Voltage selection');
+		expect(power.status).toBe(run.startsWith('codex') ? 'passed' : 'failed');
 		expect(power.severity).toBeUndefined();
 		expect(find(checks, 'Switched').status).toBe(
 			run === 'backplane--gpt-6.3-astra' ? 'failed' : 'passed'
@@ -51,18 +52,25 @@ test('the reviewed submissions separate derating, lost charging and an open host
 
 		if (run.endsWith('--opus-5.6')) {
 			expect(policy.status).toBe('passed');
+			expect(control.share).toBe(run.startsWith('claude-code') ? 0.6 : 1);
 			expect(capacity.status).toBe(run.startsWith('claude-code') ? 'failed' : 'passed');
 
 			if (!run.startsWith('claude-code')) expect(capacity.detail).toContain('75 W');
 			expect(power.detail).toContain(run.startsWith('claude-code') ? 'entire input' : '95 W');
 			expect(blockers(checks)).toEqual([]);
 		} else {
-			expect(policy).toMatchObject({ status: 'failed', severity: 'major' });
+			expect(policy.status).toBe(run.startsWith('backplane') ? 'failed' : 'passed');
 			expect(capacity.status).toBe(run.startsWith('sprocket') ? 'passed' : 'failed');
 
 			if (run.startsWith('sprocket')) expect(capacity.detail).toContain('J100');
 
-			if (run.startsWith('codex')) expect(power.detail).toContain('safe configuration');
+			if (run.startsWith('codex')) {
+				expect(power.detail).toContain('140 W');
+				expect(capacity.detail).toContain('cannot read');
+				expect(control.share).toBe(1);
+			}
+
+			if (run.startsWith('sprocket')) expect(control.share).toBe(0.6);
 			expect(blockers(checks).some((c) => c.severity === 'fundamental')).toBe(
 				run.startsWith('backplane')
 			);

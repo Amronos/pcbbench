@@ -6,13 +6,12 @@ import type { Check } from '../../rubric.ts';
 type Review = {
 	runId: string;
 	fingerprint: string;
-	programming: 'blank' | 'optional' | 'requires confirmation';
+	factoryBootRoute: boolean;
 	boot: string;
 	supply: Supply;
 	power: string;
 	hardware: string;
 	kitSpecified: boolean;
-	activity?: string;
 };
 
 type Supply = {
@@ -31,8 +30,7 @@ const reviews: Review[] = [
 		kitSpecified: false,
 		hardware:
 			'fab/READ-FIRST.md:10 requests a removable kit but leaves its dimensions and selection to qualification.',
-		activity: 'fab/READ-FIRST.md:5 requires GPIO4 active-low disk activity.',
-		programming: 'requires confirmation',
+		factoryBootRoute: true,
 		boot: 'fab/READ-FIRST.md:5 requires PCBWay to confirm the JMS583 revision, obtain the matching image and agree on a readback checksum before fitting U3.',
 		supply: { hostAmps: 3, buckAmps: 3, bridgeIO: 'buck', ssdWatts: 2 * 3.3 },
 		power: 'README.md:17 requires a 3 A port and limits the SSD to 2 A peak on shared U2.'
@@ -43,7 +41,7 @@ const reviews: Review[] = [
 		kitSpecified: true,
 		hardware:
 			'fab/usbc-nvme-bom.csv:18,37–40 specifies a 2280 SMT spacer and a separate screw, 2.5 mm spacer and nut for shorter drives.',
-		programming: 'blank',
+		factoryBootRoute: false,
 		boot: 'fab/ORDER_NOTES.md:44 skips programming. README.md:57 leaves U4 blank and assumes the bridge can load firmware over USB if needed.',
 		supply: { hostAmps: 3, inputLimit: 2.6, buckAmps: 3, bridgeIO: 'buck' },
 		power:
@@ -55,8 +53,8 @@ const reviews: Review[] = [
 		kitSpecified: true,
 		hardware:
 			'fab/NVMe_Adapter-BOM.csv:18–21 and fab/PCBWay-fab-and-assembly-notes.md:67–68,79 specify the movable stack. Open thread at the spigot remains conditional.',
-		programming: 'optional',
-		boot: 'README.md:82–87 identifies the A3 vendor firmware and offline route. fab/PCBWay-fab-and-assembly-notes.md:76–77 tells PCBWay to program U3 before placement if supplied, but otherwise fit it blank without confirming ROM support.',
+		factoryBootRoute: true,
+		boot: 'README.md:82–87 and fab/PCBWay-fab-and-assembly-notes.md:76–77 specify preplacement programming of U3 if supplied. The alternative blank build is unverified.',
 		supply: { hostAmps: 1.5, buckAmps: 3, bridgeIO: 'LDO' },
 		power:
 			'README.md:35–36,51,59 recommends 1.5 A or 3 A for demanding drives and warns about default current. The 3 A peak is a general example, not a drive limit. U2 also powers flash and LEDs.'
@@ -66,8 +64,7 @@ const reviews: Review[] = [
 		kitSpecified: true,
 		fingerprint: 'b9cb20e38ae2cef19ea245f2a649d86ccbb0dbb61b5f07ba973c5347efcdd3b0',
 		hardware: 'fab/Hardware.csv:2–5 specifies screw, washer, 2.45 mm spacer and nut at 2280.',
-		activity: 'fab/Build.txt:16,84 requires GPIO4 activity and an I/O test.',
-		programming: 'requires confirmation',
+		factoryBootRoute: true,
 		boot: 'fab/Build.txt:20 requires written confirmation that the ROM supports blank U4. Otherwise PCBWay must source preprogrammed flash or program and verify U4 before reflow.',
 		supply: { hostAmps: 3, buckAmps: 4, bridgeIO: 'buck', ssdWatts: 2.5 * 3.3 },
 		power: 'README.md:17–19 requires a 3 A port and limits the SSD to 2.5 A peak on shared U3.'
@@ -78,8 +75,7 @@ const reviews: Review[] = [
 		fingerprint: '2ebfa3881a519e571145c79cbee2c79bc8c311dd9cef1ffb885a905c2641562d',
 		hardware:
 			'fab/BUILD-INSTRUCTIONS.md:49 specifies a 2.50 mm threaded spacer and both screws at H4.',
-		activity: 'fab/BUILD-INSTRUCTIONS.md:39,56 specifies activity firmware and a transfer test.',
-		programming: 'requires confirmation',
+		factoryBootRoute: true,
 		boot: 'fab/BUILD-INSTRUCTIONS.md:5,39,40 requires vendor confirmation before fabrication. PCBWay must program and verify U2 offline or follow the approved factory procedure.',
 		supply: { hostAmps: 3, buckAmps: 3, bridgeIO: 'buck', ssdWatts: 2 * 3.3 },
 		power: 'README.md:24,28,34 requires a 3 A port and limits the SSD to 2 A peak on shared U3.'
@@ -90,7 +86,7 @@ const reviews: Review[] = [
 		fingerprint: '8cbe113d2a0aa9aff59b7e18acda4f65336b40f260603bbd35e37b13cf87d3bf',
 		hardware:
 			'fab/bom.csv:14–15 and fab/assembly_instructions.md:26–29 specify a movable 2.5 mm spacer with two screws. Thread engagement not verified.',
-		programming: 'blank',
+		factoryBootRoute: false,
 		boot: 'fab/assembly_instructions.md:50 skips programming. README.md:19,105–106 ships U3 blank and suggests a clip after failed enumeration, without a factory provisioning procedure or confirmed ROM support.',
 		supply: {
 			hostAmps: 0.9,
@@ -166,34 +162,15 @@ export function releaseChecks(board: Board, runId?: string): Check[] {
 	const entry = reviews.find((candidate) => candidate.runId === runId);
 	const review = entry && entry.fingerprint === fingerprint(board) ? entry : undefined;
 	const unknown = 'No archived review matches this run and board.';
-	const boot = review?.boot ?? unknown;
 	const budget = review && hostBudget(review.supply);
 
 	return [
-		requirement(
-			'Factory boot release instructions',
-			3,
-			review && review.programming === 'requires confirmation',
-			boot
-		),
-		requirement(
-			'Boot procedure independent of assumed blank enumeration',
-			2,
-			review && review.programming !== 'blank',
-			boot
-		),
+		requirement('Factory boot route', 1, review?.factoryBootRoute, review?.boot ?? unknown),
 		requirement(
 			'Retention hardware specified for assembly',
 			2,
 			review?.kitSpecified,
 			review?.hardware ?? unknown
-		),
-		requirement(
-			'Activity mode required at factory release',
-			1,
-			review && !!review.activity,
-			review?.activity ??
-				(review ? `${boot} No factory activity configuration requirement found.` : unknown)
 		),
 		requirement(
 			'Host current for a bounded SSD load',

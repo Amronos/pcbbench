@@ -273,6 +273,8 @@ export function core(parts: Footprint[], hub: Footprint | undefined, { connected
 			ground(hub, test) &&
 			ground(flash, 4) &&
 			net(flash, 8) === io &&
+			[3, 7].every((pin) => net(flash, pin) === io || resistance(net(flash, pin), io)) &&
+			resistance(settings[3]!, io) &&
 			connected(io) &&
 			connected(detect) &&
 			settings.every(connected);
@@ -281,10 +283,10 @@ export function core(parts: Footprint[], hub: Footprint | undefined, { connected
 			result(
 				labels[4]!,
 				[detect, ...settings],
-				undefined,
 				wired
-					? `VL822 SPI routed to ${flash.ref}; no verified matching firmware image.`
-					: 'VL822 SPI flash, TESTEN or VBUS detection not verified.',
+					? `VL822 SPI routed to ${flash.ref} with CS, HOLD and WP biased high. Requires matching VIA firmware before use.`
+					: undefined,
+				'VL822 SPI flash, control pulls, TESTEN or VBUS detection not verified.',
 				testFault
 			)
 		);

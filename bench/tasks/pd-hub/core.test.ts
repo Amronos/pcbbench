@@ -37,8 +37,8 @@ test('score the six submitted hub controllers from copper and components', async
 		} else if (path.startsWith('sprocket--gpt')) {
 			expect(checks.slice(0, 4).every((c) => c.status === 'passed')).toBe(true);
 			expect(checks[4]).toMatchObject({
-				status: 'unverified',
-				share: 0,
+				status: 'passed',
+				share: 1,
 				detail: expect.stringContaining('SPI routed to U2')
 			});
 		} else {

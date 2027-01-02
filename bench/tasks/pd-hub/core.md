@@ -1,6 +1,6 @@
 # Hub startup datasheet audit
 
-The six boards use three controller variants. The five checks in [core.ts](core.ts) score wiring, two points each. An open on a required multi-pad net fails that check. Unsupported circuitry or missing firmware evidence earns zero as `unverified`. Passing does not establish enumeration.
+The six boards use three controller variants. The five checks in [core.ts](core.ts) score wiring, two points each. An open on a required multi-pad net fails that check. Unsupported circuitry earns zero as `unverified`. Passing does not establish enumeration.
 
 ## Controller references
 
@@ -21,7 +21,9 @@ The pin maps cover the submitted packages only. Check VIN, enable connectivity, 
 | claude-code--opus-5.6    | USB7206C-I |      10 | U8/U7, Y1, U9 drives VBUS detection.                                                                                               |
 | sprocket--opus-5.6       | USB7206C   |      10 | U403/U402, Y101, U501 on VBUS detection.                                                                                           |
 | codex--gpt-6.3-astra     | USB7206C   |      10 | U14/U15, powered ASE oscillator Y1. U9 must assert USB_VALID. Hub ROM straps do not configure the PD controller.                   |
-| sprocket--gpt-6.3-astra  | VL822-Q7   |       8 | U4/U3, Y1 and reset/bias wired. U2 W25X20CL is routed. README lines 3 and 23 confirm the required VIA image is missing.            |
+| sprocket--gpt-6.3-astra  | VL822-Q7   |      10 | U4/U3, Y1 and reset/bias wired. U2 W25X20CL has SPI, supply and high bias on CS, HOLD and WP.                                      |
 | backplane--gpt-6.3-astra | VL822-Q8   |       2 | Y1 loop routed. Both rails, RESET#, VBUSDET0 and all four U6 W25Q16JV SPI nets are open. REXT alone cannot earn reset/bias credit. |
+
+[VIA downloads](https://www.via-labs.com/driver.php) are for evaluation and direct customers to application engineering. Do not assume a public production image. Sprocket Astra specifies matching firmware, flash identification and readback before fitting U2, and prohibits blank assembly (`docs/core.md:38-42`, `fab/Assembly.md:17`). No points depend on shipping that image.
 
 These checks do not measure ground return impedance, component tolerance, load capacitance, jitter, rail ramps, actual enable or VBUS logic levels, configuration latch timing, SPI timing or firmware execution. Ground checks use pad net assignments. The upstream power source and PD policy are separate checks.

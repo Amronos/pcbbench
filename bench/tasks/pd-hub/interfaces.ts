@@ -1,5 +1,5 @@
 import type { Board, Footprint } from '../../board.ts';
-import { isResistor, onNet, otherNet, readOhms } from '../../netlist.ts';
+import { isGround, isPower, isResistor, onNet, otherNet, readOhms } from '../../netlist.ts';
 import { distinct, hubPins, isJack, lanes, net, part, pins, typeC, vbus } from './ports.ts';
 
 // Follow only unbranched strings. A divider, array or unknown value needs review.
@@ -75,9 +75,6 @@ export function interfaceFaults({ parts }: Board): string[] {
 
 				if (pin(8) && pin(8) === pin(30)) fault('VCC33 and VDD5 shorted');
 
-				if (open(11) || (pin(11) && [pin(13), pin(28)].includes(pin(11))))
-					fault('DIR pin 11 lacks the required pull-up');
-
 				for (const [n, v] of [
 					[12, 8],
 					[29, 30]
@@ -115,6 +112,30 @@ export function interfaceFaults({ parts }: Board): string[] {
 		}
 
 		if (!integrated && !tusb && !pol) continue;
+
+		// HD3SS3220 uses DIR internally. External selectors need bias only when used.
+		const output = pol ? 18 : 11;
+		const node = pin(output);
+		const loads = node ? parts.filter((p) => p !== ic && onNet(p, node)) : [];
+
+		const selects = (p: Footprint) =>
+			(part(p, /^HD3SS3212/i) && net(p, 9) === node) ||
+			(p === hub && hubPins(p).ports.some(([, , , n]) => n && net(p, n) === node));
+
+		if (integrated || loads.some(selects)) {
+			const fixed = isGround(node) || (integrated && [8, 13, 28, 30].some((n) => pin(n) === node));
+
+			const unpulled = loads.every((p) => {
+				if (!isResistor(p)) return selects(p) || /^TP\d/.test(p.ref);
+				const other = otherNet(p, node);
+
+				return !other || isGround(other) || (readOhms(p.value) === 0 && isPower(parts, other));
+			});
+
+			if (fixed || unpulled)
+				fault(`${pol ? 'POL' : 'DIR'} pin ${output} lacks the required pull-up`);
+		}
+
 		const cc = pins(ic, integrated ? [2, 1] : tusb ? [1, 2] : [11, 13]);
 
 		if (!distinct(cc)) continue;

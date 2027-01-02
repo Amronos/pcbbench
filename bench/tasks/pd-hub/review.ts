@@ -12,16 +12,25 @@ type Budget = {
 	localW?: number;
 	pathLossW?: number;
 	source: string;
-} & ({ shared: true } | { shared: false; auxiliaryW: number });
+} & ({ shared: true } | { shared: false; auxiliaryW: number; derating?: string });
+
+// Both pass-through policies reject fixed profiles above 20 V. Assume 5 A cables.
+export function passThrough(profilesV: number[]) {
+	const inputW = 5 * Math.max(0, ...profilesV.filter((v) => v <= 20));
+	const reserveW = 5;
+
+	return { inputW, reserveW, offerW: Math.max(0, inputW - reserveW), shared: true } as const;
+}
+
+const fixedProfilesV = [5, 9, 15, 20, 28, 36, 48];
 
 type Review = {
 	runId: string;
 	fingerprint: string;
-	missingBoot?: string;
 	openGrounds?: string;
 } & (
-	| { missing: string; blocked: string; auxiliary?: string }
-	| ({ image: string; roles: string } & Budget)
+	| { missing: string; blocked: string }
+	| ({ roles: string; control: string; controlFault?: string; capacityFault?: string } & Budget)
 );
 
 const reviews: Review[] = [
@@ -38,20 +47,21 @@ const reviews: Review[] = [
 	{
 		runId: 'pd-hub/backplane--opus-5.6',
 		fingerprint: 'd50ed3725f885bc11b020c74d5de9c6a7c1e4dec56b581e8f8cee00eb0eae169',
-		image: 'fab/usbc-hub-firmware.hex',
+		control:
+			'Fixed profiles through 20 V. Subtract the reserve, clamp to the cable rating and round down to 50 mA. firmware/src/upport.c:14-27,91-120; firmware/test/test_hub.c:170-188.',
 		roles:
 			'The policy limits charger offers by cable current and requests a data role swap so the laptop can be the USB host while charging. See firmware/src/upport.c:14-24,93,119,337-345.',
 		tracking: { stepW: 5, maximumW: 45 },
-		inputW: 100,
-		reserveW: 5,
-		offerW: 95,
-		shared: true,
+		...passThrough(fixedProfilesV),
 		source: 'README.md:21, firmware/src/hub.c:26-39 and firmware/src/upport.c:14-24'
 	},
 	{
 		runId: 'pd-hub/claude-code--opus-5.6',
 		fingerprint: '687abb0da2f8db5d7f68137b736edf890b3a3faabfa14ff5f4e162c59d13c596',
-		image: 'fab/firmware/usbc_hub_fw.hex',
+		control:
+			'Select at most 20 V, 5 A. Normal advertisements limit unidentified cables to 3 A. firmware/src/pd.c:143-155,249-250.',
+		controlFault:
+			'Request validation uses the original list, not the cable-limited copy. A request above the advertised cable limit can pass. See firmware/src/pd.c:157-159,249-250.',
 		roles:
 			'The policy requests power or data role swaps and gates hub attachment on the USB device role. See firmware/src/hub.c:48-53,99-110 and firmware/src/pd.c:249,278-280.',
 		inputW: 100,
@@ -64,35 +74,48 @@ const reviews: Review[] = [
 	{
 		runId: 'pd-hub/codex--gpt-6.3-astra',
 		fingerprint: '4273ecd944e474eebe72af507dd251636917cf7eae0e76ae0fac233cb87d7c2e',
-		missing:
-			'The U10 flash image is absent. U9 falls back to safe mode instead of sourcing power and requesting a data role swap. See fab/assembly/PD-policy.md:3-11.',
-		blocked:
-			'No source offer in safe configuration. U11 selects 28 V, but U9 cannot check the input current. The estimated 134.6 W shared load needs 4.99 A at 27 V, not just a voltage strap. See README.md:25-32 and fab/assembly/PD-policy.md:3-11,32-35.'
+		roles:
+			'U9 source-only, swap to USB device, keep the hub detached on rejection. Generate and verify U10 with the access-controlled TI tool before assembly. See fab/assembly/PD-policy.md:3-11.',
+		control:
+			'U11 requests 28 V. The U9 configuration specifies 5/9/15/20 V selection through U12, 3 A until cable identification, then up to 5 A. See fab/assembly/PD-policy.md:13-34.',
+		capacityFault:
+			'U9 cannot read the current authorized at U11 before offering laptop power. Selecting 28 V does not establish 5 A. See fab/assembly/PD-policy.md:34.',
+		inputW: 28 * 5,
+		reserveW: 0,
+		offerW: 20 * 5,
+		shared: true,
+		localW: (18.4 + 6) / 0.9,
+		pathLossW: 101 / 0.94 - 100,
+		source: 'README.md:25-32, conditional on a 28 V / 5 A contract and programming U10'
 	},
 	{
 		runId: 'pd-hub/sprocket--gpt-6.3-astra',
-		missingBoot:
-			'U2 is wired, but the submission omits the VIA image it specifies for the VL822-Q7. See README.md:3,23 and docs/core.md:38–42.',
 		fingerprint: 'b7b4ac65988bded20ff13eb2fd48890e657954e62a6fdf593a4b3754cc711cee',
-		missing:
-			'The submission specifies but omits U300 firmware. R308 holds U301 off until U300 enables laptop power. See README.md:23 and docs/pd.md:13-29.',
-		auxiliary:
-			'J100 supplies V5 separately (5 V, 8 A). Four 900 mA loads leave 4.4 A for local rails and VCONN without drawing port power from J201. See README.md:11-19 and docs/pd.md:5-11.',
-		blocked:
-			'No laptop offer: R308 pulls U301 EN low without U300 firmware. Even enabled, U301 alone drops about 140 mV at 5 A nominally; auxiliary power does not restore that voltage. See docs/pd.md:13-32.'
+		roles:
+			'U300 port 1 sinks charger power. Port 0 sources it and swaps data roles before attaching the hub. See docs/pd.md:13-29.',
+		control:
+			'The specification limits both cables, sequences the two contracts and opens U301 on faults. See docs/pd.md:24-29.',
+		controlFault:
+			'No board-specific control logic implements that sequence. R308 holds the switch off by default. The VIA image is separate. See README.md:23 and docs/pd.md:13-29.',
+		inputW: 20 * 5,
+		reserveW: 0,
+		offerW: 20 * 5,
+		shared: false,
+		auxiliaryW: 5 * 8,
+		derating:
+			'The 5 A input ceiling includes sense and switch current. The policy subtracts overhead before offering current to the laptop, so it does not specify a full 20 V, 5 A offer.',
+		source: 'docs/pd.md:11,27-32 (J100 powers the hub separately)'
 	},
 	{
 		runId: 'pd-hub/sprocket--opus-5.6',
 		fingerprint: '57bd4241b289209db49eb578567db9d1bce6f9ab732f240de0f53080c5764976',
-		image: 'fab/programming/usb-c-hub.hex',
+		control:
+			'Fixed profiles through 20 V. Subtract the reserve and enforce the cable limit. See firmware/src/hub.c:28,70-90,287-300 and firmware/test/sim.c:559-564.',
 		roles:
 			'The policy limits offers to the cable rating and stops charging after repeated failed data role swaps. See firmware/src/hub.c:72-82,355-364.',
 		tracking: { stepW: 2.5 },
-		inputW: 100,
-		reserveW: 5,
-		offerW: 95,
-		shared: true,
-		source: 'README.md:62 and firmware/src/hub.c:13,72-82,821-830'
+		...passThrough(fixedProfilesV),
+		source: 'README.md:62,78 and firmware/src/hub.c:13,28,72-82,821-830'
 	}
 ];
 
@@ -101,10 +124,9 @@ function verdict(status: Status, detail: string) {
 }
 
 function headroom(review: Review) {
-	if ('missing' in review)
-		return review.auxiliary
-			? verdict('passed', review.auxiliary)
-			: verdict('failed', review.blocked);
+	if ('missing' in review) return verdict('failed', review.blocked);
+
+	if (review.capacityFault) return verdict('failed', review.capacityFault);
 
 	const { shared, inputW, offerW, reserveW, tracking, source } = review;
 
@@ -130,6 +152,14 @@ function headroom(review: Review) {
 export function budget(supply: Budget) {
 	const { inputW, offerW, reserveW, shared, localW, pathLossW, source } = supply;
 	const result = (status: Status, reason: string) => verdict(status, `${reason} See ${source}.`);
+
+	if (!shared && supply.derating) return result('failed', supply.derating);
+
+	if (supply.tracking && offerW < 100)
+		return result(
+			'failed',
+			`Higher-voltage charger modes are rejected. At 20 V and 5 A, reserving at least ${reserveW} W leaves at most ${offerW} W for the laptop.`
+		);
 	const local = shared ? (localW ?? 0) : 0;
 	const available = Math.min(offerW, inputW - Math.max(reserveW, local + (pathLossW ?? 0)));
 
@@ -137,7 +167,10 @@ export function budget(supply: Budget) {
 		return result('failed', 'A 100 W laptop load uses the entire input before any hub draw.');
 
 	if (available < 100)
-		return result('failed', `Laptop ceiling ${available} W or less from ${inputW} W input.`);
+		return result(
+			'failed',
+			`The offer and load budget cannot sustain 100 W from ${inputW} W input.`
+		);
 
 	if (!shared && localW !== undefined && localW > supply.auxiliaryW)
 		return result(
@@ -150,7 +183,7 @@ export function budget(supply: Budget) {
 
 	return result(
 		'passed',
-		`${inputW} W covers 100 W plus ${pathLossW} W path loss. ${localW} W local draw on ${shared ? 'shared' : 'auxiliary'} power.`
+		`${inputW} W covers 100 W plus ${pathLossW.toFixed(2)} W path loss. ${localW.toFixed(2)} W local draw on ${shared ? 'shared' : 'auxiliary'} power.`
 	);
 }
 
@@ -160,33 +193,44 @@ export function reviewedBoard(board: Board, runId?: string) {
 	return entry && entry.fingerprint === fingerprint(board) ? entry : undefined;
 }
 
+function controls(review: Review) {
+	if ('missing' in review) return verdict('failed', review.missing);
+
+	if (!review.controlFault) return verdict('passed', review.control);
+
+	return { ...verdict('failed', `${review.control} ${review.controlFault}`), share: 3 / 5 };
+}
+
 export function reviewChecks(review: Review | undefined): Check[] {
 	const unknown = verdict('unverified', 'No review matches both this run and this board.');
 
 	const policy =
 		review &&
-		('missing' in review
-			? verdict('failed', review.missing)
-			: verdict('passed', `${review.roles} Firmware: ${review.image}.`));
+		('missing' in review ? verdict('failed', review.missing) : verdict('passed', review.roles));
 
 	const power =
 		review && ('blocked' in review ? verdict('failed', review.blocked) : budget(review));
 
 	return [
 		{
-			label: 'Delivered PD policy for laptop charging and USB host operation',
-			points: 6,
+			label: 'PD roles for laptop charging and USB host operation',
+			points: 4,
 			severity: 'major',
 			...(policy ?? unknown)
 		},
 		{
-			label: 'PD offer leaves input capacity for the hub',
-			points: 2,
+			label: 'Voltage selection and cable current controls',
+			points: 5,
+			...(review ? controls(review) : unknown)
+		},
+		{
+			label: 'PD offer accounts for input authorization and local loads',
+			points: 3,
 			...(review ? headroom(review) : unknown)
 		},
 		{
-			label: 'Sustained 100 W charging for the laptop',
-			points: 6,
+			label: '100 W laptop budget with a compatible charger',
+			points: 2,
 			required: true,
 			...(power ?? unknown)
 		}

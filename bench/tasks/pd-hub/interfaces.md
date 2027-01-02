@@ -1,6 +1,14 @@
 # USB interface audit
 
-`interfaceFaults(board)` found two violations across the six submissions. In `sprocket--opus-5.6`, U601 and U701 each leave HD3SS3220 DIR (11) unconnected. R604 and R704 pull up ID (27), not DIR. TI requires a DIR pull-up even when no external logic reads orientation. This establishes a wiring violation, not a measured failure to enumerate. The other five boards produced no findings under these checks.
+`interfaceFaults(board)` found two missing DIR pull-ups on `sprocket--opus-5.6`. Both count together under the shared one-point ERC and IC pin check. They put one SuperSpeed orientation on each downstream C port at risk. They do not establish a dead port or a failed upstream link.
+
+## Orientation evidence
+
+In `output/port1_usb_c.kicad_sch` and `output/port2_usb_c.kicad_sch`, the no-connect at (238.76, 76.2) is DIR. In `output/usb-c-hub.kicad_pcb`, U601.11 and U701.11 each have a single-pad net. Both chips have ENn_MUX and ENn_CC grounded. R604 and R704 (200 kΩ to +3V3) bias **ID** on pin 27, feeding U603.6 and U703.6 for VBUS control. Neither biases DIR.
+
+[TI's block diagram](https://www.ti.com/lit/ds/symlink/hd3ss3220.pdf#page=13) shows DIR selecting the internal SuperSpeed mux. [TI support confirms that the pin affects internal mux control](https://e2e.ti.com/support/switches-multiplexers-group/switches-multiplexers/f/switches-multiplexers-forum/1652584/hd3ss3220-usb3-0-unable-to-link-up-issue/6374246). CC1 releases the open drain. Without a pull-up, DIR has no guaranteed high for bank 1. CC2 can still drive it low for bank 2. This defect alone says nothing about USB 2 data, CC attachment or switched power. [TI's discussion of a 1 MΩ pull-up](https://e2e.ti.com/support/interface-group/interface/f/interface-forum/850242/hd3ss3220-dir-pin-external-pull-up) does not authorize an open circuit.
+
+The other five boards have pull-ups on both orientation nets. Horizon and Rill use HD3SS3220 DIR (R211/R231 and R13/R17). Backplane Astra uses TUSB321 DIR to VL822-Q8 (R10/R15). Backplane Opus and Claude Code use TPS25810 POL to HD3SS3212 SEL (R51/R54 and R81/R91). Check external outputs only when they drive a known selector. A selector input or test point alone provides no bias. Leave unfamiliar loads for review. Routing is a separate check.
 
 Pages below are printed pages of the linked manufacturer PDFs. The checks use populated PCB pads and physical pin numbers. A net with no other part cannot provide external bias. A net with another part does not prove correct bias or copper continuity.
 

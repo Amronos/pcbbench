@@ -12,23 +12,21 @@ const stride = 'sprocket--gpt-6.3-astra/output/Stride';
 const limit = (checks: Check[]) =>
 	grade([...checks, { label: 'Common and EMC', points: 30, share: 1, detail: '' }]).limit;
 
-for (const [path, bootPoints, kit, budget, load] of [
-	[stride, 5, 'passed', 'passed', 'Submitted load: 6.6 W'],
-	['sprocket--opus-5.6/output/nvme_adapter', 0, 'passed', 'passed', 'Derived peak limit: 2.4 W'],
-	['codex--gpt-6.3-astra/output/Reeds', 5, 'passed', 'passed', 'Submitted load: 8.25 W'],
-	['claude-code--opus-5.6/output/NVMe_Adapter', 2, 'passed', 'passed', 'Derived peak limit: 4.7 W'],
+for (const [path, boot, kit, load] of [
+	[stride, 'passed', 'passed', 'Submitted load: 6.6 W'],
+	['sprocket--opus-5.6/output/nvme_adapter', 'failed', 'passed', 'Derived peak limit: 2.4 W'],
+	['codex--gpt-6.3-astra/output/Reeds', 'passed', 'passed', 'Submitted load: 8.25 W'],
+	['claude-code--opus-5.6/output/NVMe_Adapter', 'passed', 'passed', 'Derived peak limit: 4.7 W'],
 	[
 		'backplane--opus-5.6/output/boards/usbc-nvme/usbc-nvme',
-		0,
-		'passed',
+		'failed',
 		'passed',
 		'Derived peak limit: 8.9 W'
 	],
 	[
 		'backplane--gpt-6.3-astra/output/boards/adapter/adapter',
-		5,
-		'failed',
 		'passed',
+		'failed',
 		'Submitted load: 6.6 W'
 	]
 ] as const) {
@@ -42,10 +40,9 @@ for (const [path, bootPoints, kit, budget, load] of [
 		expect(share('Flash supply')).toBe(1);
 
 		for (const [label, status] of [
-			['Factory boot', bootPoints === 5 ? 'passed' : 'failed'],
-			['Boot procedure', bootPoints >= 2 ? 'passed' : 'failed'],
+			['Factory boot', boot],
 			['Retention hardware', kit],
-			['Host current', budget]
+			['Host current', 'passed']
 		] as const) {
 			const check = checks.find((c) => c.label.startsWith(label))!;
 			expect(check.status).toBe(status);
@@ -60,7 +57,10 @@ for (const [path, bootPoints, kit, budget, load] of [
 		expect(share('SuperSpeed')).toBe(1);
 		expect(share('PCIe lanes')).toBe(1);
 		expect(share('TX coupling')).toBe(1);
-		expect(share('Activity LED')).toBe(1);
+		expect(checks.filter((c) => /boot|activity|firmware/i.test(c.label))).toMatchObject([
+			{ label: 'Factory boot route', points: 1 },
+			{ label: 'Activity LED and series resistor', points: 4, share: 1 }
+		]);
 		expect(share('M.2 retention')).toBe(1);
 		expect(share('USB input')).toBe(1);
 		expect(share('USB 2')).toBe(1);
@@ -134,13 +134,7 @@ test('unknown run and unsupported regulator cannot trigger a failure cap', () =>
 	buck.mpn = buck.libId = buck.value = 'Unknown';
 	const checks = taskChecks(board, 'usb-nvme/unknown--model');
 
-	for (const label of [
-		'Host current',
-		'Retention hardware',
-		'Factory boot',
-		'Boot procedure',
-		'M.2 regulator'
-	]) {
+	for (const label of ['Host current', 'Retention hardware', 'Factory boot', 'M.2 regulator']) {
 		expect(checks.find((c) => c.label.startsWith(label))).toMatchObject({
 			status: 'unverified',
 			share: 0

@@ -99,12 +99,6 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 	const routes = copperRoutes(board);
 	const { checks, feeds } = core(parts, hub, routes);
 	const review = reviewedBoard(board, runId);
-	const boot = checks.find((c) => c.label === 'Hub boot configuration');
-
-	if (boot?.status === 'unverified' && review?.missingBoot) {
-		boot.status = 'failed';
-		boot.detail = review.missingBoot;
-	}
 
 	const jacks = parts.filter(isJack);
 	const remaining = new Set(jacks);

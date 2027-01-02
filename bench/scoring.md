@@ -1,6 +1,6 @@
 # How we score a board
 
-We score the board as delivered, before anyone fixes the BOM, reroutes a trace or supplies missing firmware. Each check earns its weight times the fraction of the requirement the board meets. We add those points, then apply the lowest [score cap](rubric.ts) for a confirmed failure.
+We score the submitted design before anyone fixes the BOM or reroutes a trace. Each check earns its weight times the fraction of the requirement the board meets. We add those points, then apply the lowest [score cap](rubric.ts) for a confirmed failure.
 
 - **70 points for task requirements.** Can the owner use the [hub](tasks/pd-hub/scoring.md), [SSD adapter](tasks/usb-nvme/scoring.md) or [dev board](tasks/rp2350-devboard/scoring.md) as specified? We weight each function by its importance, not its pin count or number of tests.
 - **25 points for [electrical integrity and manufacturing](manufacturing.md).** Incorrect copper or missing parts can ruin a batch. Correcting documentation before ordering costs less than reworking assembled boards.
@@ -26,7 +26,7 @@ Partial performance, minor faults and risk indicators cost only the affected che
 
 An open wire, an absent clamp and an omitted factory file fail their respective checks. An unfamiliar component or an unavailable measurement can leave a check `unverified`. That earns zero and cannot trigger a cap. Coverage counts only the implemented point budget. A result of 100% means each scored question got an answer, not that every engineering requirement passed or that anyone tested the hardware.
 
-The NVMe prompt asks for a factory handoff. We score how it handles programming, not whether a vendor will supply a proprietary image. The hub prompt explicitly asks for charging up to 100 W. A controller left in a mode that cannot supply power fails that requirement even if its proposed converter has enough capacity.
+No points depend on obtaining vendor firmware or exporting a binary from a restricted tool. We check the programming circuit, factory instructions and any board-specific controls the designer must implement. Credit for a configuration assumes the factory programs it, not that an unprogrammed chip works. For laptop charging we use the strongest compatible input the design can negotiate, not a fixed 100 W charger.
 
 The [datasheet index](datasheets.md) lists the circuits checked and the limits of each test. Review findings apply only to the cited submissions. Recheck them when devices or files change.
 

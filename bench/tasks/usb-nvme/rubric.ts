@@ -563,7 +563,7 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		critical(
 			check(
 				'SuperSpeed wiring in both orientations',
-				6,
+				8,
 				legs.slice(0, 8),
 				`TX/RX traces connect to the matching bridge pads. CC1: ${legs.slice(0, 4).filter(Boolean).length}/4, CC2: ${legs.slice(4, 8).filter(Boolean).length}/4.`
 			),
@@ -571,14 +571,14 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 			usbFault
 		),
 		critical(
-			check('PCIe lanes to M-key socket', 5, legs.slice(8, 16), 'lane 0 and 1 TX/RX legs linked'),
+			check('PCIe lanes to M-key socket', 6, legs.slice(8, 16), 'lane 0 and 1 TX/RX legs linked'),
 			'fundamental',
 			lane0
 		),
 		critical(
 			check(
 				'PCIe clock and sidebands',
-				3,
+				4,
 				[
 					...legs.slice(16),
 					signal(chip(54)) && chip(54) !== chip(55) && same(chip(54), drive(50)),
@@ -615,10 +615,10 @@ export function taskChecks(board: Board, runId?: string): Check[] {
 		local,
 		{
 			label: 'Activity LED and series resistor',
-			points: 3,
+			points: 4,
 			share: Number(indicator),
 			detail: indicator
-				? 'LED sink path from drive rail to GPIO4 or LED1#. Blinking requires firmware or SSD support.'
+				? 'LED sink path to GPIO4 (default indicator) or SSD LED1#. Verify blinking under I/O.'
 				: 'No matching activity path found'
 		},
 		...retention(board, socket),

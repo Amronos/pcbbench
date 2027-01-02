@@ -1,7 +1,16 @@
 import { expect, test } from 'bun:test';
 import { parseBoard, runDirectory } from '../../board.ts';
-import { budget } from './review.ts';
+import { budget, passThrough } from './review.ts';
 import { taskChecks } from './rubric.ts';
+
+test('140 W and 240 W sources add no usable pass-through mode above 20 V', () => {
+	for (const profiles of [
+		[20, 28],
+		[20, 28, 36, 48]
+	]) {
+		expect(passThrough(profiles).offerW).toBe(95);
+	}
+});
 
 const supply = { inputW: 140, offerW: 100, shared: true, reserveW: 5, source: 'fixture' } as const;
 
