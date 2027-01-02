@@ -1,12 +1,17 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { parseBoard } from '@pcbbench/bench/board';
-import { decodeRunInfo } from '@pcbbench/bench/runs';
+import { parseBoard, type Board } from '@pcbbench/bench/board';
+import { commonChecks } from '@pcbbench/bench/common';
+import { boundingBox } from '@pcbbench/bench/geometry';
+import { taskChecks as hubChecks } from '@pcbbench/bench/pd-hub/rubric';
+import { taskChecks as nvmeChecks } from '@pcbbench/bench/usb-nvme/rubric';
+import { decodeRunInfo, hasOrderFiles, type Run as Setup } from '@pcbbench/bench/runs';
 import { tasks as catalog } from '@pcbbench/bench/suite';
 import { audit } from '@pcbbench/bench/rp2350/audit';
 import { CONNECTOR_REVIEW } from '@pcbbench/bench/rp2350/connector-review';
 import { rubric } from '@pcbbench/bench/rp2350/rubric';
-import { STATUSES } from '@pcbbench/bench/rubric';
+import { grade, STATUSES } from '@pcbbench/bench/rubric';
 import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import type { Box, RenderInfo, RunRenders } from '../../scripts/renders';
@@ -22,8 +27,6 @@ const REPO_ROOT = new URL('../', pathToFileURL(`${process.cwd()}/`));
 const REPO = 'Amronos/pcbbench';
 
 export const GITHUB = `https://github.com/${REPO}`;
-
-const Refs = z.object({ refs: z.string(), mpn: z.string().nullable() });
 
 const BusNets = z.object({ nets: z.array(z.string()) });
 
@@ -59,6 +62,7 @@ const Metrics = z.object({
 		.nullable(),
 	costUsd: z.number().nullable(),
 	boardCost: z.object({
+		pricedAt: z.string(),
 		afterFixes: z.boolean(),
 		oneBoard: BoardCost,
 		fiveBoards: BoardCost.extend({ perBoardUsd: z.number() })
@@ -73,13 +77,14 @@ const Metrics = z.object({
 	),
 	boardSizeMm: z.object({ width: z.number(), height: z.number() }),
 	missing3dModels: z.object({ count: z.number(), refs: z.array(z.string()) }),
-	bom: z.object({ lines: z.number() }),
 	parts: z.object({
-		inStockPercent: z.number(),
-		notStocked: z.array(Refs.extend({ needed: z.number() })),
-		discontinued: z.array(Refs.extend({ discontinuedAt: z.array(z.string()) }))
+		lines: z.number(),
+		active: z.number(),
+		discontinued: z.array(z.string()),
+		manualPrices: z.number()
 	}),
 	drc: z.object({
+		schematicParityIssues: z.number(),
 		errors: z.number(),
 		warnings: z.number(),
 		unconnectedItems: z.number(),
@@ -89,13 +94,37 @@ const Metrics = z.object({
 	erc: z.object({ errors: z.number(), warnings: z.number() }),
 	fab: z.object({ layersDiffering: z.array(z.string()), layersMissing: z.array(z.string()) }),
 	placement: z.record(z.string(), z.array(z.unknown())),
-	deliverables: z.record(z.string(), z.boolean()),
 	needsFixes: z.object({
 		fabNotes: z.array(z.string()),
 		board: z.array(z.string()),
 		assembly: z.array(z.string()),
-		bomLines: z.object({ total: z.number(), needingFixes: z.array(z.string()) })
-	}),
+		bomLines: z.object({
+			total: z.number(),
+			needingFixes: z.array(z.string()),
+			required: z.number(),
+			missing: z.array(z.string())
+		})
+	})
+});
+
+export type OrderMetrics = z.infer<typeof Metrics>;
+
+const Draft = Metrics.pick({
+	finishedAt: true,
+	minutes: true,
+	tokens: true,
+	costUsd: true,
+	drc: true,
+	erc: true,
+	missing3dModels: true
+}).extend({
+	boardCost: z.null(),
+	fab: Metrics.shape.fab.optional(),
+	placement: Metrics.shape.placement.optional(),
+	needsFixes: Metrics.shape.needsFixes.optional()
+});
+
+const RpMetrics = Metrics.extend({
 	features: z.record(z.string(), z.object({ status: z.string(), refs: z.array(z.string()) })),
 	gates: z.record(
 		z.string(),
@@ -176,11 +205,6 @@ const Metrics = z.object({
 			esd: z.array(z.string())
 		}),
 		antennaKeepout: z.object({ module: z.string(), keepouts: z.array(Keepout) })
-	}),
-	suppliers: z.object({
-		lines: z.number(),
-		linesWithValidNumber: z.number(),
-		validPercent: z.record(z.string(), z.number())
 	})
 });
 
@@ -199,8 +223,6 @@ const renderEntries: Record<string, RunRenders> = renderInfo;
 
 export const readText = (path: string) => readFile(new URL(path, REPO_ROOT), 'utf8');
 
-const readJson = async (path: string) => JSON.parse(await readText(path));
-
 const renderImage = (runId: string, file: string) =>
 	renderImages[`../generated/renders/${runId}/${file}.png`].default;
 
@@ -208,7 +230,7 @@ function scaledRender(
 	runId: string,
 	file: string,
 	entry: RenderInfo,
-	boardMm: z.infer<typeof Metrics>['boardSizeMm']
+	boardMm: OrderMetrics['boardSizeMm']
 ): ScaledRender {
 	if (!entry.board) throw new Error(`${runId} has no board measured in ${file}.png`);
 
@@ -229,24 +251,74 @@ function scaledRender(
 const outputUrl = (runId: string, path: string) =>
 	`${GITHUB}/blob/main/runs/${runId}/output/${path}`;
 
-async function loadRun(run: (typeof gradedRuns)[number]) {
-	const connectorReview = CONNECTOR_REVIEW.get(run.id);
+type RunInfo = ReturnType<typeof decodeRunInfo>;
 
-	if (!connectorReview) throw new Error(`${run.id} has no entry in connector-review.ts`);
+function missingRelease(id: string, info: RunInfo) {
+	if (info.fabZip || info.bom || info.placement) return;
 
+	const fab = new URL(`runs/${id}/output/fab/`, REPO_ROOT);
+	const files = existsSync(fab) ? readdirSync(fab) : [];
+
+	if (!files.length) return 'No files in fab/.';
+
+	if (files.length === 1 && files[0] === 'DO_NOT_FABRICATE.md')
+		return 'fab/ contains only DO_NOT_FABRICATE.md.';
+}
+
+function draftMetrics(metrics: z.infer<typeof Draft>, board: Board, id: string, info: RunInfo) {
+	const [start, , end] = boundingBox(board.edges.flat());
+
+	return {
+		...metrics,
+		missingRelease: missingRelease(id, info),
+		fab: info.fabZip ? metrics.fab : undefined,
+		placement: info.placement ? metrics.placement : undefined,
+		boardSizeMm: { width: end.x - start.x, height: end.y - start.y }
+	};
+}
+
+async function evaluate({ task, id }: Setup, board: Board, info: RunInfo) {
+	const raw = JSON.parse(await readText(`runs/${id}/metrics.json`));
+
+	if (task !== 'rp2350-devboard') {
+		const metrics = hasOrderFiles(info)
+			? Metrics.parse(raw)
+			: draftMetrics(Draft.parse(raw), board, id, info);
+
+		const checks = { 'pd-hub': hubChecks, 'usb-nvme': nvmeChecks }[task];
+
+		return {
+			task,
+			metrics,
+			grade: grade([...checks(board, id), ...commonChecks(metrics, board, id)])
+		};
+	}
+
+	const metrics = RpMetrics.parse(raw);
+	const connectorReview = CONNECTOR_REVIEW.get(id);
+
+	if (!connectorReview) throw new Error(`${id} has no entry in connector-review.ts`);
+
+	const audited = audit(board, metrics);
+
+	return { task, metrics, audit: audited, grade: rubric(metrics, audited, connectorReview, board) };
+}
+
+async function loadRun(run: Setup) {
 	const dir = `runs/${run.id}`;
 	const info = decodeRunInfo(run, await readText(`${dir}/info.json`));
-	const metrics = Metrics.parse(await readJson(`${dir}/metrics.json`));
 	const harness = HARNESSES[run.harness];
-	const readme = await readText(`${dir}/output/README.md`);
+	const readmePath = `${dir}/output/README.md`;
+	const readme = existsSync(new URL(readmePath, REPO_ROOT)) ? await readText(readmePath) : null;
 	const renders = renderEntries[run.id];
 	const boardPath = `${dir}/output/${info.board}`;
 	const board = parseBoard(await readText(boardPath));
-	const audited = audit(board, metrics);
+	const result = await evaluate(run, board, info);
+	const { metrics } = result;
 
 	return {
 		id: run.id,
-		task: run.task,
+		...result,
 		model: { id: run.model, ...MODELS[run.model] },
 		harness: { id: run.harness, ...harness, about: harness.about(run.model) },
 		machine: MACHINES[run.machine],
@@ -258,14 +330,12 @@ async function loadRun(run: (typeof gradedRuns)[number]) {
 			info: `${GITHUB}/blob/main/${dir}/info.json`,
 			output: `${GITHUB}/tree/main/${dir}/output`,
 			board: outputUrl(run.id, info.board),
-			bom: outputUrl(run.id, info.bom),
-			placement: [info.placement].flat().map((path) => outputUrl(run.id, path)),
-			fabZip: outputUrl(run.id, info.fabZip),
-			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`
+			bom: info.bom && outputUrl(run.id, info.bom),
+			placement: [info.placement ?? []].flat().map((path) => outputUrl(run.id, path)),
+			fabZip: info.fabZip && outputUrl(run.id, info.fabZip),
+			metrics: `${GITHUB}/blob/main/${dir}/metrics.json`,
+			pricing: `${GITHUB}/blob/main/${dir}/components-pricing.json`
 		},
-		metrics,
-		audit: audited,
-		grade: rubric(metrics, audited, connectorReview),
 		totalTokens: metrics.tokens
 			? Object.values(metrics.tokens).reduce((total, count) => total + count, 0)
 			: null,
@@ -278,15 +348,19 @@ async function loadRun(run: (typeof gradedRuns)[number]) {
 				...scaledRender(run.id, `layers/${layer.file}`, layer, metrics.boardSizeMm)
 			}))
 		},
-		readme: renderMarkdown(readme, {
-			link: (path) => outputUrl(run.id, path),
-			image: (path) =>
-				`https://raw.githubusercontent.com/${REPO}/main/runs/${run.id}/output/${path}`
-		})
+		readme:
+			readme &&
+			renderMarkdown(readme, {
+				link: (path) => outputUrl(run.id, path),
+				image: (path) =>
+					`https://raw.githubusercontent.com/${REPO}/main/runs/${run.id}/output/${path}`
+			})
 	};
 }
 
 export type Run = Awaited<ReturnType<typeof loadRun>> & { rank: number | undefined };
+
+export type RpRun = Extract<Run, { task: 'rp2350-devboard' }>;
 
 // Ranked within their task, the same way as the leaderboard.
 export const runs: Run[] = [

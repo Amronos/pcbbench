@@ -1,43 +1,56 @@
 ---
 import type { Grade } from '@pcbbench/bench/rubric';
-import { points, scoreText, STATUS } from '../data/format';
+import { STATUS, percent, points } from '../data/format';
 
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
+
+const blocker = grade.limitingCheck;
+
+type ScoredCheck = Grade['checks'][number];
+
+function priority(check: ScoredCheck) {
+	if (check === blocker) return 0;
+
+	if (grade.missed.includes(check)) return 1;
+
+	return check.status === 'unverified' ? 2 : 3;
+}
+
+const lost = (check: ScoredCheck) => check.points - check.earned;
+
+const checks = grade.checks.toSorted(
+	(a, b) => priority(a) - priority(b) || lost(b) - lost(a)
+);
 ---
 
-<h3>Fatal checks</h3>
-<p class="note">
-	Failing any of these makes the score 0. An unverified one leaves the board unscored and unranked
-	until someone settles it.
+<p>
+	The board scored <strong>{points(grade.score)} of 100</strong>.
+	{blocker && ` The ${blocker.severity} failure in "${blocker.label}" sets a maximum of ${grade.limit}.`}
+	{grade.unknowns.length > 0 && ` Unverified checks cover ${percent(100 * (1 - grade.coverage))} of the rubric and earn no credit.`}
 </p>
-<ul>
-	{
-		grade.fatal.map((check) => (
-			<li class={STATUS[check.status].class}>
-				<strong>{check.label}</strong>: {check.detail}
-			</li>
-		))
-	}
-</ul>
-
-<h3>Scored checks</h3>
-<div class="scroll">
+<div class="scroll" role="region" tabindex="0" aria-label="Checks and points">
 	<table class="data">
 		<thead>
 			<tr>
 				<th scope="col">Check</th>
-				<th scope="col">Evidence</th>
+				<th scope="col">What we found</th>
 				<th scope="col" class="n">Points</th>
 			</tr>
 		</thead>
 		<tbody>
 			{
-				grade.checks.map((check) => (
+				checks.map((check) => (
 					<tr>
-						<th scope="row" class={check.share === 1 ? 'pass' : check.share ? '' : 'fail'}>
+						<th scope="row">
 							{check.label}
+							{check.status && (
+								<div class={STATUS[check.status].class}>
+									{STATUS[check.status].label}
+									{check.status === 'failed' && check.severity && ` · ${check.severity}`}
+								</div>
+							)}
 						</th>
 						<td>{check.detail}</td>
 						<td class="n">
@@ -48,36 +61,16 @@ const { grade } = Astro.props;
 			}
 		</tbody>
 		<tfoot>
+			{grade.rawScore > grade.limit && (
+				<tr>
+					<th scope="row" colspan="2">Before cap</th>
+					<td class="n">{points(grade.rawScore)} of 100</td>
+				</tr>
+			)}
 			<tr>
-				<th scope="row" colspan="2">Earned</th>
-				<td class="n">{points(grade.earned)}</td>
+				<th scope="row" colspan="2">Final score</th>
+				<td class="n">{points(grade.score)} of 100</td>
 			</tr>
-			{
-				grade.status !== 'passed' && (
-					<tr>
-						<th scope="row" colspan="2">
-							{grade.status === 'failed'
-								? 'Score, 0 because a fatal check failed'
-								: 'Score, none until the unverified fatal checks are settled'}
-						</th>
-						<td class="n">{scoreText(grade.score)}</td>
-					</tr>
-				)
-			}
 		</tfoot>
 	</table>
 </div>
-
-<style>
-	h3 {
-		margin-top: 1.5rem;
-		font-size: var(--step-1);
-	}
-
-	ul {
-		display: grid;
-		gap: 0.5rem;
-		padding-left: 1.2rem;
-		font-size: var(--step--1);
-	}
-</style>

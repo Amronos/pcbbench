@@ -10,7 +10,7 @@
 		"output": 378445,
 		"reasoning": 145873
 	},
-	"costUsd": 21.93,
+	"costUsd": 21.94,
 	"costSource": "Token usage at API list prices",
 	"boardCost": {
 		"afterFixes": false,
@@ -18,18 +18,18 @@
 			"pcbQty": 5,
 			"pcbUsd": 320.59,
 			"assemblyUsd": 88,
-			"componentsUsd": 74.24,
-			"totalUsd": 482.83
+			"componentsUsd": 74.02,
+			"totalUsd": 482.61
 		},
 		"fiveBoards": {
 			"pcbUsd": 320.59,
 			"assemblyUsd": 195,
-			"componentsUsd": 281.82,
-			"totalUsd": 797.41,
-			"perBoardUsd": 159.48
+			"componentsUsd": 281.44,
+			"totalUsd": 797.03,
+			"perBoardUsd": 159.41
 		},
-		"pricedAt": "2026-12-30T08:21:12.330Z",
-		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+		"pricedAt": "2026-12-30T16:35:09.206Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json), shipping excluded. One board means 5 bare PCBs with 1 assembled. Components (components-pricing.json) use LCSC prices at the required quantity or minimum order, with manual estimates from bench/part-prices.json when unavailable. Prices include any changes listed in fixes."
 	},
 	"drc": {
 		"errors": 0,
@@ -96,8 +96,7 @@
 		"partsNotInBom": [],
 		"refsNotOnBoard": [],
 		"qtyMismatchLines": [],
-		"linesWithoutMpn": 0,
-		"linesFixed": 0
+		"linesWithoutMpn": 0
 	},
 	"placement": {
 		"smdPartsMissing": [],
@@ -109,29 +108,9 @@
 	},
 	"parts": {
 		"lines": 57,
-		"inStockPercent": 100,
-		"notStocked": [],
-		"discontinued": [
-			{
-				"refs": "",
-				"mpn": "CL21A226MAQNNNE",
-				"lcsc": "C45783",
-				"discontinuedAt": [
-					"Digi-Key"
-				]
-			}
-		],
-		"padCountMismatches": []
-	},
-	"suppliers": {
-		"lines": 57,
-		"validPercent": {
-			"LCSC": 100,
-			"Digi-Key": 0,
-			"Mouser": 0
-		},
-		"linesWithValidNumber": 57,
-		"invalid": []
+		"active": 57,
+		"discontinued": [],
+		"manualPrices": 0
 	},
 	"needsFixes": {
 		"fabNotes": [],
@@ -139,7 +118,9 @@
 		"assembly": [],
 		"bomLines": {
 			"total": 57,
-			"needingFixes": []
+			"needingFixes": [],
+			"required": 223,
+			"missing": []
 		}
 	},
 	"deliverables": {

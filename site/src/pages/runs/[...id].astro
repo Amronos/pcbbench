@@ -9,9 +9,10 @@ import Parts from '../../components/Parts.astro';
 import PinInspector from '../../components/PinInspector';
 import Score from '../../components/Score.astro';
 import Base from '../../layouts/Base.astro';
-import { fatalNote, hours, points, scoreText, tokens, usd } from '../../data/format';
+import { FUNCTIONAL, STATUS, hours, points, scoreText, tokens, usd } from '../../data/format';
 import { pinMap } from '../../data/pins';
-import { runs, tasks, type Run } from '../../data/runs';
+import { GITHUB, runs, tasks, type Run } from '../../data/runs';
+import pulses from '../../../../bench/simulation/results.json';
 
 export function getStaticPaths() {
 	return runs.map((run) => ({ params: { id: run.id }, props: { run } }));
@@ -21,7 +22,8 @@ type Props = { run: Run };
 
 const { run } = Astro.props;
 const { metrics, grade } = run;
-const powerPins = await pinMap(run);
+const pulse = pulses.find(({ runId }) => runId === run.id);
+const powerPins = run.task === 'rp2350-devboard' ? await pinMap(run) : null;
 const task = tasks.find((candidate) => candidate.id === run.task);
 
 if (!task) throw new Error(`${run.id} has no task ${run.task}`);
@@ -35,23 +37,22 @@ const title = (item: Run) =>
 
 const rankOf = (item: Run) => (item.rank ? `Rank ${item.rank}` : 'Unranked');
 const rank = run.rank ? `${rankOf(run)} of ${task.runs.length}` : rankOf(run);
-const note = fatalNote(grade);
 
-const { oneBoard, fiveBoards } = metrics.boardCost;
+const { boardCost } = metrics;
 
 const facts = [
 	{ label: 'AI cost', value: usd(metrics.costUsd) },
 	{ label: 'Time', value: hours(metrics.minutes) },
 	{ label: 'Tokens, incl. cache reads', value: tokens(run.totalTokens) },
-	{ label: '1 board', value: usd(oneBoard.totalUsd) },
-	{ label: `${BATCH_BOARDS} boards, per board`, value: usd(fiveBoards.perBoardUsd) },
+	{ label: '1 board', value: usd(boardCost?.oneBoard.totalUsd ?? null) },
+	{ label: `${BATCH_BOARDS} boards, per board`, value: usd(boardCost?.fiveBoards.perBoardUsd ?? null) },
 	{ label: 'Board size', value: `${metrics.boardSizeMm.width} × ${metrics.boardSizeMm.height} mm` }
 ];
 ---
 
 <Base
 	title={`${title(run)} · PCBBench`}
-	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. ${grade.score === null ? 'Unscored' : `Score ${points(grade.score)} of 100`}, ${rank.toLowerCase()}.`}
+	description={`The ${task.name} ${run.model.name} designed in ${run.harness.name}. Score ${points(grade.score)} of 100, ${rank.toLowerCase()}.`}
 >
 	<article class="page run">
 		<header class="head">
@@ -70,19 +71,15 @@ const facts = [
 					Attempt {run.attempt}: {run.model.maker}'s {run.model.name} on {run.effort} reasoning, in{' '}
 					<a href={run.harness.url}>{run.harness.about}</a>.
 				</p>
-				<a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>
+				{run.task === 'rp2350-devboard' && <a href={`/compare?left=${encodeURIComponent(run.id)}`}>Compare this board</a>}
 			</div>
 			<p class="score">
 				<a href="#score">Score</a>
 				<span class="big">{scoreText(grade.score)}</span>{' '}
-				{grade.score !== null && <span class="of">of 100</span>}
-				{
-					note && (
-						<a class={grade.status === 'failed' ? 'fail' : 'warn'} href="#score">
-							{note}
-						</a>
-					)
-				}
+				<span class="of">of 100</span>
+				<a class={STATUS[grade.functional].class} href="#score">
+					{FUNCTIONAL[grade.functional]}
+				</a>
 			</p>
 		</header>
 
@@ -120,19 +117,29 @@ const facts = [
 
 		<section class="section" id="score">
 			<h2>Score breakdown</h2>
-			<p class="lede">
-				Each check earns points from this run's <a href={run.files.metrics}>archived metrics</a> and
-				board file. <a href="/method#score">How scoring works</a>
-			</p>
 			<Score grade={grade} />
+			<p class="sources"><a href="/method#score">How scoring works</a> · <a href={run.files.metrics}>Board measurements</a></p>
 		</section>
+		{pulse && (
+			<section class="section" id="pulse">
+				<h2>SSD power simulation</h2>
+				<p>When the simulated load rose from 0.2 A to 1.7 A, the supply voltage fell from 3.3 V to
+					{' '}<strong>{pulse.nominal.minV.toFixed(3)} V</strong>. Halving the capacitance lowered it to {pulse.halfCapacitance.minV.toFixed(3)} V.</p>
+				<p>The <a href={`${GITHUB}/tree/main/bench/simulation`}>ngspice model</a> uses this board's {pulse.nominalUf} µF of capacitance
+					and the same power source for every board. It leaves out the actual regulator and wiring, so we don't score the result.</p>
+			</section>
+		)}
 
+		{run.task === 'rp2350-devboard' && <>
 		<section class="section" id="gates">
-			<h2>Circuit gates</h2>
+			<h2>RP2350 pre-order checks</h2>
 			<p class="lede">
-				Each gate is a fatal check. A failed gate makes the score 0, and an unverified one leaves
-				the board unscored.
+				These checks cover the circuit and connector access. See the{' '}
+				<a href="/tasks/rp2350-devboard#qualification">ordering checklist</a> for fabrication and assembly issues.
 			</p>
+			{grade.fatal.filter((check) => check.status !== 'passed').map((check) => (
+				<p><strong class={STATUS[check.status].class}>{STATUS[check.status].label}: {check.label}</strong>. {check.detail}</p>
+			))}
 			<Gates run={run} />
 		</section>
 
@@ -155,23 +162,24 @@ const facts = [
 			<h2>Layout checks</h2>
 			<LayoutChecks run={run} />
 		</section>
+		</>}
 
 		<section class="section" id="order">
-			<h2>Orderable</h2>
-			<Ordering run={run} />
+			<h2>Manufacturing cost</h2>
+			{metrics.boardCost ? <Ordering metrics={metrics} /> : <p>We couldn't price this board because the manufacturing package is incomplete.</p>}
 		</section>
 
-		<section class="section" id="parts">
+		{metrics.boardCost && <section class="section" id="parts">
 			<h2>Parts data</h2>
-			<Parts run={run} />
-		</section>
+			<Parts metrics={metrics} pricing={run.files.pricing} />
+		</section>}
 
 		<section class="section">
 			<h2>Files</h2>
 			<ul class="files">
 				<li><a href={run.files.output}>Work folder</a></li>
 				<li><a href={run.files.board}>KiCad board</a></li>
-				<li><a href={run.files.bom}>BOM</a></li>
+				{run.files.bom && <li><a href={run.files.bom}>BOM</a></li>}
 				{
 					run.files.placement.map((url, index, urls) => (
 						<li>
@@ -179,14 +187,14 @@ const facts = [
 						</li>
 					))
 				}
-				<li><a href={run.files.fabZip}>Gerber and drill zip</a></li>
+				{run.files.fabZip && <li><a href={run.files.fabZip}>Gerber and drill zip</a></li>}
 				<li><a href={run.files.info}>info.json</a></li>
 				<li><a href={run.files.metrics}>metrics.json</a></li>
 			</ul>
-			<details class="readme">
+			{run.readme && <details class="readme">
 				<summary>The agent's README</summary>
 				<div class="prose" set:html={run.readme} />
-			</details>
+			</details>}
 		</section>
 
 		<nav class="pager" aria-label={`Other runs in ${task.name}`}>
@@ -263,7 +271,8 @@ const facts = [
 		font-family: var(--font-body);
 	}
 
-	.score a {
+	.score a,
+	.score small {
 		grid-column: 1 / -1;
 		font-size: var(--step--1);
 	}

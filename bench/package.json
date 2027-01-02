@@ -19,6 +19,9 @@
 		"./current-path": "./current-path.ts",
 		"./return-path": "./return-path.ts",
 		"./rubric": "./rubric.ts",
+		"./common": "./common.ts",
+		"./pd-hub/rubric": "./tasks/pd-hub/rubric.ts",
+		"./usb-nvme/rubric": "./tasks/usb-nvme/rubric.ts",
 		"./runs": "./runs.ts"
 	},
 	"scripts": {

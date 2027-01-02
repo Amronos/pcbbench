@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { hours, mm, points, scoreText, usd } from '../data/format';
+import { hours, mm, scoreText, usd } from '../data/format';
 import type { Board } from '../data/qualification';
 import styles from './Compare.module.css';
 
@@ -49,13 +49,8 @@ export default function Compare({ boards }: { boards: Board[] }) {
 				{pair.map((board, index) => (
 					<section key={index} class={styles.board}>
 						<label class={styles.picker}>
-							<strong
-								aria-label={
-									board.score === null ? 'Unverified' : `Score ${points(board.score)} out of 100`
-								}
-							>
-								{scoreText(board.score)}
-								{board.score !== null && <small> / 100</small>}
+							<strong aria-label={`Score ${scoreText(board.score)} out of 100`}>
+								{scoreText(board.score)} <small>/ 100</small>
 							</strong>
 							<span aria-hidden="true">{board.name}</span>
 							<select

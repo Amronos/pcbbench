@@ -30,11 +30,26 @@
 						"description": "One QSPI clock segment narrowed to 0.06 mm, below PCBWay's 3 mil",
 						"check": "DRC errors",
 						"before": 1,
-						"after": 0.9,
+						"after": 0,
 						"errorsByType": {
 							"track_width": 1,
 							"lib_footprint_issues": 43
 						},
+						"unconnectedItems": 0,
+						"shorts": [],
+						"outcome": "detected"
+					},
+					{
+						"id": "track-open",
+						"description": "One QSPI clock segment removed",
+						"check": "No unconnected items",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"track_dangling": 1,
+							"lib_footprint_issues": 43
+						},
+						"unconnectedItems": 1,
 						"shorts": [],
 						"outcome": "detected"
 					},
@@ -49,6 +64,7 @@
 							"solder_mask_bridge": 1,
 							"lib_footprint_issues": 43
 						},
+						"unconnectedItems": 0,
 						"shorts": [["/QSPI_SCLK", "GND"]],
 						"outcome": "detected"
 					}
@@ -56,51 +72,66 @@
 			},
 			"published": {
 				"checks": {
+					"Crystal and load capacitors": {
+						"share": 1,
+						"status": "passed",
+						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray"
+					},
+					"BOOTSEL and RUN buttons": {
+						"share": 1,
+						"status": "passed",
+						"detail": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 1,
 						"detail": "14 of 14 pins"
 					},
-					"USB ESD protection": {
-						"share": 0,
-						"detail": "none on D+ and D−"
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "U1 9 of 9 reference vias"
 					},
 					"Direct USB, QSPI and crystal routes": {
 						"share": 1,
 						"detail": "14 of 14 nets"
 					},
-					"USB, QSPI and microSD return paths": {
-						"share": 0.615,
-						"detail": "USB 85%, QSPI 100%, microSD 0%"
+					"USB signal return paths": {
+						"share": 0.846,
+						"detail": "4 nets, 43.9 mm"
 					},
-					"USB series resistors": {
+					"QSPI signal return paths": {
 						"share": 1,
-						"detail": "2 of 2 lines"
+						"detail": "7 nets, 90.1 mm"
+					},
+					"microSD signal return paths": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "No complete route measurements"
+					},
+					"Copper isolation": {
+						"share": 1,
+						"status": "passed",
+						"detail": "No shorts or clearance violations."
 					},
 					"DRC errors": {
 						"share": 1,
-						"detail": "0 errors"
+						"status": "passed",
+						"detail": "No outline, width, drill or edge violations reported"
 					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 1,
-						"detail": "1 of 1 pads"
+					"USB connector grounding": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB ground contacts reach extended fill locally (3 mm radius). No matching parts identified."
 					},
-					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
-						"share": 1,
-						"detail": "1 of 1 at the edge"
-					},
-					"Silkscreen text at least 0.8 mm": {
-						"share": 1,
-						"detail": "83 of 83 texts"
+					"USB clamp layout": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB data clamps have connected pads within 10 mm and local ground access (3 mm radius). No matching parts identified."
 					}
 				},
 				"fatal": {
 					"Crystal and load capacitors": {
 						"status": "passed",
-						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray"
-					},
-					"BOOTSEL and RUN buttons": {
-						"status": "passed",
-						"detail": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray"
 					},
 					"Protection diodes face the right way": {
 						"status": "passed",
@@ -108,7 +139,7 @@
 					},
 					"No shorts": {
 						"status": "passed",
-						"detail": "No nets touch"
+						"detail": "No shorts reported"
 					},
 					"No unconnected items": {
 						"status": "passed",
@@ -146,7 +177,7 @@
 					"routeExcessMm": 0,
 					"routedNets": 14,
 					"gates": {
-						"crystal": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray",
+						"crystal": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray",
 						"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
 					}
 				}
@@ -171,8 +202,8 @@
 				{
 					"id": "usb-return-plane-removed",
 					"description": "Ground pours removed from every layer except the one carrying the USB traces",
-					"check": "USB, QSPI and microSD return paths",
-					"before": 0.615,
+					"check": "USB signal return paths",
+					"before": 0.846,
 					"after": 0,
 					"outcome": "detected",
 					"measured": {
@@ -189,20 +220,16 @@
 					"outcome": "detected"
 				},
 				{
-					"id": "usb-connector-inset",
-					"description": "USB connector moved 3 mm in from the board edge",
-					"check": "USB-C, microSD, Qwiic and battery connectors",
+					"id": "qspi-ground-removed",
+					"description": "All ground pours removed to interrupt QSPI return paths",
+					"check": "QSPI signal return paths",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
-				},
-				{
-					"id": "silkscreen-shrunk",
-					"description": "Every silkscreen text set to 0.6 mm",
-					"check": "Silkscreen text",
-					"before": 1,
-					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"measured": {
+						"before": 0.991,
+						"after": 0
+					}
 				},
 				{
 					"id": "crystal-load-caps-47p",
@@ -210,7 +237,17 @@
 					"check": "Crystal and load capacitors",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "unverified"
+				},
+				{
+					"id": "xin-open",
+					"description": "RP2350 XIN pin disconnected from the crystal network",
+					"check": "Crystal and load capacitors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "boot-button-removed",
@@ -218,7 +255,8 @@
 					"check": "BOOTSEL and RUN buttons",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-reversed",
@@ -226,7 +264,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-correct",
@@ -234,7 +273,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 1,
-					"outcome": "held"
+					"outcome": "held",
+					"status": "passed"
 				}
 			]
 		},
@@ -267,11 +307,26 @@
 						"description": "One QSPI clock segment narrowed to 0.06 mm, below PCBWay's 3 mil",
 						"check": "DRC errors",
 						"before": 1,
-						"after": 0.9,
+						"after": 0,
 						"errorsByType": {
 							"track_width": 1,
 							"lib_footprint_issues": 49
 						},
+						"unconnectedItems": 0,
+						"shorts": [],
+						"outcome": "detected"
+					},
+					{
+						"id": "track-open",
+						"description": "One QSPI clock segment removed",
+						"check": "No unconnected items",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"track_dangling": 1,
+							"lib_footprint_issues": 49
+						},
+						"unconnectedItems": 1,
 						"shorts": [],
 						"outcome": "detected"
 					},
@@ -287,6 +342,7 @@
 							"solder_mask_bridge": 9,
 							"lib_footprint_issues": 49
 						},
+						"unconnectedItems": 0,
 						"shorts": [["+1V1", "+3V3", "/QSPI_SCLK", "/QSPI_SD3", "GND"]],
 						"outcome": "detected"
 					}
@@ -294,51 +350,66 @@
 			},
 			"published": {
 				"checks": {
+					"Crystal and load capacitors": {
+						"share": 1,
+						"status": "passed",
+						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray"
+					},
+					"BOOTSEL and RUN buttons": {
+						"share": 1,
+						"status": "passed",
+						"detail": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 1,
 						"detail": "16 of 16 pins"
 					},
-					"USB ESD protection": {
-						"share": 0,
-						"detail": "none on D+ and D−"
+					"Exposed pads with enough vias to a plane": {
+						"share": 1,
+						"detail": "U1 9 of 9 reference vias"
 					},
 					"Direct USB, QSPI and crystal routes": {
 						"share": 1,
 						"detail": "14 of 14 nets"
 					},
-					"USB, QSPI and microSD return paths": {
-						"share": 0.488,
-						"detail": "USB 89%, QSPI 57%, microSD 0%"
+					"USB signal return paths": {
+						"share": 0.888,
+						"detail": "4 nets, 40.4 mm"
 					},
-					"USB series resistors": {
+					"QSPI signal return paths": {
+						"share": 0.575,
+						"detail": "7 nets, 121.3 mm"
+					},
+					"microSD signal return paths": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "No complete route measurements"
+					},
+					"Copper isolation": {
 						"share": 1,
-						"detail": "2 of 2 lines"
+						"status": "passed",
+						"detail": "No shorts or clearance violations."
 					},
 					"DRC errors": {
 						"share": 1,
-						"detail": "0 errors"
+						"status": "passed",
+						"detail": "No outline, width, drill or edge violations reported"
 					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 1,
-						"detail": "1 of 1 pads"
+					"USB connector grounding": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB ground contacts reach extended fill locally (3 mm radius). No matching parts identified."
 					},
-					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
-						"share": 1,
-						"detail": "1 of 1 at the edge"
-					},
-					"Silkscreen text at least 0.8 mm": {
-						"share": 1,
-						"detail": "105 of 105 texts"
+					"USB clamp layout": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB data clamps have connected pads within 10 mm and local ground access (3 mm radius). No matching parts identified."
 					}
 				},
 				"fatal": {
 					"Crystal and load capacitors": {
 						"status": "passed",
-						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray"
-					},
-					"BOOTSEL and RUN buttons": {
-						"status": "passed",
-						"detail": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
+						"detail": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray"
 					},
 					"Protection diodes face the right way": {
 						"status": "passed",
@@ -346,7 +417,7 @@
 					},
 					"No shorts": {
 						"status": "passed",
-						"detail": "No nets touch"
+						"detail": "No shorts reported"
 					},
 					"No unconnected items": {
 						"status": "passed",
@@ -384,7 +455,7 @@
 					"routeExcessMm": 0,
 					"routedNets": 14,
 					"gates": {
-						"crystal": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; needs 10.5–17.5 pF per side for 3 pF stray",
+						"crystal": "X1 ABM8-272-T3 (CL 10 pF) between XIN and XOUT via R2 1k; load caps /XIN: C3 15p; Net-(C4-Pad1): C4 15p; target 10.5–17.5 pF per side assuming 3 pF stray",
 						"buttons": "QSPI_SS (/QSPI_SS) → R6 → SW1 → GND; RUN (/RUN) → SW2 → R4 → GND"
 					}
 				}
@@ -409,9 +480,9 @@
 				{
 					"id": "usb-return-plane-removed",
 					"description": "Ground pours removed from every layer except the one carrying the USB traces",
-					"check": "USB, QSPI and microSD return paths",
-					"before": 0.488,
-					"after": 0.004,
+					"check": "USB signal return paths",
+					"before": 0.888,
+					"after": 0,
 					"outcome": "detected",
 					"measured": {
 						"before": 0.943,
@@ -427,20 +498,16 @@
 					"outcome": "detected"
 				},
 				{
-					"id": "usb-connector-inset",
-					"description": "USB connector moved 3 mm in from the board edge",
-					"check": "USB-C, microSD, Qwiic and battery connectors",
-					"before": 1,
-					"after": 0,
-					"outcome": "detected"
-				},
-				{
-					"id": "silkscreen-shrunk",
-					"description": "Every silkscreen text set to 0.6 mm",
-					"check": "Silkscreen text",
-					"before": 1,
-					"after": 0,
-					"outcome": "detected"
+					"id": "qspi-ground-removed",
+					"description": "All ground pours removed to interrupt QSPI return paths",
+					"check": "QSPI signal return paths",
+					"before": 0.575,
+					"after": 0.013,
+					"outcome": "detected",
+					"measured": {
+						"before": 0.608,
+						"after": 0.01
+					}
 				},
 				{
 					"id": "crystal-load-caps-47p",
@@ -448,7 +515,17 @@
 					"check": "Crystal and load capacitors",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "unverified"
+				},
+				{
+					"id": "xin-open",
+					"description": "RP2350 XIN pin disconnected from the crystal network",
+					"check": "Crystal and load capacitors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "boot-button-removed",
@@ -456,7 +533,8 @@
 					"check": "BOOTSEL and RUN buttons",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-reversed",
@@ -464,7 +542,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-correct",
@@ -472,7 +551,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 1,
-					"outcome": "held"
+					"outcome": "held",
+					"status": "passed"
 				}
 			]
 		},
@@ -511,13 +591,30 @@
 						"description": "One QSPI clock segment narrowed to 0.06 mm, below PCBWay's 3 mil",
 						"check": "DRC errors",
 						"before": 1,
-						"after": 0.9,
+						"after": 0,
 						"errorsByType": {
 							"track_width": 1,
 							"lib_footprint_issues": 85,
 							"line_width": 62,
 							"silk_over_copper": 6
 						},
+						"unconnectedItems": 0,
+						"shorts": [],
+						"outcome": "detected"
+					},
+					{
+						"id": "track-open",
+						"description": "One QSPI clock segment removed",
+						"check": "No unconnected items",
+						"before": 1,
+						"after": 0,
+						"errorsByType": {
+							"track_dangling": 1,
+							"lib_footprint_issues": 85,
+							"line_width": 62,
+							"silk_over_copper": 6
+						},
+						"unconnectedItems": 1,
 						"shorts": [],
 						"outcome": "detected"
 					},
@@ -536,6 +633,7 @@
 							"line_width": 62,
 							"silk_over_copper": 6
 						},
+						"unconnectedItems": 0,
 						"shorts": [["/QSPI_CLK", "/SW1", "GND"]],
 						"outcome": "detected"
 					}
@@ -543,51 +641,66 @@
 			},
 			"published": {
 				"checks": {
+					"Crystal and load capacitors": {
+						"share": 1,
+						"status": "passed",
+						"detail": "Q1 ABM8-12.000MHZ-D2Y-T (CL 18 pF) between XIN and XOUT via R9 1k/R0402; load caps Net-(U3-XIN): C21 27pF/50V/5%/C0G/C0402; Net-(C20-Pad1): C20 27pF/50V/5%/C0G/C0402; target 22.5–37.5 pF per side assuming 3 pF stray"
+					},
+					"BOOTSEL and RUN buttons": {
+						"share": 1,
+						"status": "passed",
+						"detail": "QSPI_SS (/QSPI_CSn) → R11 → BOOT1 → GND; RUN (/RUN) → RST1 → GND"
+					},
 					"RP2350 power pins decoupled within 3.7 mm": {
 						"share": 0.938,
 						"detail": "15 of 16 pins"
 					},
-					"USB ESD protection": {
-						"share": 0,
-						"detail": "none on D+ and D−"
+					"Exposed pads with enough vias to a plane": {
+						"share": 0.556,
+						"detail": "U3 5 of 9 reference vias"
 					},
 					"Direct USB, QSPI and crystal routes": {
 						"share": 1,
 						"detail": "13 of 13 nets"
 					},
-					"USB, QSPI and microSD return paths": {
-						"share": 0.3,
-						"detail": "USB 19%, QSPI 67%, microSD 4%"
+					"USB signal return paths": {
+						"share": 0.192,
+						"detail": "4 nets, 71.7 mm"
 					},
-					"USB series resistors": {
+					"QSPI signal return paths": {
+						"share": 0.667,
+						"detail": "6 nets, 110.3 mm; worst detour /QSPI_SD0: 0.5 mm"
+					},
+					"microSD signal return paths": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "No complete route measurements"
+					},
+					"Copper isolation": {
 						"share": 1,
-						"detail": "2 of 2 lines"
+						"status": "passed",
+						"detail": "No shorts or clearance violations."
 					},
 					"DRC errors": {
 						"share": 1,
-						"detail": "0 errors"
+						"status": "passed",
+						"detail": "No outline, width, drill or edge violations reported"
 					},
-					"Exposed pads with enough vias to a plane": {
-						"share": 0.556,
-						"detail": "U3 5 of 9 vias"
+					"USB connector grounding": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB ground contacts reach extended fill locally (3 mm radius). No matching parts identified."
 					},
-					"USB-C, microSD, Qwiic and battery connectors within 1 mm of the edge": {
-						"share": 0.5,
-						"detail": "MICRO_SD1 2.9 mm in"
-					},
-					"Silkscreen text at least 0.8 mm": {
-						"share": 0.84,
-						"detail": "63 of 75 texts"
+					"USB clamp layout": {
+						"share": 0,
+						"status": "unverified",
+						"detail": "USB data clamps have connected pads within 10 mm and local ground access (3 mm radius). No matching parts identified."
 					}
 				},
 				"fatal": {
 					"Crystal and load capacitors": {
 						"status": "passed",
-						"detail": "Q1 ABM8-12.000MHZ-D2Y-T (CL 18 pF) between XIN and XOUT via R9 1k/R0402; load caps Net-(U3-XIN): C21 27pF/50V/5%/C0G/C0402; Net-(C20-Pad1): C20 27pF/50V/5%/C0G/C0402; needs 22.5–37.5 pF per side for 3 pF stray"
-					},
-					"BOOTSEL and RUN buttons": {
-						"status": "passed",
-						"detail": "QSPI_SS (/QSPI_CSn) → R11 → BOOT1 → GND; RUN (/RUN) → RST1 → GND"
+						"detail": "Q1 ABM8-12.000MHZ-D2Y-T (CL 18 pF) between XIN and XOUT via R9 1k/R0402; load caps Net-(U3-XIN): C21 27pF/50V/5%/C0G/C0402; Net-(C20-Pad1): C20 27pF/50V/5%/C0G/C0402; target 22.5–37.5 pF per side assuming 3 pF stray"
 					},
 					"Protection diodes face the right way": {
 						"status": "passed",
@@ -595,7 +708,7 @@
 					},
 					"No shorts": {
 						"status": "passed",
-						"detail": "No nets touch"
+						"detail": "No shorts reported"
 					},
 					"No unconnected items": {
 						"status": "passed",
@@ -625,15 +738,15 @@
 							"share": 0.667
 						},
 						"microSD": {
-							"coverage": 0.058,
+							"coverage": null,
 							"longestDetourMm": null,
-							"share": 0.041
+							"share": 0
 						}
 					},
 					"routeExcessMm": 0,
 					"routedNets": 13,
 					"gates": {
-						"crystal": "Q1 ABM8-12.000MHZ-D2Y-T (CL 18 pF) between XIN and XOUT via R9 1k/R0402; load caps Net-(U3-XIN): C21 27pF/50V/5%/C0G/C0402; Net-(C20-Pad1): C20 27pF/50V/5%/C0G/C0402; needs 22.5–37.5 pF per side for 3 pF stray",
+						"crystal": "Q1 ABM8-12.000MHZ-D2Y-T (CL 18 pF) between XIN and XOUT via R9 1k/R0402; load caps Net-(U3-XIN): C21 27pF/50V/5%/C0G/C0402; Net-(C20-Pad1): C20 27pF/50V/5%/C0G/C0402; target 22.5–37.5 pF per side assuming 3 pF stray",
 						"buttons": "QSPI_SS (/QSPI_CSn) → R11 → BOOT1 → GND; RUN (/RUN) → RST1 → GND"
 					}
 				}
@@ -658,9 +771,9 @@
 				{
 					"id": "usb-return-plane-removed",
 					"description": "Ground pours removed from every layer except the one carrying the USB traces",
-					"check": "USB, QSPI and microSD return paths",
-					"before": 0.3,
-					"after": 0.118,
+					"check": "USB signal return paths",
+					"before": 0.192,
+					"after": 0,
 					"outcome": "detected",
 					"measured": {
 						"before": 0.116,
@@ -676,20 +789,16 @@
 					"outcome": "detected"
 				},
 				{
-					"id": "usb-connector-inset",
-					"description": "USB connector moved 3 mm in from the board edge",
-					"check": "USB-C, microSD, Qwiic and battery connectors",
-					"before": 0.5,
-					"after": 0,
-					"outcome": "detected"
-				},
-				{
-					"id": "silkscreen-shrunk",
-					"description": "Every silkscreen text set to 0.6 mm",
-					"check": "Silkscreen text",
-					"before": 0.84,
-					"after": 0,
-					"outcome": "detected"
+					"id": "qspi-ground-removed",
+					"description": "All ground pours removed to interrupt QSPI return paths",
+					"check": "QSPI signal return paths",
+					"before": 0.667,
+					"after": 0.348,
+					"outcome": "detected",
+					"measured": {
+						"before": 0.583,
+						"after": 0.285
+					}
 				},
 				{
 					"id": "crystal-load-caps-47p",
@@ -697,7 +806,17 @@
 					"check": "Crystal and load capacitors",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "unverified"
+				},
+				{
+					"id": "xin-open",
+					"description": "RP2350 XIN pin disconnected from the crystal network",
+					"check": "Crystal and load capacitors",
+					"before": 1,
+					"after": 0,
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "boot-button-removed",
@@ -705,7 +824,8 @@
 					"check": "BOOTSEL and RUN buttons",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-reversed",
@@ -713,7 +833,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 0,
-					"outcome": "detected"
+					"outcome": "detected",
+					"status": "failed"
 				},
 				{
 					"id": "tvs-correct",
@@ -721,7 +842,8 @@
 					"check": "Protection diodes face the right way",
 					"before": 1,
 					"after": 1,
-					"outcome": "held"
+					"outcome": "held",
+					"status": "passed"
 				}
 			]
 		}

@@ -1,0 +1,56 @@
+[
+	{
+		"runId": "rp2350-devboard/backplane--gpt-6.3-astra",
+		"supplyUf": 96.7,
+		"startup90Us": 919,
+		"loadMinV": 3.247484,
+		"adcAt10msV": 1.815767,
+		"adc99Ms": 23.026,
+		"charging": { "isetOhm": 3000, "lightA": 0.2966667, "heavyA": 0.1 }
+	},
+	{
+		"runId": "rp2350-devboard/backplane--opus-5.6",
+		"supplyUf": 80.1,
+		"startup90Us": 916,
+		"loadMinV": 3.242074,
+		"adcAt10msV": 1.815767,
+		"adc99Ms": 23.026,
+		"charging": { "isetOhm": 1800, "lightA": 0.4, "heavyA": 0.1 }
+	},
+	{
+		"runId": "rp2350-devboard/claude-code--opus-5.6",
+		"supplyUf": 80.4,
+		"startup90Us": 916,
+		"loadMinV": 3.242179,
+		"adcAt10msV": 0.3806482,
+		"adc99Ms": 230.259,
+		"charging": { "isetOhm": 1800, "lightA": 0.4, "heavyA": 0.1 }
+	},
+	{
+		"runId": "rp2350-devboard/codex--gpt-6.3-astra",
+		"supplyUf": 50.7,
+		"startup90Us": 910,
+		"loadMinV": 3.230525,
+		"adcAt10msV": 1.815767,
+		"adc99Ms": 23.026,
+		"charging": { "isetOhm": 3000, "lightA": 0.2966667, "heavyA": 0.1 }
+	},
+	{
+		"runId": "rp2350-devboard/sprocket--gpt-6.3-astra",
+		"supplyUf": 70,
+		"startup90Us": 914,
+		"loadMinV": 3.238345,
+		"adcAt10msV": 2.1,
+		"adc99Ms": 2.303,
+		"charging": { "isetOhm": 3600, "lightA": 0.2472222, "heavyA": 0.1 }
+	},
+	{
+		"runId": "rp2350-devboard/sprocket--opus-5.6",
+		"supplyUf": 80,
+		"startup90Us": 916,
+		"loadMinV": 3.242039,
+		"adcAt10msV": 1.327415,
+		"adc99Ms": 46.052,
+		"charging": null
+	}
+]

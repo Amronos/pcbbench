@@ -1,34 +1,42 @@
+import { BunServices } from '@effect/platform-bun';
 import { expect, test } from 'bun:test';
-import { Effect } from 'effect';
-import { existsSync } from 'node:fs';
-import { parseBoard } from '../board.ts';
-import { DEFECTS, injectDefects } from './defects.ts';
+import { Effect, FileSystem } from 'effect';
+import { calibrateReference } from './calibrate.ts';
 import { REFERENCES, referencePaths } from './references.ts';
 
-const CLEAN_DRC = { errors: 0, warnings: 0, unconnectedItems: 0, byType: {}, shorts: [] };
+const fs = await Effect.runPromise(FileSystem.FileSystem.pipe(Effect.provide(BunServices.layer)));
 
-// Runs on references fetched by calibrate.ts. A masked defect is accepted because the board already fails its check.
 for (const reference of REFERENCES) {
-	const paths = referencePaths(reference);
+	const fetched = await Effect.runPromise(fs.exists(referencePaths(reference).fetched));
 
-	test.skipIf(!existsSync(paths.fetched))(
-		`${reference.id}: every injected defect lowers its check and the control holds`,
+	test.skipIf(!fetched)(
+		`${reference.id}: detects injected defects and accepts the correctly wired TVS`,
 		async () => {
-			const board = parseBoard(await Bun.file(paths.board).text());
+			const { published, drc, defects } = await Effect.runPromise(
+				calibrateReference(reference, 'kicad-cli').pipe(Effect.provide(BunServices.layer))
+			);
 
-			const { defects } = await Effect.runPromise(injectDefects({ board, reference }, CLEAN_DRC));
+			expect(published.measured.returnPaths.microSD).toMatchObject({ coverage: null, share: 0 });
+			expect(published.checks['microSD signal return paths']?.status).toBe('unverified');
 
-			const wanted = DEFECTS.map(({ id, expect }, index) => [
-				id,
-				defects[index]?.outcome === 'masked'
-					? 'masked'
-					: expect === 'unchanged'
-						? 'held'
-						: 'detected'
-			]);
+			const narrow = drc.defects.find((row) => row.id === 'track-0.06mm');
+			const open = drc.defects.find((row) => row.id === 'track-open');
+			const short = drc.defects.find((row) => row.id === 'track-shorted-to-gnd');
 
-			expect(defects.map(({ id, outcome }) => [id, outcome])).toEqual(wanted);
+			expect(narrow).toMatchObject({ errorsByType: { track_width: 1 }, after: 0 });
+			expect(open?.unconnectedItems).toBeGreaterThan(0);
+			expect(short?.shorts).toContainEqual(
+				expect.arrayContaining(['GND', expect.stringMatching(/QSPI_S?CLK/)])
+			);
+
+			expect(defects.find((row) => row.id === 'crystal-load-caps-47p')?.status).toBe('unverified');
+			expect(defects.find((row) => row.id === 'xin-open')?.status).toBe('failed');
+			expect(defects.find((row) => row.id === 'tvs-correct')).toMatchObject({
+				before: 1,
+				after: 1
+			});
 		},
-		60_000
+		// Four sequential KiCad DRC runs with zone refills can exceed a minute under load.
+		300_000
 	);
 }

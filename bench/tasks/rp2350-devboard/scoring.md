@@ -1,0 +1,38 @@
+# RP2350 development board: 70 points
+
+The shared 30 cover production files, parts, placement, electrical rules and USB connector grounding and clamp layout. Here the question is what the assembled board lets a developer do.
+
+| Points | What earns them                                                                                                                 | Why                                                                                                                                                 |
+| -----: | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     16 | Supply pins 3, core regulator 3, reset and boot bias 2, flash 4, PSRAM 4                                                        | A blank board needs working power and boot storage. The second memory needs an independent select.                                                  |
+|     17 | Rail isolation 3, system regulator 4, USB and cell paths to SYS 4, charge settings 3, voltage monitor 3                         | Trace both sources through the charger, then check conversion once. Charge control and ADC range are separate from load power.                      |
+|      8 | USB contacts 2, CC 2, data 4                                                                                                    | Power, source detection and bidirectional plug orientation each need different wiring.                                                              |
+|     15 | Dual-radio bus and enables 4, C3 download or RM2 interrupt 2, microSD 4, Qwiic 3, addressable pixel 2                           | Provisioning and host access matter alongside peripheral power and signals. A broken indicator costs less than missing storage.                     |
+|      6 | Reference clock 2, BOOTSEL and RUN controls 2, required connector access 2                                                      | Support USB timing, repeated firmware loads and physical use. Buttons are convenient, not mandatory for qualification.                              |
+|      8 | MCU bypass proximity 2, peripheral bypass 1, exposed-pad vias 1, declared antenna clearance 1, route excess 1, signal returns 2 | Layout screens carry less weight than definite wiring faults. QSPI gets 1 return point because both memories depend on it. USB and SD get 0.5 each. |
+
+Unknown evidence earns zero without a blocker. Confirmed hazards such as reversed marked cell polarity are catastrophic. Loss of core power or normal flash boot is fundamental. Loss of a source or major peripheral is major. Crystal faults affect USB, not necessarily execution from the internal oscillator. No extra points for part recognition, proximity to an edge, small area, or an assumed 1.5 A load.
+
+The six archived PCBs use BQ24074 or BQ25185. Both JST polarities occur. The three RM2 boards share IRQ through 10 kΩ. Orbit and Lumen expose C3 boot controls to the MCU, and Codex Kestrel exposes J7 programming pads. See the archived-board tests and each output README. These checks establish wiring, not installed firmware, RF range, load-step stability, pixel margin at low cell voltage, pack protection, or PCBWay acceptance. A clear declared keepout does not prove the region has the right dimensions.
+
+## Battery operating scenarios
+
+Read `battery`, `regulator`, `charger` and `batteryMonitoring` together. Each scores a different part of the circuit. A disabled charger can still power SYS. A working SYS path does not establish that the converter starts or that the cell charges.
+
+- **5 V USB, cell unplugged or at 2.5 V.** Neither case may rely on battery supplement. Trace VBUS to IN, check the input mode and require distinct BAT and SYS nets. Follow SYS to converter VIN and EN. A 100 mA setting needs load evidence and stays unverified. On BQ2407x, the startup test precedes the input FET turning on. A nominal short on either programming pin blocks startup even in USB500. Open ILIM disables charging. On BQ25185, open ILIM/VSET leaves SYS powered at a 500 mA input limit. Below 1.5 kΩ it selects battery-only mode.
+- **Remove USB with a 3.7 V cell.** Trace both pack contacts and check BAT to SYS, SYSOFF where fitted, and converter enable bias. On BQ25185, holding TS/MR low for 10 s before removal requests factory mode. At 2.5 V, losing SYS on removal is expected because of the 3 V battery cutoff. No comparable pack cutoff is assumed for BQ24074.
+- **Charge with USB present.** Check CE, TS, programming resistors and voltage selection. At 2.5 V the cell is above the short threshold and below the fast-charge threshold. For resistances in ohms, nominal precharge and fast-charge currents in amps are 88/R and 890/R for BQ2407x, 60/R and 300/R for BQ25185. These are settings. The system load takes priority and can reduce charging to zero. A non-4.2 V selection needs pack review. The BQ25185 decoder uses table values only, not guessed resistor windows.
+- **Read cell voltage.** Follow BAT, not SYS or VBUS, through the direct or GPIO-switched divider. Compare its unloaded output at the upper charge-voltage limit with the calculated IOVDD and nominal ADC_AVDD feed. Require at least one ideal 12-bit step between 2.5 V and nominal full charge. With the cell absent, BAT voltage is not evidence of a cell. Do not interpret it as state of charge.
+
+### Datasheets and limits
+
+Page numbers refer to the printed revisions below.
+
+- TI [BQ24072/73/74/75/79, SLUS810N](https://www.ti.com/lit/ds/symlink/bq24074.pdf), pp. 6–10 (variants, pin functions, table 7-2 and resistor limits), 12–13 (520 mV / 1.3 mA nominal short test, currents and CV limits), 17, 19, 21–22, 24–25 and 27 (absent cell, startup, load priority, removal, charging, battery detection and SYSOFF).
+- TI [BQ25185, SLUSF65B](https://www.ti.com/lit/ds/symlink/bq25185.pdf), pp. 4, 7–8 (pins, CV ±0.5%, current factors, thresholds and timer), 10–12 (power path, precharge and open ISET), 15–16 (SYS regulation, table 6-1 and battery cutoff), 17–19 (factory mode and TS substitute).
+- Raspberry Pi [RP2350, build f6dffdf503a8](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), pp. 965–966 (IOVDD clamp and digital pad settings), 1338 (table 1685, ADC_AVDD range, resolution and 100 kΩ minimum input impedance).
+- TI converter startup and feedback: [TPS63001, SLVS520C](https://www.ti.com/lit/ds/symlink/tps63001.pdf) pp. 3–5, [TPS63060, SLVSA92C](https://www.ti.com/lit/ds/symlink/tps63060.pdf) pp. 4–6, [TPS631000, SLVSFH3C](https://www.ti.com/lit/ds/symlink/tps631000.pdf) pp. 3–5 and 7, [TPS63802, SLVSEU9D](https://www.ti.com/lit/ds/symlink/tps63802.pdf) pp. 4–6.
+
+These static checks do not establish uninterrupted handover, startup inrush, USB current permission, charge termination, thermal margin, MOSFET losses, pack safety or ADC accuracy. Divider loading, tolerances, settling, GPIO defaults and leakage with IOVDD off need separate review. A fixed TS resistor does not measure cell temperature. Validate with a current-limited supply and battery simulator: start unplugged and at 2.5 V, measure charging at 2.5 V and 3.7 V, scope SYS and IOVDD during removal under load, then compare ADC codes with measured BAT through the charge range.
+
+Run `nix develop -c bun test ./bench/tasks/rp2350-devboard`. `battery.test.ts` and `regulator.test.ts` trace all six boards. `circuit.test.ts` mutates archived boards in memory to distinguish open and shorted straps, factory mode, precharge, wrong sense rails and ADC overrange.

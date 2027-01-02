@@ -11,8 +11,8 @@ type Props = { task: Task };
 
 const { task } = Astro.props;
 const isRp2350 = task.id === 'rp2350-devboard';
-const best = task.runs.find((run) => run.grade.score !== null);
-
+const leaders = task.runs.filter((run) => run.rank === 1);
+const [best] = leaders;
 ---
 
 <Base title={`${task.name} · PCBBench`} description={task.summary}>
@@ -22,16 +22,17 @@ const best = task.runs.find((run) => run.grade.score !== null);
 		<p class="lede">{task.summary}</p>
 		{best && (
 			<p class="leader">
-				Top score: <strong>{scoreText(best.grade.score)} of 100</strong> by{' '}
-				<a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a>.
+				Top score: <strong>{scoreText(best.grade.score)} of 100</strong>{' '}
+				{leaders.length > 1 ? <a href="#scores">shared by {leaders.length} boards</a> :
+					<>by <a href={`/runs/${best.id}`}>{best.model.name} in {best.harness.name}</a></>}.
 			</p>
 		)}
 		<nav aria-label="Task sections">
-			{task.runs.length > 0 && <a href="#scores">Scores ({task.runs.length})</a>}
+			{best && <a href="#scores">Scores ({task.runs.length})</a>}
 			{isRp2350 && <a href="#qualification">Pre-order checks</a>}
 			<a href="#brief">Prompt</a>
 		</nav>
-		{!task.runs.length && <p class="crumb">No published submissions</p>}
+		{!best && <p class="crumb">No published submissions</p>}
 	</section>
 
 	{
@@ -39,8 +40,8 @@ const best = task.runs.find((run) => run.grade.score !== null);
 			<section class="page section" id="scores">
 				<h2>Scores</h2>
 				<p class="lede">
-					Boards are shown to scale, ranked by score out of 100. Select a board for its
-					score breakdown or <a href={`/?task=${task.id}`}>view the leaderboard</a>.
+					The boards share the same scale. Select a board to see how it scored or{' '}
+					<a href={`/?task=${task.id}`}>compare scores</a>.
 				</p>
 				<Lineup runs={task.runs} />
 			</section>

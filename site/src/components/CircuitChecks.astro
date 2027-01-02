@@ -1,8 +1,8 @@
 ---
 import { mm, ohms } from '../data/format';
-import type { Run } from '../data/runs';
+import type { RpRun } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { run: RpRun };
 
 const { run } = Astro.props;
 const { decoupling, usb, antennaKeepout, battery } = run.metrics.design;

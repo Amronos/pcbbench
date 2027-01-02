@@ -1,49 +1,47 @@
-const sum = (values: ReadonlyArray<number>) => values.reduce((total, value) => total + value, 0);
+const mean = (values: ReadonlyArray<number>) =>
+	values.reduce((total, value) => total + value, 0) / values.length;
 
-const mean = (values: ReadonlyArray<number>) => sum(values) / values.length;
+export const shown = (score: number) => score.toFixed(1);
 
-// A board with an unverified fatal check has no score. It sorts last and isn't ranked or averaged.
-type Score = number | null;
+export const byScore = (a: { score: number }, b: { score: number }) => b.score - a.score;
 
-export const byScore = (a: { score: Score }, b: { score: Score }) =>
-	(b.score ?? -1) - (a.score ?? -1);
+type Submission = {
+	model: string;
+	harness: string;
+	task: string;
+	score: number;
+};
 
-type Submission = { model: string; harness: string; task: string; score: Score };
-
-export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>) {
+export function pairAverages<T extends Submission>(entries: ReadonlyArray<T>, taskCount: number) {
 	const pairs = Map.groupBy(entries, (entry) => `${entry.model}/${entry.harness}`);
 
-	return [...pairs].map(([key, boards]) => {
-		const tasks = Map.groupBy(boards, (board) => board.task);
+	return [...pairs]
+		.map(([key, boards]) => {
+			const tasks = Map.groupBy(boards, (board) => board.task);
+			const scores = Array.from(tasks.values(), (group) => mean(group.map((board) => board.score)));
 
-		const scores = [...tasks.values()].flatMap((group) => {
-			const values = group.flatMap((board) => (board.score === null ? [] : [board.score]));
-
-			return values.length ? [mean(values)] : [];
-		});
-
-		return {
-			key,
-			boards,
-			harness: boards[0].harness,
-			model: boards[0].model,
-			scoredTasks: scores.length,
-			score: scores.length ? mean(scores) : null
-		};
-	});
+			return {
+				key,
+				boards,
+				harness: boards[0].harness,
+				model: boards[0].model,
+				scoredTasks: tasks.size,
+				complete: tasks.size === taskCount,
+				score: mean(scores)
+			};
+		})
+		.sort((a, b) => Number(b.complete) - Number(a.complete) || byScore(a, b));
 }
 
 // Scores that print the same to one decimal share a rank.
-export function ranks(rows: ReadonlyArray<{ runId: string; score: Score }>) {
-	const ordered = rows
-		.flatMap(({ runId, score }) => (score === null ? [] : [{ runId, score }]))
-		.toSorted(byScore);
+export function ranks(rows: ReadonlyArray<{ runId: string; score: number }>) {
+	const ordered = rows.toSorted(byScore);
 
 	const result = new Map<string, number>();
 	let rank = 0;
 
 	for (const [index, row] of ordered.entries()) {
-		if (ordered[index - 1]?.score.toFixed(1) !== row.score.toFixed(1)) rank = index + 1;
+		if (index === 0 || shown(ordered[index - 1].score) !== shown(row.score)) rank = index + 1;
 		result.set(row.runId, rank);
 	}
 

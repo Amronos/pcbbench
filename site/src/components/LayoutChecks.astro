@@ -1,9 +1,9 @@
 ---
 import { busReturns, FEATHER_MM } from '@pcbbench/bench/rp2350/rubric';
 import { mm, percent } from '../data/format';
-import type { Run } from '../data/runs';
+import type { RpRun } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { run: RpRun };
 
 const { run } = Astro.props;
 const { thermal, silkscreen } = run.metrics.layout;

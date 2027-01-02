@@ -1,12 +1,19 @@
+import { FUNCTIONAL } from '../../data/format';
 import type { LeaderboardData, LeaderboardEntry } from '../../data/leaderboard';
 import styles from './Leaderboard.module.css';
-import { byScore, pairAverages } from './score';
+import { byScore, pairAverages, shown } from './score';
 import { METRICS, descendingFirst, lookup, type SortKey } from './state';
 
 const reportUrl = (id: string) => `/runs/${id}`;
 
-// Unscored boards show a dash; the row's note says which fatal checks are unverified.
-const shown = (score: number | null) => (score === null ? '–' : score.toFixed(1));
+function Result({ entry }: { entry: LeaderboardEntry }) {
+	return (
+		<span class={styles.result}>
+			<span data-functional={entry.functional}>{FUNCTIONAL[entry.functional]}</span>
+			{entry.issue && `: ${entry.issue}`}
+		</span>
+	);
+}
 
 type Props = {
 	data: LeaderboardData;
@@ -25,8 +32,6 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 		if (sort === 'model') return model(a.model).localeCompare(model(b.model));
 
 		if (sort === 'harness') return harness(a.harness).localeCompare(harness(b.harness));
-
-		if (sort === 'score') return byScore(b, a);
 
 		const left = a[sort];
 		const right = b[sort];
@@ -75,7 +80,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 							#
 						</th>
 						{header('model', 'Model')}
-						{header('harness', 'Harness', styles.harnessCol)}
+						{header('harness', 'Tool', styles.harnessCol)}
 						{header('score', 'Score / 100', styles.scoreCol)}
 						{METRICS.map(({ key, label, title }) => header(key, label, styles.num, title))}
 					</tr>
@@ -86,7 +91,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 
 						return (
 							<tr key={row.runId} class={styles.row} data-leader={rank === 1}>
-								<td class={styles.rank}>{rank ?? '–'}</td>
+								<td class={styles.rank}>{rank}</td>
 								<th scope="row" class={styles.who}>
 									<a class={styles.modelName} href={reportUrl(row.runId)}>
 										<img src={row.thumbnail} alt="" width="72" height="48" />
@@ -108,11 +113,7 @@ export default function Table({ data, rows, sort, descending, onSort }: Props) {
 								<td class={styles.harnessCol}>{harness(row.harness)}</td>
 								<td class={styles.scoreCol}>
 									<Score score={row.score} />
-									{row.fatalNote && (
-										<div class={styles.fatalNote} data-status={row.status}>
-											{row.fatalNote}
-										</div>
-									)}
+									<Result entry={row} />
 								</td>
 								{METRICS.map(({ key, format }) => (
 									<td key={key} class={styles.num}>
@@ -139,13 +140,13 @@ export function Averages({
 	data: LeaderboardData;
 	entries: LeaderboardEntry[];
 }) {
-	const { harness, model } = lookup(data);
-	const pairs = pairAverages(entries).sort(byScore);
+	const { harness, model, task } = lookup(data);
+	const pairs = pairAverages(entries, data.tasks.length);
 
 	return (
 		<div class={styles.averages}>
 			<div class={styles.scale} aria-hidden="true">
-				<span>Model and harness</span>
+				<span>Model and tool</span>
 				<span class={styles.ticks}>
 					{[0, 25, 50, 75, 100].map((tick) => (
 						<span key={tick}>{tick}</span>
@@ -173,15 +174,18 @@ export function Averages({
 									)}
 								</span>
 							</span>
-							<span class={styles.track} aria-hidden="true">
-								{pair.score !== null && <span style={{ width: `${pair.score}%` }} />}
+							<span class={styles.summary}>
+								<span class={styles.track} aria-hidden="true">
+									<span style={{ width: `${pair.score}%` }} />
+								</span>
+								{single && <Result entry={board} />}
 							</span>
 							<strong class={styles.average}>{score}</strong>
 						</>
 					);
 
 					return (
-						<li key={pair.key} data-leader={pair.score !== null && score === shown(pairs[0].score)}>
+						<li key={pair.key} data-leader={pair.complete && score === shown(pairs[0].score)}>
 							{single ? (
 								<a class={styles.pair} href={reportUrl(board.runId)}>
 									{content}
@@ -191,8 +195,11 @@ export function Averages({
 									<summary class={styles.pair}>{content}</summary>
 									{pair.boards.map((entry) => (
 										<a class={styles.report} key={entry.runId} href={reportUrl(entry.runId)}>
-											{data.tasks.find(({ id }) => id === entry.task)?.name}, {entry.effort}{' '}
-											reasoning, attempt {entry.attempt}: {shown(entry.score)}
+											{task(entry.task)}
+											{pair.boards.length > pair.scoredTasks &&
+												`, ${entry.effort} reasoning, attempt ${entry.attempt}`}
+											{`: ${shown(entry.score)}`}
+											<Result entry={entry} />
 										</a>
 									))}
 								</details>
@@ -205,9 +212,7 @@ export function Averages({
 	);
 }
 
-function Score({ score }: { score: number | null }) {
-	if (score === null) return <span class={styles.scoreNum}>{shown(score)}</span>;
-
+function Score({ score }: { score: number }) {
 	return (
 		<span class={styles.score}>
 			<span class={styles.scoreNum}>{shown(score)}</span>

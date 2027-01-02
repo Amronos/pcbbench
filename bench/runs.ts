@@ -52,15 +52,14 @@ export const MODEL_CLI: Record<ModelId, keyof typeof CLI_SESSIONS> = {
 type Rates = { input: number; cacheRead: number; cacheWrite: number; output: number };
 
 export type ListPrices = Rates & {
-	cacheWrite1h?: number;
 	longContext?: Rates & { aboveInputTokens: number };
 };
 
 const OPUS_5_PRICES: ListPrices = {
 	input: 4,
 	cacheRead: 0.2,
-	cacheWrite: 5,
-	cacheWrite1h: 8,
+	// Price every Opus cache write at the 1-hour rate, regardless of logged duration.
+	cacheWrite: 8,
 	output: 20
 };
 
@@ -236,10 +235,13 @@ export const RunBoard = Schema.Struct({
 
 export const RunFiles = Schema.Struct({
 	...RunBoard.fields,
-	bom: Schema.String,
-	placement: Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]),
-	fabZip: Schema.String
+	bom: Schema.NullOr(Schema.String),
+	placement: Schema.NullOr(Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]))
 });
+
+export function hasOrderFiles({ bom, placement, fabZip }: typeof RunFiles.Type) {
+	return bom !== null && placement !== null && fabZip !== null;
+}
 
 export function decodeRunInfo(run: Run, input: string) {
 	const info = withProvenance(run, {

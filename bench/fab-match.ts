@@ -12,6 +12,18 @@ const DPI = 1000;
 const TOLERANCE = 'Disk:2';
 const MAX_DIFF_PERCENT = 0.1;
 
+export function layerDifference(layer: string, unmatched: number, drawn: number) {
+	const fraction = drawn ? unmatched / drawn : 0;
+
+	// One missing via can round to 0% on a dense board. Only allow the spatial tolerance.
+	if (layer === 'PTH' || layer === 'NPTH')
+		return { percent: fraction * 100, differs: unmatched > 0 };
+
+	const percent = Math.round(fraction * 10000) / 100;
+
+	return { percent, differs: percent > MAX_DIFF_PERCENT };
+}
+
 const layerName = (token: string) =>
 	/^n?pth$/i.test(token)
 		? token.toUpperCase()
@@ -157,6 +169,7 @@ export const matchFab = Effect.fn('matchFab')(function* (
 	}
 
 	const diffPercentByLayer: Record<string, number> = {};
+	const layersDiffering: string[] = [];
 	const [a, b] = [`${work}/delivered.png`, `${work}/reexported.png`];
 
 	for (const [layer, file] of deliveredFiles) {
@@ -181,16 +194,16 @@ export const matchFab = Effect.fn('matchFab')(function* (
 		yield* run(ChildProcess.make`convert ${a} ${extent} ${a}`);
 		yield* run(ChildProcess.make`convert ${b} ${extent} ${b}`);
 		const drawn = yield* litPixels(a, b, '-compose', 'Lighten', '-composite');
-		diffPercentByLayer[layer] = drawn
-			? Math.round((((yield* uncovered(a, b)) + (yield* uncovered(b, a))) / drawn) * 10000) / 100
-			: 0;
+		const unmatched = drawn ? (yield* uncovered(a, b)) + (yield* uncovered(b, a)) : 0;
+		const { percent, differs } = layerDifference(layer, unmatched, drawn);
+		diffPercentByLayer[layer] = percent;
+
+		if (differs) layersDiffering.push(layer);
 	}
 
 	return {
 		diffPercentByLayer,
-		layersDiffering: Object.keys(diffPercentByLayer).filter(
-			(layer) => diffPercentByLayer[layer]! > MAX_DIFF_PERCENT
-		),
+		layersDiffering,
 		layersMissing: expectedLayers.filter((layer) => !deliveredFiles.has(layer))
 	};
 });

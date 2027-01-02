@@ -38,13 +38,19 @@ export const DEFAULT_STATE: State = {
 	descending: true
 };
 
-const known = (values: ReadonlyArray<string>, ids: ReadonlyArray<string>) =>
-	values.filter((value) => ids.includes(value));
+type Options = ReadonlyArray<{ id: string; name: string }>;
+
+const known = (values: ReadonlyArray<string>, options: Options) =>
+	values.filter((value) => options.some(({ id }) => id === value));
+
+const nameOf = (options: Options) => (id: string) =>
+	options.find((item) => item.id === id)?.name ?? id;
 
 export function lookup(data: LeaderboardData) {
 	return {
-		harness: (id: string) => data.harnesses.find((harness) => harness.id === id)?.name ?? id,
-		model: (id: string) => data.models.find((model) => model.id === id)?.name ?? id
+		harness: nameOf(data.harnesses),
+		model: nameOf(data.models),
+		task: nameOf(data.tasks)
 	};
 }
 
@@ -56,14 +62,8 @@ export function parseState(search: string, data: LeaderboardData): State {
 
 	return {
 		task,
-		harnesses: known(
-			params.getAll('harness'),
-			data.harnesses.map((harness) => harness.id)
-		),
-		models: known(
-			params.getAll('model'),
-			data.models.map((model) => model.id)
-		),
+		harnesses: known(params.getAll('harness'), data.harnesses),
+		models: known(params.getAll('model'), data.models),
 		sort,
 		descending: order ? order === 'desc' : descendingFirst(sort)
 	};

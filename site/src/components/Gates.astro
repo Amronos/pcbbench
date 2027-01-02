@@ -1,9 +1,9 @@
 ---
 import { FEATURE_LABELS, GATE_LABELS } from '@pcbbench/bench/rp2350';
 import { STATUS } from '../data/format';
-import type { Run } from '../data/runs';
+import type { RpRun } from '../data/runs';
 
-type Props = { run: Run };
+type Props = { run: RpRun };
 
 const { run } = Astro.props;
 const { gates, features } = run.metrics;
@@ -34,13 +34,13 @@ const { gates, features } = run.metrics;
 	</div>
 
 	<div class="features">
-		<h3>Prompt features</h3>
+		<h3>Required parts</h3>
 		<ul>
 			{
 				Object.entries(features).map(([name, feature]) => (
 					<li>
 						<span class={feature.status === 'found' ? 'pass' : 'warn'}>
-							{feature.status === 'found' ? 'Found' : 'Unverified'}
+							{feature.status === 'found' ? 'Found' : 'Not recognized'}
 						</span>{' '}
 						{FEATURE_LABELS.get(name) ?? name}{' '}
 						<span class="refs">{feature.refs.join(', ')}</span>

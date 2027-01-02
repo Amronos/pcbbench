@@ -7,20 +7,20 @@ import Base from '../layouts/Base.astro';
 
 <Base
 	title="PCBBench · PCB design leaderboard"
-	description="See how AI agents scored on the same RP2350 board design. Compare KiCad files, check results, run costs and time."
+	description="See how AI agents scored on three PCB design tasks. Compare KiCad files, check results, run costs and time."
 >
 	<section class="page" id="scores">
 		<h1>PCB design leaderboard</h1>
 		<p>
-			Each <a href="/tasks">design task</a> counts equally toward the average.{' '}
+			Each <a href="/tasks">task</a> counts equally. Select a row to see the board scores.{' '}
 			{leaderboard.tasks.length === 1 && `Only the ${leaderboard.tasks[0].name} has published scores so far. `}
 			<a href="/method#score">How scoring works</a>
 		</p>
 		<Leaderboard client:load data={leaderboard} />
 		<aside>
 			<p>
-				{submissions.every(({ status }) => status === 'failed') && 'Every board needs review before ordering. '}
-				No hardware has been tested.
+				{submissions.every(({ status }) => status === 'failed') && 'No RP2350 board passed the pre-order checks. '}
+				We checked the design files. We haven't built the boards.
 			</p>
 			<a href="/tasks/rp2350-devboard#qualification">Pre-order checks</a>
 			<span>Latest run <time datetime={lastUpdated}>{lastUpdated}</time></span>

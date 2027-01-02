@@ -18,18 +18,18 @@
 			"pcbQty": 5,
 			"pcbUsd": 140.22,
 			"assemblyUsd": 88,
-			"componentsUsd": 18.88,
-			"totalUsd": 247.1
+			"componentsUsd": 18.72,
+			"totalUsd": 246.94
 		},
 		"fiveBoards": {
 			"pcbUsd": 140.22,
 			"assemblyUsd": 88,
-			"componentsUsd": 55.7,
-			"totalUsd": 283.92,
-			"perBoardUsd": 56.78
+			"componentsUsd": 55.23,
+			"totalUsd": 283.45,
+			"perBoardUsd": 56.69
 		},
-		"pricedAt": "2026-12-29T07:12:29.154Z",
-		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json) with the options in the run's fab notes, standard build, shipping excluded, no new-customer promo. PCBWay makes at least 5 bare PCBs, so one board means 5 PCBs with 1 assembled. Components at distributor list prices (components-pricing.json) for max(needed, minimum order): bench/part-prices.json where listed, else LCSC. When afterFixes is true, the design couldn't be ordered as delivered, and these are the prices after the changes listed in fixes."
+		"pricedAt": "2026-12-30T16:36:28.620Z",
+		"source": "PCB and assembly from PCBWay's instant quote (pcbway-quote.json), shipping excluded. One board means 5 bare PCBs with 1 assembled. Components (components-pricing.json) use LCSC prices at the required quantity or minimum order, with manual estimates from bench/part-prices.json when unavailable. Prices include any changes listed in fixes."
 	},
 	"boardSizeMm": {
 		"width": 124,
@@ -79,8 +79,7 @@
 			"HW2"
 		],
 		"qtyMismatchLines": [],
-		"linesWithoutMpn": 0,
-		"linesFixed": 0
+		"linesWithoutMpn": 0
 	},
 	"placement": {
 		"smdPartsMissing": [],
@@ -92,88 +91,19 @@
 	},
 	"parts": {
 		"lines": 34,
-		"inStockPercent": 94.1,
-		"notStocked": [
-			{
-				"refs": "HW1, HW2",
-				"mpn": "17844",
-				"lcsc": null,
-				"lcscStock": 0,
-				"jlcpcbStock": 0,
-				"digikeyStock": 0,
-				"needed": 10
-			},
-			{
-				"refs": "U1",
-				"mpn": "JMS583-QHFA3A",
-				"lcsc": null,
-				"lcscStock": 0,
-				"jlcpcbStock": 0,
-				"digikeyStock": 0,
-				"needed": 5
-			}
-		],
-		"discontinued": [
-			{
-				"refs": "C32, C33, C38, C39",
-				"mpn": "CL21A226MAQNNNE",
-				"lcsc": "C45783",
-				"discontinuedAt": [
-					"Digi-Key"
-				]
-			},
-			{
-				"refs": "U3",
-				"mpn": "W25X40CLSNIG",
-				"lcsc": "C113674",
-				"discontinuedAt": [
-					"Digi-Key"
-				]
-			}
-		],
-		"padCountMismatches": []
-	},
-	"suppliers": {
-		"lines": 34,
-		"validPercent": {
-			"LCSC": 85.3,
-			"Digi-Key": 0,
-			"Mouser": 0
-		},
-		"linesWithValidNumber": 29,
-		"invalid": [
-			{
-				"refs": "H4",
-				"mpn": "9774025243R",
-				"supplier": "LCSC",
-				"number": "C22431115"
-			},
-			{
-				"refs": "L1",
-				"mpn": "SWPA4030S4R7MT",
-				"supplier": "LCSC",
-				"number": "C57269"
-			},
-			{
-				"refs": "L2",
-				"mpn": "SWPA4030S2R2NT",
-				"supplier": "LCSC",
-				"number": "C279948"
-			}
-		]
+		"active": 29,
+		"discontinued": [],
+		"manualPrices": 5
 	},
 	"needsFixes": {
 		"fabNotes": [],
 		"board": [],
-		"assembly": [
-			"not stocked for 5 boards: HW1, HW2; U1"
-		],
+		"assembly": [],
 		"bomLines": {
 			"total": 34,
-			"needingFixes": [
-				"HW1, HW2",
-				"U1"
-			]
+			"needingFixes": [],
+			"required": 70,
+			"missing": []
 		}
 	},
 	"deliverables": {

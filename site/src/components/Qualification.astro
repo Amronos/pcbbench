@@ -5,7 +5,7 @@ import { submissions } from '../data/qualification';
 const passed = submissions.filter(({ status }) => status === 'passed').length;
 
 const columns = [
-	['fatal', 'Fatal checks', 'score'],
+	['fatal', 'Circuit and connectors', 'gates'],
 	['rules', 'ERC / DRC', 'rules'],
 	['order', 'Ordering', 'order']
 ] as const;
@@ -46,9 +46,8 @@ const columns = [
 		</table>
 	</div>
 	<p class="lede">
-		A board must pass every fatal check, and ERC and DRC must show no errors or unconnected items.
-		Any ordering fix or unverified result prevents a pass. An engineer still needs to review the
-		board and test a prototype under load.
+		A board passes if we can confirm all required connections and connector access, KiCad finds
+		no errors or open connections, and the manufacturer needs no changes to the order.
 	</p>
 </section>
 

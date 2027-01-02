@@ -2,14 +2,14 @@ import { parseFootprints, type Point } from '@pcbbench/bench/board';
 import { distance, round } from '@pcbbench/bench/geometry';
 import { isGround, isTwoTerminal, terminals } from '@pcbbench/bench/netlist';
 import { rp2350Pin } from '@pcbbench/bench/rp2350/pins';
-import { readText, type Run } from './runs';
+import { readText, type RpRun } from './runs';
 
 const xy = ({ x, y }: Point) => ({ x, y });
 
 const outline = (pad: { outline: Point[] }) =>
 	`M${pad.outline.map(({ x, y }) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ')}Z`;
 
-export async function pinMap(run: Run) {
+export async function pinMap(run: RpRun) {
 	const { pins, maxMm } = run.metrics.design.decoupling;
 
 	if (!pins.length) return null;

@@ -67,7 +67,7 @@ test('codex requests are priced once each, at long-context rates above 272K inpu
 	expect(usage.costUsd).toBe(4.33);
 });
 
-test("Claude Code's final totals set the usage", async () => {
+test("Claude Code's final totals price all Opus cache writes at the 1-hour rate", async () => {
 	const dir = mkdtempSync(`${tmpdir()}/claude-result-`);
 
 	const result = {
@@ -90,6 +90,28 @@ test("Claude Code's final totals set the usage", async () => {
 		claudeCodeResultUsage(dir, LIST_PRICES['opus-5.6']).pipe(Effect.provide(BunServices.layer))
 	);
 
-	// 100K × $4 + 1M × $0.20 + 150K × $5 + 50K × $8 + 10K × $20 per million.
-	expect(usage.costUsd).toBe(1.95);
+	// 100K × $4 + 1M × $0.20 + 200K × $8 + 10K × $20 per million.
+	expect(usage.costUsd).toBe(2.4);
 });
+
+test.each(['opus-5.5', 'opus-5.6'] as const)(
+	'%s session logs price all cache writes at the 1-hour rate without duration metadata',
+	async (model) => {
+		const dir = mkdtempSync(`${tmpdir()}/claude-session-`);
+
+		writeFileSync(
+			`${dir}/session.jsonl`,
+			JSON.stringify({
+				type: 'assistant',
+				message: { id: 'msg-1', usage: { cache_creation_input_tokens: 200_000 } }
+			})
+		);
+
+		const usage = await Effect.runPromise(
+			claudeCodeResultUsage(dir, LIST_PRICES[model]).pipe(Effect.provide(BunServices.layer))
+		);
+
+		expect(usage.tokens.cacheWrite).toBe(200_000);
+		expect(usage.costUsd).toBe(1.6);
+	}
+);
