@@ -26,6 +26,10 @@ export const worst = (statuses: ReadonlyArray<Status>): Status =>
 
 export type Fatal = { label: string; status: Status; detail: string };
 
+export function scored(finding: Fatal, points: number, severity?: Severity): Check & Fatal {
+	return { ...finding, points, severity, share: Number(finding.status === 'passed') };
+}
+
 function scoreCheck(check: Check) {
 	const { label, points, share, status } = check;
 
@@ -59,8 +63,13 @@ export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal> 
 	}
 
 	const missed = requirements.filter((check) => check.status === 'failed');
-	const blockers = missed.filter((check) => check.severity);
-	const limit = Math.min(available, ...blockers.map((check) => LIMITS[check.severity!]));
+
+	const blockers = missed
+		.filter((check): check is typeof check & { severity: Severity } => !!check.severity)
+		.sort((a, b) => LIMITS[a.severity] - LIMITS[b.severity]);
+
+	const limitingCheck = blockers.at(0);
+	const limit = limitingCheck ? LIMITS[limitingCheck.severity] : available;
 	const functional: Status = missed.length ? 'failed' : unknowns.length ? 'unverified' : 'passed';
 
 	return {
@@ -75,6 +84,7 @@ export function grade(checks: ReadonlyArray<Check>, fatal: ReadonlyArray<Fatal> 
 		functional,
 		missed,
 		blockers,
+		limitingCheck,
 		unknowns,
 		score: Math.min(rawScore, limit)
 	};

@@ -1,13 +1,12 @@
 ---
 import type { Grade } from '@pcbbench/bench/rubric';
 import { STATUS, percent, points } from '../data/format';
-import { limitingCheck } from './leaderboard/score';
 
 type Props = { grade: Grade };
 
 const { grade } = Astro.props;
 
-const blocker = limitingCheck(grade);
+const blocker = grade.limitingCheck;
 
 type ScoredCheck = Grade['checks'][number];
 

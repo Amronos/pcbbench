@@ -1,17 +1,5 @@
 import { expect, test } from 'bun:test';
-import { grade } from '@pcbbench/bench/rubric';
-import { limitingCheck, pairAverages, ranks } from './score';
-
-test('the reported failure is the one that set the cap', () => {
-	const failed = { points: 50, share: 0.5, status: 'failed', detail: '' } as const;
-
-	const result = grade([
-		{ ...failed, label: 'Routing', severity: 'major' },
-		{ ...failed, label: 'Power', severity: 'catastrophic' }
-	]);
-
-	expect(limitingCheck(result)?.label).toBe('Power');
-});
+import { pairAverages, ranks } from './score';
 
 test('boards with the same displayed score share a rank', () => {
 	const rows = [

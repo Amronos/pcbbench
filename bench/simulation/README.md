@@ -24,7 +24,7 @@ All six dividers settle to 2.1 V, but their 99% times range from 2.303 to 230.25
 
 ## M.2 load pulse
 
-For the site, import the snapshot at build time and match `row.runId === run.id`. Omit the diagnostic if absent. Label it "Simulated M.2 capacitor bank, common source fixture" and show `nominalUf` (µF), `nominal` and `halfCapacitance` (each `minV` and `maxV` in volts). Keep the site independent of ngspice. Regenerate the snapshot when boards, extraction or the circuit change.
+The site reads the saved results without running ngspice. Regenerate the snapshot when the boards, extraction or circuit change.
 
 ### What the test isolates
 

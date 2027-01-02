@@ -1,5 +1,3 @@
-import { LIMITS, type Grade } from '@pcbbench/bench/rubric';
-
 const mean = (values: ReadonlyArray<number>) =>
 	values.reduce((total, value) => total + value, 0) / values.length;
 
@@ -48,8 +46,4 @@ export function ranks(rows: ReadonlyArray<{ runId: string; score: number }>) {
 	}
 
 	return result;
-}
-
-export function limitingCheck(grade: Grade) {
-	return grade.blockers.find((check) => check.severity && LIMITS[check.severity] === grade.limit);
 }

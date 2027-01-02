@@ -24,7 +24,9 @@ Partial performance, minor faults and risk indicators cost only the affected che
 
 ## Missing evidence
 
-An open wire, an absent clamp and an omitted factory file fail their respective checks. An unfamiliar component or an unavailable measurement can leave a check `unverified`. That earns zero and cannot trigger a cap. Coverage counts only the implemented point budget. A result of 100% means each scored question got an answer, not that every engineering requirement passed or that anyone tested the hardware.
+An open wire, an absent clamp and an omitted factory file fail their respective checks. An unfamiliar component or an unavailable measurement can leave a check `unverified`. That earns zero and cannot trigger a cap.
+
+Coverage measures the share of points we could assess. If only a 5-point check is unverified, coverage is 95%. Full coverage means we assessed every check, even if some failed.
 
 No points depend on obtaining vendor firmware or exporting a binary from a restricted tool. We check the programming circuit, factory instructions and any board-specific controls the designer must implement. Credit for a configuration assumes the factory programs it, not that an unprogrammed chip works. For laptop charging we use the strongest compatible input the design can negotiate, not a fixed 100 W charger.
 

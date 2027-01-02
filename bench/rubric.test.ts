@@ -13,16 +13,14 @@ function unfinishedBoard(shorts: string[][] = []) {
 			byType: { silk_overlap: 2, track_dangling: 1 },
 			shorts
 		},
-		erc: { errors: 6 },
-		missing3dModels: { count: 0 },
-		deliverables: { readme: true, schematic: true, projectFile: true, fabFolder: false }
+		erc: { errors: 6 }
 	};
 
 	return grade([check, ...commonChecks(evidence, parseBoard('(kicad_pcb)'))]);
 }
 
 test('an unfinished board earns credit for the available evidence', () => {
-	// Partial task, no shorts and clean process-rule checks. No credit for file counts.
+	// Partial task, no shorts and clean process-rule checks.
 	expect(unfinishedBoard().rawScore).toBe(35 + 5 + 4);
 });
 
@@ -72,12 +70,13 @@ test('the most severe finding controls the limit regardless of order', () => {
 	const checks: Check[] = [
 		{ ...check, points: 90, share: 1 },
 		{ ...failure, severity: 'major' },
-		{ ...failure, severity: 'catastrophic' }
+		{ ...failure, label: 'Power', severity: 'catastrophic' }
 	];
 
 	for (const order of [checks, checks.toReversed()]) {
 		const result = grade(order);
 		expect(result.limit).toBe(LIMITS.catastrophic);
+		expect(result.limitingCheck?.label).toBe('Power');
 		expect(result.score).toBe(0);
 		expect(result.blockers).toHaveLength(2);
 	}

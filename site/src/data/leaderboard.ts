@@ -1,5 +1,4 @@
 import { getImage } from 'astro:assets';
-import { limitingCheck } from '../components/leaderboard/score';
 import { HARNESSES, MODELS } from './catalog';
 import { runs, tasks } from './runs';
 
@@ -16,7 +15,7 @@ export const leaderboard = {
 			attempt: run.attempt,
 			score: run.grade.score,
 			issue:
-				limitingCheck(run.grade)?.label ??
+				run.grade.limitingCheck?.label ??
 				run.grade.missed[0]?.label ??
 				run.grade.unknowns.find((check) => check.severity)?.label ??
 				run.grade.unknowns[0]?.label,

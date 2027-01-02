@@ -8,9 +8,7 @@ import {
 } from '@pcbbench/bench/audit';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM } from '@pcbbench/bench/return-path';
 import { LOAD_CAP_TOLERANCE, STRAY_PF } from '@pcbbench/bench/rp2350/gates';
-import {
-	GROUNDED_SHARE
-} from '@pcbbench/bench/rp2350/rubric';
+import { GROUNDED_SHARE } from '@pcbbench/bench/rp2350/rubric';
 import Base from '../layouts/Base.astro';
 import { GITHUB, tasks } from '../data/runs';
 ---
@@ -32,8 +30,8 @@ import { GITHUB, tasks } from '../data/runs';
 		<section class="section" id="score">
 			<h2>How scoring works</h2>
 			<p>
-				Each check earns its weight times the fraction it meets. We give more weight to faults
-				that stop assembly or prevent use than to layout risks. Unverified checks earn no points.
+				A board that meets half of a 6-point requirement earns 3 points. Faults that prevent
+				assembly or use cost more than layout risks. Unverified checks earn no points.
 			</p>
 			<p>
 				The <strong>final score</strong> is the sum of earned points, capped by the worst confirmed blocker.
@@ -41,9 +39,8 @@ import { GITHUB, tasks } from '../data/runs';
 				core function, the cap is {LIMITS.fundamental}. A catastrophic electrical hazard scores {LIMITS.catastrophic}.
 			</p>
 			<p>
-				For example, a controller that needs a missing image to perform the board's core function
-				caps an 80-point design at {LIMITS.fundamental}. A 20-point design stays at 20. We don't
-				deduct another percentage for the same fault.
+				For example, if an SSD adapter cannot power the drive, an 80-point design drops to
+				{LIMITS.fundamental}. A 20-point design stays at 20.
 			</p>
 			<h3>Functional assessment</h3>
 			<ul class="facts">
@@ -53,7 +50,7 @@ import { GITHUB, tasks } from '../data/runs';
 					evidence. For example, the evaluator may not recognize a power switch.
 					Missing evidence alone never sets a cap.
 				</li>
-				<li><strong>No blocker found.</strong> The board passed the checks that can cap its score. It can still lose points on other checks.</li>
+				<li><strong>No blocker found.</strong> The board passed every required check. It can still lose points on other checks.</li>
 			</ul>
 			<h3>Rankings and averages</h3>
 			<p>

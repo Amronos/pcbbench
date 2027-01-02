@@ -1,7 +1,7 @@
 import type { Board } from './board.ts';
 import { drcErrors, noShorts, noUnconnected, type Drc } from './checks.ts';
 import { emcChecks } from './emc.ts';
-import type { Check, Fatal, Severity } from './rubric.ts';
+import { scored, type Check, type Fatal } from './rubric.ts';
 import { converterFaults } from './tasks/pd-hub/converters.ts';
 import { interfaceFaults } from './tasks/pd-hub/interfaces.ts';
 import { reviewedBoard } from './tasks/pd-hub/review.ts';
@@ -12,9 +12,6 @@ export type CommonEvidence = {
 	missingRelease?: string;
 	erc: { errors: number };
 	drc: Drc & { schematicParityIssues?: number; unconnectedItems: number };
-	deliverables?: Record<string, boolean>;
-	parts?: { lines: number; active: number };
-	missing3dModels?: { count: number };
 	needsFixes?: {
 		fabNotes: readonly string[];
 		bomLines: {
@@ -27,10 +24,6 @@ export type CommonEvidence = {
 	fab?: { layersDiffering: readonly string[]; layersMissing: readonly string[] };
 	placement?: Record<string, readonly unknown[]>;
 };
-
-function scored(points: number, finding: Fatal, severity?: Severity): Check {
-	return { ...finding, points, share: Number(finding.status === 'passed'), severity };
-}
 
 function isolation(drc: Drc): Check {
 	const supply =
@@ -50,8 +43,8 @@ function isolation(drc: Drc): Check {
 	if (gaps) findings.push(`${gaps} clearance violations`);
 
 	return scored(
-		5,
 		issues('Copper isolation', findings, 'No shorts or clearance violations.'),
+		5,
 		supplyShort ? 'catastrophic' : 'major'
 	);
 }
@@ -180,13 +173,13 @@ export function commonChecks(evidence: CommonEvidence, board: Board, runId?: str
 
 	return [
 		isolation(drc),
-		scored(5, noUnconnected(drc), 'major'),
+		scored(noUnconnected(drc), 5, 'major'),
 		{ ...drcErrors(drc), points: 4 },
-		scored(2, agreement),
-		scored(1, electrical),
-		scored(3, release(fabrication(evidence), 'production layers and drill files'), 'major'),
-		scored(3, release(sourcing(evidence, bare), 'bill of materials')),
-		scored(2, release(placement(evidence, bare), 'component placement data')),
+		scored(agreement, 2),
+		scored(electrical, 1),
+		scored(release(fabrication(evidence), 'production layers and drill files'), 3, 'major'),
+		scored(release(sourcing(evidence, bare), 'bill of materials'), 3),
+		scored(release(placement(evidence, bare), 'component placement data'), 2),
 		...emcChecks(board, review?.openGrounds)
 	];
 }

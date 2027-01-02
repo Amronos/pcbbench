@@ -117,23 +117,8 @@ export const evaluate = Effect.fn('evaluate')(function* (
 		gates,
 		erc: { errors: 0 },
 		drc,
-		needsFixes: {
-			fabNotes: [],
-			bomLines: { total: 0, needingFixes: [], required: 0, missing: [] }
-		},
-		design: {
-			decoupling,
-			usb,
-			battery: { dividers: [] },
-			antennaKeepout: { keepouts: [] }
-		},
-		layout,
-		fab: run.fab,
-		placement: {},
-		deliverables: {},
-		parts: { active: 0, lines: 0 },
-		boardSizeMm: { width: 0, height: 0 },
-		missing3dModels: { count: 0 }
+		design: { decoupling, antennaKeepout: { keepouts: [] } },
+		layout
 	};
 
 	const grade = rubric(evidence, audited, undefined, board);

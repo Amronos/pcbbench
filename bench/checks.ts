@@ -39,16 +39,6 @@ export const requiredFeatures = (
 	};
 };
 
-export const gates = (
-	results: Record<string, { status: Status; reason: string }>,
-	labels: ReadonlyMap<string, string>
-) =>
-	[...labels].map(([name, label]): Fatal => {
-		const { status, reason } = results[name] ?? { status: 'unverified', reason: 'Not checked' };
-
-		return { label, status, detail: reason };
-	});
-
 export const diodesFaceRightWay = (
 	reversed: ReadonlyArray<{ ref: string; mpn: string; anode: string }>
 ): Fatal => ({

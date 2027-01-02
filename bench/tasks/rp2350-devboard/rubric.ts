@@ -4,7 +4,6 @@ import {
 	diodesFaceRightWay,
 	directRoutes,
 	falloff,
-	gates,
 	noShorts,
 	noUnconnected,
 	requiredConnectorsMate,
@@ -14,7 +13,7 @@ import {
 import { commonChecks, type CommonEvidence } from '../../common.ts';
 import { round } from '../../geometry.ts';
 import { RETURN_DETOUR_FULL_MM, RETURN_DETOUR_ZERO_MM, type NetReturn } from '../../return-path.ts';
-import { grade, type Check, type Fatal, type Severity, type Status } from '../../rubric.ts';
+import { grade, scored, type Check, type Fatal, type Severity, type Status } from '../../rubric.ts';
 import type { Audit } from './audit.ts';
 import { CIRCUIT_LABELS } from './circuit.ts';
 import { FEATURE_LABELS, GATE_LABELS } from './qualification.ts';
@@ -38,17 +37,11 @@ export type Evidence = CommonEvidence & {
 	gates: Record<string, { status: Status; reason: string }>;
 	design: {
 		decoupling: { pinsWithin: number; powerPins: number; maxMm: number };
-		usb: { dPlusNets: readonly string[]; dMinusNets: readonly string[]; esd: readonly string[] };
-		battery: {
-			dividers: ReadonlyArray<{ microampsAtFullCharge: number; switchedBy: string | null }>;
-		};
 		antennaKeepout: { keepouts: ReadonlyArray<{ copperInside: Copper }> };
 	};
 	layout: {
 		thermal: { pads: ReadonlyArray<ThermalPad> };
-		silkscreen: { texts: number; textsBelowMin: number; minTextHeightMm: number };
 	};
-	boardSizeMm: { width: number; height: number };
 };
 
 const buses = [
@@ -109,10 +102,6 @@ const weights: Record<keyof Audit['circuit'], Weight> = {
 
 const weightByName = new Map(Object.entries(weights));
 
-function scored(finding: Fatal, points: number, severity?: Severity): Check & Fatal {
-	return { ...finding, points, severity, share: Number(finding.status === 'passed') };
-}
-
 function unknown(label: string, detail: string): Fatal {
 	return { label, detail, status: 'unverified' };
 }
@@ -148,8 +137,14 @@ export function rubric(
 		return { ...scored(check, points, finding.impact ?? severity), required: true };
 	});
 
-	const gate = (name: string) =>
-		gates(evidence.gates, new Map([[name, GATE_LABELS.get(name)!]]))[0]!;
+	const gate = (name: 'crystal' | 'buttons'): Fatal => {
+		const label = GATE_LABELS.get(name)!;
+		const result = evidence.gates[name];
+
+		return result
+			? { label, status: result.status, detail: result.reason }
+			: unknown(label, 'Not checked');
+	};
 
 	const clock = gate('crystal');
 	const buttons = gate('buttons');
