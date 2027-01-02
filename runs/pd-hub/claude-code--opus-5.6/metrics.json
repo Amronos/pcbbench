@@ -10,7 +10,7 @@
 		"output": 378445,
 		"reasoning": 145873
 	},
-	"costUsd": 21.93,
+	"costUsd": 21.94,
 	"costSource": "Token usage at API list prices",
 	"boardCost": {
 		"afterFixes": false,

@@ -52,15 +52,14 @@ export const MODEL_CLI: Record<ModelId, keyof typeof CLI_SESSIONS> = {
 type Rates = { input: number; cacheRead: number; cacheWrite: number; output: number };
 
 export type ListPrices = Rates & {
-	cacheWrite1h?: number;
 	longContext?: Rates & { aboveInputTokens: number };
 };
 
 const OPUS_5_PRICES: ListPrices = {
 	input: 4,
 	cacheRead: 0.2,
-	cacheWrite: 5,
-	cacheWrite1h: 8,
+	// Price every Opus cache write at the 1-hour rate, regardless of logged duration.
+	cacheWrite: 8,
 	output: 20
 };
 
